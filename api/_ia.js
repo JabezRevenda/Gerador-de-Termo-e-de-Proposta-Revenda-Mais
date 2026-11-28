@@ -42,7 +42,7 @@ async function analisarOpenAI(instrucoes, schema, transcricao) {
 }
 
 // Anthropic (Claude) — structured outputs + fallback do lado da API se o modelo recusar
-async function analisarAnthropic(instrucoes, schema, transcricao) {
+async function analisarAnthropic(instrucoes, schema, transcricao, aoEscrever) {
   const client = new Anthropic();
   const stream = client.beta.messages.stream({
     model: MODELO_ANTHROPIC,
@@ -53,6 +53,7 @@ async function analisarAnthropic(instrucoes, schema, transcricao) {
     system: instrucoes,
     messages: [{ role: 'user', content: mensagemUsuario(transcricao) }]
   });
+  if (aoEscrever) stream.on('text', aoEscrever);   // a tela vai mostrando a ficha enquanto a IA escreve
   const msg = await stream.finalMessage();
   if (msg.stop_reason === 'refusal') throw new ErroIA(422, 'A IA não quis analisar esta transcrição. Confira se o arquivo é mesmo a reunião.', 'recusa');
   if (msg.stop_reason === 'max_tokens') throw new ErroIA(502, 'A resposta da IA ficou incompleta. Tente de novo.');
@@ -83,12 +84,13 @@ export function traduzirErro(e) {
 }
 
 
-// Analisa a transcrição e devolve o objeto no formato do schema
-export async function analisar(instrucoes, schema, transcricao) {
+// Analisa a transcrição e devolve o objeto no formato do schema. aoEscrever(pedaço) recebe o JSON
+// conforme a IA escreve (só no Claude; na OpenAI vem tudo no fim).
+export async function analisar(instrucoes, schema, transcricao, aoEscrever) {
   const qual = provedor();
   if (!qual) throw new ErroIA(503, 'A IA ainda não está ligada: falta a chave (OPENAI_API_KEY ou ANTHROPIC_API_KEY) nas variáveis de ambiente da Vercel.', 'sem_chave');
   const texto = qual === 'openai'
     ? await analisarOpenAI(instrucoes, schema, transcricao)
-    : await analisarAnthropic(instrucoes, schema, transcricao);
+    : await analisarAnthropic(instrucoes, schema, transcricao, aoEscrever);
   return { resultado: JSON.parse(texto), provedor: qual };
 }
