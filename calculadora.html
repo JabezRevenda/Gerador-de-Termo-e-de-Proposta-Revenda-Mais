@@ -12,7 +12,10 @@
   --ink: #0b0b0f; --bg: #f2f3f6; --card: #fff; --border: #eceef2; --field: #f5f6f8;
   --text: #1f2937; --heading: #111827; --muted: #6b7280; --dim: #9ca3af;
   --shadow: 0 1px 2px rgba(17,24,39,0.04), 0 8px 28px rgba(17,24,39,0.06);
+  --suave: cubic-bezier(0.22, 1, 0.36, 1);   /* movimentos: começam rápidos e assentam devagar */
 }
+/* A barra de rolagem sempre reserva o lugar: trocar de produto não empurra a página para o lado */
+html { scrollbar-gutter: stable; }
 * { box-sizing: border-box; margin: 0; padding: 0; }
 body { font-family: 'Poppins', sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; }
 button { font-family: inherit; }
@@ -32,9 +35,28 @@ button { font-family: inherit; }
 
 /* Produto: Software Gerencial (padrão) ou um produto sozinho */
 .produtos { grid-column: 1 / -1; display: flex; gap: 6px; background: #e8e9ed; border-radius: 16px; padding: 5px; width: max-content; max-width: 100%; overflow-x: auto; }
-.produtos button { border: 0; background: none; font-size: 14px; font-weight: 600; color: var(--muted); padding: 10px 18px; border-radius: 12px; cursor: pointer; white-space: nowrap; }
+.produtos button { border: 0; background: none; font-size: 14px; font-weight: 600; color: var(--muted); padding: 10px 18px; border-radius: 12px; cursor: pointer; white-space: nowrap; position: relative; z-index: 1; transition: color 0.3s var(--suave); }
 .produtos button:hover { color: var(--heading); }
 .produtos button.on { background: #fff; color: var(--red); box-shadow: var(--shadow); }
+/* O fundo branco da aba escolhida desliza até ela */
+.produtos { position: relative; }
+.produtos-pill { position: absolute; left: 0; top: 0; border-radius: 12px; background: #fff; box-shadow: var(--shadow); pointer-events: none; opacity: 0; }
+.produtos-pill.pronto { opacity: 1; transition: transform 0.45s var(--suave), width 0.45s var(--suave); }
+.produtos:has(.produtos-pill.pronto) button.on { background: none; box-shadow: none; }
+
+/* Movimento: blocos sobem de leve ao trocar de produto; item marcado acende */
+@keyframes subir { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+@keyframes acender { from { background: #fff; border-color: var(--border); } }
+.entra { animation: subir 0.55s var(--suave) both; }
+.opc.acende { animation: acender 0.45s var(--suave); }
+.opc.acende .qtd { animation: subir 0.4s var(--suave) both; }
+.opc, .tile, .acao, .marcas button, .faixa-box { transition: border-color 0.3s var(--suave), background 0.3s var(--suave), color 0.3s var(--suave), transform 0.3s var(--suave); }
+.faixa { transition: background 0.3s var(--suave); }
+button:not(:disabled):active, .opc:active { transform: scale(0.97); }
+.marcas button.on { transform: scale(1.06); }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; animation-delay: 0s !important; transition-duration: 0.01ms !important; }
+}
 
 .bloco { background: var(--card); border-radius: 24px; padding: 26px 28px 28px; box-shadow: var(--shadow); }
 .bloco-t { font-size: 19px; font-weight: 700; color: var(--heading); letter-spacing: -0.01em; margin-bottom: 16px; }
@@ -45,7 +67,7 @@ button { font-family: inherit; }
 .plano-q small { display: block; font-size: 14px; font-weight: 500; color: var(--muted); margin-top: 4px; }
 .preco { text-align: right; white-space: nowrap; }
 .preco b { font-size: 32px; font-weight: 800; color: var(--heading); letter-spacing: -0.02em; }
-.preco span { font-size: 15px; color: var(--muted); }
+.preco > span { font-size: 15px; color: var(--muted); }
 .preco small { display: block; font-size: 14px; font-weight: 600; color: var(--red); margin-top: 2px; }
 
 .faixa-box { margin-top: 22px; padding: 18px 22px 16px; border: 1px solid var(--border); border-radius: 18px; }
@@ -144,6 +166,8 @@ button { font-family: inherit; }
   }
   .barra-cel-t { flex: 1; min-width: 0; font-size: 12px; color: rgba(255,255,255,0.7); line-height: 1.3; }
   .barra-cel-t b { display: block; font-size: 17px; color: #fff; }
+  .barra-cel { transition: transform 0.45s var(--suave), opacity 0.3s var(--suave); }
+  .barra-cel.some { transform: translateY(calc(100% + 24px)); opacity: 0; pointer-events: none; }   /* o resumo já está na tela */
   .barra-cel button { border: 0; border-radius: 12px; background: var(--red); color: #fff; font-size: 13px; font-weight: 600; padding: 10px 14px; cursor: pointer; }
   .pagina { padding-bottom: 100px; }
 }
@@ -152,7 +176,7 @@ button { font-family: inherit; }
 .hidden { display: none !important; }
 
 @media (max-width: 960px) {
-  .pagina { grid-template-columns: minmax(0, 1fr); padding: 18px 16px 40px; }
+  .pagina { grid-template-columns: minmax(0, 1fr); padding: 18px 16px 100px; }   /* a barra de baixo não cobre o fim */
   .resumo { position: static; }
 }
 @media (max-width: 760px) { .recursos { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
@@ -336,7 +360,7 @@ const PRODUTOS = [['software', 'Software Gerencial'], ['nf', 'Nota Fiscal'], ['c
 let ultimoPlano = '1.0';
 
 function linhaOpc(id, nome, desc, valor, on, extra) {
-  return '<label class="opc' + (on ? ' on' : '') + '"><input type="checkbox"' + (on ? ' checked' : '') + ' onchange="marcar(\'' + id + '\', this.checked)"/>' +
+  return '<label class="opc' + (on ? ' on' : '') + '" data-id="' + id + '"><input type="checkbox"' + (on ? ' checked' : '') + ' onchange="marcar(\'' + id + '\', this.checked)"/>' +
     '<span class="opc-m"><span class="opc-n">' + nome + '</span><span class="opc-d">' + esc(desc) + '</span>' + (extra || '') + '</span>' +
     '<span class="opc-v">' + valor + '</span></label>';
 }
@@ -347,17 +371,62 @@ function stepper(campo, valor, min, rotulo) {
     '<button type="button" onclick="passo(\'' + campo + '\', 1, ' + min + ')" aria-label="Mais">+</button></span>';
 }
 function preco(mensal, anual) {
-  return '<div class="preco"><b>' + brl(mensal) + '</b> <span>/mês</span>' + (anual ? '<small>No anual: ' + brl(anual) + '/mês</small>' : '') + '</div>';
+  return '<div class="preco"><b>' + cifra(mensal, 'preco') + '</b> <span>/mês</span>' + (anual ? '<small>No anual: ' + cifra(anual, 'precoAnual') + '/mês</small>' : '') + '</div>';
 }
 
 function render() {
-  const tipo = tipoDa(st.base);
-  document.getElementById('produtos').innerHTML = PRODUTOS.map(function (p) {
-    return '<button type="button" class="' + (tipo === p[0] ? 'on' : '') + '" onclick="produto(\'' + p[0] + '\')">' + p[1] + '</button>';
-  }).join('');
+  const tipo = tipoDa(st.base), nav = document.getElementById('produtos');
+  if (!nav.children.length) {   // as abas são desenhadas uma vez só, para o fundo poder deslizar
+    nav.innerHTML = '<span class="produtos-pill" id="produtosPill" aria-hidden="true"></span>' + PRODUTOS.map(function (p) {
+      return '<button type="button" data-p="' + p[0] + '" onclick="produto(\'' + p[0] + '\')">' + p[1] + '</button>';
+    }).join('');
+  }
+  nav.querySelectorAll('button').forEach(function (b) { b.classList.toggle('on', b.dataset.p === tipo); });
+  produtosPill();
   renderPlano();
   renderAdds();
   renderResumo();
+}
+function produtosPill() {
+  const pill = document.getElementById('produtosPill'), on = document.querySelector('#produtos button.on');
+  if (!on || !on.offsetWidth) return;
+  pill.style.width = on.offsetWidth + 'px';
+  pill.style.height = on.offsetHeight + 'px';
+  pill.style.transform = 'translate(' + on.offsetLeft + 'px, ' + on.offsetTop + 'px)';
+  if (!pill.classList.contains('pronto')) requestAnimationFrame(function () { pill.classList.add('pronto'); });
+}
+
+// Os blocos entram subindo de leve, um depois do outro
+function entrar(ids) {
+  ids.forEach(function (id, i) {
+    const el = document.getElementById(id);
+    el.classList.remove('entra');
+    void el.offsetWidth;   // recomeça a animação
+    el.style.animationDelay = (i * 0.06) + 's';
+    el.classList.add('entra');
+  });
+}
+
+// Valores em dinheiro correm do número anterior até o novo
+const valoresAntes = {};
+function cifra(v, chave) {
+  return '<span class="cifra" data-k="' + chave + '" data-v="' + v + '">' + brl(v) + '</span>';
+}
+function correrValores(raiz) {
+  const calmo = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  raiz.querySelectorAll('.cifra').forEach(function (el) {
+    const k = el.dataset.k, para = Number(el.dataset.v), de = valoresAntes[k];
+    valoresAntes[k] = para;
+    if (calmo || de === undefined || de === para) return;
+    const ini = performance.now(), dur = 450;
+    el.textContent = brl(de);
+    (function quadro(t) {
+      if (!el.isConnected) return;
+      const x = Math.min(1, (t - ini) / dur), e = 1 - Math.pow(1 - x, 3);
+      el.textContent = brl(x < 1 ? Math.round((de + (para - de) * e) * 100) / 100 : para);
+      if (x < 1) requestAnimationFrame(quadro);
+    })(ini);
+  });
 }
 
 // Bloco do plano. No Software Gerencial a faixa de veículos não é redesenhada enquanto arrasta
@@ -382,6 +451,7 @@ function renderPlano() {
     faixa.style.setProperty('--p', (i * 100 / (PLANOS_CALC.length - 1)) + '%');
     document.querySelectorAll('#marcas button').forEach(function (b, k) { b.classList.toggle('on', k === i); });
     document.getElementById('planoPreco').innerHTML = preco(v, Math.max(0, v - DESCONTO_ANUAL));
+    correrValores(box);
     document.getElementById('planoInfo').innerHTML = '<b>Plano ' + esc(st.base) + '</b> · até ' + p.veiculos + ' veículos · ' + p.usuarios + ' usuários';
     document.getElementById('recursos').innerHTML = RECURSOS_PADRAO.map(function (r) {
       return '<li' + (p.desmarcados.indexOf(r) !== -1 ? ' class="nao"' : '') + '>' + esc(r) + '</li>';
@@ -404,6 +474,7 @@ function renderPlano() {
       stepper('franquias', st.franquias, 1, st.franquias + (st.franquias === 1 ? ' franquia' : ' franquias'));
   }
   box.innerHTML = h;
+  correrValores(box);
 }
 
 function renderAdds() {
@@ -442,14 +513,14 @@ function renderResumo() {
     '<div class="res-s">' + esc(sub) + (r.itens.length ? '<br/>+ ' + esc(r.itens.join(', ')) : '') + '</div><div class="tiles">';
 
   if (r.tipo === 'software' || r.tipo === 'nf') {
-    h += tile('Mensal', brl(r.mensal) + '<small>/mês</small>', ['Boleto/PIX ou cartão', r.adesao ? 'Adesão de ' + brl(r.adesao) : 'Sem adesão'], false, r.descMensal ? r.mensal + r.descMensal : 0) +
+    h += tile('Mensal', cifra(r.mensal, 'mensal') + '<small>/mês</small>', ['Boleto/PIX ou cartão', r.adesao ? 'Adesão de ' + brl(r.adesao) : 'Sem adesão'], false, r.descMensal ? r.mensal + r.descMensal : 0) +
       // Trimestral só aparece na condição especial, junto com o desconto
-      (st.condOn ? tile('Trimestral', brl(r.tri) + '<small>/mês</small>', ['3x no cartão ou ' + brl(r.tri * 3) + ' no boleto', 'Sem adesão'], false, r.descMensal ? r.tri + r.descMensal : 0) : '') +
-      tile('Anual', '12x ' + brl(r.anual), ['ou ' + brl(r.anual * 12) + ' no boleto', r.economia > 0 ? 'Economia de ' + brl(r.economia) + ' no ano' : 'Sem adesão'], true, r.descAnual ? r.anual + r.descAnual : 0);
+      (st.condOn ? tile('Trimestral', cifra(r.tri, 'tri') + '<small>/mês</small>', ['3x no cartão ou ' + brl(r.tri * 3) + ' no boleto', 'Sem adesão'], false, r.descMensal ? r.tri + r.descMensal : 0) : '') +
+      tile('Anual', '12x ' + cifra(r.anual, 'anual'), ['ou ' + brl(r.anual * 12) + ' no boleto', r.economia > 0 ? 'Economia de ' + brl(r.economia) + ' no ano' : 'Sem adesão'], true, r.descAnual ? r.anual + r.descAnual : 0);
   } else if (r.tipo === 'crm') {
-    h += tile('Mensal no boleto', brl(r.mensal) + '<small>/mês</small>', ['Pós-pago, na virada do mês', r.usuarios + ' usuários'], true, r.descMensal ? r.mensal + r.descMensal : 0);
+    h += tile('Mensal no boleto', cifra(r.mensal, 'mensal') + '<small>/mês</small>', ['Pós-pago, na virada do mês', r.usuarios + ' usuários'], true, r.descMensal ? r.mensal + r.descMensal : 0);
   } else {
-    h += tile('Mensal no boleto', brl(r.mensal) + '<small>/mês</small>', ['Até ' + r.leads.toLocaleString('pt-BR') + ' leads por mês', 'Sem fidelidade'], true, r.descMensal ? r.mensal + r.descMensal : 0);
+    h += tile('Mensal no boleto', cifra(r.mensal, 'mensal') + '<small>/mês</small>', ['Até ' + r.leads.toLocaleString('pt-BR') + ' leads por mês', 'Sem fidelidade'], true, r.descMensal ? r.mensal + r.descMensal : 0);
   }
   h += '</div>';
 
@@ -474,10 +545,12 @@ function renderResumo() {
     '<button type="button" class="cond" onclick="condicao()">' + (st.condOn ? 'Fechar condição especial' : 'Condição especial') + '</button>';
 
   document.getElementById('barraCelT').innerHTML = esc(nomeBase()) + '<b>' +
-    (r.tipo === 'software' || r.tipo === 'nf' ? 'Anual 12x ' + brl(r.anual) : brl(r.mensal) + '/mês') + '</b>';
+    (r.tipo === 'software' || r.tipo === 'nf' ? 'Anual 12x ' + cifra(r.anual, 'barra') : cifra(r.mensal, 'barraMensal') + '/mês') + '</b>';
+  correrValores(document.getElementById('barraCelT'));
   const box = document.getElementById('resumo');
   const foco = document.activeElement && (document.activeElement.id === 'desc' || document.activeElement.id === 'cliente') ? document.activeElement.id : null;
   box.innerHTML = h;
+  correrValores(box);
   if (foco) { const d = document.getElementById(foco); d.focus(); d.setSelectionRange(d.value.length, d.value.length); }
 }
 function tile(titulo, valor, linhas, destaque, de) {
@@ -492,6 +565,7 @@ function produto(tipo) {
   st.add = {}; st.crmOn = false; st.iaOn = false; st.desc = 0; st.descTxt = ''; st.condOn = false;
   st.base = tipo === 'software' ? ultimoPlano : tipo;
   render();
+  entrar(['blocoPlano', 'blocoAdd', 'resumo']);
 }
 function escolherPlano(i) {
   st.base = ultimoPlano = PLANOS_CALC[+i];
@@ -504,6 +578,8 @@ function marcar(id, on) {
   if (tipoDa(st.base) !== 'software' && tipoDa(st.base) !== 'nf' && !st.add.nf) { st.add.renave = false; st.add.cnpj = false; }
   if (tipoDa(st.base) === 'ia' && st.add.crm) st.add.cnpj = false;
   render();
+  const linha = on && document.querySelector('#adds .opc[data-id="' + id + '"]');
+  if (linha) linha.classList.add('acende');
 }
 function passo(campo, delta, min) {
   st[campo] = Math.max(min, Math.min(campo === 'crmUsuarios' ? 100 : 50, st[campo] + delta));
@@ -516,9 +592,14 @@ function condicao() {
   st.condOn = !st.condOn;
   if (!st.condOn) { st.desc = 0; st.descTxt = ''; }
   renderResumo();
-  if (st.condOn) document.getElementById('desc').focus();
+  if (st.condOn) {   // desconto e trimestral aparecem subindo
+    document.querySelector('#resumo .desc').classList.add('entra');
+    const tri = [].find.call(document.querySelectorAll('#resumo .tile'), function (t) { return /Trimestral/.test(t.textContent); });
+    if (tri) tri.classList.add('entra');
+    document.getElementById('desc').focus();
+  }
 }
-function recomecar() { st = INICIAL(); ultimoPlano = st.base; render(); window.scrollTo({ top: 0, behavior: 'smooth' }); }
+function recomecar() { st = INICIAL(); ultimoPlano = st.base; render(); entrar(['blocoPlano', 'blocoAdd', 'resumo']); window.scrollTo({ top: 0, behavior: 'smooth' }); }
 
 function textoWhats() {
   const r = calcular(st);
@@ -614,6 +695,12 @@ function aviso(msg) {
 }
 
 render();
+entrar(['produtos', 'blocoPlano', 'blocoAdd', 'resumo']);
+window.addEventListener('resize', produtosPill);
+if (window.IntersectionObserver) new IntersectionObserver(function (e) {
+  document.getElementById('barraCel').classList.toggle('some', e[0].isIntersecting);
+}, { threshold: 0.12 }).observe(document.getElementById('resumo'));
+if (document.fonts) document.fonts.ready.then(produtosPill);
 </script>
 </body>
 </html>

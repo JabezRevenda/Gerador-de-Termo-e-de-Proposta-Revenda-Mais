@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import vm from 'node:vm';
 
 const html = fs.readFileSync(new URL('../calculadora.html', import.meta.url), 'utf8');
-const js = html.slice(html.lastIndexOf('<script>') + 8, html.lastIndexOf('</script>')).replace(/\nrender\(\);\s*$/, '');
+const js = html.slice(html.lastIndexOf('<script>') + 8, html.lastIndexOf('</script>')).replace(/\nrender\(\);[\s\S]*$/, '');   // tira o que desenha a tela
 const c = {};
 vm.createContext(c);
 vm.runInContext(fs.readFileSync(new URL('../precos.js', import.meta.url), 'utf8') + '\n' + js +
