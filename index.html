@@ -32,7 +32,11 @@
   --shadow-card-hover: 0 2px 4px rgba(17,24,39,0.05), 0 14px 36px rgba(17,24,39,0.09);
   --success: #059669;
   --error: #dc2626;
+  --suave: cubic-bezier(0.22, 1, 0.36, 1);   /* movimentos: começam rápidos e assentam devagar */
 }
+
+/* A barra de rolagem sempre reserva o lugar: página curta (CRM, Controle) não empurra o menu */
+html { scrollbar-gutter: stable; }
 
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
@@ -102,17 +106,28 @@ main {
   margin-bottom: 18px;
   overflow: hidden;
   transition: box-shadow 0.25s, border-color 0.25s;
-  animation: fadeUp 0.4s ease both;
+  animation: fadeUp 0.55s var(--suave) both;
   box-shadow: var(--shadow-card);
 }
-.card:nth-child(1) { animation-delay: 0.05s; }
-.card:nth-child(2) { animation-delay: 0.1s; }
-.card:nth-child(3) { animation-delay: 0.15s; }
-.card:nth-child(4) { animation-delay: 0.2s; }
+.card:nth-child(1) { animation-delay: 0.04s; }
+.card:nth-child(2) { animation-delay: 0.08s; }
+.card:nth-child(3) { animation-delay: 0.12s; }
+.card:nth-child(4) { animation-delay: 0.16s; }
 
 @keyframes fadeUp {
-  from { opacity: 0; transform: translateY(12px); }
-  to { opacity: 1; transform: translateY(0); }
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: none; }
+}
+/* Toda tela entra do mesmo jeito: títulos, etapas, caixas e cartões sobem de leve */
+main > section:not(.hidden) > *:not(.card), #renovNav:not(.hidden), .subtabs:not(.hidden) { animation: fadeUp 0.5s var(--suave) both; }
+/* Botões respondem ao toque */
+button { transition-timing-function: var(--suave); }
+button:not(:disabled):active { transform: scale(0.97); }
+.card, .step, .next-step, .composer, .ola-btn { transition: box-shadow 0.3s var(--suave), border-color 0.3s var(--suave), background 0.3s var(--suave), transform 0.3s var(--suave); }
+.step:hover, .ola-btn:hover { transform: translateY(-1px); }
+.hidden { animation: none !important; }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; animation-delay: 0s !important; transition-duration: 0.01ms !important; }
 }
 
 .card:hover {
@@ -365,7 +380,16 @@ input::placeholder, textarea::placeholder { color: var(--text-dim); font-weight:
   cursor: pointer; display: flex; align-items: center; gap: 8px; transition: background 0.18s, color 0.18s;
 }
 .tab:hover { background: #f5f6f8; color: var(--text-heading); }
-.tab.active { background: var(--red-light); color: var(--red); font-weight: 600; }
+.tab.active { background: var(--red-light); color: var(--red); }   /* mesmo peso de letra: as vizinhas não andam */
+/* Fundo da aba ativa desliza até a aba clicada */
+.tabs { position: relative; }
+.tab { position: relative; z-index: 1; }
+.tab-pill {
+  position: absolute; left: 0; top: 0; width: 0; height: 0; border-radius: 12px; background: var(--red-light);
+  pointer-events: none; opacity: 0;
+}
+.tab-pill.pronto { opacity: 1; transition: transform 0.45s var(--suave), width 0.45s var(--suave), height 0.45s var(--suave); }
+.tabs:has(.tab-pill.pronto) .tab.active { background: transparent; }
 .tab svg { width: 18px; height: 18px; flex-shrink: 0; }
 @media (max-width: 1240px) {   /* sem espaço: só o nome e menos folga */
   .tab svg { display: none; }
@@ -743,7 +767,7 @@ input::placeholder, textarea::placeholder { color: var(--text-dim); font-weight:
 .import-btn.sec:hover { background: rgba(232,0,61,0.14); }
 
 /* ── CRM: caixa única, como no ChatGPT ── */
-.conversa { max-width: 760px; margin: 6vh auto 26px; display: flex; flex-direction: column; gap: 12px; }
+.conversa { max-width: 760px; margin: 0 auto 26px; display: flex; flex-direction: column; gap: 12px; }
 .conversa-t { font-size: 28px; font-weight: 700; letter-spacing: -0.02em; color: var(--text-heading); text-align: center; margin-bottom: 14px; }
 .composer {
   background: var(--bg-card); border: 1px solid var(--border); border-radius: 28px;
@@ -1166,7 +1190,9 @@ input::placeholder, textarea::placeholder { color: var(--text-dim); font-weight:
     font-size: 10.5px; text-align: center; line-height: 1.2; white-space: normal;
   }
   .tab.active, .tab:hover { background: transparent; }
-  .tab svg { display: block; width: 38px; height: 32px; padding: 6px 10px; border-radius: 11px; background: transparent; }
+  .tab-pill { display: none; }
+  .tab svg { display: block; width: 38px; height: 32px; padding: 6px 10px; border-radius: 11px; background: transparent; transition: background 0.3s var(--suave), color 0.3s var(--suave), transform 0.3s var(--suave); }
+  .tab.active svg { transform: translateY(-1px); }
   .tab.active svg { background: var(--red); color: #fff; }
   .conteudo { padding-bottom: calc(76px + env(safe-area-inset-bottom)); }
   .toast { bottom: calc(92px + env(safe-area-inset-bottom)); }
@@ -1192,9 +1218,14 @@ html, body { overflow-x: clip; }
   </header>
 
     <nav class="tabs com-etapas" id="tabsPrincipais" aria-label="Seções do hub">
+      <span class="tab-pill" id="tabPill" aria-hidden="true"></span>
       <button class="tab active" id="tabGrupoRenovacao" onclick="trocarGrupo('renovacao')">
         <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
         Renovação
+      </button>
+      <button class="tab" id="tabGrupoCrm" onclick="trocarGrupo('crm')">
+        <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"/></svg>
+        CRM
       </button>
       <button class="tab" id="tabGrupoPropostas" onclick="trocarGrupo('propostas')">
         <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01"/></svg>
@@ -1203,10 +1234,6 @@ html, body { overflow-x: clip; }
       <button class="tab" id="tabGrupoTermoIa" onclick="trocarGrupo('termoIa')">
         <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"/></svg>
         Termo de Adesão IA
-      </button>
-      <button class="tab" id="tabGrupoCrm" onclick="trocarGrupo('crm')">
-        <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"/></svg>
-        CRM
       </button>
       <button class="tab" id="tabGrupoControle" onclick="trocarGrupo('controle')">
         <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>
@@ -2870,6 +2897,18 @@ function trocarGrupo(grupo) {
   trocarAba(ultimaAba[grupo]);
 }
 
+// O fundo vermelho claro da aba ativa desliza até a aba escolhida
+function tabPill() {
+  const pill = document.getElementById('tabPill'), ativa = document.querySelector('#tabsPrincipais .tab.active');
+  if (!ativa || !ativa.offsetWidth) return;
+  pill.style.width = ativa.offsetWidth + 'px';
+  pill.style.height = ativa.offsetHeight + 'px';
+  pill.style.transform = 'translate(' + ativa.offsetLeft + 'px, ' + ativa.offsetTop + 'px)';
+  if (!pill.classList.contains('pronto')) requestAnimationFrame(function () { pill.classList.add('pronto'); });
+}
+window.addEventListener('resize', tabPill);
+if (document.fonts) document.fonts.ready.then(tabPill);
+
 function trocarAba(aba) {
   const grupo = ABAS[aba].grupo;
   ultimaAba[grupo] = aba;
@@ -2887,7 +2926,8 @@ function trocarAba(aba) {
   });
   document.getElementById('headerSub').textContent = GRUPOS[grupo].titulo;
   document.title = GRUPOS[grupo].titulo + ' Revenda Mais';
-  window.scrollTo({ top: 0, behavior: 'smooth' });
+  tabPill();
+  window.scrollTo({ top: 0, behavior: window.scrollY > 600 ? 'instant' : 'smooth' });   // de longe, sobe direto: a tela nova já entra animada
   if (aba === 'proposta') setTimeout(pAjustarEscala, 30);
   if (aba === 'termoIa') setTimeout(taAjustarEscala, 30);
   if (aba === 'propostaRenov') setTimeout(rvAjustarEscala, 30);
