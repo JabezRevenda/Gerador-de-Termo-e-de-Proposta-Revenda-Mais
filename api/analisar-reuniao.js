@@ -36,6 +36,23 @@ export async function POST(request) {
   if (!instrucoes || instrucoes.length > LIMITE_INSTRUCOES) return resposta(400, { erro: 'Instruções inválidas.' });
   if (!schema || typeof schema !== 'object' || JSON.stringify(schema).length > LIMITE_SCHEMA) return resposta(400, { erro: 'Formato de resposta inválido.' });
 
+  // Ao vivo: uma linha JSON por pedaço do que a IA escreve ({t}) e, no fim, {resultado} ou {erro}
+  if (corpo.aoVivo) {
+    const cod = new TextEncoder();
+    return new Response(new ReadableStream({
+      async start(ctl) {
+        const enviar = function (o) { ctl.enqueue(cod.encode(JSON.stringify(o) + '\n')); };
+        try {
+          enviar({ resultado: (await analisar(instrucoes, schema, transcricao, function (t) { enviar({ t: t }); })).resultado });
+        } catch (e) {
+          const t = traduzirErro(e);
+          enviar({ erro: t.erro, codigo: t.codigo });
+        }
+        ctl.close();
+      }
+    }), { headers: { 'Content-Type': 'application/x-ndjson; charset=utf-8', 'Cache-Control': 'no-cache, no-transform' } });
+  }
+
   try {
     return resposta(200, await analisar(instrucoes, schema, transcricao));
   } catch (e) {

@@ -169,3 +169,27 @@ function iaLimparLegenda(txt) {
     return l.replace(/<v\s+([^>]+)>/g, '$1: ').replace(/<[^>]+>/g, '');
   }).join('\n');
 }
+
+// JSON pela metade (a IA ainda escrevendo) → objeto válido com o que já chegou: fecha a string
+// aberta e as chaves/colchetes; o que está incompleto (chave sem valor, número no meio) fica de fora.
+function iaJsonParcial(s) {
+  const pilha = [];
+  let emStr = false, esc = false, chave = false, strChave = false, corte = 0, fechaCorte = '';
+  const fecha = function () { return pilha.slice().reverse().join(''); };
+  for (let i = 0; i < s.length; i++) {
+    const c = s[i];
+    if (emStr) {
+      if (esc) esc = false;
+      else if (c === '\\') esc = true;
+      else if (c === '"') { emStr = false; if (!strChave) { corte = i + 1; fechaCorte = fecha(); } }
+      continue;
+    }
+    if (c === '"') { emStr = true; strChave = chave; }
+    else if (c === '{' || c === '[') { pilha.push(c === '{' ? '}' : ']'); chave = c === '{'; corte = i + 1; fechaCorte = fecha(); }
+    else if (c === '}' || c === ']') { pilha.pop(); chave = false; corte = i + 1; fechaCorte = fecha(); }
+    else if (c === ',') { corte = i; fechaCorte = fecha(); chave = pilha[pilha.length - 1] === '}'; }
+    else if (c === ':') chave = false;
+  }
+  const txt = emStr && !strChave ? s.slice(0, esc ? -1 : s.length) + '"' + fecha() : s.slice(0, corte) + fechaCorte;
+  try { return JSON.parse(txt); } catch (e) { return null; }
+}
