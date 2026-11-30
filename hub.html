@@ -4492,7 +4492,12 @@ function fbTexto(fb) {
 const REUNIOES_MAX = 100;
 let reuniaoAtual = null;   // id da reunião guardada nesta análise
 
+let reuniaoGuardando = false;
 async function reuniaoGuardar(r) {
+  reuniaoGuardando = true;
+  try { await reuniaoGuardarJa(r); } finally { reuniaoGuardando = false; }
+}
+async function reuniaoGuardarJa(r) {
   reuniaoAtual = null;
   if (!ctlDoPerfil()) return reuniaoAviso('entrar');
   reuniaoAviso('salvando');
@@ -4560,7 +4565,7 @@ function ctlRenderReunioes() {
 let teamsUltimaVerificacao = 0;
 async function teamsVerificar() {
   if (Date.now() - teamsUltimaVerificacao < 5 * 60 * 1000) return;   // no máximo a cada 5 min
-  if (ctlTimer || ctlSalvando || !ctlDoPerfil()) return;      // não atrapalha quem está editando o Controle
+  if (ctlTimer || ctlSalvando || reuniaoGuardando || !ctlDoPerfil()) return;      // não atrapalha quem está editando o Controle
   teamsUltimaVerificacao = Date.now();
   await ctlCarregar(true);
   teamsAvisos();
@@ -6132,6 +6137,9 @@ const CTL_CORES = [['', 'Automática'], ['verde', 'Verde'], ['laranja', 'Laranja
 // Linhas da calculadora e pesos: CTL_LINHAS, em precos.js
 let ctl = null;          // { email, nome, dados: { meses: { 'AAAA-MM': { lojas, calc } }, reunioes }, etag }
 let ctlTimer = null, ctlSalvando = false, ctlDeNovo = false;
+// Cada leitura e cada gravação ganham um número. Uma leitura que saiu antes de uma gravação e
+// voltou depois traz a versão velha: ela é ignorada (senão o próximo salvamento dava conflito)
+let ctlRodada = 0;
 
 async function ctlApi(corpo) {
   const body = JSON.stringify(Object.assign({ email: ctl.email, nome: ctl.nome }, corpo));
@@ -6178,10 +6186,11 @@ function ctlErro(msg) {
 async function ctlCarregar(automatico) {
   const btn = document.getElementById('ctlBtnEntrar');
   btn.disabled = true; ctlErro('');
-  const eu = ctl;
+  const eu = ctl, rodada = ++ctlRodada;
   try {
     const r = await ctlApi({ acao: 'ler' });
     if (ctl !== eu) return;   // o perfil mudou no meio do caminho
+    if (rodada !== ctlRodada) return;   // chegou atrasada: já houve outra leitura ou gravação depois dela
     ctl.nome = r.nome || ctl.nome; ctl.dados = r.dados && r.dados.meses ? r.dados : Object.assign({ meses: {} }, r.dados); ctl.etag = r.etag;
     document.getElementById('ctlEntrar').classList.add('hidden');
     document.getElementById('ctlPainel').classList.remove('hidden');
@@ -6325,7 +6334,9 @@ async function ctlSalvar(quieto) {
   ctlSalvando = true;
   ctlStatus('Salvando…');
   try {
+    ctlRodada++;   // leituras que ainda estão no caminho ficam velhas
     const r = await ctlApi({ acao: 'salvar', dados: ctl.dados, etag: ctl.etag });
+    ctlRodada++;
     ctl.etag = r.etag;
     if (!ctlDeNovo) ctlStatus('Salvo');
     return true;
