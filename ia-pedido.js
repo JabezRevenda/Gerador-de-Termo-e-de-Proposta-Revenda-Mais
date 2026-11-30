@@ -59,9 +59,13 @@ function iaCatalogo() {
   ].join('\n');
 }
 
-function iaInstrucoes() {
+// tipo: 'reuniao' (padrão) ou 'ligacao' (ligação de pré-vendas/SDR, transcrita do áudio)
+function iaInstrucoes(tipo) {
+  const ligacao = tipo === 'ligacao';
   return [
-    'Você é assistente do time comercial da Revenda Mais. Vai receber a transcrição de uma reunião de vendas com um lojista e deve devolver, no JSON pedido:',
+    ligacao
+      ? 'Você é assistente do time comercial da Revenda Mais. Vai receber a transcrição de uma LIGAÇÃO de pré-vendas (SDR, inside sales) com um lojista e deve devolver, no JSON pedido:'
+      : 'Você é assistente do time comercial da Revenda Mais. Vai receber a transcrição de uma reunião de vendas com um lojista e deve devolver, no JSON pedido:',
     '1) "proposta": os dados para montar a proposta comercial com o que foi alinhado na reunião;',
     '2) "lead" e "crm": a documentação do lead para o CRM;',
     '3) "proximos_passos", "pontos_em_aberto" e "observacoes";',
@@ -80,6 +84,14 @@ function iaInstrucoes() {
     '- pontos_em_aberto: o que faltou descobrir ou confirmar (ex.: quem é o decisor, prazo de decisão), em frases curtas — servem de roteiro para o próximo contato.',
     '- proximos_passos: o que ficou combinado para depois da reunião (envio da proposta, nova reunião, data).',
     '- observacoes: avisos para o vendedor conferir na proposta (escolhas que você teve que fazer). Vazio se não houver.',
+    ligacao ? [
+      '',
+      'Ligação (SDR):',
+      '- A transcrição foi feita do áudio: os nomes aparecem como "Falante 1", "Falante 2"... e podem trocar de número entre trechos. Descubra pelo contexto quem é o vendedor da Revenda Mais e quem é o cliente; pode haver erros de transcrição em nomes e números.',
+      '- O objetivo de uma ligação de SDR é qualificar o lojista e marcar a reunião com o especialista. Na ficha, foque no que foi descoberto (dor, operação, decisor, momento) e em "proximos_passos" diga se a reunião foi marcada, com data e hora se ditas.',
+      '- Proposta: em ligação normalmente não há plano fechado. Preencha só o que foi dito (nome da loja, telefone, número de veículos); no resto deixe o padrão e avise em "observacoes" que a proposta precisa ser montada na reunião.',
+      '- No feedback, avalie como ligação de SDR: abertura e pedido de permissão, rapport, perguntas de qualificação (SPIN/Gap), escuta, tratamento de objeções ("não tenho tempo", "já tenho sistema", "manda por WhatsApp") e se fechou um próximo passo claro (reunião marcada). Em "dica_proxima_reuniao", dê a dica para a próxima ligação.'
+    ].join('\n') : '',
     '',
     'Feedback (use SPIN Selling, Gap Selling e boas práticas de venda consultiva; escreva para o vendedor, em "você"; direto e construtivo, sem elogio vazio):',
     '- tipo_texto: "transcricao" se o texto traz a conversa (falas do vendedor e do cliente); "resumo" se é um relato ou ditado do vendedor sobre a reunião. No resumo, avalie só o que dá para saber e diga isso no campo resumo.',

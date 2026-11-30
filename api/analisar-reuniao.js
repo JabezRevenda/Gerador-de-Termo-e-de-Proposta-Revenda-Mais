@@ -38,8 +38,9 @@ export async function POST(request) {
   if (!instrucoes || instrucoes.length > LIMITE_INSTRUCOES) return resposta(400, { erro: 'Instruções inválidas.' });
   if (!schema || typeof schema !== 'object' || JSON.stringify(schema).length > LIMITE_SCHEMA) return resposta(400, { erro: 'Formato de resposta inválido.' });
   const quem = typeof corpo.quem === 'string' ? corpo.quem : '';   // só para o painel saber quem gastou
-  const anotar = function (r) { waitUntil(registrarUso('crm', quem, r.uso)); return r; };
-  const anotarErro = function (e) { if (e && e.uso) waitUntil(registrarUso('crm-erro', quem, e.uso)); return traduzirErro(e); };
+  const origemUso = corpo.tipo === 'ligacao' ? 'ligacao' : 'crm';   // para o painel de custos separar reunião e ligação
+  const anotar = function (r) { waitUntil(registrarUso(origemUso, quem, r.uso)); return r; };
+  const anotarErro = function (e) { if (e && e.uso) waitUntil(registrarUso(origemUso + '-erro', quem, e.uso)); return traduzirErro(e); };
 
   // Ao vivo: uma linha JSON por pedaço do que a IA escreve ({t}) e, no fim, {resultado} ou {erro}
   if (corpo.aoVivo) {

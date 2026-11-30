@@ -768,7 +768,17 @@ input::placeholder, textarea::placeholder { color: var(--text-dim); font-weight:
 
 /* ── CRM: caixa única, como no ChatGPT ── */
 .conversa { max-width: 760px; margin: 0 auto 26px; display: flex; flex-direction: column; gap: 12px; }
-.conversa-t { font-size: 28px; font-weight: 700; letter-spacing: -0.02em; color: var(--text-heading); text-align: center; margin-bottom: 14px; }
+.conversa-t { font-size: 28px; font-weight: 700; letter-spacing: -0.02em; color: var(--text-heading); text-align: center; margin-bottom: 14px; display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 4px 12px; }
+/* Reunião ou ligação: o fundo branco desliza até a escolhida */
+.modo { position: relative; display: inline-flex; background: #e8e9ed; border-radius: 16px; padding: 4px; }
+.modo button { position: relative; z-index: 1; font: inherit; font-size: 24px; font-weight: 700; letter-spacing: -0.02em; color: var(--text-muted); background: none; border: 0; border-radius: 12px; padding: 2px 14px; cursor: pointer; transition: color 0.3s var(--suave); }
+.modo button.on { color: var(--red); }
+.modo-pill { position: absolute; top: 4px; left: 0; height: calc(100% - 8px); border-radius: 12px; background: #fff; box-shadow: var(--shadow-card); transition: transform 0.45s var(--suave), width 0.45s var(--suave); }
+.anexo { display: inline-flex; align-items: center; gap: 8px; max-width: 100%; font-size: 13px; font-weight: 600; color: var(--text-heading); background: #f2f3f6; border-radius: 12px; padding: 8px 10px; margin-bottom: 8px; animation: fadeUp 0.4s var(--suave) both; }
+.anexo svg { color: var(--red); flex: none; }
+.anexo span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.anexo button { border: 0; background: none; font-size: 18px; line-height: 1; color: var(--text-muted); cursor: pointer; padding: 0 4px; }
+.reu-lig { font-size: 11px; font-weight: 600; color: #b45309; background: #fdf3e3; border-radius: 999px; padding: 2px 8px; }
 .composer {
   background: var(--bg-card); border: 1px solid var(--border); border-radius: 28px;
   box-shadow: var(--shadow-card); padding: 16px 14px 10px 20px; transition: border-color 0.15s, background 0.15s;
@@ -817,6 +827,7 @@ input::placeholder, textarea::placeholder { color: var(--text-dim); font-weight:
 @media (max-width: 700px) {
   .conversa { margin-top: 2vh; }
   .conversa-t { font-size: 22px; margin-bottom: 6px; }
+  .modo button { font-size: 19px; padding: 2px 11px; }
   .composer { border-radius: 24px; padding: 12px 10px 8px 16px; }
 }
 
@@ -2234,8 +2245,11 @@ html, body { overflow-x: clip; }
   <section id="viewCrm" class="hidden">
     <!-- Como no ChatGPT: uma caixa só. Fala, escreve, cola ou solta o arquivo da transcrição -->
     <div class="conversa">
-      <h1 class="conversa-t">Me conta como foi a reunião</h1>
+      <h1 class="conversa-t">Me conta como foi a
+        <span class="modo" role="tablist" aria-label="Reunião ou ligação"><span class="modo-pill" aria-hidden="true"></span><button type="button" role="tab" class="on" data-modo="reuniao" onclick="iaTrocarModo('reuniao')">reunião</button><button type="button" role="tab" data-modo="ligacao" onclick="iaTrocarModo('ligacao')">ligação</button></span>
+      </h1>
       <div class="composer" id="iaBox">
+        <div class="anexo hidden" id="iaAnexo"><svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 10l4.55-2.28A1 1 0 0121 8.62v6.76a1 1 0 01-1.45.9L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg><span id="iaAnexoNome"></span><button type="button" onclick="iaTirarMidia()" aria-label="Tirar o arquivo" title="Tirar o arquivo">×</button></div>
         <textarea id="iaTexto" rows="1" placeholder="Conte como foi a reunião ou cole a transcrição" aria-label="Como foi a reunião"></textarea>
         <div class="composer-barra">
           <button type="button" class="composer-ic" onclick="document.getElementById('iaArquivo').click()" title="Subir transcrição (.txt, .vtt, .srt ou .docx)" aria-label="Subir transcrição"><svg width="20" height="20" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
@@ -2243,9 +2257,9 @@ html, body { overflow-x: clip; }
           <button type="button" class="composer-ic hidden" id="iaFalarBtn" onclick="iaFalar()" title="Falar a reunião" aria-label="Falar a reunião"><svg width="19" height="19" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0014 0M12 18v3"/></svg></button>
           <button type="button" class="composer-enviar" id="iaBtn" onclick="iaAnalisar()" title="Gerar ficha e proposta" aria-label="Gerar ficha e proposta" disabled><svg width="18" height="18" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button>
         </div>
-        <input type="file" id="iaArquivo" accept=".txt,.vtt,.srt,.md,.docx,text/plain" class="hidden"/>
+        <input type="file" id="iaArquivo" accept=".txt,.vtt,.srt,.md,.docx,text/plain,audio/*,video/*" class="hidden"/>
       </div>
-      <div class="composer-pe">Arquivo .txt, .vtt, .srt ou .docx no <b>+</b> ou solto aqui · <button type="button" class="link-btn" onclick="iaCopiarPedido()" title="Cole o pedido no ChatGPT ou no Claude e traga a resposta de volta">Copiar pedido para o ChatGPT</button></div>
+      <div class="composer-pe"><span id="iaPeTxt">Arquivo .txt, .vtt, .srt ou .docx no <b>+</b> ou solto aqui</span> · <button type="button" class="link-btn" onclick="iaCopiarPedido()" title="Cole o pedido no ChatGPT ou no Claude e traga a resposta de volta">Copiar pedido para o ChatGPT</button></div>
       <div class="pensando hidden" id="iaPensando" aria-live="polite"><span class="pensando-pt"></span><span class="pensando-t" id="iaPensandoT">Lendo a reunião</span><span class="pensando-s" id="iaPensandoS"></span></div>
       <div class="hidden ia-manual" id="iaManualBox">
         <textarea id="iaRespManual" class="ia-texto" style="min-height:90px" placeholder="Cole a resposta inteira do ChatGPT ou do Claude (o bloco que começa com {)." aria-label="Resposta da IA"></textarea>
@@ -2276,7 +2290,7 @@ html, body { overflow-x: clip; }
     <div class="card hidden" id="cardFeedback">
       <div class="card-header">
         <div class="card-num">02</div>
-        <span class="card-title">Feedback da reunião</span>
+        <span class="card-title" id="fbTitulo">Feedback da reunião</span>
         <span class="ctl-conta">SPIN e Gap Selling</span>
       </div>
       <div class="fb copia">
@@ -2925,6 +2939,7 @@ function trocarAba(aba) {
   if (aba === 'propostaRenov') setTimeout(rvAjustarEscala, 30);
   if (aba === 'termo' || aba === 'financeiro') atualizarAtalhos();
   if (aba === 'controle') ctlAbrir();
+  if (aba === 'crm') setTimeout(iaModoPill, 30);
 }
 
 /* ══════════════════════════════════════════════════════════════════
@@ -3942,6 +3957,16 @@ let iaUltimo = null;   // última resposta aplicada (para conferência)
 /* ── Entrada: arquivo ou texto colado ──────────────────────────────── */
 async function iaLerArquivo(arquivo) {
   if (!arquivo) return;
+  if (iaEhMidia(arquivo)) {   // vídeo ou áudio: é uma ligação para transcrever
+    if (iaModo !== 'ligacao') iaTrocarModo('ligacao');
+    iaMidia = arquivo;
+    document.getElementById('iaAnexoNome').textContent = arquivo.name + ' · ' + (arquivo.size / 1048576).toLocaleString('pt-BR', { maximumFractionDigits: 1 }) + ' MB';
+    document.getElementById('iaAnexo').classList.remove('hidden');
+    document.getElementById('iaArquivo').value = '';
+    iaStatus('<b>' + esc(arquivo.name) + '</b> pronto. Clique na seta: o hub transcreve a ligação e monta a ficha e o feedback.', true);
+    iaContar();
+    return;
+  }
   try {
     let texto;
     if (/\.docx$/i.test(arquivo.name)) {
@@ -3971,11 +3996,103 @@ async function iaLerArquivo(arquivo) {
 }
 
 
+/* ── Reunião ou ligação ─────────────────────────────────────────────────
+   Ligação (inside sales/SDR): sobe o vídeo ou o áudio da gravação, ou cola o link dela.
+   O hub transcreve (api/transcrever.js, Deepgram) e analisa como ligação de pré-vendas. */
+let iaModo = 'reuniao';
+let iaMidia = null;   // vídeo ou áudio da ligação, esperando a transcrição
+const IA_MODO_TXT = {
+  reuniao: { ph: 'Conte como foi a reunião ou cole a transcrição', pe: 'Arquivo .txt, .vtt, .srt ou .docx no <b>+</b> ou solto aqui', fb: 'Feedback da reunião', fala: 'Falar a reunião' },
+  ligacao: { ph: 'Cole o link da gravação, suba o vídeo ou o áudio no + ou conte como foi a ligação', pe: 'Vídeo ou áudio da ligação (MP4, MP3, M4A, WAV) no <b>+</b> ou solto aqui', fb: 'Feedback da ligação', fala: 'Falar a ligação' }
+};
+function iaTrocarModo(modo) {
+  if (iaCtl) return;   // não troca no meio de uma análise
+  iaModo = modo;
+  const t = IA_MODO_TXT[modo];
+  document.querySelectorAll('.modo button').forEach(function (b) { b.classList.toggle('on', b.dataset.modo === modo); b.setAttribute('aria-selected', b.dataset.modo === modo); });
+  document.getElementById('iaTexto').placeholder = t.ph;
+  document.getElementById('iaTexto').setAttribute('aria-label', modo === 'ligacao' ? 'Como foi a ligação' : 'Como foi a reunião');
+  document.getElementById('iaPeTxt').innerHTML = t.pe;
+  document.getElementById('fbTitulo').textContent = t.fb;
+  document.getElementById('iaFalarBtn').title = t.fala;
+  if (modo !== 'ligacao') iaTirarMidia();
+  iaModoPill();
+}
+function iaModoPill() {
+  const pill = document.querySelector('.modo-pill'), on = document.querySelector('.modo button.on');
+  if (!on || !on.offsetWidth) return;
+  pill.style.width = on.offsetWidth + 'px';
+  pill.style.transform = 'translateX(' + on.offsetLeft + 'px)';
+}
+window.addEventListener('resize', iaModoPill);
+if (document.fonts) document.fonts.ready.then(iaModoPill);
+function iaEhMidia(arquivo) {
+  return /^(audio|video)\//.test(arquivo.type) || /\.(mp4|mov|m4v|webm|mkv|mp3|m4a|wav|ogg|oga|opus|aac|flac|wma|3gp)$/i.test(arquivo.name);
+}
+function iaTirarMidia() {
+  iaMidia = null;
+  document.getElementById('iaAnexo').classList.add('hidden');
+  iaContar();
+}
+
+// Ligação: transcreve o vídeo/áudio (cortado em trechos de 100 s, que cabem no limite da Vercel) ou o link
+const TRECHO_SEG = 100, TAXA_AUDIO = 16000;
+async function iaTranscrever(sinal) {
+  const etapa = document.getElementById('iaPensandoT');
+  const pedir = async function (corpo, tipo) {
+    let r;
+    try {
+      r = await fetch('/api/transcrever?quem=' + encodeURIComponent((perfil && perfil.nome) || ''), { method: 'POST', headers: { 'Content-Type': tipo }, body: corpo, signal: sinal });
+    } catch (e) {
+      if (e.name === 'AbortError') throw e;
+      throw new Error('Sem conexão com a transcrição. Confira a internet e tente de novo.');
+    }
+    const j = await r.json().catch(function () { return {}; });
+    if (r.status === 404) throw new Error('A transcrição ainda não foi publicada neste endereço.');
+    if (!r.ok) throw new Error(j.erro || 'Não consegui transcrever (erro ' + r.status + ').');
+    return j.texto || '';
+  };
+  if (!iaMidia) {
+    etapa.textContent = 'Baixando e ouvindo a gravação';
+    return pedir(JSON.stringify({ url: document.getElementById('iaTexto').value.trim() }), 'application/json');
+  }
+  etapa.textContent = 'Preparando o áudio';
+  let buf;
+  try {
+    // O navegador tira o áudio do vídeo e já converte para 16 kHz (o que a transcrição precisa)
+    buf = await new OfflineAudioContext(1, 1, TAXA_AUDIO).decodeAudioData(await iaMidia.arrayBuffer());
+  } catch (e) {
+    throw new Error('Não consegui abrir o áudio deste arquivo. Tente em MP4, MP3, M4A ou WAV.');
+  }
+  const n = buf.length, mono = new Float32Array(n);
+  for (let c = 0; c < buf.numberOfChannels; c++) {
+    const d = buf.getChannelData(c);
+    for (let i = 0; i < n; i++) mono[i] += d[i] / buf.numberOfChannels;
+  }
+  const passo = TRECHO_SEG * TAXA_AUDIO, total = Math.max(1, Math.ceil(n / passo)), partes = [];
+  for (let k = 0; k < total; k++) {
+    etapa.textContent = total > 1 ? 'Ouvindo a ligação (' + (k + 1) + ' de ' + total + ')' : 'Ouvindo a ligação';
+    const t = await pedir(iaWav(mono.subarray(k * passo, (k + 1) * passo), TAXA_AUDIO), 'audio/wav');
+    if (t) partes.push(t);
+  }
+  return partes.join('\n');
+}
+// WAV mono de 16 bits
+function iaWav(amostras, taxa) {
+  const b = new ArrayBuffer(44 + amostras.length * 2), v = new DataView(b);
+  const txt = function (o, t) { for (let i = 0; i < t.length; i++) v.setUint8(o + i, t.charCodeAt(i)); };
+  txt(0, 'RIFF'); v.setUint32(4, 36 + amostras.length * 2, true); txt(8, 'WAVE'); txt(12, 'fmt ');
+  v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true); v.setUint32(24, taxa, true);
+  v.setUint32(28, taxa * 2, true); v.setUint16(32, 2, true); v.setUint16(34, 16, true); txt(36, 'data'); v.setUint32(40, amostras.length * 2, true);
+  for (let i = 0; i < amostras.length; i++) { const x = Math.max(-1, Math.min(1, amostras[i])); v.setInt16(44 + i * 2, x < 0 ? x * 0x8000 : x * 0x7FFF, true); }
+  return b;
+}
+
 function iaContar() {
   const ta = document.getElementById('iaTexto');
   const n = ta.value.trim().length;
   document.getElementById('iaCont').textContent = n > 300 ? n.toLocaleString('pt-BR') + ' caracteres' : '';
-  if (!iaCtl) document.getElementById('iaBtn').disabled = n === 0;
+  if (!iaCtl) document.getElementById('iaBtn').disabled = n === 0 && !iaMidia;
   ta.style.height = 'auto';   // a caixa cresce com o texto, até 40% da tela
   ta.style.height = ta.scrollHeight + 'px';
 }
@@ -4000,7 +4117,7 @@ function iaPrevia(r) {
 
 // O que a IA está fazendo agora, pela parte da resposta em que ela está
 function iaEtapa(r) {
-  if (!r) return 'Lendo a reunião';
+  if (!r) return iaModo === 'ligacao' ? 'Lendo a ligação' : 'Lendo a reunião';
   if (r.feedback) return 'Avaliando a conversa (SPIN e Gap)';
   if ('proximos_passos' in r) return 'Anotando os próximos passos';
   if (r.crm) return 'Escrevendo a ficha do CRM';
@@ -4021,7 +4138,7 @@ function iaPensando(liga) {
   ficha.readOnly = liga;
   if (!liga) return;
   const ini = Date.now();
-  document.getElementById('iaPensandoT').textContent = 'Lendo a reunião';
+  document.getElementById('iaPensandoT').textContent = iaModo === 'ligacao' ? 'Preparando' : 'Lendo a reunião';
   document.getElementById('iaPensandoS').textContent = '';
   iaPensando.relogio = setInterval(function () {
     document.getElementById('iaPensandoS').textContent = Math.round((Date.now() - ini) / 1000) + ' s';
@@ -4031,9 +4148,12 @@ function iaPensando(liga) {
 async function iaAnalisar() {
   if (iaCtl) { iaCtl.abort(); return; }   // clicou em Parar
   if (iaRec) iaFalar();   // estava ditando: para antes de mandar
-  const transcricao = document.getElementById('iaTexto').value.trim();
-  if (transcricao.length < 80) {
-    iaStatus('Conte um pouco mais sobre a reunião (ou cole a transcrição) antes de gerar: quem é a loja, a dor, o que foi apresentado e os próximos passos.');
+  let transcricao = document.getElementById('iaTexto').value.trim();
+  const porLink = iaModo === 'ligacao' && !iaMidia && /^https?:\/\/\S+$/i.test(transcricao);
+  if (!iaMidia && !porLink && transcricao.length < 80) {
+    iaStatus(iaModo === 'ligacao'
+      ? 'Suba o vídeo ou o áudio da ligação no +, cole o link da gravação ou conte como foi a ligação.'
+      : 'Conte um pouco mais sobre a reunião (ou cole a transcrição) antes de gerar: quem é a loja, a dor, o que foi apresentado e os próximos passos.');
     document.getElementById('iaTexto').focus();
     return;
   }
@@ -4060,12 +4180,19 @@ async function iaAnalisar() {
     ficha.rows = Math.max(12, previa.split('\n').length + 2);
   };
   try {
+    if (iaMidia || porLink) {   // ligação: primeiro vira texto
+      transcricao = (await iaTranscrever(iaCtl.signal)).trim();
+      if (transcricao.length < 80) throw new Error('A transcrição saiu vazia ou curta demais. Confira se a gravação tem a conversa.');
+      document.getElementById('iaTexto').value = transcricao;   // fica na caixa para conferir ou mandar de novo
+      iaTirarMidia();
+      document.getElementById('iaPensandoT').textContent = 'Lendo a ligação';
+    }
     let resp;
     try {
       resp = await fetch(IA_ENDPOINT, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ instrucoes: iaInstrucoes(), schema: iaSchema(), transcricao: transcricao, aoVivo: true, quem: (perfil && perfil.nome) || '' }),
+        body: JSON.stringify({ instrucoes: iaInstrucoes(iaModo), schema: iaSchema(), transcricao: transcricao, aoVivo: true, tipo: iaModo, quem: (perfil && perfil.nome) || '' }),
         signal: iaCtl.signal
       });
     } catch (e) {
@@ -4124,7 +4251,7 @@ async function iaCopiarPedido() {
     iaStatus('Cole ou suba a transcrição da reunião antes de copiar o pedido.');
     return;
   }
-  const pedido = iaInstrucoes() + '\n\nResponda SOMENTE com um JSON válido (sem texto antes ou depois) que siga exatamente este JSON Schema:\n' +
+  const pedido = iaInstrucoes(iaModo) + '\n\nResponda SOMENTE com um JSON válido (sem texto antes ou depois) que siga exatamente este JSON Schema:\n' +
     JSON.stringify(iaSchema()) + '\n\n' + iaMensagem(transcricao);
   try {
     await navigator.clipboard.writeText(pedido);
@@ -4367,7 +4494,7 @@ async function reuniaoGuardar(r) {
   const item = {
     id: Date.now().toString(36), data: new Date().toISOString(),
     cliente: iaTxt(lead.empresa) || iaTxt((r.proposta || {}).cliente) || 'Sem nome', contato: iaTxt(lead.contato),
-    ficha: crmTexto(), feedback: r.feedback
+    ficha: crmTexto(), feedback: r.feedback, tipo: iaModo
   };
   ctl.dados.reunioes = [item].concat(ctl.dados.reunioes || []).slice(0, REUNIOES_MAX);
   clearTimeout(ctlTimer); ctlTimer = null;
@@ -4404,7 +4531,7 @@ function ctlRenderReunioes() {
   box.innerHTML = rs.length ? rs.map(function (x) {
     const nota = x.feedback && isFinite(Number(x.feedback.nota)) ? Number(x.feedback.nota) : null;
     return '<details class="reu"><summary><span class="reu-d">' + new Date(x.data).toLocaleDateString('pt-BR') + '</span><b>' + esc(x.cliente) + '</b>' +
-      (x.origem === 'teams' ? '<span class="reu-teams">Teams</span>' : '') +
+      (x.origem === 'teams' ? '<span class="reu-teams">Teams</span>' : '') + (x.tipo === 'ligacao' ? '<span class="reu-lig">Ligação</span>' : '') +
       (nota !== null ? '<span class="reu-nota">' + nota + '/10</span>' : '') + '</summary>' +
       '<div class="reu-corpo">' + fbHtml(x.feedback) +
         '<div class="fb-t">Ficha do lead</div><div class="copia"><button type="button" class="copiar" onclick="copiarTexto(this, this.nextElementSibling.textContent)" title="Copiar"><svg width="15" height="15" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg><span>Copiar</span></button><div class="reu-ficha">' + esc(x.ficha) + '</div></div>' +
@@ -4483,7 +4610,7 @@ function iaFalar() {
     iaContar();
     iaRec = null;
     btn.classList.remove('gravando');
-    btn.title = 'Falar a reunião';
+    btn.title = IA_MODO_TXT[iaModo].fala;
     iaStatus(ta.value ? 'Pronto. Confira o texto e clique na seta para gerar a ficha.' : '', true);
   };
   rec.start();
