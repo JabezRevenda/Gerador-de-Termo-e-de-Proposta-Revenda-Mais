@@ -52,8 +52,10 @@ body {
   position: sticky; top: 0; z-index: 100; height: 68px;
   background: rgba(255,255,255,0.94); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
   border-bottom: 1px solid var(--border);
-  display: flex; align-items: center; gap: 20px; padding: 0 28px;
+  display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 20px; padding: 0 28px;   /* abas no centro da página */
 }
+.side > header { justify-self: start; }
+.side-dir { justify-self: end; display: flex; align-items: center; gap: 12px; }
 .logo-area { display: flex; align-items: center; gap: 6px; }
 .logo-img { height: 28px; width: auto; display: block; }
 .logo-sub {
@@ -324,7 +326,7 @@ input::placeholder, textarea::placeholder { color: var(--text-dim); font-weight:
 /* ══════════════════════════════════════════════════════════
    ABAS — Renovação (fluxo em 3 etapas) + documentos avulsos
    ══════════════════════════════════════════════════════════ */
-.tabs { display: flex; gap: 4px; margin: 0 auto; }
+.tabs { display: flex; gap: 4px; }
 .side .logo-sub { display: none; }   /* no computador o título já está na página */
 
 /* ── Etapas da renovação ── */
@@ -1179,7 +1181,7 @@ input::placeholder, textarea::placeholder { color: var(--text-dim); font-weight:
   .ctl-calc th, .ctl-calc td { padding: 6px 4px; }
 }
 @media (max-width: 999px) {
-  .side { display: contents; }
+  .side, .side-dir { display: contents; }
   .calc-link { display: none; }
   .calc-link.cel { display: block; padding: 7px 12px; font-size: 13px; }
   header {
@@ -1252,8 +1254,10 @@ html, body { overflow-x: clip; }
       </button>
     </nav>
 
+  <div class="side-dir">
   <a class="calc-link" href="/calculadora" target="_blank" rel="noopener" title="Abre a calculadora para mostrar ao cliente">Calculadora</a>
   <button type="button" class="side-cta" onclick="novaRenovacao(false)">+ Nova renovação</button>
+  </div>
 </aside>
 
 <div class="conteudo">
@@ -4037,7 +4041,7 @@ function iaTirarMidia() {
 
 // Ligação: transcreve o vídeo/áudio (cortado em trechos de 100 s, que cabem no limite da Vercel) ou o link
 const TRECHO_SEG = 100, TAXA_AUDIO = 16000;
-async function iaTranscrever(sinal) {
+async function iaTranscrever(sinal, link) {
   const etapa = document.getElementById('iaPensandoT');
   const pedir = async function (corpo, tipo) {
     let r;
@@ -4054,7 +4058,7 @@ async function iaTranscrever(sinal) {
   };
   if (!iaMidia) {
     etapa.textContent = 'Baixando e ouvindo a gravação';
-    return pedir(JSON.stringify({ url: document.getElementById('iaTexto').value.trim() }), 'application/json');
+    return pedir(JSON.stringify({ url: link }), 'application/json');
   }
   etapa.textContent = 'Preparando o áudio';
   let buf;
@@ -4160,6 +4164,10 @@ async function iaAnalisar() {
   iaCtl = new AbortController();
   iaStatus('');
   iaPensando(true);
+  // Como no ChatGPT: enviou, a caixa fica limpa para a próxima reunião
+  const caixa = document.getElementById('iaTexto'), enviado = caixa.value;
+  caixa.value = '';
+  iaContar();
   const ficha = document.getElementById('crm_ficha');
   let bruto = '', desenhado = 0, quadro = 0;
   // Pinta a ficha no máximo uma vez por quadro, com o que já chegou
@@ -4181,9 +4189,8 @@ async function iaAnalisar() {
   };
   try {
     if (iaMidia || porLink) {   // ligação: primeiro vira texto
-      transcricao = (await iaTranscrever(iaCtl.signal)).trim();
+      transcricao = (await iaTranscrever(iaCtl.signal, enviado.trim())).trim();
       if (transcricao.length < 80) throw new Error('A transcrição saiu vazia ou curta demais. Confira se a gravação tem a conversa.');
-      document.getElementById('iaTexto').value = transcricao;   // fica na caixa para conferir ou mandar de novo
       iaTirarMidia();
       document.getElementById('iaPensandoT').textContent = 'Lendo a ligação';
     }
@@ -4235,7 +4242,8 @@ async function iaAnalisar() {
   } catch (e) {
     cancelAnimationFrame(quadro);
     iaPensando(false);
-    if (e.name === 'AbortError') iaStatus('Parado. O texto continua na caixa; é só mandar de novo.', true);
+    if (!caixa.value.trim()) { caixa.value = transcricao.length > enviado.length ? transcricao : enviado; iaContar(); }   // devolve o texto para tentar de novo
+    if (e.name === 'AbortError') iaStatus('Parado. O texto voltou para a caixa; é só mandar de novo.', true);
     else iaStatus(esc(e.message || 'Não deu para analisar a reunião.'));
     if (desenhado) { if (iaUltimo) crmMontar(iaUltimo); else document.getElementById('cardCrm').classList.add('hidden'); }   // tira a ficha pela metade
   } finally {
@@ -4488,18 +4496,24 @@ async function reuniaoGuardar(r) {
   reuniaoAtual = null;
   if (!ctlDoPerfil()) return reuniaoAviso('entrar');
   reuniaoAviso('salvando');
-  await ctlCarregar(true);   // pega a versão mais nova antes de gravar
-  if (!ctl || !ctl.dados) return reuniaoAviso('erro');
   const lead = r.lead || {};
   const item = {
     id: Date.now().toString(36), data: new Date().toISOString(),
     cliente: iaTxt(lead.empresa) || iaTxt((r.proposta || {}).cliente) || 'Sem nome', contato: iaTxt(lead.contato),
     ficha: crmTexto(), feedback: r.feedback, tipo: iaModo
   };
-  ctl.dados.reunioes = [item].concat(ctl.dados.reunioes || []).slice(0, REUNIOES_MAX);
-  clearTimeout(ctlTimer); ctlTimer = null;
-  if (await ctlSalvar()) { reuniaoAtual = item.id; reuniaoAviso('ok'); ctlRenderReunioes(); }
-  else reuniaoAviso('erro');
+  // Pega a versão mais nova e acrescenta a reunião; se outro aparelho salvou no meio, repete
+  for (let tentativa = 0; tentativa < 3; tentativa++) {
+    clearTimeout(ctlTimer); ctlTimer = null;
+    await ctlCarregar(true);
+    if (!ctl || !ctl.dados) return reuniaoAviso('erro');
+    ctl.dados.reunioes = [item].concat((ctl.dados.reunioes || []).filter(function (x) { return x.id !== item.id; })).slice(0, REUNIOES_MAX);
+    const ok = await ctlSalvar(true);
+    if (ok === 'conflito') continue;
+    if (ok) { reuniaoAtual = item.id; reuniaoAviso('ok'); ctlRenderReunioes(); } else reuniaoAviso('erro');
+    return;
+  }
+  reuniaoAviso('erro');
 }
 function reuniaoAviso(tipo) {
   document.getElementById('fbGuardado').innerHTML = {
@@ -6303,7 +6317,8 @@ function ctlAgendar() {
   ctlTimer = setTimeout(ctlSalvar, 4000);
 }
 
-async function ctlSalvar() {
+// quieto: em conflito só devolve 'conflito' (quem chamou busca a versão nova e tenta de novo)
+async function ctlSalvar(quieto) {
   ctlTimer = null;
   if (!ctl || !ctl.dados) return;
   if (ctlSalvando) { ctlDeNovo = true; return; }
@@ -6315,6 +6330,7 @@ async function ctlSalvar() {
     if (!ctlDeNovo) ctlStatus('Salvo');
     return true;
   } catch (e) {
+    if (e.status === 409 && quieto === true) return 'conflito';
     if (e.status === 409) {
       ctlDeNovo = false;
       window.alert('Estes dados foram alterados em outro aparelho (ou chegou uma reunião do Teams). Vou abrir a versão mais recente; confira e refaça a última alteração.');
