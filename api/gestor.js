@@ -5,7 +5,7 @@ import { list, get } from '@vercel/blob';
 import { createHash, createHmac, timingSafeEqual } from 'node:crypto';
 import { waitUntil } from '@vercel/functions';
 import { listarReunioes, processar, lerReuniao } from './_teams.js';
-import { listarUso, PRECO } from './_uso.js';
+import { listarUso, cotacaoDolar } from './_uso.js';
 
 export const blob = { list, get };   // trocado por um falso no teste (testes/gestor.test.js)
 
@@ -83,8 +83,8 @@ export async function POST(request) {
   if (corpo.acao === 'dados') {
     if (!chaveValida(corpo.chave)) return resposta(401, { erro: 'Sessão expirada. Entre de novo.' });
     try {
-      const [vendedores, teams, uso] = await Promise.all([lerTodos(), listarReunioes(), listarUso()]);
-      return resposta(200, { vendedores: vendedores, teams: teams, uso: uso, preco: PRECO });
+      const [vendedores, teams, uso, dolar] = await Promise.all([lerTodos(), listarReunioes(), listarUso(), cotacaoDolar()]);
+      return resposta(200, { vendedores: vendedores, teams: teams, uso: uso, dolar: dolar });
     } catch (e) {
       console.error(e);
       return resposta(502, { erro: 'Não consegui ler os dados agora. Tente de novo.' });

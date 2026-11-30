@@ -7,7 +7,9 @@ import OpenAI from 'openai';
 import Anthropic from '@anthropic-ai/sdk';
 
 const MODELO_OPENAI = process.env.OPENAI_MODEL || 'gpt-5.5';
-const MODELO_ANTHROPIC = 'claude-opus-5-5';
+// Sonnet 5.5: dá conta de ler a reunião e montar ficha e feedback, custa a metade do Opus e responde
+// mais rápido. Para voltar ao Opus, crie IA_MODELO=claude-opus-5-5 nas variáveis da Vercel.
+export const MODELO_ANTHROPIC = process.env.IA_MODELO || 'claude-sonnet-5-5';
 
 export class ErroIA extends Error {
   constructor(status, mensagem, codigo) { super(mensagem); this.status = status; this.codigo = codigo; }
@@ -39,7 +41,7 @@ async function analisarOpenAI(instrucoes, schema, transcricao) {
   if (recusou) throw new ErroIA(422, 'A IA não quis analisar esta transcrição. Confira se o arquivo é mesmo a reunião.', 'recusa');
   if (r.status === 'incomplete') throw new ErroIA(502, 'A resposta da IA ficou incompleta. Tente de novo.');
   const u = r.usage || {}, cache = (u.input_tokens_details || {}).cached_tokens || 0;
-  return { texto: r.output_text, uso: { entrada: (u.input_tokens || 0) - cache, saida: u.output_tokens || 0, cacheLeitura: cache, cacheEscrita: 0 } };
+  return { texto: r.output_text, uso: { modelo: MODELO_OPENAI, entrada: (u.input_tokens || 0) - cache, saida: u.output_tokens || 0, cacheLeitura: cache, cacheEscrita: 0 } };
 }
 
 // Anthropic (Claude) — structured outputs + fallback do lado da API se o modelo recusar
@@ -61,7 +63,7 @@ async function analisarAnthropic(instrucoes, schema, transcricao, aoEscrever) {
   const u = msg.usage || {};
   return {
     texto: msg.content.filter(function (b) { return b.type === 'text'; }).map(function (b) { return b.text; }).join(''),
-    uso: { entrada: u.input_tokens || 0, saida: u.output_tokens || 0, cacheLeitura: u.cache_read_input_tokens || 0, cacheEscrita: u.cache_creation_input_tokens || 0 }
+    uso: { modelo: msg.model || MODELO_ANTHROPIC, entrada: u.input_tokens || 0, saida: u.output_tokens || 0, cacheLeitura: u.cache_read_input_tokens || 0, cacheEscrita: u.cache_creation_input_tokens || 0 }
   };
 }
 

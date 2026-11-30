@@ -6,6 +6,7 @@ process.env.GESTOR_SENHA = 'senha-forte-123';
 const { POST, blob } = await import('../api/gestor.js');
 const teams = await import('../api/_teams.js');
 const usoIA = await import('../api/_uso.js');
+globalThis.fetch = async function () { return new Response(JSON.stringify({ value: [{ cotacaoVenda: 5.5, dataHoraCotacao: '2026-11-27 13:00:00' }] })); };   // PTAX falsa
 usoIA.blob.list = async function (op) {
   return { blobs: op.prefix === 'uso/' + new Date().toISOString().slice(0, 7) + '/' ? [{ pathname: op.prefix + Date.now() + '_crm_20000_6000_0_0_ana.txt' }] : [], hasMore: false };
 };
@@ -47,6 +48,7 @@ assert.equal(JSON.stringify(r.json).includes('texto longo'), false);   // nem a 
 assert.equal(r.json.teams[0].situacao, 'erro'); assert.equal(r.json.teams[0].podeTentar, true);
 assert.equal(JSON.stringify(r.json.teams).includes('"texto"'), false);   // nem a transcrição
 assert.equal(r.json.uso.length, 1); assert.equal(r.json.uso[0].custo.toFixed(2), '0.20'); assert.equal(r.json.uso[0].quem, 'ana');
+assert.deepEqual(r.json.dolar, { valor: 5.5, data: '2026-11-27' });
 
 process.env.GESTOR_SENHA = 'outra';   // trocou a senha: a chave antiga deixa de valer
 assert.equal((await chamar({ acao: 'dados', chave: chave })).status, 401);
