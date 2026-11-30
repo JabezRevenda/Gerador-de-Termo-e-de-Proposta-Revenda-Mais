@@ -126,7 +126,7 @@ td small, .kpi-v small { font-size: 11.5px; font-weight: 500; color: var(--dim);
   </div>
 
   <section class="card">
-    <div class="card-h">Pedidos do mês <small>cada vez que a IA leu uma reunião</small></div>
+    <div class="card-h">Pedidos do mês <small>cada análise de reunião ou ligação e cada transcrição</small></div>
     <div class="tabela-wrap"><table id="pedidos"></table></div>
   </section>
 
@@ -142,7 +142,8 @@ td small, .kpi-v small { font-size: 11.5px; font-weight: 500; color: var(--dim);
 /* Custos da IA: cada pedido registrado por api/_uso.js, somado aqui. Valores em reais pelo dólar
    PTAX do Banco Central (último dia útil); a Anthropic cobra em dólar, e o cartão ainda soma o IOF. */
 let uso = [], dolar = null, precos = {};
-const ORIGEM = { crm: 'Ficha do CRM', teams: 'Teams' };
+const ORIGEM = { crm: 'Ficha de reunião', ligacao: 'Ficha de ligação', transcricao: 'Transcrição da ligação', teams: 'Teams' };
+function minutos(seg) { return (seg / 60).toLocaleString('pt-BR', { maximumFractionDigits: 1 }) + ' min de áudio'; }
 
 function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
 function num(n) { return Math.round(n).toLocaleString('pt-BR'); }
@@ -201,11 +202,11 @@ function render(animar) {
   porTipo(doMes, total);
   pedidos(doMes);
   historico();
-  document.getElementById('nota').innerHTML = 'Preço por milhão de tokens (Anthropic): ' + Object.keys(precos).map(function (m) {
+  document.getElementById('nota').innerHTML = 'Preço por milhão de tokens (Anthropic): ' + Object.keys(precos).filter(function (m) { return /^claude/.test(m); }).map(function (m) {
     const p = precos[m]; return esc(m.replace('claude-', '').replace(/-(\d)-(\d)$/, ' $1.$2').replace(/^./, function (c) { return c.toUpperCase(); })) + ': US$ ' + p[0] + ' para ler e US$ ' + p[1] + ' para escrever';
-  }).join(' · ') + '. O raciocínio da IA conta como escrita. ' +
+  }).join(' · ') + '. O raciocínio da IA conta como escrita. Transcrição das ligações (Deepgram Nova-3): US$ 0,0043 por minuto de áudio. ' +
     (dolar ? 'Dólar PTAX de venda do Banco Central em ' + dolar.data.split('-').reverse().join('/') + '. ' : '') +
-    'A cobrança exata, com o IOF do cartão, sai na fatura da Anthropic.';
+    'A cobrança exata, com o IOF do cartão, sai nas faturas da Anthropic e do Deepgram.';
   if (animar) document.querySelectorAll('.kpi, .card').forEach(function (el, i) {
     el.classList.remove('entra'); void el.offsetWidth; el.style.animationDelay = Math.min(i, 6) * 0.05 + 's'; el.classList.add('entra');
   });
@@ -243,7 +244,7 @@ function grafico(mes, doMes, diasNoMes) {
 
 function agrupar(lista, chave) {
   const g = {};
-  lista.forEach(function (x) { const k = chave(x); g[k] = g[k] || { k: k, n: 0, custo: 0, saida: 0, entrada: 0 }; g[k].n++; g[k].custo += x.custo || 0; g[k].saida += x.saida; g[k].entrada += x.entrada + x.cacheLeitura + x.cacheEscrita; });
+  lista.forEach(function (x) { const k = chave(x); g[k] = g[k] || { k: k, n: 0, custo: 0, saida: 0, entrada: 0, segundos: 0 }; g[k].n++; g[k].custo += x.custo || 0; g[k].saida += x.saida; g[k].entrada += x.entrada + x.cacheLeitura + x.cacheEscrita; g[k].segundos += x.segundos || 0; });
   return Object.values(g).sort(function (a, b) { return b.custo - a.custo; });
 }
 function pct(v, total) { return total ? Math.round(v / total * 100) + '%' : '—'; }
@@ -259,7 +260,7 @@ function porQuem(doMes, total) {
 function porTipo(doMes, total) {
   const tipo = agrupar(doMes, function (x) { return (ORIGEM[x.origem] || x.origem) + (x.erro ? ' (com erro)' : ''); });
   const modelo = agrupar(doMes, function (x) { return x.modelo; });
-  const linha = function (x) { return '<tr><td>' + esc(x.k) + '</td><td class="n">' + x.n + '</td><td class="n">' + num(x.entrada) + '</td><td class="n">' + num(x.saida) + '</td><td class="n"><b>' + dinheiro(x.custo, true) + '</b></td><td class="n">' + pct(x.custo, total) + '</td></tr>'; };
+  const linha = function (x) { return '<tr><td>' + esc(x.k) + '</td><td class="n">' + x.n + '</td><td class="n">' + (x.segundos && !x.entrada ? minutos(x.segundos) : num(x.entrada)) + '</td><td class="n">' + (x.segundos && !x.saida ? '—' : num(x.saida)) + '</td><td class="n"><b>' + dinheiro(x.custo, true) + '</b></td><td class="n">' + pct(x.custo, total) + '</td></tr>'; };
   document.getElementById('porTipo').innerHTML = doMes.length
     ? '<thead><tr><th>Tipo</th><th class="n">Pedidos</th><th class="n">Leu</th><th class="n">Escreveu</th><th class="n">Total</th><th class="n">Parte</th></tr></thead><tbody>' + tipo.map(linha).join('') +
       '</tbody><thead><tr><th>Modelo</th><th class="n">Pedidos</th><th class="n">Leu</th><th class="n">Escreveu</th><th class="n">Total</th><th class="n">Parte</th></tr></thead><tbody>' + modelo.map(linha).join('') + '</tbody>'
@@ -271,7 +272,7 @@ function pedidos(doMes) {
       doMes.map(function (x) {
         return '<tr><td>' + new Date(x.quando).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }) + '</td>' +
           '<td>' + esc(ORIGEM[x.origem] || x.origem) + '</td><td>' + esc(pessoa(x.quem)) + '</td><td>' + esc(x.modelo) + '</td>' +
-          '<td class="n">' + num(x.entrada + x.cacheEscrita) + '</td><td class="n">' + num(x.cacheLeitura) + '</td><td class="n">' + num(x.saida) + '</td>' +
+          (x.segundos ? '<td class="n">' + minutos(x.segundos) + '</td><td class="n">—</td><td class="n">—</td>' : '<td class="n">' + num(x.entrada + x.cacheEscrita) + '</td><td class="n">' + num(x.cacheLeitura) + '</td><td class="n">' + num(x.saida) + '</td>') +
           '<td class="n"><b>' + dinheiro(x.custo) + '</b></td><td>' + (x.erro ? '<span class="tag erro">Erro</span>' : '<span class="tag ok">Ok</span>') + '</td></tr>';
       }).join('') + '</tbody>'
     : VAZIO;

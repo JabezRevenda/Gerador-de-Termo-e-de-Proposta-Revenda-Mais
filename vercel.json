@@ -6,6 +6,9 @@
     "api/teams.js": {
       "maxDuration": 300,
       "includeFiles": "{precos.js,ia-pedido.js}"
+    },
+    "api/transcrever.js": {
+      "maxDuration": 300
     }
   },
   "cleanUrls": true

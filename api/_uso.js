@@ -8,9 +8,11 @@ export const blob = { put, list };   // trocados por falsos no teste (testes/uso
 // O raciocínio da IA (thinking) já vem somado nos tokens de saída.
 export const PRECOS = {
   'claude-sonnet-5-5': [2, 10, 0.1, 2.5],
-  'claude-opus-5-5': [4, 20, 0.2, 5]
+  'claude-opus-5-5': [4, 20, 0.2, 5],
+  // Transcrição (api/transcrever.js): a "entrada" são os segundos de áudio. US$ 0,0043 por minuto
+  'deepgram-nova-3': [0.0043 / 60 * 1e6, 0, 0, 0]
 };
-const NOMES = { 'claude-sonnet-5-5': 'Sonnet 5.5', 'claude-opus-5-5': 'Opus 5.5' };
+const NOMES = { 'claude-sonnet-5-5': 'Sonnet 5.5', 'claude-opus-5-5': 'Opus 5.5', 'deepgram-nova-3': 'Deepgram Nova-3' };
 
 // Modelo sem preço na tabela (ex.: OpenAI) fica com custo null: o painel mostra só os tokens
 export function custo(u, modelo) {
@@ -55,8 +57,9 @@ export async function listarUso() {
       if (p.length < 7) return;
       const u = { entrada: +p[2], saida: +p[3], cacheLeitura: +p[4], cacheEscrita: +p[5] };
       const modelo = p[7] || 'claude-opus-5-5';   // os primeiros registros, sem o modelo no nome, foram no Opus
+      const audio = /^deepgram/.test(modelo);
       saida.push({ quando: new Date(+p[0]).toISOString(), origem: p[1].replace(/-erro$/, ''), erro: /-erro$/.test(p[1]), quem: p[6], modelo: NOMES[modelo] || modelo,
-        entrada: u.entrada, cacheLeitura: u.cacheLeitura, cacheEscrita: u.cacheEscrita, saida: u.saida, custo: custo(u, modelo) });
+        segundos: audio ? u.entrada : 0, entrada: audio ? 0 : u.entrada, cacheLeitura: u.cacheLeitura, cacheEscrita: u.cacheEscrita, saida: u.saida, custo: custo(u, modelo) });
     });
     cursor = pg.hasMore ? pg.cursor : undefined;
   } while (cursor);
