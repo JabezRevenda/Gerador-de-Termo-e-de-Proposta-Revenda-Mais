@@ -38,6 +38,9 @@ assert.equal(r.status, 200); const e1 = r.json.etag;
 r = await chamar({ acao: 'ler', email: ' JOAO@revendamais.com.br ' });   // caixa e espaços não importam; outro aparelho vê igual
 assert.equal(r.json.dados.a, 1); assert.equal(r.json.etag, e1); assert.equal(r.json.nome, 'João Silva');
 
+// A Vercel devolve a versão com aspas ao ler e sem ao gravar: é a mesma versão, não é conflito
+r = await chamar({ acao: 'salvar', email: 'joao@revendamais.com.br', etag: '"' + e1 + '"', dados: { meses: {}, a: 2 } });
+assert.equal(r.status, 200);
 r = await chamar({ acao: 'salvar', email: 'joao@revendamais.com.br', etag: e0, dados: { a: 3 } });   // versão velha
 assert.equal(r.status, 409);
 

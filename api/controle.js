@@ -15,6 +15,13 @@ export function caminhoDo(email) {
   return 'controle/' + email.replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') + '.json';
 }
 
+// A Vercel devolve a versão (ETag) com aspas ao ler e pode devolver sem aspas ao gravar:
+// "abc" e abc são a mesma versão. Sem isso, o segundo salvamento sempre dava "alterado em outro aparelho"
+export function mesmaVersao(a, b) {
+  const n = function (e) { return String(e || '').replace(/^W\//, '').replace(/"/g, ''); };
+  return n(a) === n(b);
+}
+
 async function lerArquivo(caminho) {
   const r = await blob.get(caminho, { access: 'private', useCache: false });
   if (!r || r.statusCode !== 200) return null;
@@ -89,7 +96,7 @@ export async function POST(request) {
   if (corpo.acao !== 'salvar') return resposta(400, { erro: 'Ação inválida.' });
   if (!corpo.dados || typeof corpo.dados !== 'object' || Array.isArray(corpo.dados)) return resposta(400, { erro: 'Dados inválidos.' });
   // Salvar em cima de uma versão antiga apagaria o que foi feito em outro aparelho
-  if ((atual ? atual.etag : null) !== (corpo.etag || null)) {
+  if (!mesmaVersao(atual ? atual.etag : null, corpo.etag)) {
     return resposta(409, { erro: 'Os dados mudaram em outro aparelho.' });
   }
   try {

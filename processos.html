@@ -574,6 +574,28 @@ h1{font-size:30px;font-weight:800;letter-spacing:-.02em;color:#111827}
 .tb td{border-top-color:#eceef2!important}
 .tb tr:nth-child(even) td{background:#fff!important}
 .lib-gh,.tb th{text-transform:none!important;letter-spacing:0!important}
+/* Menos enfeite: sem emojis, sem arco-íris, contadores e rótulos neutros, botões do hub */
+.eyebrow{color:#6b7280!important;font-weight:500!important}
+.rule .t small{color:rgba(255,255,255,.6)!important;font-weight:500!important}
+.rule .q{display:none}
+.hub-hero .eyebrow{color:rgba(255,255,255,.6)!important}
+.nav-label,.nav-grp .nav-label,.nav-mods{color:#9ca3af!important;font-weight:500!important}
+.mod-head .dot,.lib-gh .dot{display:none!important}
+.card .bar{display:none!important}
+.stat .n,.stat.hl .n{color:#111827!important}
+.pill,.pill.ok,.pill.wip{background:none!important;color:#9ca3af!important;padding:0!important;font-weight:500!important}
+.nav-home .cnt,.nav-home.active .cnt,.topic .cnt{background:none!important;color:#9ca3af!important;font-weight:500!important}
+.topic.active .cnt{color:rgba(255,255,255,.8)!important}
+.qk-ic,.mat-ic{background:#f5f6f8!important;color:#6b7280;border-radius:12px!important}
+.qk-ic svg,.mat-ic svg{width:20px;height:20px}
+.qk:hover .qk-ic{color:#E8003D}
+button,.chip,.btn-start,.btn-sec,.mat-open,.mdl-btn,.btn-copy{border-radius:12px!important}
+.mat-open,.mdl-btn,.btn-copy{background:rgba(232,0,61,.08)!important;color:#E8003D!important;border:0!important}
+.mat-open:hover,.mdl-btn:hover,.btn-copy:hover{background:rgba(232,0,61,.14)!important}
+.mdl.hl .mdl-btn,.btn-start{background:#E8003D!important;color:#fff!important;border:0!important}
+.btn-sec{border:0!important;background:#fff!important;box-shadow:0 1px 2px rgba(17,24,39,.04), 0 8px 28px rgba(17,24,39,.06)}
+.chip{border:0!important;background:#fff;box-shadow:0 1px 2px rgba(17,24,39,.04), 0 8px 28px rgba(17,24,39,.06)}
+.chip.on{background:#fff!important;color:#E8003D!important}
 .box b.h,.lk-lbl,.mdl-name,.mdl-sec{text-transform:none!important;letter-spacing:0!important;font-size:12.5px!important}
 .tut,.tpl,.mdl{border:0!important;box-shadow:0 1px 2px rgba(17,24,39,.04), 0 8px 28px rgba(17,24,39,.06);border-radius:22px!important}
 .btn-edit,.version{border:0!important;box-shadow:0 1px 2px rgba(17,24,39,.04), 0 8px 28px rgba(17,24,39,.06);border-radius:12px!important}
@@ -630,6 +652,32 @@ document.addEventListener('DOMContentLoaded', function () {
     v.insertBefore(c, e); c.append(e, h); if (l) c.append(l);
   };
   new MutationObserver(montar).observe(v, { childList: true }); montar();
+  // Sem emojis: tira do texto visível e põe ícone de traço (os mesmos do menu) onde ele era o ícone
+  const EMOJI = /[\u{1F000}-\u{1FAFF}\u{2600}-\u{26FF}\u{2700}-\u{2712}\u{2714}\u{2716}-\u{27BF}\u{2B00}-\u{2BFF}\u{2190}-\u{21FF}]️?/gu;
+  const DOC = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 00-2 2v14a2 2 0 002 2h10a2 2 0 002-2V8l-5-5z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg>';
+  const limpar = function (raiz) {
+    const w = document.createTreeWalker(raiz, NodeFilter.SHOW_TEXT);
+    const nos = [];
+    while (w.nextNode()) {
+      const n = w.currentNode; EMOJI.lastIndex = 0;
+      if (!EMOJI.test(n.nodeValue)) continue;
+      // botões que são só o emoji (lápis, lixeira do modo edição) ficam como estão
+      if (!n.nodeValue.replace(EMOJI, '').trim() && n.parentElement && n.parentElement.closest('button, .nav-ed, .row-del, .step-del')) continue;
+      nos.push(n);
+    }
+    nos.forEach(function (n) { n.nodeValue = n.nodeValue.replace(EMOJI, '').replace(/^\s+(?=\S)/, function (m) { return m.includes('\n') ? m : ''; }); });
+    raiz.querySelectorAll('.qk').forEach(function (q) {
+      const ic = q.querySelector('.qk-ic'), nome = (q.querySelector('b') || {}).textContent;
+      if (!ic || ic.querySelector('svg')) return;
+      const igual = [].find.call(document.querySelectorAll('aside .nav-home'), function (n) { return (n.querySelector('.nav-t') || {}).textContent === nome; });
+      ic.innerHTML = igual && igual.querySelector('.nav-ic') ? igual.querySelector('.nav-ic').innerHTML : DOC;
+    });
+    raiz.querySelectorAll('.mat-ic').forEach(function (m) { if (!m.querySelector('svg, img')) m.innerHTML = DOC; });
+  };
+  let agendado = false;
+  new MutationObserver(function () { if (agendado) return; agendado = true; requestAnimationFrame(function () { agendado = false; limpar(document.body); }); })
+    .observe(document.body, { childList: true, subtree: true, characterData: true });
+  limpar(document.body);
   // Celular: botão Menu abre e fecha o menu; escolher um item fecha sozinho
   const app = document.querySelector('.app'), brand = document.querySelector('aside .brand');
   if (app && brand && !brand.querySelector('.btn-menu')) {
