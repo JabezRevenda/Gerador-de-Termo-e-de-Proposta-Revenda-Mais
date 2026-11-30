@@ -1,10 +1,9 @@
-// Guarda o controle de cada vendedor (renovações do mês + calculadora) no Vercel Blob,
-// um arquivo .json por pessoa, privado. Acesso por nome + PIN: o primeiro salvamento define o PIN.
+// Guarda o controle de cada vendedor (renovações, calculadora e histórico de reuniões) no Vercel Blob,
+// um arquivo .json por pessoa, privado. A pessoa é o e-mail do perfil do hub: sem PIN, sem senha.
 // O Blob store precisa estar conectado ao projeto na Vercel (Storage → Blob, acesso Private).
-import { get, put, BlobPreconditionFailedError } from '@vercel/blob';
-import { scryptSync, randomBytes, timingSafeEqual } from 'node:crypto';
+import { get, put, list, del, BlobPreconditionFailedError } from '@vercel/blob';
 
-export const blob = { get, put };   // trocado por um falso no teste (testes/controle.test.js)
+export const blob = { get, put, list, del };   // trocado por um falso no teste (testes/controle.test.js)
 
 const LIMITE = 2000000;   // caracteres por vendedor: renovações, calculadora e até 100 reuniões com feedback
 
@@ -12,25 +11,38 @@ function resposta(status, corpo) {
   return Response.json(corpo, { status: status });
 }
 
-function slug(nome) {
-  return nome.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase()
-    .replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
-}
-
-function hashPin(pin, sal) {
-  return scryptSync(pin, sal, 32).toString('hex');
-}
-
-function pinConfere(pin, arq) {
-  const a = Buffer.from(hashPin(pin, arq.sal), 'hex');
-  const b = Buffer.from(arq.hash, 'hex');
-  return a.length === b.length && timingSafeEqual(a, b);
+export function caminhoDo(email) {
+  return 'controle/' + email.replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') + '.json';
 }
 
 async function lerArquivo(caminho) {
   const r = await blob.get(caminho, { access: 'private', useCache: false });
   if (!r || r.statusCode !== 200) return null;
   return { arq: JSON.parse(await new Response(r.stream).text()), etag: r.blob.etag };
+}
+async function gravar(caminho, arq, etag) {
+  return blob.put(caminho, JSON.stringify(arq), {
+    access: 'private', contentType: 'application/json', addRandomSuffix: false, allowOverwrite: !!etag, ifMatch: etag || undefined
+  });
+}
+
+// Quem entrava com nome + PIN tinha o arquivo pelo nome. No primeiro acesso pelo e-mail, os dados
+// dele vêm para o arquivo novo (só se o e-mail já estava guardado lá) e o antigo é apagado.
+async function trazerAntigo(email, caminho) {
+  let cursor;
+  do {
+    const pg = await blob.list({ prefix: 'controle/', cursor: cursor });
+    for (const b of pg.blobs) {
+      if (b.pathname === caminho) continue;
+      const a = await lerArquivo(b.pathname).catch(function () { return null; });
+      if (!a || String(a.arq.email || '').toLowerCase() !== email) continue;
+      await gravar(caminho, { nome: a.arq.nome, email: email, dados: a.arq.dados || { meses: {} } });
+      await blob.del(b.pathname).catch(function (e) { console.error(e); });
+      return true;
+    }
+    cursor = pg.hasMore ? pg.cursor : undefined;
+  } while (cursor);
+  return false;
 }
 
 export async function POST(request) {
@@ -46,47 +58,32 @@ export async function POST(request) {
   let corpo;
   try { corpo = JSON.parse(texto); } catch (e) { return resposta(400, { erro: 'Pedido inválido.' }); }
 
-  const nome = typeof corpo.nome === 'string' ? corpo.nome.trim().replace(/\s+/g, ' ') : '';
-  const pin = typeof corpo.pin === 'string' ? corpo.pin : '';
-  const chave = slug(nome);
-  if (chave.length < 2 || nome.length > 60) return resposta(400, { erro: 'Informe seu nome.' });
-  // ponytail: PIN numérico sem limite de tentativas (não há banco para contar erros). Serve para
-  // dados internos de baixo risco; se precisar de mais, trocar por login de verdade.
-  if (!/^\d{4,8}$/.test(pin)) return resposta(400, { erro: 'O PIN tem de 4 a 8 números.' });
+  // ponytail: o e-mail é a chave e ninguém prova que é dono dele. Serve para dados internos do time;
+  // se precisar de mais, trocar por login de verdade (ex.: entrar com a conta Microsoft da empresa).
+  const email = typeof corpo.email === 'string' ? corpo.email.trim().toLowerCase() : '';
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > 120) return resposta(400, { erro: 'Coloque seu e-mail no perfil do hub.' });
+  const nome = typeof corpo.nome === 'string' ? corpo.nome.trim().replace(/\s+/g, ' ').slice(0, 60) : '';
+  const caminho = caminhoDo(email);
 
-  const caminho = 'controle/' + chave + '.json';
   let atual;
-  try { atual = await lerArquivo(caminho); } catch (e) {
+  try {
+    atual = await lerArquivo(caminho);
+    if (!atual && corpo.acao === 'ler' && await trazerAntigo(email, caminho)) atual = await lerArquivo(caminho);
+  } catch (e) {
     console.error(e);
     return resposta(502, { erro: 'Não consegui ler os dados agora. Tente de novo.' });
   }
-  if (atual && !pinConfere(pin, atual.arq)) {
-    return resposta(401, { erro: 'PIN errado para "' + atual.arq.nome + '". Se não for você, use nome e sobrenome.' });
-  }
-
-  // E-mail do perfil do hub: é por ele que as reuniões do Teams acham o vendedor (api/_teams.js)
-  const email = typeof corpo.email === 'string' && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(corpo.email.trim()) ? corpo.email.trim().toLowerCase() : '';
 
   if (corpo.acao === 'ler') {
-    let etag = atual ? atual.etag : null;
-    if (!atual && email) {   // primeiro acesso já cria o arquivo com o e-mail: as reuniões do Teams têm onde cair
-      const sal = randomBytes(16).toString('hex');
-      try {
-        const r = await blob.put(caminho, JSON.stringify({ nome: nome, email: email, sal: sal, hash: hashPin(pin, sal), dados: { meses: {} } }), {
-          access: 'private', contentType: 'application/json', addRandomSuffix: false, allowOverwrite: false
-        });
-        return resposta(200, { dados: { meses: {} }, etag: r.etag, nome: nome });
-      } catch (e) { /* outro aparelho criou ao mesmo tempo: segue como antes */ }
+    if (atual) return resposta(200, { dados: atual.arq.dados || { meses: {} }, etag: atual.etag, nome: atual.arq.nome || nome });
+    // Primeiro acesso já cria o arquivo: as reuniões do Teams têm onde cair
+    try {
+      const r = await gravar(caminho, { nome: nome, email: email, dados: { meses: {} } });
+      return resposta(200, { dados: { meses: {} }, etag: r.etag, nome: nome });
+    } catch (e) {   // outro aparelho criou ao mesmo tempo
+      const outro = await lerArquivo(caminho).catch(function () { return null; });
+      return resposta(200, { dados: outro ? outro.arq.dados : { meses: {} }, etag: outro ? outro.etag : null, nome: nome });
     }
-    if (atual && email && atual.arq.email !== email) {   // guarda o e-mail ao entrar, se mudou
-      try {
-        const r = await blob.put(caminho, JSON.stringify(Object.assign({}, atual.arq, { email: email })), {
-          access: 'private', contentType: 'application/json', addRandomSuffix: false, allowOverwrite: true, ifMatch: atual.etag
-        });
-        etag = r.etag;
-      } catch (e) { /* fica para o próximo salvamento */ }
-    }
-    return resposta(200, { dados: atual ? atual.arq.dados : {}, etag: etag, nome: atual ? atual.arq.nome : nome });
   }
 
   if (corpo.acao !== 'salvar') return resposta(400, { erro: 'Ação inválida.' });
@@ -95,20 +92,11 @@ export async function POST(request) {
   if ((atual ? atual.etag : null) !== (corpo.etag || null)) {
     return resposta(409, { erro: 'Os dados mudaram em outro aparelho.' });
   }
-
-  const sal = atual ? atual.arq.sal : randomBytes(16).toString('hex');
-  const arq = { nome: atual ? atual.arq.nome : nome, email: email || (atual && atual.arq.email) || '', sal: sal,
-    hash: atual ? atual.arq.hash : hashPin(pin, sal), dados: corpo.dados };
   try {
-    const r = await blob.put(caminho, JSON.stringify(arq), {
-      access: 'private', contentType: 'application/json', addRandomSuffix: false,
-      allowOverwrite: !!atual, ifMatch: atual ? atual.etag : undefined
-    });
+    const r = await gravar(caminho, { nome: nome || (atual && atual.arq.nome) || '', email: email, dados: corpo.dados }, atual && atual.etag);
     return resposta(200, { etag: r.etag });
   } catch (e) {
-    // Precondição falhou, ou outro aparelho criou o arquivo primeiro
-    const criadoAntes = !atual && await lerArquivo(caminho).catch(function () { return null; });
-    if (e instanceof BlobPreconditionFailedError || criadoAntes) return resposta(409, { erro: 'Os dados mudaram em outro aparelho.' });
+    if (e instanceof BlobPreconditionFailedError || e.name === 'BlobPreconditionFailedError' || !atual) return resposta(409, { erro: 'Os dados mudaram em outro aparelho.' });
     console.error(e);
     return resposta(502, { erro: 'Não consegui salvar agora. Tente de novo.' });
   }

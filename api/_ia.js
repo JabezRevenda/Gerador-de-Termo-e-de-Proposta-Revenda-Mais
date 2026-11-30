@@ -35,13 +35,14 @@ async function analisarOpenAI(instrucoes, schema, transcricao) {
     input: mensagemUsuario(transcricao),
     text: { format: { type: 'json_schema', name: 'proposta_e_ficha_crm', schema: schema, strict: true } }
   });
+  const u = r.usage || {}, cache = (u.input_tokens_details || {}).cached_tokens || 0;
+  const uso = { modelo: MODELO_OPENAI, entrada: (u.input_tokens || 0) - cache, saida: u.output_tokens || 0, cacheLeitura: cache, cacheEscrita: 0 };
   const recusou = (r.output || []).some(function (item) {
     return item.type === 'message' && (item.content || []).some(function (c) { return c.type === 'refusal'; });
   });
-  if (recusou) throw new ErroIA(422, 'A IA não quis analisar esta transcrição. Confira se o arquivo é mesmo a reunião.', 'recusa');
-  if (r.status === 'incomplete') throw new ErroIA(502, 'A resposta da IA ficou incompleta. Tente de novo.');
-  const u = r.usage || {}, cache = (u.input_tokens_details || {}).cached_tokens || 0;
-  return { texto: r.output_text, uso: { modelo: MODELO_OPENAI, entrada: (u.input_tokens || 0) - cache, saida: u.output_tokens || 0, cacheLeitura: cache, cacheEscrita: 0 } };
+  if (recusou) throw Object.assign(new ErroIA(422, 'A IA não quis analisar esta transcrição. Confira se o arquivo é mesmo a reunião.', 'recusa'), { uso: uso });
+  if (r.status === 'incomplete') throw Object.assign(new ErroIA(502, 'A resposta da IA ficou incompleta. Tente de novo.'), { uso: uso });
+  return { texto: r.output_text, uso: uso };
 }
 
 // Anthropic (Claude) — structured outputs + fallback do lado da API se o modelo recusar
@@ -58,13 +59,12 @@ async function analisarAnthropic(instrucoes, schema, transcricao, aoEscrever) {
   });
   if (aoEscrever) stream.on('text', aoEscrever);   // a tela vai mostrando a ficha enquanto a IA escreve
   const msg = await stream.finalMessage();
-  if (msg.stop_reason === 'refusal') throw new ErroIA(422, 'A IA não quis analisar esta transcrição. Confira se o arquivo é mesmo a reunião.', 'recusa');
-  if (msg.stop_reason === 'max_tokens') throw new ErroIA(502, 'A resposta da IA ficou incompleta. Tente de novo.');
   const u = msg.usage || {};
-  return {
-    texto: msg.content.filter(function (b) { return b.type === 'text'; }).map(function (b) { return b.text; }).join(''),
-    uso: { modelo: msg.model || MODELO_ANTHROPIC, entrada: u.input_tokens || 0, saida: u.output_tokens || 0, cacheLeitura: u.cache_read_input_tokens || 0, cacheEscrita: u.cache_creation_input_tokens || 0 }
-  };
+  // Recusa e resposta cortada também são cobradas: o uso vai junto no erro (api/_uso.js registra)
+  const uso = { modelo: msg.model || MODELO_ANTHROPIC, entrada: u.input_tokens || 0, saida: u.output_tokens || 0, cacheLeitura: u.cache_read_input_tokens || 0, cacheEscrita: u.cache_creation_input_tokens || 0 };
+  if (msg.stop_reason === 'refusal') throw Object.assign(new ErroIA(422, 'A IA não quis analisar esta transcrição. Confira se o arquivo é mesmo a reunião.', 'recusa'), { uso: uso });
+  if (msg.stop_reason === 'max_tokens') throw Object.assign(new ErroIA(502, 'A resposta da IA ficou incompleta. Tente de novo.'), { uso: uso });
+  return { texto: msg.content.filter(function (b) { return b.type === 'text'; }).map(function (b) { return b.text; }).join(''), uso: uso };
 }
 
 // Erros das duas APIs viram uma mensagem em português ({ status, erro, codigo })
@@ -99,5 +99,7 @@ export async function analisar(instrucoes, schema, transcricao, aoEscrever) {
   const r = qual === 'openai'
     ? await analisarOpenAI(instrucoes, schema, transcricao)
     : await analisarAnthropic(instrucoes, schema, transcricao, aoEscrever);
-  return { resultado: JSON.parse(r.texto), provedor: qual, uso: r.uso };   // uso: tokens gastos (api/_uso.js)
+  let resultado;
+  try { resultado = JSON.parse(r.texto); } catch (e) { throw Object.assign(e, { uso: r.uso }); }
+  return { resultado: resultado, provedor: qual, uso: r.uso };   // uso: tokens gastos (api/_uso.js)
 }

@@ -11,44 +11,45 @@ blob.get = async function (caminho) {
 blob.put = async function (caminho, corpo, op) {
   const v = mem.get(caminho);
   if (v && !op.allowOverwrite) throw new Error('já existe');
-  if (op.ifMatch && v.etag !== op.ifMatch) throw new Error('etag');
+  if (op.ifMatch && v.etag !== op.ifMatch) { const e = new Error('etag'); e.name = 'BlobPreconditionFailedError'; throw e; }
   const etag = 'e' + (++n);
   mem.set(caminho, { corpo: corpo, etag: etag });
   return { etag: etag };
 };
+blob.list = async function (op) {
+  return { blobs: [...mem.keys()].filter(function (k) { return k.startsWith(op.prefix); }).map(function (k) { return { pathname: k }; }), hasMore: false };
+};
+blob.del = async function (caminho) { mem.delete(caminho); };
 
 async function chamar(corpo) {
   const r = await POST(new Request('http://x/api/controle', { method: 'POST', body: JSON.stringify(corpo) }));
   return { status: r.status, json: await r.json() };
 }
 
-let r = await chamar({ acao: 'ler', nome: 'João Silva', pin: '1234' });
-assert.equal(r.status, 200); assert.deepEqual(r.json.dados, {}); assert.equal(r.json.etag, null);
+// Primeiro acesso pelo e-mail: cria o arquivo na hora (para o Teams achar o vendedor)
+let r = await chamar({ acao: 'ler', email: 'Joao@RevendaMais.com.br', nome: 'João Silva' });
+assert.equal(r.status, 200); assert.deepEqual(r.json.dados, { meses: {} }); assert.ok(r.json.etag); assert.equal(r.json.nome, 'João Silva');
+const arq = 'controle/joao-revendamais-com-br.json';
+assert.equal(JSON.parse(mem.get(arq).corpo).email, 'joao@revendamais.com.br');
+const e0 = r.json.etag;
 
-r = await chamar({ acao: 'salvar', nome: 'João Silva', pin: '1234', etag: null, dados: { a: 1 } });
+r = await chamar({ acao: 'salvar', email: 'joao@revendamais.com.br', nome: 'João Silva', etag: e0, dados: { meses: {}, a: 1 } });
 assert.equal(r.status, 200); const e1 = r.json.etag;
-assert.ok(mem.has('controle/joao-silva.json'));
-assert.ok(!mem.get('controle/joao-silva.json').corpo.includes('1234'));   // PIN não fica em texto puro
+r = await chamar({ acao: 'ler', email: ' JOAO@revendamais.com.br ' });   // caixa e espaços não importam; outro aparelho vê igual
+assert.equal(r.json.dados.a, 1); assert.equal(r.json.etag, e1); assert.equal(r.json.nome, 'João Silva');
 
-r = await chamar({ acao: 'ler', nome: 'joao  silva', pin: '1234' });   // acento, caixa e espaços não importam
-assert.equal(r.status, 200); assert.deepEqual(r.json.dados, { a: 1 }); assert.equal(r.json.etag, e1);
-
-r = await chamar({ acao: 'ler', nome: 'João Silva', pin: '9999' });
-assert.equal(r.status, 401);
-r = await chamar({ acao: 'salvar', nome: 'João Silva', pin: '9999', etag: e1, dados: { hack: 1 } });
-assert.equal(r.status, 401);
-
-r = await chamar({ acao: 'salvar', nome: 'João Silva', pin: '1234', etag: e1, dados: { a: 2 } });
-assert.equal(r.status, 200);
-r = await chamar({ acao: 'salvar', nome: 'João Silva', pin: '1234', etag: e1, dados: { a: 3 } });   // versão velha
+r = await chamar({ acao: 'salvar', email: 'joao@revendamais.com.br', etag: e0, dados: { a: 3 } });   // versão velha
 assert.equal(r.status, 409);
 
-assert.equal((await chamar({ acao: 'ler', nome: 'João', pin: '12' })).status, 400);
-assert.equal((await chamar({ acao: 'ler', nome: '', pin: '1234' })).status, 400);
-assert.equal((await chamar({ acao: 'salvar', nome: 'Ana', pin: '1234', dados: [] })).status, 400);
-// Primeiro acesso com e-mail já cria o arquivo (para as reuniões do Teams acharem o vendedor)
-r = await chamar({ acao: 'ler', nome: 'Carla Dias', pin: '4321', email: 'Carla@RevendaMais.com.br' });
-assert.equal(r.status, 200); assert.ok(r.json.etag);
-assert.equal(JSON.parse(mem.get('controle/carla-dias.json').corpo).email, 'carla@revendamais.com.br');
-assert.equal((await chamar({ acao: 'ler', nome: 'Carla Dias', pin: '0000' })).status, 401);   // e o PIN dela já vale
+assert.equal((await chamar({ acao: 'ler', email: 'sem-arroba' })).status, 400);
+assert.equal((await chamar({ acao: 'ler', nome: 'Ana' })).status, 400);
+assert.equal((await chamar({ acao: 'salvar', email: 'ana@x.com', dados: [] })).status, 400);
+
+// Quem já usava nome + PIN (com o e-mail guardado) leva os dados para o acesso por e-mail
+mem.set('controle/carla-dias.json', { corpo: JSON.stringify({ nome: 'Carla Dias', email: 'carla@revendamais.com.br', sal: 's', hash: 'h',
+  dados: { meses: { '2026-11': { lojas: [{ loja: 'Prime' }] } }, reunioes: [{ id: 'r1' }] } }), etag: 'x' });
+r = await chamar({ acao: 'ler', email: 'carla@revendamais.com.br', nome: 'Carla' });
+assert.equal(r.json.dados.meses['2026-11'].lojas[0].loja, 'Prime'); assert.equal(r.json.dados.reunioes.length, 1); assert.equal(r.json.nome, 'Carla Dias');
+assert.equal(mem.has('controle/carla-dias.json'), false);   // o antigo some, para não ficar duplicado
+assert.equal(mem.get('controle/carla-revendamais-com-br.json').corpo.includes('hash'), false);   // e o PIN antigo não vem junto
 console.log('ok: api/controle');

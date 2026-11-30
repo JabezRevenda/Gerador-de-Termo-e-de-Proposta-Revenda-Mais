@@ -2301,28 +2301,20 @@ html, body { overflow-x: clip; }
       <h1 class="page-title">Controle do mês</h1>
     </div>
 
-    <div class="card" id="ctlEntrar">
-      <div class="card-header"><span class="card-title">Entrar</span></div>
-      <form class="card-body" onsubmit="event.preventDefault(); ctlEntrar()">
-        <div class="field">
-          <label for="ctl_nome">Nome</label>
-          <input id="ctl_nome" type="text" autocomplete="username" placeholder="Nome e sobrenome"/>
-        </div>
-        <div class="field">
-          <label for="ctl_pin">PIN</label>
-          <input id="ctl_pin" type="password" inputmode="numeric" maxlength="8" autocomplete="current-password" placeholder="4 a 8 números"/>
-        </div>
-        <div class="hint">No primeiro acesso, o PIN que você digitar passa a ser o seu. Os dados ficam no servidor e abrem em qualquer aparelho.</div>
+    <!-- Sem login: o Controle é de quem está no perfil do hub (pelo e-mail) -->
+    <div class="card hidden" id="ctlEntrar">
+      <div class="card-body">
+        <div class="hint span2" id="ctlEntrarTxt">O Controle abre pelo e-mail do seu perfil.</div>
         <div class="ctl-erro hidden" id="ctlErro"></div>
-        <button type="submit" class="btn btn-pdf span2" id="ctlBtnEntrar">Entrar</button>
-      </form>
+        <button type="button" class="btn btn-pdf span2" id="ctlBtnEntrar" onclick="ctlAbrir(true)">Abrir meu Controle</button>
+      </div>
     </div>
 
     <div class="hidden" id="ctlPainel">
       <div class="ctl-barra">
         <input type="month" id="ctl_mes" aria-label="Mês"/>
         <span class="ctl-status" id="ctlStatus"></span>
-        <span class="ctl-quem"><span id="ctlQuem"></span> · <button type="button" class="ctl-sair" onclick="ctlSair()">Sair</button></span>
+        <span class="ctl-quem"><span id="ctlQuem"></span> · <button type="button" class="ctl-sair" onclick="abrirPerfil(true)" title="O Controle é o do e-mail do perfil">Trocar</button></span>
       </div>
 
       <div class="card">
@@ -4367,12 +4359,10 @@ let reuniaoAtual = null;   // id da reunião guardada nesta análise
 
 async function reuniaoGuardar(r) {
   reuniaoAtual = null;
-  const salvo = ctlLerSalvo();
-  if (!(ctl && ctl.pin) && !(salvo && salvo.pin)) return reuniaoAviso('entrar');
-  if (!ctl || !ctl.pin) ctl = { nome: salvo.nome, pin: salvo.pin };
+  if (!ctlDoPerfil()) return reuniaoAviso('entrar');
   reuniaoAviso('salvando');
   await ctlCarregar(true);   // pega a versão mais nova antes de gravar
-  if (!ctl || !ctl.dados) return reuniaoAviso('entrar');
+  if (!ctl || !ctl.dados) return reuniaoAviso('erro');
   const lead = r.lead || {};
   const item = {
     id: Date.now().toString(36), data: new Date().toISOString(),
@@ -4389,7 +4379,7 @@ function reuniaoAviso(tipo) {
     salvando: 'Guardando no seu histórico…',
     ok: 'Reunião e feedback guardados no seu histórico, na aba Controle.',
     erro: 'Não consegui guardar no histórico agora. <button type="button" onclick="reuniaoGuardar(iaUltimo)">Tentar de novo</button>',
-    entrar: 'Para guardar esta reunião no seu histórico, <button type="button" onclick="trocarAba(\'controle\')">entre no Controle</button> com nome e PIN e depois <button type="button" onclick="reuniaoGuardar(iaUltimo)">guarde aqui</button>.'
+    entrar: 'Para guardar esta reunião no seu histórico, <button type="button" onclick="abrirPerfil(true)">coloque seu e-mail no perfil</button> e depois <button type="button" onclick="reuniaoGuardar(iaUltimo)">guarde aqui</button>.'
   }[tipo];
 }
 // A ficha foi ajustada antes de copiar: a cópia guardada acompanha
@@ -4429,10 +4419,8 @@ function ctlRenderReunioes() {
 let teamsUltimaVerificacao = 0;
 async function teamsVerificar() {
   if (Date.now() - teamsUltimaVerificacao < 5 * 60 * 1000) return;   // no máximo a cada 5 min
-  const salvo = ctlLerSalvo();
-  if (!salvo || !salvo.pin || ctlTimer || ctlSalvando) return;      // não atrapalha quem está editando o Controle
+  if (ctlTimer || ctlSalvando || !ctlDoPerfil()) return;      // não atrapalha quem está editando o Controle
   teamsUltimaVerificacao = Date.now();
-  if (!ctl || !ctl.pin) ctl = { nome: salvo.nome, pin: salvo.pin };
   await ctlCarregar(true);
   teamsAvisos();
 }
@@ -5951,6 +5939,7 @@ function salvarPerfil() {
   guardarPerfil(perfil);
   fecharPerfil();
   aplicarPerfil();
+  if (!document.getElementById('viewControle').classList.contains('hidden')) ctlAbrir();   // e-mail novo, Controle novo
   showToast('Tudo pronto, ' + primeiroNome(nome) + '!', 'success');
 }
 
@@ -5990,21 +5979,21 @@ async function copiarLinkPerfil() {
 
 /* ══════════════════════════════════════════════════════════════════
    CONTROLE DO MÊS — renovações e calculadora de cada vendedor.
-   Fica num arquivo no Vercel Blob (api/controle.js), aberto com nome + PIN,
-   então aparece igual no computador e no celular.
+   Fica num arquivo no Vercel Blob (api/controle.js), da pessoa do perfil (pelo e-mail),
+   então aparece igual no computador e no celular, sem login.
    ══════════════════════════════════════════════════════════════════ */
-const CTL_CHAVE = 'rm_controle';   // nome + PIN neste aparelho, para não pedir toda vez
+try { localStorage.removeItem('rm_controle'); } catch (e) { /* antigo nome + PIN deste aparelho: não serve mais */ }
 const CTL_LINK = ['', 'Enviado mensagem', 'Proposta enviada', 'Proposta aceita'];
 const CTL_TERMO = ['', 'Aguardando', 'Assinado'];
 // Cor da linha escolhida à mão; vazia = cor automática pelo link de pagamento
 const CTL_CORES = [['', 'Automática'], ['verde', 'Verde'], ['laranja', 'Laranja'], ['amarelo', 'Amarelo'], ['vermelho', 'Vermelho'],
   ['azul', 'Azul'], ['roxo', 'Roxo'], ['cinza', 'Cinza'], ['nenhuma', 'Sem cor']];
 // Linhas da calculadora e pesos: CTL_LINHAS, em precos.js
-let ctl = null;          // { nome, pin, dados: { meses: { 'AAAA-MM': { lojas, calc } } }, etag }
+let ctl = null;          // { email, nome, dados: { meses: { 'AAAA-MM': { lojas, calc } }, reunioes }, etag }
 let ctlTimer = null, ctlSalvando = false, ctlDeNovo = false;
 
 async function ctlApi(corpo) {
-  const body = JSON.stringify(Object.assign({ nome: ctl.nome, pin: ctl.pin, email: perfil && perfil.email }, corpo));
+  const body = JSON.stringify(Object.assign({ email: ctl.email, nome: ctl.nome }, corpo));
   const r = await fetch('/api/controle', {
     method: 'POST', headers: { 'Content-Type': 'application/json' }, body: body,
     keepalive: body.length < 60000   // termina de salvar mesmo se a aba fechar (o navegador limita a 64 KB)
@@ -6015,23 +6004,27 @@ async function ctlApi(corpo) {
   return j;
 }
 
-function ctlLerSalvo() {
-  try { return JSON.parse(localStorage.getItem(CTL_CHAVE) || 'null'); } catch (e) { return null; }
+// O Controle é o do e-mail do perfil. Trocou o e-mail? Abre o Controle do e-mail novo.
+function ctlDoPerfil() {
+  const email = perfil && perfil.email ? perfil.email.trim().toLowerCase() : '';
+  if (!email) { ctl = null; return null; }
+  if (!ctl || ctl.email !== email) {
+    if (ctlTimer || ctlSalvando) ctlSalvar();   // termina de salvar o anterior
+    ctl = { email: email, nome: perfil.nome };
+  }
+  return ctl;
 }
 
-function ctlAbrir() {
-  if (ctl && ctl.dados) return;
-  const salvo = ctlLerSalvo();
-  document.getElementById('ctl_nome').value = (salvo && salvo.nome) || (perfil && perfil.nome) || '';
-  if (salvo && salvo.pin) { ctl = { nome: salvo.nome, pin: salvo.pin }; ctlCarregar(true); }
-}
-
-async function ctlEntrar() {
-  const nome = document.getElementById('ctl_nome').value.trim();
-  const pin = document.getElementById('ctl_pin').value.trim();
-  if (!nome) return ctlErro('Informe seu nome.');
-  if (!/^\d{4,8}$/.test(pin)) return ctlErro('O PIN tem de 4 a 8 números.');
-  ctl = { nome: nome, pin: pin };
+function ctlAbrir(deNovo) {
+  const antes = ctl;
+  if (!ctlDoPerfil()) {
+    document.getElementById('ctlEntrarTxt').innerHTML = 'O Controle abre pelo e-mail do seu perfil. <button type="button" class="ctl-sair" onclick="abrirPerfil(true)">Coloque seu e-mail no perfil</button>.';
+    document.getElementById('ctlBtnEntrar').classList.add('hidden');
+    document.getElementById('ctlPainel').classList.add('hidden');
+    document.getElementById('ctlEntrar').classList.remove('hidden');
+    return;
+  }
+  if (!deNovo && ctl === antes && ctl.dados) return;
   ctlCarregar(false);
 }
 
@@ -6044,34 +6037,30 @@ function ctlErro(msg) {
 async function ctlCarregar(automatico) {
   const btn = document.getElementById('ctlBtnEntrar');
   btn.disabled = true; ctlErro('');
+  const eu = ctl;
   try {
     const r = await ctlApi({ acao: 'ler' });
-    ctl.nome = r.nome; ctl.dados = r.dados && r.dados.meses ? r.dados : { meses: {} }; ctl.etag = r.etag;
-    try { localStorage.setItem(CTL_CHAVE, JSON.stringify({ nome: ctl.nome, pin: ctl.pin })); } catch (e) { /* sem storage */ }
-    document.getElementById('ctl_pin').value = '';
+    if (ctl !== eu) return;   // o perfil mudou no meio do caminho
+    ctl.nome = r.nome || ctl.nome; ctl.dados = r.dados && r.dados.meses ? r.dados : Object.assign({ meses: {} }, r.dados); ctl.etag = r.etag;
     document.getElementById('ctlEntrar').classList.add('hidden');
     document.getElementById('ctlPainel').classList.remove('hidden');
-    document.getElementById('ctlQuem').textContent = ctl.nome;
+    document.getElementById('ctlQuem').textContent = (ctl.nome ? ctl.nome + ' · ' : '') + ctl.email;
     const mes = document.getElementById('ctl_mes');
     if (!mes.value) mes.value = ctlMesAtual();
     ctlStatus(r.etag ? 'Salvo' : '');
     ctlRender();
   } catch (e) {
-    if (e.status === 401 && automatico) { try { localStorage.removeItem(CTL_CHAVE); } catch (x) { /* sem storage */ } }
-    ctl = null;
-    ctlErro(automatico && e.status === 401 ? 'Entre de novo com seu PIN.' : e.message);
+    if (ctl === eu) ctl.dados = null;
+    if (!automatico) {
+      document.getElementById('ctlEntrarTxt').textContent = 'Não consegui abrir o Controle de ' + eu.email + '.';
+      document.getElementById('ctlBtnEntrar').classList.remove('hidden');
+      document.getElementById('ctlPainel').classList.add('hidden');
+      document.getElementById('ctlEntrar').classList.remove('hidden');
+      ctlErro(e.message);
+    }
   } finally {
     btn.disabled = false;
   }
-}
-
-function ctlSair() {
-  if ((ctlTimer || ctlSalvando) && !window.confirm('Ainda há alterações sendo salvas. Sair mesmo assim?')) return;
-  clearTimeout(ctlTimer); ctlTimer = null;
-  ctl = null;
-  try { localStorage.removeItem(CTL_CHAVE); } catch (e) { /* sem storage */ }
-  document.getElementById('ctlPainel').classList.add('hidden');
-  document.getElementById('ctlEntrar').classList.remove('hidden');
 }
 
 function ctlMesAtual() {

@@ -1,5 +1,5 @@
-// Tabelas da Revenda Mais usadas pelo hub (index.html), pela calculadora (calculadora.html)
-// e pelo painel do gestor (gestor.html). Mudou um preço ou um peso? Mude só aqui.
+// Tabelas da Revenda Mais usadas pelo hub (index.html) e pela calculadora (calculadora.html).
+// Mudou um preço ou um peso? Mude só aqui.
 
 const RECURSOS_PADRAO = [
   'Gestão completa do estoque',

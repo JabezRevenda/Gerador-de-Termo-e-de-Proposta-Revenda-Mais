@@ -82,17 +82,6 @@ assert.match(ler('teams/R4.json').motivo, /transcrição não encontrada/);
 await chamar({ evento: 'transcricao', id: 'R5', transcricao: 'curta' });
 assert.equal(ler('teams/R5.json').status, 'erro');
 
-// 5) Gravou e a transcrição não chegou em 3 h → aparece no painel
-await chamar({ evento: 'reuniao', id: 'R6', email: 'marina@revendamais.com.br', titulo: 'Sem transcrição' });
-const antigo = ler('teams/R6.json'); antigo.atualizadoEm = antigo.criadoEm = new Date(Date.now() - 4 * 3600e3).toISOString();
-mem.set('teams/R6.json', { corpo: JSON.stringify(antigo), etag: 'x' });
-const lista = await T.listarReunioes();
-const porId = Object.fromEntries(lista.map(function (x) { return [x.id, x]; }));
-assert.equal(porId.R6.situacao, 'sem_transcricao');
-assert.equal(porId.R1.situacao, 'pronta'); assert.equal(porId.R1.podeTentar, false);
-assert.equal(porId.R4.podeTentar, false);   // sem transcrição guardada
-assert.equal(JSON.stringify(lista).includes('trinta e cinco'), false);   // o painel não recebe transcrições
-
 // A mesma reunião de novo substitui, não duplica
 await chamar({ evento: 'transcricao', id: 'R1', email: 'marina@revendamais.com.br', transcricao: transcricao });
 await T.processar('R1');

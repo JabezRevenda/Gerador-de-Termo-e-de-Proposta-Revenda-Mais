@@ -11,12 +11,16 @@ await U.registrarUso('crm', 'Marina Costa', { modelo: 'claude-opus-5-5', entrada
 await U.registrarUso('teams', 'joao@revendamais.com.br', { modelo: 'claude-sonnet-5-5', entrada: 1000, saida: 500, cacheLeitura: 10000, cacheEscrita: 0 });
 await U.registrarUso('crm', '', undefined);   // sem números: não grava
 assert.equal(nomes.length, 2);
+await U.registrarUso('crm-erro', 'Marina Costa', { modelo: 'claude-sonnet-5-5', entrada: 3000, saida: 32000, cacheLeitura: 0, cacheEscrita: 0 });   // cortada: cobrada mesmo assim
+const cortada = (await U.listarUso()).find(function (x) { return x.erro; });
+assert.equal(cortada.origem, 'crm'); assert.equal(cortada.custo.toFixed(3), '0.326');
+nomes.pop();
 const lista = await U.listarUso();
 assert.equal(lista.length, 2);
 const crm = lista.find(function (x) { return x.origem === 'crm'; });
-assert.equal(crm.quem, 'marina-costa'); assert.equal(crm.tokensEntrada, 20000); assert.equal(crm.custo.toFixed(4), '0.2000');
+assert.equal(crm.quem, 'marina-costa'); assert.equal(crm.entrada, 20000); assert.equal(crm.erro, false); assert.equal(crm.custo.toFixed(4), '0.2000');
 const teams = lista.find(function (x) { return x.origem === 'teams'; });
-assert.equal(teams.tokensEntrada, 11000); assert.equal(teams.custo.toFixed(4), '0.0080');   // Sonnet: 2000 + 5000 + 1000 (cache a 0,10)
+assert.equal(teams.cacheLeitura, 10000); assert.equal(teams.custo.toFixed(4), '0.0080');   // Sonnet: 2000 + 5000 + 1000 (cache a 0,10)
 assert.equal(teams.modelo, 'Sonnet 5.5'); assert.equal(crm.modelo, 'Opus 5.5');
 nomes.push('uso/' + new Date().toISOString().slice(0, 7) + '/1_crm_1000_0_0_0_ana.txt');   // registro antigo, sem modelo: era Opus
 assert.equal((await U.listarUso()).find(function (x) { return x.quem === 'ana'; }).custo.toFixed(4), '0.0040');
