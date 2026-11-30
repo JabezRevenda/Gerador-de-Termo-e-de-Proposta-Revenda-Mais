@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Hub Comercial · Revenda Mais</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet"/>
+<style>
+:root {
+  --red: #E8003D; --red-dark: #B5002F; --red-light: rgba(232,0,61,0.08);
+  --ink: #0b0b0f; --bg: #f2f3f6; --card: #fff; --border: #eceef2;
+  --text: #1f2937; --heading: #111827; --muted: #6b7280; --dim: #9ca3af;
+  --shadow: 0 1px 2px rgba(17,24,39,0.04), 0 8px 28px rgba(17,24,39,0.06);
+  --shadow-hover: 0 2px 4px rgba(17,24,39,0.05), 0 16px 40px rgba(17,24,39,0.1);
+  --degrade: radial-gradient(ellipse farthest-corner at 100% 0%, #ff2d5e 0%, #E8003D 20%, rgba(176,0,46,0.6) 42%, rgba(11,11,15,0) 72%), var(--ink);
+  --suave: cubic-bezier(0.22, 1, 0.36, 1);
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { height: 100%; overflow-x: clip; }
+#raiz, #entrada, #ferramentas { height: 100%; }
+body { font-family: 'Poppins', sans-serif; background: var(--bg); color: var(--text); }
+button { font-family: inherit; cursor: pointer; }
+.hidden { display: none !important; }
+@keyframes subir { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+@keyframes surgir { from { opacity: 0; } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; } }
+svg.ic { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+
+.entrada { min-height: 100%; display: flex; flex-direction: column; }
+  transition: transform 0.35s var(--suave), box-shadow 0.35s var(--suave); animation: subir 0.6s var(--suave) both; color: var(--text); }
+
+/* ══ Tela de entrada: escolher a ferramenta ══ */
+.e2 { min-height: 100%; display: grid; grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr); }
+.e2-esq { background: var(--degrade); color: #fff; padding: 44px 48px; display: flex; flex-direction: column; animation: surgir 0.6s var(--suave) both; }
+.e2-esq img { height: 30px; width: auto; align-self: flex-start; }
+.e2-esq h1 { font-size: 40px; font-weight: 800; letter-spacing: -0.03em; line-height: 1.08; margin-top: auto; }
+.e2-esq p { font-size: 15px; color: rgba(255,255,255,0.75); margin-top: 12px; max-width: 420px; }
+.e2-esq small { font-size: 12.5px; color: rgba(255,255,255,0.5); margin-top: 28px; }
+.e2-dir { padding: 44px 48px; display: flex; flex-direction: column; justify-content: center; gap: 14px; }
+.e2-dir h2 { font-size: 15px; font-weight: 600; color: var(--muted); margin-bottom: 4px; }
+.app-linha { border: 0; background: #fff; border-radius: 22px; padding: 20px 22px; box-shadow: var(--shadow); display: flex; align-items: center; gap: 18px; text-align: left; color: var(--text);
+  transition: transform 0.35s var(--suave), box-shadow 0.35s var(--suave); animation: subir 0.6s var(--suave) both; }
+.app-linha:nth-of-type(1) { animation-delay: 0.1s; } .app-linha:nth-of-type(2) { animation-delay: 0.16s; } .app-linha:nth-of-type(3) { animation-delay: 0.22s; }
+.app-linha:hover { transform: translateX(6px); box-shadow: var(--shadow-hover); }
+.app-linha .ico { width: 54px; height: 54px; border-radius: 17px; background: var(--red-light); color: var(--red); display: inline-flex; align-items: center; justify-content: center; flex: none; }
+.app-linha .ico svg { width: 26px; height: 26px; }
+.app-linha .txt { flex: 1; min-width: 0; }
+.app-linha b { display: block; font-size: 18px; font-weight: 700; color: var(--heading); }
+.app-linha span { display: block; font-size: 13.5px; color: var(--muted); margin-top: 2px; }
+.app-linha .seta { color: var(--dim); transition: transform 0.3s var(--suave), color 0.3s; }
+.app-linha:hover .seta { transform: translateX(4px); color: var(--red); }
+
+/* ══ Dentro de uma ferramenta ══ */
+.dentro { height: 100%; display: flex; }
+.palco { position: relative; flex: 1; min-width: 0; height: 100%; }
+.palco iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; background: var(--bg); opacity: 0; transform: translateY(8px); transition: opacity 0.35s var(--suave), transform 0.45s var(--suave); }
+.palco iframe.on { opacity: 1; transform: none; z-index: 1; }
+.palco iframe:not(.on) { pointer-events: none; }
+.carregando { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; gap: 10px; font-size: 14px; color: var(--muted); }
+.carregando i { width: 10px; height: 10px; border-radius: 50%; background: var(--red); animation: respira 1.2s ease-in-out infinite; }
+@keyframes respira { 0%, 100% { transform: scale(0.7); opacity: 0.5; } 50% { transform: scale(1); opacity: 1; } }
+
+
+/* Trilho de ferramentas na lateral esquerda (no celular, faixa no topo) */
+.trilho { width: 84px; flex: none; background: var(--ink); display: flex; flex-direction: column; align-items: center; padding: 14px 0; gap: 6px; }
+.trilho .marca { width: 72px; border: 0; background: none; padding: 8px 4px 14px; margin-bottom: 8px; border-bottom: 1px solid rgba(255,255,255,0.1); border-radius: 0; transition: opacity 0.3s var(--suave); }
+.trilho .marca img { width: 64px; height: auto; display: block; margin: 0 auto; }
+.trilho .marca:hover { opacity: 0.8; }
+.trilho .app { position: relative; width: 70px; border: 0; background: none; color: rgba(255,255,255,0.62); border-radius: 16px; padding: 10px 4px 8px; display: flex; flex-direction: column; align-items: center; gap: 5px; font-size: 11px; font-weight: 600; line-height: 1.2; text-align: center; transition: background 0.3s var(--suave), color 0.3s var(--suave); }
+.trilho .app:hover { background: rgba(255,255,255,0.07); color: #fff; }
+.trilho .app.on { background: rgba(255,255,255,0.1); color: #fff; }
+.trilho .app.on::before { content: ''; position: absolute; left: -7px; top: 14px; bottom: 14px; width: 4px; border-radius: 0 4px 4px 0; background: var(--red); animation: surgir 0.4s var(--suave); }
+.trilho .app.on svg { color: var(--red); }
+.trilho .fim { margin-top: auto; }
+
+
+/* Celular */
+@media (max-width: 900px) {
+  .e2 { grid-template-columns: minmax(0, 1fr); }
+  .e2-esq { padding: 26px 22px 30px; } .e2-esq h1 { font-size: 28px; margin-top: 38px; } .e2-esq small { display: none; }
+  .e2-dir { padding: 18px 16px 90px; justify-content: flex-start; }
+  .app-linha { padding: 16px; gap: 14px; } .app-linha b { font-size: 16px; } .app-linha .ico { width: 46px; height: 46px; }
+  .dentro.d2 { flex-direction: column; }
+  .trilho { width: 100%; height: 58px; flex-direction: row; padding: 0 8px; gap: 2px; justify-content: space-between; }
+  .trilho .marca { width: auto; padding: 0 8px 0 4px; margin: 0; border-bottom: 0; border-right: 1px solid rgba(255,255,255,0.1); align-self: stretch; display: flex; align-items: center; }
+  .trilho .marca img { width: 78px; }
+  .trilho .app { width: auto; flex: 1; flex-direction: row; justify-content: center; padding: 8px 6px; font-size: 11.5px; }
+  .trilho .app.on::before { left: 18px; right: 18px; top: auto; bottom: -6px; height: 3px; width: auto; border-radius: 3px 3px 0 0; }
+  .trilho .fim { display: none; }
+}
+</style>
+</head>
+<body>
+<div id="raiz"></div>
+
+
+
+<script>
+/* Hub Comercial com três ferramentas. A tela de entrada pede para escolher uma;
+   dentro, dá para trocar de ferramenta a qualquer momento sem perder o que estava aberto
+   (cada ferramenta fica carregada no seu quadro). Endereço: #inicio, #hub, #processos, #distribuidor. */
+const LOGO_COR = '/logo-revenda-mais.png';
+const LOGO_BRANCA = '/logo-revenda-mais-branca.png';
+const ICONES = {
+  hub: '<svg class="ic" viewBox="0 0 24 24"><path d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"/></svg>',
+  processos: '<svg class="ic" viewBox="0 0 24 24"><path d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg>',
+  distribuidor: '<svg class="ic" viewBox="0 0 24 24"><path d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/></svg>',
+  casa: '<svg class="ic" viewBox="0 0 24 24"><path d="M3 12l9-8 9 8M5 10v10h5v-6h4v6h5V10"/></svg>',
+  seta: '<svg class="ic" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg>'
+};
+const APPS = [
+  { id: 'hub', nome: 'Hub Comercial', curto: 'Hub', desc: 'Propostas, termos, ficha do lead com IA, controle do mês e calculadora.', src: '/' },
+  { id: 'processos', nome: 'Processos Comerciais', curto: 'Processos', desc: 'FAQ do time, trilha de quem está chegando, simulados, política comercial e objeções.', src: '/processos' },
+  { id: 'distribuidor', nome: 'Distribuidor de Leads', curto: 'Leads', desc: 'Rodízio dos consultores, bases da Rede Web e do Lead Marketing, histórico e conversão.', src: '/distribuidor' }
+];
+const quadros = {};   // ferramentas já abertas continuam carregadas
+
+function rota() { const h = location.hash.slice(1); return APPS.some(function (a) { return a.id === h; }) ? h : 'inicio'; }
+function ir(id) { if (location.hash.slice(1) !== id) location.hash = id; else desenhar(); }
+
+// A entrada e as ferramentas ficam as duas na página; voltar ao início só esconde as ferramentas,
+// então elas continuam onde estavam quando a pessoa entra de novo
+function desenhar() {
+  const r = rota(), raiz = document.getElementById('raiz');
+  document.title = (r === 'inicio' ? 'Hub Comercial' : APPS.find(function (a) { return a.id === r; }).nome) + ' · Revenda Mais';
+  if (!raiz.children.length) raiz.innerHTML = '<div id="entrada">' + entrada() + '</div><div id="ferramentas">' + casca() + '</div>';
+  const entrando = document.getElementById('entrada').classList.contains('hidden') && r === 'inicio';
+  document.getElementById('entrada').classList.toggle('hidden', r !== 'inicio');
+  document.getElementById('ferramentas').classList.toggle('hidden', r === 'inicio');
+  if (entrando) document.getElementById('entrada').innerHTML = entrada();   // refaz para a animação de entrada rodar de novo
+  if (r !== 'inicio') mostrar(r);
+}
+
+function entrada() {
+  return '<div class="e2"><div class="e2-esq"><img src="' + LOGO_BRANCA + '" alt="Revenda Mais"/><h1>Hub Comercial</h1>' +
+    '<p>Tudo o que o time comercial usa, num lugar só. Escolha por onde começar; o trilho da esquerda leva de uma ferramenta para a outra.</p><small>Atalho: teclas 1, 2 e 3</small></div>' +
+    '<div class="e2-dir"><h2>O que você vai fazer agora?</h2>' + APPS.map(function (a) {
+      return '<button type="button" class="app-linha" onclick="ir(\'' + a.id + '\')"><span class="ico">' + ICONES[a.id] + '</span><span class="txt"><b>' + a.nome + '</b><span>' + a.desc + '</span></span><span class="seta">' + ICONES.seta + '</span></button>';
+    }).join('') + '</div></div>';
+}
+function casca() {
+  return '<div class="dentro d2"><nav class="trilho" aria-label="Ferramentas"><button type="button" class="marca" onclick="ir(\'inicio\')" title="Início" aria-label="Revenda Mais, voltar ao início"><img src="' + LOGO_BRANCA + '" alt="Revenda Mais"/></button>' +
+    APPS.map(function (a) { return '<button type="button" class="app" data-app="' + a.id + '" onclick="ir(\'' + a.id + '\')" title="' + a.nome + '">' + ICONES[a.id] + '<span>' + a.curto + '</span></button>'; }).join('') +
+    '</nav><div class="palco"><div class="carregando"><i></i>Abrindo…</div></div></div>';
+}
+
+function mostrar(id) {
+  const palco = document.querySelector('.palco');
+  if (!quadros[id]) {
+    const app = APPS.find(function (a) { return a.id === id; });
+    const f = document.createElement('iframe');
+    f.title = app.nome;
+    f.src = app.src;
+    palco.appendChild(f);
+    quadros[id] = f;
+  }
+  for (const k in quadros) quadros[k].classList.toggle('on', k === id);
+  document.querySelectorAll('[data-app]').forEach(function (b) { b.classList.toggle('on', b.dataset.app === id); b.setAttribute('aria-selected', b.dataset.app === id); });
+}
+
+window.addEventListener('hashchange', desenhar);
+document.addEventListener('keydown', function (e) {
+  if (rota() !== 'inicio' || e.target.closest('input, textarea')) return;
+  const n = parseInt(e.key, 10);
+  if (n >= 1 && n <= 3) ir(APPS[n - 1].id);
+});
+desenhar();
+</script>
+</body>
+</html>
