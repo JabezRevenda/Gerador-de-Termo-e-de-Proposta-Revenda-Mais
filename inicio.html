@@ -51,7 +51,7 @@ svg.ic { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-wid
 .app-linha:hover .seta { transform: translateX(4px); color: var(--red); }
 
 /* ══ Dentro de uma ferramenta ══ */
-.dentro { height: 100%; display: flex; }
+.dentro { height: 100%; display: flex; flex-direction: column; }
 .palco { position: relative; flex: 1; min-width: 0; height: 100%; }
 .palco iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; background: var(--bg); opacity: 0; transform: translateY(8px); transition: opacity 0.35s var(--suave), transform 0.45s var(--suave); }
 .palco iframe.on { opacity: 1; transform: none; z-index: 1; }
@@ -61,17 +61,16 @@ svg.ic { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-wid
 @keyframes respira { 0%, 100% { transform: scale(0.7); opacity: 0.5; } 50% { transform: scale(1); opacity: 1; } }
 
 
-/* Trilho de ferramentas na lateral esquerda (no celular, faixa no topo) */
-.trilho { width: 84px; flex: none; background: var(--ink); display: flex; flex-direction: column; align-items: center; padding: 14px 0; gap: 6px; }
-.trilho .marca { width: 72px; border: 0; background: none; padding: 8px 4px 14px; margin-bottom: 8px; border-bottom: 1px solid rgba(255,255,255,0.1); border-radius: 0; transition: opacity 0.3s var(--suave); }
-.trilho .marca img { width: 64px; height: auto; display: block; margin: 0 auto; }
-.trilho .marca:hover { opacity: 0.8; }
-.trilho .app { position: relative; width: 70px; border: 0; background: none; color: rgba(255,255,255,0.62); border-radius: 16px; padding: 10px 4px 8px; display: flex; flex-direction: column; align-items: center; gap: 5px; font-size: 11px; font-weight: 600; line-height: 1.2; text-align: center; transition: background 0.3s var(--suave), color 0.3s var(--suave); }
-.trilho .app:hover { background: rgba(255,255,255,0.07); color: #fff; }
-.trilho .app.on { background: rgba(255,255,255,0.1); color: #fff; }
-.trilho .app.on::before { content: ''; position: absolute; left: -7px; top: 14px; bottom: 14px; width: 4px; border-radius: 0 4px 4px 0; background: var(--red); animation: surgir 0.4s var(--suave); }
-.trilho .app.on svg { color: var(--red); }
-.trilho .fim { margin-top: auto; }
+/* Faixa simples no topo: início e as três ferramentas */
+.faixa { height: 46px; flex: none; display: flex; align-items: center; gap: 4px; padding: 0 16px; background: var(--bg); border-bottom: 1px solid var(--border); overflow-x: auto; scrollbar-width: none; }
+.faixa::-webkit-scrollbar { display: none; }
+.faixa button { flex: none; border: 0; background: none; color: var(--muted); font-size: 13px; font-weight: 600; border-radius: 10px; padding: 6px 12px; display: flex; align-items: center; gap: 7px; white-space: nowrap; transition: background 0.25s var(--suave), color 0.25s var(--suave), box-shadow 0.25s var(--suave); }
+.faixa button svg { width: 17px; height: 17px; }
+.faixa button:hover { color: var(--heading); }
+.faixa button.on { background: #fff; color: var(--red); box-shadow: var(--shadow); }
+.faixa .inicio { padding: 6px 8px; margin-right: 4px; }
+.faixa .nome-curto { display: none; }
+.faixa .sep { width: 1px; height: 18px; background: var(--border); flex: none; margin: 0 4px 0 0; }
 
 
 /* Celular */
@@ -80,13 +79,10 @@ svg.ic { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-wid
   .e2-esq { padding: 26px 22px 30px; } .e2-esq h1 { font-size: 28px; margin-top: 38px; } .e2-esq small { display: none; }
   .e2-dir { padding: 18px 16px 90px; justify-content: flex-start; }
   .app-linha { padding: 16px; gap: 14px; } .app-linha b { font-size: 16px; } .app-linha .ico { width: 46px; height: 46px; }
-  .dentro.d2 { flex-direction: column; }
-  .trilho { width: 100%; height: 58px; flex-direction: row; padding: 0 8px; gap: 2px; justify-content: space-between; }
-  .trilho .marca { width: auto; padding: 0 8px 0 4px; margin: 0; border-bottom: 0; border-right: 1px solid rgba(255,255,255,0.1); align-self: stretch; display: flex; align-items: center; }
-  .trilho .marca img { width: 78px; }
-  .trilho .app { width: auto; flex: 1; flex-direction: row; justify-content: center; padding: 8px 6px; font-size: 11.5px; }
-  .trilho .app.on::before { left: 18px; right: 18px; top: auto; bottom: -6px; height: 3px; width: auto; border-radius: 3px 3px 0 0; }
-  .trilho .fim { display: none; }
+  .faixa { padding: 0 8px; }
+  .faixa .nome-longo { display: none; }
+  .faixa .nome-curto { display: inline; }
+  .faixa button { padding: 6px 10px; }
 }
 </style>
 </head>
@@ -99,7 +95,6 @@ svg.ic { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-wid
 /* Hub Comercial com três ferramentas. A tela de entrada pede para escolher uma;
    dentro, dá para trocar de ferramenta a qualquer momento sem perder o que estava aberto
    (cada ferramenta fica carregada no seu quadro). Endereço: #inicio, #hub, #processos, #distribuidor. */
-const LOGO_COR = '/logo-revenda-mais.png';
 const LOGO_BRANCA = '/logo-revenda-mais-branca.png';
 const ICONES = {
   hub: '<svg class="ic" viewBox="0 0 24 24"><path d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"/></svg>',
@@ -133,14 +128,14 @@ function desenhar() {
 
 function entrada() {
   return '<div class="e2"><div class="e2-esq"><img src="' + LOGO_BRANCA + '" alt="Revenda Mais"/><h1>Hub Comercial</h1>' +
-    '<p>Tudo o que o time comercial usa, num lugar só. Escolha por onde começar; o trilho da esquerda leva de uma ferramenta para a outra.</p><small>Atalho: teclas 1, 2 e 3</small></div>' +
+    '<p>Tudo o que o time comercial usa, num lugar só. Escolha por onde começar; a faixa no topo leva de uma ferramenta para a outra.</p><small>Atalho: teclas 1, 2 e 3</small></div>' +
     '<div class="e2-dir"><h2>O que você vai fazer agora?</h2>' + APPS.map(function (a) {
       return '<button type="button" class="app-linha" onclick="ir(\'' + a.id + '\')"><span class="ico">' + ICONES[a.id] + '</span><span class="txt"><b>' + a.nome + '</b><span>' + a.desc + '</span></span><span class="seta">' + ICONES.seta + '</span></button>';
     }).join('') + '</div></div>';
 }
 function casca() {
-  return '<div class="dentro d2"><nav class="trilho" aria-label="Ferramentas"><button type="button" class="marca" onclick="ir(\'inicio\')" title="Início" aria-label="Revenda Mais, voltar ao início"><img src="' + LOGO_BRANCA + '" alt="Revenda Mais"/></button>' +
-    APPS.map(function (a) { return '<button type="button" class="app" data-app="' + a.id + '" onclick="ir(\'' + a.id + '\')" title="' + a.nome + '">' + ICONES[a.id] + '<span>' + a.curto + '</span></button>'; }).join('') +
+  return '<div class="dentro"><nav class="faixa" aria-label="Ferramentas"><button type="button" class="inicio" onclick="ir(\'inicio\')" title="Início" aria-label="Início">' + ICONES.casa + '</button><span class="sep"></span>' +
+    APPS.map(function (a) { return '<button type="button" data-app="' + a.id + '" onclick="ir(\'' + a.id + '\')">' + ICONES[a.id] + '<span class="nome-longo">' + a.nome + '</span><span class="nome-curto">' + a.curto + '</span></button>'; }).join('') +
     '</nav><div class="palco"><div class="carregando"><i></i>Abrindo…</div></div></div>';
 }
 
