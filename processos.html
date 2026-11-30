@@ -532,6 +532,7 @@ aside{background:#fff;border-right:0;box-shadow:0 1px 2px rgba(17,24,39,.04), 0 
 .logo-card{display:none}
 .brand{padding-top:4px}
 .brand-sub,.nav-label,.eyebrow,.rule .t small{text-transform:none!important;letter-spacing:0!important;font-size:12.5px!important;font-weight:600!important}
+.btn-menu{display:none;align-items:center;gap:6px;border:0;border-radius:12px;background:rgba(232,0,61,.08);color:#E8003D;font:600 13px 'Poppins',sans-serif;padding:8px 12px;cursor:pointer}
 .brand-sub{font-size:15px!important;font-weight:700!important;color:#111827!important;padding-left:4px}
 .nav-label{color:#6b7280}
 .nav-home,.mod-head,.topic{border-radius:12px;transition:background .25s cubic-bezier(.22,1,.36,1),color .25s}
@@ -568,11 +569,52 @@ h1{font-size:30px;font-weight:800;letter-spacing:-.02em;color:#111827}
 .box{border-radius:14px}
 .box.ex{border-left:0;background:#f5f6f8}
 .box.warn{border-left:0;background:#fff5f7;box-shadow:inset 0 0 0 1px rgba(232,0,61,.15);color:#7a1024}
+.tb{border:0!important;box-shadow:0 1px 2px rgba(17,24,39,.04), 0 8px 28px rgba(17,24,39,.06);border-radius:22px!important}
+.tb th,.tb th.op{background:#f5f6f8!important;color:#6b7280!important;text-transform:none!important;letter-spacing:0!important;font-size:12px!important;font-weight:600!important}
+.tb td{border-top-color:#eceef2!important}
+.tb tr:nth-child(even) td{background:#fff!important}
+.lib-gh,.tb th{text-transform:none!important;letter-spacing:0!important}
 .box b.h,.lk-lbl,.mdl-name,.mdl-sec{text-transform:none!important;letter-spacing:0!important;font-size:12.5px!important}
 .tut,.tpl,.mdl{border:0!important;box-shadow:0 1px 2px rgba(17,24,39,.04), 0 8px 28px rgba(17,24,39,.06);border-radius:22px!important}
 .btn-edit,.version{border:0!important;box-shadow:0 1px 2px rgba(17,24,39,.04), 0 8px 28px rgba(17,24,39,.06);border-radius:12px!important}
 .btn-start,.mdl-btn{border-radius:12px!important}
 .crumb{font-size:12.5px}
+/* Celular: a coluna de conteúdo nunca passa da tela; o que é largo rola ou quebra dentro de si */
+@media (max-width:860px){
+  html,body{overflow-x:clip}
+  .app{grid-template-columns:minmax(0,1fr)!important}
+  aside,main{min-width:0;max-width:100vw}
+  main{padding:16px 14px 40px!important}
+  #view,#view>*{min-width:0;max-width:100%}
+  img,video,iframe{max-width:100%!important;height:auto}
+  pre,code{white-space:pre-wrap!important;word-break:break-word}
+  table{display:block;max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch}
+  .tabs{display:flex!important;max-width:100%;overflow-x:auto;scrollbar-width:none;flex-wrap:nowrap}
+  .tabs::-webkit-scrollbar{display:none}
+  .tab{flex:none;white-space:nowrap}
+  .topbar{flex-wrap:wrap}
+  .search{max-width:none;flex:1 1 100%}
+  .top-r{flex-wrap:wrap}
+  .t-head,.calc,.quick,.stats,.mdl-grid,.cfg-grid,.dgrid,.fields,.obj-cols,.pb-args,.prod-grid,.sim-grid,.tb-grid,.vgrid,.ptab-r,.pb-deg,.qz-o{grid-template-columns:minmax(0,1fr)!important}
+  .pb-stats,.pb-cks{grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important}
+  .kv{grid-template-columns:minmax(0,110px) minmax(0,1fr)!important}
+  .tb{overflow-x:auto!important}
+  .tb th,.tb td{padding-left:14px!important;padding-right:14px!important}
+  .grid{grid-template-columns:minmax(0,1fr)!important}
+  .hub-hero{padding:22px 20px;border-radius:22px}
+  .hub-hero h1,h1{font-size:24px!important}
+  .faq-q{padding:12px 14px;gap:10px}
+  .faq-q .tag{display:none}
+  .faq-a{padding:2px 14px 16px 14px!important}
+  input,select,textarea{font-size:16px!important}
+  /* Menu do FAQ vira um botão: fechado mostra só o título */
+  aside{height:auto!important;position:sticky!important;top:0;z-index:20;padding:12px 14px!important;max-height:100vh;overflow-y:auto}
+  .brand{flex-direction:row!important;align-items:center!important;justify-content:space-between;padding:0!important;margin:0!important;border-bottom:0!important}
+  .app:not(.menu-aberto) aside > :not(.brand){display:none!important}
+  .app.menu-aberto .brand{margin-bottom:12px!important}
+  .btn-menu{display:inline-flex!important}
+  *{overflow-wrap:break-word}
+}
 @keyframes subir{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
 .stats,.grid,.card{animation:subir .55s cubic-bezier(.22,1,.36,1) both}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
@@ -588,6 +630,17 @@ document.addEventListener('DOMContentLoaded', function () {
     v.insertBefore(c, e); c.append(e, h); if (l) c.append(l);
   };
   new MutationObserver(montar).observe(v, { childList: true }); montar();
+  // Celular: botão Menu abre e fecha o menu; escolher um item fecha sozinho
+  const app = document.querySelector('.app'), brand = document.querySelector('aside .brand');
+  if (app && brand && !brand.querySelector('.btn-menu')) {
+    const btn = document.createElement('button');
+    btn.type = 'button'; btn.className = 'btn-menu'; btn.textContent = 'Menu';
+    btn.addEventListener('click', function (e) { e.stopPropagation(); app.classList.toggle('menu-aberto'); btn.textContent = app.classList.contains('menu-aberto') ? 'Fechar' : 'Menu'; });
+    brand.appendChild(btn);
+    document.querySelector('aside').addEventListener('click', function (e) {
+      if (e.target.closest('.topic, .nav-home') && app.classList.contains('menu-aberto')) { app.classList.remove('menu-aberto'); btn.textContent = 'Menu'; scrollTo(0, 0); }
+    });
+  }
 });
 </script></head>
 <body>
