@@ -11,5 +11,12 @@
       "maxDuration": 300
     }
   },
-  "cleanUrls": true
+  "cleanUrls": true,
+  "redirects": [
+    {
+      "source": "/inicio",
+      "destination": "/",
+      "permanent": false
+    }
+  ]
 }
