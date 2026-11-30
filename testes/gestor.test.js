@@ -5,6 +5,10 @@ process.env.GESTOR_USUARIO = 'Gestor';
 process.env.GESTOR_SENHA = 'senha-forte-123';
 const { POST, blob } = await import('../api/gestor.js');
 const teams = await import('../api/_teams.js');
+const usoIA = await import('../api/_uso.js');
+usoIA.blob.list = async function (op) {
+  return { blobs: op.prefix === 'uso/' + new Date().toISOString().slice(0, 7) + '/' ? [{ pathname: op.prefix + Date.now() + '_crm_20000_6000_0_0_ana.txt' }] : [], hasMore: false };
+};
 
 const arquivos = {
   'controle/ana.json': { nome: 'Ana', sal: 'x', hash: 'y', dados: { meses: { '2026-11': { lojas: [{ id: '1', loja: 'A', link: 'Proposta aceita' }], calc: {} } },
@@ -42,6 +46,7 @@ assert.equal(JSON.stringify(r.json).includes('hash'), false);    // não devolve
 assert.equal(JSON.stringify(r.json).includes('texto longo'), false);   // nem a ficha
 assert.equal(r.json.teams[0].situacao, 'erro'); assert.equal(r.json.teams[0].podeTentar, true);
 assert.equal(JSON.stringify(r.json.teams).includes('"texto"'), false);   // nem a transcrição
+assert.equal(r.json.uso.length, 1); assert.equal(r.json.uso[0].custo.toFixed(2), '0.20'); assert.equal(r.json.uso[0].quem, 'ana');
 
 process.env.GESTOR_SENHA = 'outra';   // trocou a senha: a chave antiga deixa de valer
 assert.equal((await chamar({ acao: 'dados', chave: chave })).status, 401);

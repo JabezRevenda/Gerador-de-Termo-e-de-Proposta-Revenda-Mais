@@ -2,7 +2,9 @@
 // Roda na Vercel: a chave fica só nas variáveis de ambiente do projeto, nunca no navegador.
 // As instruções e o formato da resposta vêm da tela (ia-pedido.js), que monta o catálogo a
 // partir das mesmas tabelas de preço da proposta. A chamada à IA fica em api/_ia.js.
+import { waitUntil } from '@vercel/functions';
 import { analisar, traduzirErro, provedor } from './_ia.js';
+import { registrarUso } from './_uso.js';
 
 const LIMITE_TRANSCRICAO = 400000;   // caracteres (~3 h de reunião)
 const LIMITE_INSTRUCOES = 40000;
@@ -35,6 +37,8 @@ export async function POST(request) {
   if (transcricao.length > LIMITE_TRANSCRICAO) return resposta(413, { erro: 'A transcrição é grande demais. Mande só a reunião (até ~3 horas).' });
   if (!instrucoes || instrucoes.length > LIMITE_INSTRUCOES) return resposta(400, { erro: 'Instruções inválidas.' });
   if (!schema || typeof schema !== 'object' || JSON.stringify(schema).length > LIMITE_SCHEMA) return resposta(400, { erro: 'Formato de resposta inválido.' });
+  const quem = typeof corpo.quem === 'string' ? corpo.quem : '';   // só para o painel saber quem gastou
+  const anotar = function (r) { waitUntil(registrarUso('crm', quem, r.uso)); return r; };
 
   // Ao vivo: uma linha JSON por pedaço do que a IA escreve ({t}) e, no fim, {resultado} ou {erro}
   if (corpo.aoVivo) {
@@ -43,7 +47,7 @@ export async function POST(request) {
       async start(ctl) {
         const enviar = function (o) { ctl.enqueue(cod.encode(JSON.stringify(o) + '\n')); };
         try {
-          enviar({ resultado: (await analisar(instrucoes, schema, transcricao, function (t) { enviar({ t: t }); })).resultado });
+          enviar({ resultado: anotar(await analisar(instrucoes, schema, transcricao, function (t) { enviar({ t: t }); })).resultado });
         } catch (e) {
           const t = traduzirErro(e);
           enviar({ erro: t.erro, codigo: t.codigo });
@@ -54,7 +58,8 @@ export async function POST(request) {
   }
 
   try {
-    return resposta(200, await analisar(instrucoes, schema, transcricao));
+    const r = anotar(await analisar(instrucoes, schema, transcricao));
+    return resposta(200, { resultado: r.resultado, provedor: r.provedor });
   } catch (e) {
     const t = traduzirErro(e);
     return resposta(t.status, { codigo: t.codigo, erro: t.erro });

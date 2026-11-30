@@ -4,6 +4,7 @@
 import { get, put, list, BlobPreconditionFailedError } from '@vercel/blob';
 import { analisar, traduzirErro } from './_ia.js';
 import { pedido } from './_pedido.js';
+import { registrarUso } from './_uso.js';
 
 export const blob = { get, put, list };   // trocados por falsos no teste (testes/teams.test.js)
 export const ia = { analisar };
@@ -75,7 +76,9 @@ export async function processar(id) {
   await salvarReuniao(m);
   try {
     const p = pedido();
-    m.resultado = (await ia.analisar(p.iaInstrucoes(), p.iaSchema(), m.transcricao)).resultado;
+    const r = await ia.analisar(p.iaInstrucoes(), p.iaSchema(), m.transcricao);
+    m.resultado = r.resultado;
+    await registrarUso('teams', m.email, r.uso);
   } catch (e) {
     if (!(e && e.status)) console.error(e);
     return falhou(m, 'A IA não conseguiu analisar: ' + traduzirErro(e).erro);
