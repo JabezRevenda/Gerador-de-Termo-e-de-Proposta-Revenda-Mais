@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Custos · Revenda Mais</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet"/>
+<style>
+:root {
+  --red: #E8003D; --red-dark: #B5002F; --red-light: rgba(232,0,61,0.07);
+  --ink: #0b0b0f; --bg: #f2f3f6; --card: #fff; --border: #eceef2; --field: #f5f6f8;
+  --text: #1f2937; --heading: #111827; --muted: #6b7280; --dim: #9ca3af;
+  --shadow: 0 1px 2px rgba(17,24,39,0.04), 0 8px 28px rgba(17,24,39,0.06);
+  --suave: cubic-bezier(0.22, 1, 0.36, 1);
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { scrollbar-gutter: stable; }
+html, body { overflow-x: clip; }
+body { font-family: 'Poppins', sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; }
+button, select { font-family: inherit; }
+.hidden { display: none !important; }
+
+.topo { position: sticky; top: 0; z-index: 10; height: 64px; padding: 0 28px; background: rgba(255,255,255,0.94);
+  backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); border-bottom: 1px solid var(--border); display: flex; align-items: center; gap: 16px; }
+.topo img { height: 26px; display: block; }
+.topo-t { font-size: 14px; font-weight: 500; color: var(--muted); padding-left: 16px; border-left: 1px solid var(--border); }
+
+.pagina { max-width: 1240px; margin: 0 auto; padding: 24px 28px 60px; }
+.barra { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 18px; }
+.barra h1 { font-size: 28px; font-weight: 800; color: var(--heading); letter-spacing: -0.02em; margin-right: auto; }
+.barra small { font-size: 13px; color: var(--muted); }
+.barra select { font-size: 14px; font-weight: 600; color: var(--heading); background: #fff; border: 1px solid var(--border); border-radius: 12px; padding: 9px 12px; }
+.atualizar { font-size: 13px; font-weight: 600; color: var(--heading); background: #fff; border: 1px solid var(--border); border-radius: 12px; padding: 9px 14px; cursor: pointer; }
+.atualizar:hover { color: var(--red); }
+
+@keyframes subir { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+.entra { animation: subir 0.55s var(--suave) both; }
+
+.kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-bottom: 18px; }
+.kpi { background: var(--card); border-radius: 20px; padding: 18px 20px; box-shadow: var(--shadow); }
+.kpi:first-child { color: #fff; background: radial-gradient(ellipse farthest-corner at 100% 0%, #ff2d5e 0%, #E8003D 20%, rgba(176,0,46,0.6) 45%, rgba(11,11,15,0) 75%), var(--ink); }
+.kpi-l { font-size: 13px; font-weight: 500; color: var(--muted); }
+.kpi:first-child .kpi-l { color: rgba(255,255,255,0.7); }
+.kpi-v { font-size: 30px; font-weight: 800; color: var(--heading); letter-spacing: -0.02em; margin-top: 4px; white-space: nowrap; }
+.kpi:first-child .kpi-v { color: #fff; }
+.kpi-d { font-size: 12.5px; color: var(--muted); margin-top: 2px; }
+.kpi:first-child .kpi-d { color: rgba(255,255,255,0.65); }
+
+.card { background: var(--card); border-radius: 24px; box-shadow: var(--shadow); margin-bottom: 18px; overflow: hidden; }
+.card-h { font-size: 17px; font-weight: 700; color: var(--heading); padding: 20px 24px 6px; }
+.card-h small { font-size: 13px; font-weight: 500; color: var(--muted); margin-left: 8px; }
+.duas { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 18px; }
+.duas .card { margin-bottom: 18px; }
+
+/* Gasto por dia: uma barra por dia do mês */
+.grafico { position: relative; padding: 12px 24px 20px; }
+.barras { display: flex; align-items: flex-end; gap: 4px; height: 180px; border-bottom: 1px solid var(--border); }
+.dia { flex: 1; min-width: 0; height: 100%; display: flex; align-items: flex-end; cursor: default; }
+.dia span { display: block; width: 100%; background: var(--red); border-radius: 4px 4px 0 0; min-height: 0; transition: height 0.6s var(--suave), opacity 0.2s; }
+.dia.vazio span { background: var(--border); height: 2px !important; border-radius: 0; }
+.barras:hover .dia:not(:hover) span { opacity: 0.45; }
+.eixo { display: flex; gap: 4px; margin-top: 6px; }
+.eixo span { flex: 1; min-width: 0; text-align: center; font-size: 11px; color: var(--dim); }
+.dica { position: absolute; pointer-events: none; background: var(--ink); color: #fff; font-size: 12.5px; line-height: 1.45; border-radius: 10px; padding: 8px 11px; white-space: nowrap; transform: translate(-50%, -100%); opacity: 0; transition: opacity 0.15s; z-index: 2; }
+.dica.on { opacity: 1; }
+.dica b { font-weight: 700; }
+
+.tabela-wrap { overflow-x: auto; padding: 0 12px 14px; }
+table { width: 100%; border-collapse: collapse; font-size: 14px; }
+th { text-align: left; font-size: 12px; font-weight: 500; color: var(--muted); padding: 10px 12px; border-bottom: 1px solid var(--border); white-space: nowrap; }
+td { padding: 11px 12px; border-bottom: 1px solid var(--border); color: var(--heading); white-space: nowrap; }
+tr:last-child td { border-bottom: 0; }
+td.n, th.n { text-align: right; font-variant-numeric: tabular-nums; }
+td small, .kpi-v small { font-size: 11.5px; font-weight: 500; color: var(--dim); margin-left: 4px; }
+.kpi:first-child .kpi-v small { color: rgba(255,255,255,0.6); font-size: 13px; }
+.tag { display: inline-block; font-size: 12px; font-weight: 600; border-radius: 999px; padding: 3px 10px; }
+.tag.ok { background: #e7f6ec; color: #15803d; }
+.tag.erro { background: #fde8ec; color: #b91c1c; }
+.vazio-t { color: var(--muted); padding: 18px 12px; white-space: normal; }
+.nota { font-size: 12.5px; color: var(--muted); line-height: 1.6; padding: 0 4px; }
+.erro-msg { background: #fde8ec; color: #b91c1c; font-size: 14px; border-radius: 14px; padding: 12px 16px; margin-bottom: 18px; }
+
+@media (max-width: 960px) { .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); } .duas { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 560px) {
+  .topo { padding: 0 16px; } .pagina { padding: 18px 16px 40px; }
+  .barra h1 { font-size: 24px; width: 100%; }
+  .kpi-v { font-size: 22px; }
+  .eixo span:nth-child(even) { visibility: hidden; }
+  select { font-size: 16px !important; }
+}
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; } }
+</style>
+</head>
+<body>
+
+<header class="topo">
+  <img src="/logo-revenda-mais.png" alt="Revenda Mais"/>
+  <span class="topo-t">Custos</span>
+</header>
+
+<main class="pagina">
+  <div class="barra">
+    <h1>Custos da IA</h1>
+    <small id="atualizado"></small>
+    <select id="mes" aria-label="Mês" onchange="render(true)"></select>
+    <button type="button" class="atualizar" onclick="carregar()">Atualizar</button>
+  </div>
+  <div class="erro-msg hidden" id="erro"></div>
+
+  <div class="kpis" id="kpis"></div>
+
+  <section class="card">
+    <div class="card-h">Gasto por dia <small id="diaSub"></small></div>
+    <div class="grafico" id="grafico"></div>
+  </section>
+
+  <div class="duas">
+    <section class="card">
+      <div class="card-h">Por vendedor</div>
+      <div class="tabela-wrap"><table id="porQuem"></table></div>
+    </section>
+    <section class="card">
+      <div class="card-h">Por tipo e modelo</div>
+      <div class="tabela-wrap"><table id="porTipo"></table></div>
+    </section>
+  </div>
+
+  <section class="card">
+    <div class="card-h">Pedidos do mês <small>cada vez que a IA leu uma reunião</small></div>
+    <div class="tabela-wrap"><table id="pedidos"></table></div>
+  </section>
+
+  <section class="card">
+    <div class="card-h">Mês a mês</div>
+    <div class="tabela-wrap"><table id="meses"></table></div>
+  </section>
+
+  <p class="nota" id="nota"></p>
+</main>
+
+<script>
+/* Custos da IA: cada pedido registrado por api/_uso.js, somado aqui. Valores em reais pelo dólar
+   PTAX do Banco Central (último dia útil); a Anthropic cobra em dólar, e o cartão ainda soma o IOF. */
+let uso = [], dolar = null, precos = {};
+const ORIGEM = { crm: 'Ficha do CRM', teams: 'Teams' };
+
+function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+function num(n) { return Math.round(n).toLocaleString('pt-BR'); }
+function usd(v) { return 'US$ ' + v.toLocaleString('pt-BR', { minimumFractionDigits: v < 1 ? 3 : 2, maximumFractionDigits: v < 1 ? 3 : 2 }); }
+function reais(v) { return 'R$ ' + (v * dolar.valor).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
+// Em reais com o dólar ao lado; sem a cotação, só em dólar
+function dinheiro(v, semDolar) {
+  if (v === null || v === undefined) return '—';
+  return dolar ? reais(v) + (semDolar ? '' : '<small>' + usd(v) + '</small>') : usd(v);
+}
+function pessoa(k) { return !k || k === 'x' ? 'Sem nome' : k.replace(/-/g, ' ').replace(/(^|\s)\S/g, function (c) { return c.toUpperCase(); }); }
+function nomeMes(m) { const [a, n] = m.split('-'); return ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'][+n - 1] + ' de ' + a; }
+function mesLocal(iso) { const d = new Date(iso); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0'); }
+function soma(lista) { return lista.reduce(function (s, x) { return s + (x.custo || 0); }, 0); }
+
+async function carregar() {
+  const erro = document.getElementById('erro');
+  try {
+    const r = await fetch('/api/custos', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' });
+    const j = await r.json().catch(function () { return {}; });
+    if (!r.ok) throw new Error(j.erro || 'Não consegui ler os custos agora.');
+    uso = j.uso || []; dolar = j.dolar || null; precos = j.precos || {};
+    erro.classList.add('hidden');
+    document.getElementById('atualizado').textContent = 'Atualizado às ' + new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+    montarMeses();
+    render(true);
+  } catch (e) {
+    erro.textContent = e.message; erro.classList.remove('hidden');
+  }
+}
+
+function montarMeses() {
+  const sel = document.getElementById('mes'), atual = sel.value || mesLocal(new Date().toISOString());
+  const meses = Array.from(new Set([mesLocal(new Date().toISOString())].concat(uso.map(function (x) { return mesLocal(x.quando); })))).sort().reverse();
+  sel.innerHTML = meses.map(function (m) { return '<option value="' + m + '">' + nomeMes(m) + '</option>'; }).join('');
+  sel.value = meses.indexOf(atual) !== -1 ? atual : meses[0];
+}
+
+function render(animar) {
+  const mes = document.getElementById('mes').value;
+  const doMes = uso.filter(function (x) { return mesLocal(x.quando) === mes; });
+  const total = soma(doMes), erros = doMes.filter(function (x) { return x.erro; });
+  const hoje = new Date(), esteMes = mes === mesLocal(hoje.toISOString());
+  const diasNoMes = new Date(+mes.slice(0, 4), +mes.slice(5), 0).getDate();
+  const projecao = esteMes && hoje.getDate() > 0 ? total / hoje.getDate() * diasNoMes : null;
+
+  document.getElementById('kpis').innerHTML =
+    kpi('Gasto em ' + nomeMes(mes).split(' ')[0], dinheiro(total, true), dolar ? usd(total) + ' · dólar a R$ ' + dolar.valor.toFixed(2).replace('.', ',') : 'em dólar') +
+    kpi('Pedidos à IA', num(doMes.length), erros.length ? erros.length + ' com erro, cobrados mesmo assim' : 'nenhum com erro') +
+    kpi('Média por pedido', doMes.length ? dinheiro(total / doMes.length, true) : '—', doMes.length ? usd(total / doMes.length) : 'sem pedidos no mês') +
+    kpi(esteMes ? 'Projeção do mês' : 'Mês fechado', esteMes ? dinheiro(projecao, true) : dinheiro(total, true),
+      esteMes ? 'no ritmo de ' + hoje.getDate() + ' de ' + diasNoMes + ' dias' : 'total do mês');
+
+  grafico(mes, doMes, diasNoMes);
+  porQuem(doMes, total);
+  porTipo(doMes, total);
+  pedidos(doMes);
+  historico();
+  document.getElementById('nota').innerHTML = 'Preço por milhão de tokens (Anthropic): ' + Object.keys(precos).map(function (m) {
+    const p = precos[m]; return esc(m.replace('claude-', '').replace(/-(\d)-(\d)$/, ' $1.$2').replace(/^./, function (c) { return c.toUpperCase(); })) + ': US$ ' + p[0] + ' para ler e US$ ' + p[1] + ' para escrever';
+  }).join(' · ') + '. O raciocínio da IA conta como escrita. ' +
+    (dolar ? 'Dólar PTAX de venda do Banco Central em ' + dolar.data.split('-').reverse().join('/') + '. ' : '') +
+    'A cobrança exata, com o IOF do cartão, sai na fatura da Anthropic.';
+  if (animar) document.querySelectorAll('.kpi, .card').forEach(function (el, i) {
+    el.classList.remove('entra'); void el.offsetWidth; el.style.animationDelay = Math.min(i, 6) * 0.05 + 's'; el.classList.add('entra');
+  });
+}
+function kpi(l, v, d) { return '<div class="kpi"><div class="kpi-l">' + l + '</div><div class="kpi-v">' + v + '</div><div class="kpi-d">' + esc(d) + '</div></div>'; }
+
+function grafico(mes, doMes, diasNoMes) {
+  const dias = [];
+  for (let d = 1; d <= diasNoMes; d++) dias.push({ d: d, custo: 0, n: 0 });
+  doMes.forEach(function (x) { const d = dias[new Date(x.quando).getDate() - 1]; d.custo += x.custo || 0; d.n++; });
+  const max = Math.max.apply(null, dias.map(function (d) { return d.custo; })) || 1;
+  const comGasto = dias.filter(function (d) { return d.n; }).length;
+  document.getElementById('diaSub').textContent = comGasto ? comGasto + (comGasto === 1 ? ' dia com uso' : ' dias com uso') : 'nenhum uso no mês';
+  document.getElementById('grafico').innerHTML = '<div class="barras">' + dias.map(function (d) {
+    return '<div class="dia' + (d.n ? '' : ' vazio') + '" data-d="' + d.d + '" data-v="' + d.custo + '" data-n="' + d.n + '"><span style="height:0"></span></div>';
+  }).join('') + '</div><div class="eixo">' + dias.map(function (d) { return '<span>' + d.d + '</span>'; }).join('') + '</div><div class="dica" id="dica"></div>';
+  requestAnimationFrame(function () {
+    document.querySelectorAll('#grafico .dia:not(.vazio) span').forEach(function (s) {
+      s.style.height = Math.max(3, s.parentNode.dataset.v / max * 100) + '%';
+    });
+  });
+  const box = document.getElementById('grafico'), dica = document.getElementById('dica');
+  box.querySelectorAll('.dia').forEach(function (el) {
+    el.addEventListener('mouseenter', function () {
+      const r = el.getBoundingClientRect(), b = box.getBoundingClientRect(), barra = el.firstChild.getBoundingClientRect();
+      dica.innerHTML = '<b>' + el.dataset.d + '/' + mes.slice(5) + '</b><br/>' + (+el.dataset.n
+        ? dinheiro(+el.dataset.v, true) + ' · ' + el.dataset.n + (el.dataset.n === '1' ? ' pedido' : ' pedidos') : 'sem uso');
+      dica.style.left = Math.min(Math.max(r.left - b.left + r.width / 2, 60), b.width - 60) + 'px';
+      dica.style.top = (Math.min(barra.top, r.bottom - 4) - b.top - 8) + 'px';
+      dica.classList.add('on');
+    });
+    el.addEventListener('mouseleave', function () { dica.classList.remove('on'); });
+  });
+}
+
+function agrupar(lista, chave) {
+  const g = {};
+  lista.forEach(function (x) { const k = chave(x); g[k] = g[k] || { k: k, n: 0, custo: 0, saida: 0, entrada: 0 }; g[k].n++; g[k].custo += x.custo || 0; g[k].saida += x.saida; g[k].entrada += x.entrada + x.cacheLeitura + x.cacheEscrita; });
+  return Object.values(g).sort(function (a, b) { return b.custo - a.custo; });
+}
+function pct(v, total) { return total ? Math.round(v / total * 100) + '%' : '—'; }
+const VAZIO = '<tbody><tr><td class="vazio-t">Nenhum pedido à IA neste mês.</td></tr></tbody>';
+
+function porQuem(doMes, total) {
+  const g = agrupar(doMes, function (x) { return x.quem; });
+  document.getElementById('porQuem').innerHTML = g.length
+    ? '<thead><tr><th>Quem</th><th class="n">Pedidos</th><th class="n">Média</th><th class="n">Total</th><th class="n">Parte</th></tr></thead><tbody>' +
+      g.map(function (x) { return '<tr><td>' + esc(pessoa(x.k)) + '</td><td class="n">' + x.n + '</td><td class="n">' + dinheiro(x.custo / x.n, true) + '</td><td class="n"><b>' + dinheiro(x.custo, true) + '</b></td><td class="n">' + pct(x.custo, total) + '</td></tr>'; }).join('') + '</tbody>'
+    : VAZIO;
+}
+function porTipo(doMes, total) {
+  const tipo = agrupar(doMes, function (x) { return (ORIGEM[x.origem] || x.origem) + (x.erro ? ' (com erro)' : ''); });
+  const modelo = agrupar(doMes, function (x) { return x.modelo; });
+  const linha = function (x) { return '<tr><td>' + esc(x.k) + '</td><td class="n">' + x.n + '</td><td class="n">' + num(x.entrada) + '</td><td class="n">' + num(x.saida) + '</td><td class="n"><b>' + dinheiro(x.custo, true) + '</b></td><td class="n">' + pct(x.custo, total) + '</td></tr>'; };
+  document.getElementById('porTipo').innerHTML = doMes.length
+    ? '<thead><tr><th>Tipo</th><th class="n">Pedidos</th><th class="n">Leu</th><th class="n">Escreveu</th><th class="n">Total</th><th class="n">Parte</th></tr></thead><tbody>' + tipo.map(linha).join('') +
+      '</tbody><thead><tr><th>Modelo</th><th class="n">Pedidos</th><th class="n">Leu</th><th class="n">Escreveu</th><th class="n">Total</th><th class="n">Parte</th></tr></thead><tbody>' + modelo.map(linha).join('') + '</tbody>'
+    : VAZIO;
+}
+function pedidos(doMes) {
+  document.getElementById('pedidos').innerHTML = doMes.length
+    ? '<thead><tr><th>Quando</th><th>Tipo</th><th>Quem</th><th>Modelo</th><th class="n">Leu</th><th class="n">Do cache</th><th class="n">Escreveu</th><th class="n">Custo</th><th>Situação</th></tr></thead><tbody>' +
+      doMes.map(function (x) {
+        return '<tr><td>' + new Date(x.quando).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }) + '</td>' +
+          '<td>' + esc(ORIGEM[x.origem] || x.origem) + '</td><td>' + esc(pessoa(x.quem)) + '</td><td>' + esc(x.modelo) + '</td>' +
+          '<td class="n">' + num(x.entrada + x.cacheEscrita) + '</td><td class="n">' + num(x.cacheLeitura) + '</td><td class="n">' + num(x.saida) + '</td>' +
+          '<td class="n"><b>' + dinheiro(x.custo) + '</b></td><td>' + (x.erro ? '<span class="tag erro">Erro</span>' : '<span class="tag ok">Ok</span>') + '</td></tr>';
+      }).join('') + '</tbody>'
+    : VAZIO;
+}
+function historico() {
+  const g = agrupar(uso, function (x) { return mesLocal(x.quando); }).sort(function (a, b) { return b.k.localeCompare(a.k); });
+  document.getElementById('meses').innerHTML = g.length
+    ? '<thead><tr><th>Mês</th><th class="n">Pedidos</th><th class="n">Média</th><th class="n">Total</th></tr></thead><tbody>' +
+      g.map(function (x) { return '<tr><td>' + nomeMes(x.k) + '</td><td class="n">' + x.n + '</td><td class="n">' + dinheiro(x.custo / x.n, true) + '</td><td class="n"><b>' + dinheiro(x.custo) + '</b></td></tr>'; }).join('') + '</tbody>'
+    : '<tbody><tr><td class="vazio-t">Os custos aparecem aqui a partir da próxima ficha gerada.</td></tr></tbody>';
+}
+
+carregar();
+</script>
+</body>
+</html>

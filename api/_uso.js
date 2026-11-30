@@ -1,5 +1,5 @@
 // Quanto a IA gastou: cada análise vira um arquivo vazio em uso/<AAAA-MM>/ com os números no
-// próprio nome. Assim o painel do gestor soma tudo só listando a pasta (sem abrir arquivo nenhum).
+// próprio nome. Assim o painel de custos (custos.html) soma tudo só listando a pasta, sem abrir arquivo.
 import { put, list } from '@vercel/blob';
 
 export const blob = { put, list };   // trocados por falsos no teste (testes/uso.test.js)
@@ -43,24 +43,22 @@ export async function registrarUso(origem, quem, u) {
   } catch (e) { console.error('uso não registrado', e); }
 }
 
-// Últimos 2 meses, do mais novo para o mais antigo
+// Todos os pedidos já registrados, do mais novo para o mais antigo.
+// ponytail: lista tudo a cada abertura; se passar de uns milhares de pedidos, listar só os meses pedidos.
 export async function listarUso() {
-  const meses = [0, 1].map(function (k) { const d = new Date(); d.setUTCDate(1); d.setUTCMonth(d.getUTCMonth() - k); return d.toISOString().slice(0, 7); });
   const saida = [];
-  for (const mes of meses) {
-    let cursor;
-    do {
-      const pg = await blob.list({ prefix: 'uso/' + mes + '/', cursor: cursor });
-      pg.blobs.forEach(function (b) {
-        const p = b.pathname.split('/').pop().replace(/\.txt$/, '').split('_');
-        if (p.length < 7) return;
-        const u = { entrada: +p[2], saida: +p[3], cacheLeitura: +p[4], cacheEscrita: +p[5] };
-        const modelo = p[7] || 'claude-opus-5-5';   // os primeiros registros, sem o modelo no nome, foram no Opus
-        saida.push({ quando: new Date(+p[0]).toISOString(), origem: p[1], quem: p[6], modelo: NOMES[modelo] || modelo,
-          tokensEntrada: u.entrada + u.cacheLeitura + u.cacheEscrita, tokensSaida: u.saida, custo: custo(u, modelo) });
-      });
-      cursor = pg.hasMore ? pg.cursor : undefined;
-    } while (cursor);
-  }
+  let cursor;
+  do {
+    const pg = await blob.list({ prefix: 'uso/', cursor: cursor });
+    pg.blobs.forEach(function (b) {
+      const p = b.pathname.split('/').pop().replace(/\.txt$/, '').split('_');
+      if (p.length < 7) return;
+      const u = { entrada: +p[2], saida: +p[3], cacheLeitura: +p[4], cacheEscrita: +p[5] };
+      const modelo = p[7] || 'claude-opus-5-5';   // os primeiros registros, sem o modelo no nome, foram no Opus
+      saida.push({ quando: new Date(+p[0]).toISOString(), origem: p[1].replace(/-erro$/, ''), erro: /-erro$/.test(p[1]), quem: p[6], modelo: NOMES[modelo] || modelo,
+        entrada: u.entrada, cacheLeitura: u.cacheLeitura, cacheEscrita: u.cacheEscrita, saida: u.saida, custo: custo(u, modelo) });
+    });
+    cursor = pg.hasMore ? pg.cursor : undefined;
+  } while (cursor);
   return saida.sort(function (a, b) { return b.quando.localeCompare(a.quando); });
 }

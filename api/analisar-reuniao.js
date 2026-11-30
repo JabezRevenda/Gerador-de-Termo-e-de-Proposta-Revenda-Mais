@@ -39,6 +39,7 @@ export async function POST(request) {
   if (!schema || typeof schema !== 'object' || JSON.stringify(schema).length > LIMITE_SCHEMA) return resposta(400, { erro: 'Formato de resposta inválido.' });
   const quem = typeof corpo.quem === 'string' ? corpo.quem : '';   // só para o painel saber quem gastou
   const anotar = function (r) { waitUntil(registrarUso('crm', quem, r.uso)); return r; };
+  const anotarErro = function (e) { if (e && e.uso) waitUntil(registrarUso('crm-erro', quem, e.uso)); return traduzirErro(e); };
 
   // Ao vivo: uma linha JSON por pedaço do que a IA escreve ({t}) e, no fim, {resultado} ou {erro}
   if (corpo.aoVivo) {
@@ -49,7 +50,7 @@ export async function POST(request) {
         try {
           enviar({ resultado: anotar(await analisar(instrucoes, schema, transcricao, function (t) { enviar({ t: t }); })).resultado });
         } catch (e) {
-          const t = traduzirErro(e);
+          const t = anotarErro(e);
           enviar({ erro: t.erro, codigo: t.codigo });
         }
         ctl.close();
@@ -61,7 +62,7 @@ export async function POST(request) {
     const r = anotar(await analisar(instrucoes, schema, transcricao));
     return resposta(200, { resultado: r.resultado, provedor: r.provedor });
   } catch (e) {
-    const t = traduzirErro(e);
+    const t = anotarErro(e);
     return resposta(t.status, { codigo: t.codigo, erro: t.erro });
   }
 }

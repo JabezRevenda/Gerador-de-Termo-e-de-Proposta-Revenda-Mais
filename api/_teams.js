@@ -1,6 +1,6 @@
 // Reuniões do Teams: o Power Automate manda os eventos (api/teams.js), a IA analisa no servidor e o
 // resultado vai para o Controle do vendedor (achado pelo e-mail). Cada reunião tem um arquivo
-// teams/<id>.json com a situação, para o painel do gestor ver o que deu errado.
+// teams/<id>.json com a situação (aguardando, analisando, pronta ou erro com o motivo).
 import { get, put, list, BlobPreconditionFailedError } from '@vercel/blob';
 import { analisar, traduzirErro } from './_ia.js';
 import { pedido } from './_pedido.js';
@@ -9,9 +9,6 @@ import { registrarUso } from './_uso.js';
 export const blob = { get, put, list };   // trocados por falsos no teste (testes/teams.test.js)
 export const ia = { analisar };
 
-const SEM_TRANSCRICAO = 3 * 60 * 60 * 1000;   // gravou e a transcrição não chegou em 3 h
-const ANALISE_TRAVADA = 15 * 60 * 1000;
-const DIAS_NO_PAINEL = 45;
 const REUNIOES_MAX = 100;
 
 function txt(v) { return String(v == null ? '' : v).trim(); }
@@ -81,6 +78,7 @@ export async function processar(id) {
     await registrarUso('teams', m.email, r.uso);
   } catch (e) {
     if (!(e && e.status)) console.error(e);
+    if (e && e.uso) await registrarUso('teams-erro', m.email, e.uso);   // a IA escreveu e foi cobrada
     return falhou(m, 'A IA não conseguiu analisar: ' + traduzirErro(e).erro);
   }
   return entregar(m);
@@ -138,30 +136,4 @@ async function entregar(m) {
     }
   }
   return falhou(m, 'O Controle de ' + vend.nome + ' estava sendo alterado. Tente de novo.');
-}
-
-// Para o painel do gestor: reuniões dos últimos dias, com a situação já calculada
-export async function listarReunioes() {
-  const desde = Date.now() - DIAS_NO_PAINEL * 24 * 60 * 60 * 1000;
-  const saida = [];
-  let cursor;
-  do {
-    const pg = await blob.list({ prefix: 'teams/', cursor: cursor });
-    for (const b of pg.blobs) {
-      if (b.uploadedAt && new Date(b.uploadedAt).getTime() < desde) continue;
-      const r = await lerJson(b.pathname);
-      if (!r) continue;
-      const m = r.dados, ref = new Date(m.atualizadoEm || m.criadoEm).getTime();
-      let situacao = m.status;
-      if (m.status === 'aguardando' && Date.now() - ref > SEM_TRANSCRICAO) situacao = 'sem_transcricao';
-      if ((m.status === 'analisando' || m.status === 'recebida') && Date.now() - ref > ANALISE_TRAVADA) situacao = 'travada';
-      saida.push({
-        id: m.id, email: m.email || '', titulo: m.titulo || '', inicio: m.inicio || '', criadoEm: m.criadoEm, atualizadoEm: m.atualizadoEm,
-        status: m.status, situacao: situacao, motivo: m.motivo || '', vendedor: m.vendedor || '',
-        podeTentar: !!(m.transcricao || m.resultado) && situacao !== 'pronta' && situacao !== 'analisando'
-      });
-    }
-    cursor = pg.hasMore ? pg.cursor : undefined;
-  } while (cursor);
-  return saida.sort(function (a, b) { return String(b.criadoEm).localeCompare(String(a.criadoEm)); });
 }
