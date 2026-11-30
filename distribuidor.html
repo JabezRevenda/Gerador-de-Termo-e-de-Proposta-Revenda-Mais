@@ -674,6 +674,15 @@ html{scrollbar-gutter:stable}
 .table .t-strong{text-transform:none!important;color:#111827!important;font-size:.9rem!important}
 .tag{border-radius:999px}
 .bar__track{height:8px!important}
+/* Celular: tabela larga rola dentro do próprio cartão, a página não */
+@media (max-width:1023px){
+  html,body{overflow-x:clip}
+  .page,.view,.card,.table-wrap,.dist-main,.dist-layout > *{min-width:0;max-width:100%}
+  .table-wrap{overflow-x:auto}
+  .page{padding-left:14px!important;padding-right:14px!important}
+  .view__title{font-size:24px!important}
+  input,select,textarea,.input{font-size:16px!important}
+}
 
 @keyframes fade{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
 .view{animation:fade .5s cubic-bezier(.22,1,.36,1)!important}
