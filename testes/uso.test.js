@@ -6,9 +6,9 @@ const nomes = [];
 U.blob.put = async function (nome) { nomes.push(nome); return {}; };
 U.blob.list = async function (op) { return { blobs: nomes.filter(function (n) { return n.startsWith(op.prefix); }).map(function (n) { return { pathname: n }; }), hasMore: false }; };
 
-// 20 mil tokens lidos e 6 mil escritos: 20000 × 4 + 6000 × 20 = 200 mil → US$ 0,20
-await U.registrarUso('crm', 'Marina Costa', { entrada: 20000, saida: 6000, cacheLeitura: 0, cacheEscrita: 0 });
-await U.registrarUso('teams', 'joao@revendamais.com.br', { entrada: 1000, saida: 500, cacheLeitura: 10000, cacheEscrita: 0 });
+// Opus: 20 mil tokens lidos e 6 mil escritos: 20000 × 4 + 6000 × 20 = 200 mil → US$ 0,20
+await U.registrarUso('crm', 'Marina Costa', { modelo: 'claude-opus-5-5', entrada: 20000, saida: 6000, cacheLeitura: 0, cacheEscrita: 0 });
+await U.registrarUso('teams', 'joao@revendamais.com.br', { modelo: 'claude-sonnet-5-5', entrada: 1000, saida: 500, cacheLeitura: 10000, cacheEscrita: 0 });
 await U.registrarUso('crm', '', undefined);   // sem números: não grava
 assert.equal(nomes.length, 2);
 const lista = await U.listarUso();
@@ -16,7 +16,11 @@ assert.equal(lista.length, 2);
 const crm = lista.find(function (x) { return x.origem === 'crm'; });
 assert.equal(crm.quem, 'marina-costa'); assert.equal(crm.tokensEntrada, 20000); assert.equal(crm.custo.toFixed(4), '0.2000');
 const teams = lista.find(function (x) { return x.origem === 'teams'; });
-assert.equal(teams.tokensEntrada, 11000); assert.equal(teams.custo.toFixed(4), '0.0160');   // 4000 + 10000 + 2000 (cache a 0,20)
+assert.equal(teams.tokensEntrada, 11000); assert.equal(teams.custo.toFixed(4), '0.0080');   // Sonnet: 2000 + 5000 + 1000 (cache a 0,10)
+assert.equal(teams.modelo, 'Sonnet 5.5'); assert.equal(crm.modelo, 'Opus 5.5');
+nomes.push('uso/' + new Date().toISOString().slice(0, 7) + '/1_crm_1000_0_0_0_ana.txt');   // registro antigo, sem modelo: era Opus
+assert.equal((await U.listarUso()).find(function (x) { return x.quem === 'ana'; }).custo.toFixed(4), '0.0040');
+assert.equal(U.custo({ entrada: 1, saida: 1, cacheLeitura: 0, cacheEscrita: 0 }, 'gpt-5.5'), null);   // sem preço: só tokens
 
 U.blob.put = async function () { throw new Error('caiu'); };
 const err = console.error; console.error = function () {};
