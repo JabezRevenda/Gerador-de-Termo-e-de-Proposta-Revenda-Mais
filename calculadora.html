@@ -202,7 +202,7 @@ html, body { overflow-x: clip; }
 <body>
 
 <header class="topo">
-  <img src="logo-revenda-mais.png" alt="Revenda Mais"/>
+  <img src="/logo-revenda-mais.png" alt="Revenda Mais"/>
   <span class="topo-t">Calculadora de planos</span>
   <button type="button" class="topo-reset" onclick="recomecar()">Recomeçar</button>
 </header>
@@ -227,7 +227,7 @@ html, body { overflow-x: clip; }
 
 <div class="toast" id="toast"></div>
 
-<script src="precos.js"></script>
+<script src="/precos.js"></script>
 <script>
 /* Calculadora para mostrar ao cliente. Os preços vêm de precos.js (os mesmos do hub)
    e as regras são as das propostas do hub: anual = mensal − R$ 50 no plano, adesão só no
@@ -663,7 +663,7 @@ function hubOculto() {
     f.style.cssText = 'position:fixed;left:-10000px;top:0;width:1280px;height:900px;border:0';
     f.onload = function () { f.contentWindow.document.fonts.ready.then(function () { ok(f.contentWindow); }); };
     f.onerror = function () { hubPronto = null; erro(new Error('Não consegui abrir o gerador.')); };
-    f.src = './';
+    f.src = '/';   // o hub, mesmo abrindo a calculadora como /calculadora/
     document.body.appendChild(f);
   });
   return hubPronto;
