@@ -596,6 +596,19 @@ button,.chip,.btn-start,.btn-sec,.mat-open,.mdl-btn,.btn-copy{border-radius:12px
 .btn-sec{border:0!important;background:#fff!important;box-shadow:0 1px 2px rgba(17,24,39,.04), 0 8px 28px rgba(17,24,39,.06)}
 .chip{border:0!important;background:#fff;box-shadow:0 1px 2px rgba(17,24,39,.04), 0 8px 28px rgba(17,24,39,.06)}
 .chip.on{background:#fff!important;color:#E8003D!important}
+.dcard{border:0!important;box-shadow:0 1px 2px rgba(17,24,39,.04), 0 8px 28px rgba(17,24,39,.06);border-radius:18px!important;padding:16px 18px!important;transition:box-shadow .3s cubic-bezier(.22,1,.36,1)}
+.dcard:hover{box-shadow:0 2px 4px rgba(17,24,39,.05),0 14px 36px rgba(17,24,39,.09)}
+.dic,.qk-ic,.mat-ic{width:40px!important;height:40px!important;background:#f5f6f8!important;color:#111827!important;border-radius:12px!important;display:grid;place-items:center}
+.dic svg,.qk-ic svg,.mat-ic svg{width:20px;height:20px}
+.dcard:hover .dic,.qk:hover .qk-ic,.mat:hover .mat-ic{color:#E8003D!important}
+.dn{font-weight:600!important;color:#111827}
+.dacts{gap:8px!important}
+.dacts .mat-open,.dacts .dcopy{display:inline-flex!important;align-items:center;justify-content:center;gap:6px;min-width:120px;height:34px;padding:0 12px!important;font-size:12.5px!important;font-weight:600!important;border-radius:10px!important}
+.dacts .mat-open{background:#E8003D!important;color:#fff!important}
+.dacts .mat-open:hover{background:#B5002F!important}
+.dacts .dcopy{background:#fff!important;color:#111827!important;border:1px solid #e5e7eb!important;box-shadow:none!important}
+.dacts .dcopy:hover{background:#f5f6f8!important}
+.dacts svg{width:15px;height:15px;flex:none}
 .box b.h,.lk-lbl,.mdl-name,.mdl-sec{text-transform:none!important;letter-spacing:0!important;font-size:12.5px!important}
 .tut,.tpl,.mdl{border:0!important;box-shadow:0 1px 2px rgba(17,24,39,.04), 0 8px 28px rgba(17,24,39,.06);border-radius:22px!important}
 .btn-edit,.version{border:0!important;box-shadow:0 1px 2px rgba(17,24,39,.04), 0 8px 28px rgba(17,24,39,.06);border-radius:12px!important}
@@ -655,7 +668,67 @@ document.addEventListener('DOMContentLoaded', function () {
   // Sem emojis: tira do texto visível e põe ícone de traço (os mesmos do menu) onde ele era o ícone
   const EMOJI = /[\u{1F000}-\u{1FAFF}\u{2600}-\u{26FF}\u{2700}-\u{2712}\u{2714}\u{2716}-\u{27BF}\u{2B00}-\u{2BFF}\u{2190}-\u{21FF}]️?/gu;
   const DOC = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 00-2 2v14a2 2 0 002 2h10a2 2 0 002-2V8l-5-5z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg>';
+  // Ícones de traço (Lucide, os mesmos do shadcn) no lugar dos emojis que eram ícone
+  const L = {
+    link: '<path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>',
+    arquivo: '<path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M16 13H8M16 17H8M10 9H8"/>',
+    formulario: '<rect width="8" height="4" x="8" y="2" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="M12 11h4M12 16h4M8 11h.01M8 16h.01"/>',
+    conversa: '<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>',
+    livro: '<path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/>',
+    curso: '<path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/>',
+    pacote: '<path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5M12 22V12"/>',
+    alvo: '<circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/>',
+    grafico: '<path d="M3 3v18h18"/><path d="M18 17V9M13 17V5M8 17v-3"/>',
+    alerta: '<path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4M12 17h.01"/>',
+    foguete: '<path d="M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09z"/><path d="m12 15-3-3a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.35 22.35 0 0 1-4 2z"/><path d="M9 12H4s.55-3.03 2-4c1.62-1.08 5 0 5 0M12 15v5s3.03-.55 4-2c1.08-1.62 0-5 0-5"/>',
+    globo: '<circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20M2 12h20"/>',
+    cadeado: '<rect width="18" height="11" x="3" y="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>',
+    ideia: '<path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5M9 18h6M10 22h4"/>',
+    pessoas: '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/>',
+    pessoa: '<path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>',
+    proibido: '<circle cx="12" cy="12" r="10"/><path d="m4.9 4.9 14.2 14.2"/>',
+    ciclo: '<path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8M21 3v5h-5M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16M8 16H3v5"/>',
+    subindo: '<path d="M22 7 13.5 15.5 8.5 10.5 2 17M16 7h6v6"/>',
+    predio: '<rect width="16" height="20" x="4" y="2" rx="2"/><path d="M9 22v-4h6v4M8 6h.01M16 6h.01M12 6h.01M12 10h.01M12 14h.01M16 10h.01M16 14h.01M8 10h.01M8 14h.01"/>',
+    loja: '<path d="m2 7 4.41-4.41A2 2 0 0 1 7.83 2h8.34a2 2 0 0 1 1.42.59L22 7M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><path d="M2 7h20v3a3 3 0 0 1-6 0 3 3 0 0 1-6 0 3 3 0 0 1-6 0z"/>',
+    estrela: '<path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01z"/>',
+    agenda: '<rect width="18" height="18" x="3" y="4" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>',
+    ok: '<circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/>',
+    olho: '<path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/>',
+    trofeu: '<path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6M18 9h1.5a2.5 2.5 0 0 0 0-5H18M4 22h16M18 2H6v7a6 6 0 0 0 12 0V2ZM12 15v7"/>',
+    camera: '<path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/>',
+    baixar: '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/>',
+    enviar: '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12"/>',
+    presente: '<rect x="3" y="8" width="18" height="4" rx="1"/><path d="M12 8v13M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7M7.5 8a2.5 2.5 0 0 1 0-5C11 3 12 8 12 8s1-5 4.5-5a2.5 2.5 0 0 1 0 5"/>',
+    ajustes: '<path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/>',
+    video: '<path d="m22 8-6 4 6 4V8Z"/><rect width="14" height="12" x="2" y="6" rx="2"/>',
+    imagem: '<rect width="18" height="18" x="3" y="3" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.09-3.09a2 2 0 0 0-2.82 0L6 21"/>',
+    ferramenta: '<path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/>',
+    abrir: '<path d="M15 3h6v6M10 14 21 3M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>',
+    copiar: '<rect width="14" height="14" x="8" y="8" rx="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/>'
+  };
+  const PARA = { '🔗': 'link', '📎': 'link', '📄': 'arquivo', '🧾': 'arquivo', '📕': 'livro', '⚖': 'arquivo', '📝': 'formulario', '📋': 'formulario', '💬': 'conversa',
+    '📚': 'livro', '🎓': 'curso', '📦': 'pacote', '🎯': 'alvo', '📊': 'grafico', '⚠': 'alerta', '🚀': 'foguete', '🌐': 'globo', '🔒': 'cadeado', '💡': 'ideia',
+    '🤝': 'pessoas', '👤': 'pessoa', '🚫': 'proibido', '🔄': 'ciclo', '🔁': 'ciclo', '📈': 'subindo', '🏢': 'predio', '🏪': 'loja', '⭐': 'estrela', '📅': 'agenda',
+    '✅': 'ok', '👁': 'olho', '🏆': 'trofeu', '📸': 'camera', '📷': 'camera', '📥': 'baixar', '📤': 'enviar', '🎁': 'presente', '⚙': 'ajustes', '🛠': 'ferramenta',
+    '📽': 'video', '🎬': 'video', '🖼': 'imagem' };
+  const svg = function (nome) { return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + (L[nome] || L.link) + '</svg>'; };
+  const comIcone = function (raiz) {
+    // caixa que era só um emoji vira ícone
+    raiz.querySelectorAll('.dic, .qk-ic, .mat-ic, .ic, [class$="-ic"]').forEach(function (el) {
+      if (el.children.length) return;
+      const t = el.textContent.replace(/️/g, '').trim();
+      if (!t || t.length > 3) return;
+      el.innerHTML = svg(PARA[t] || 'link');
+    });
+    // botões dos direcionamentos com ícone, como no shadcn
+    raiz.querySelectorAll('.dacts .mat-open, .dacts .dcopy').forEach(function (b) {
+      if (b.querySelector('svg')) return;
+      b.insertAdjacentHTML('afterbegin', svg(b.classList.contains('dcopy') ? 'copiar' : 'abrir'));
+    });
+  };
   const limpar = function (raiz) {
+    comIcone(raiz);
     const w = document.createTreeWalker(raiz, NodeFilter.SHOW_TEXT);
     const nos = [];
     while (w.nextNode()) {
