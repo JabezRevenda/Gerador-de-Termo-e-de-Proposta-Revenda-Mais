@@ -219,7 +219,7 @@ function sair() {
   document.getElementById('telaLogin').classList.remove('hidden');
 }
 
-async function carregar() {
+async function carregar(silencioso) {
   try {
     const r = await api({ acao: 'dados', chave: sessao.chave });
     vendedores = r.vendedores;
@@ -228,12 +228,12 @@ async function carregar() {
     dolar = r.dolar || null;
     document.getElementById('telaLogin').classList.add('hidden');
     document.getElementById('telaPainel').classList.remove('hidden');
-    document.getElementById('btnSair').classList.remove('hidden');
+    document.getElementById('btnSair').classList.toggle('hidden', !!r.aberto);   // sem senha configurada não há do que sair
     document.getElementById('atualizado').textContent = 'Atualizado às ' + new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
     render();
   } catch (e) {
     sair();
-    mostrarErro(e.status === 401 ? 'Sessão expirada. Entre de novo.' : e.message);
+    if (!silencioso) mostrarErro(e.status === 401 ? 'Sessão expirada. Entre de novo.' : e.message);
   }
 }
 
@@ -408,7 +408,8 @@ function abrir(i) {
 // Já entrou neste navegador nas últimas 12 horas? Abre direto
 (function () {
   try { sessao = JSON.parse(localStorage.getItem(CHAVE) || 'null'); } catch (e) { sessao = null; }
-  if (sessao && sessao.expira > Date.now()) carregar(); else sessao = null;
+  // Sem sessão: tenta abrir direto (painel sem senha); se a senha estiver ligada, fica na tela de login
+  if (sessao && sessao.expira > Date.now()) carregar(); else { sessao = { chave: '' }; carregar(true); }
 })();
 </script>
 </body>
