@@ -4073,7 +4073,7 @@ async function iaAnalisar() {
       resp = await fetch(IA_ENDPOINT, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ instrucoes: iaInstrucoes(), schema: iaSchema(), transcricao: transcricao, aoVivo: true }),
+        body: JSON.stringify({ instrucoes: iaInstrucoes(), schema: iaSchema(), transcricao: transcricao, aoVivo: true, quem: (perfil && perfil.nome) || '' }),
         signal: iaCtl.signal
       });
     } catch (e) {

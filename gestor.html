@@ -157,6 +157,11 @@ html, body { overflow-x: clip; }
     <div class="tabela-wrap"><table id="teamsTabela"></table></div>
   </section>
   <section class="card">
+    <div class="card-h">Custo da IA <small id="usoSub">em dólar, como a Anthropic cobra</small></div>
+    <div class="teams-resumo" id="usoResumo"></div>
+    <div class="tabela-wrap"><table id="usoTabela"></table></div>
+  </section>
+  <section class="card">
     <div class="card-h">Onde o time precisa melhorar <small>pontos de melhoria das reuniões do mês</small></div>
     <div class="melhorias" id="melhorias"></div>
   </section>
@@ -171,6 +176,7 @@ const RITMO = { raso: 'Raso', equilibrado: 'Equilibrado', prolixo: 'Prolixo' };
 let sessao = null;       // { chave, expira }
 let vendedores = [];
 let teams = [];          // reuniões do Teams (api/_teams.js)
+let uso = [];            // cada pedido à IA, com tokens e custo (api/_uso.js)
 let aberto = null;       // vendedor com o detalhe aberto
 
 function esc(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
@@ -216,6 +222,7 @@ async function carregar() {
     const r = await api({ acao: 'dados', chave: sessao.chave });
     vendedores = r.vendedores;
     teams = r.teams || [];
+    uso = r.uso || [];
     document.getElementById('telaLogin').classList.add('hidden');
     document.getElementById('telaPainel').classList.remove('hidden');
     document.getElementById('btnSair').classList.remove('hidden');
@@ -299,6 +306,7 @@ function render() {
   });
   pontos.sort(function (a, b) { return String(b.data).localeCompare(String(a.data)); });
   renderTeams();
+  renderUso();
   document.getElementById('melhorias').innerHTML = pontos.length
     ? pontos.slice(0, 15).map(function (p) { return '<div class="melhoria"><b>' + esc(p.quem) + '</b><span>' + esc(p.txt) + '</span></div>'; }).join('')
     : '<div class="vazio" style="padding:0">Os pontos de melhoria aparecem aqui quando houver reuniões analisadas no mês.</div>';
@@ -330,6 +338,29 @@ function renderTeams() {
           '<td>' + (x.podeTentar ? '<button type="button" class="tentar" onclick="tentarDeNovo(this, \'' + esc(x.id) + '\')">Tentar de novo</button>' : '') + '</td></tr>';
       }).join('') + '</tbody>'
     : '<tbody><tr><td class="vazio">Nenhuma reunião do Teams chegou nos últimos 45 dias.</td></tr></tbody>';
+}
+// Custo da IA no mês escolhido: total, média por pedido, quem gastou e os últimos pedidos
+function pessoa(k) { return k === 'x' || k === 'sem nome' ? 'Sem nome' : k.replace(/-/g, ' ').replace(/(^|\s)\S/g, function (c) { return c.toUpperCase(); }); }
+function usd(v) { return 'US$ ' + v.toLocaleString('pt-BR', { minimumFractionDigits: v < 1 ? 3 : 2, maximumFractionDigits: v < 1 ? 3 : 2 }); }
+function renderUso() {
+  const mes = document.getElementById('mes').value;
+  const doMes = uso.filter(function (x) { return x.quando.slice(0, 7) === mes; });
+  const total = doMes.reduce(function (s, x) { return s + x.custo; }, 0);
+  const porQuem = {};
+  doMes.forEach(function (x) { const k = x.quem === 'x' ? 'sem nome' : x.quem; porQuem[k] = (porQuem[k] || 0) + x.custo; });
+  document.getElementById('usoResumo').innerHTML = doMes.length
+    ? '<span>' + doMes.length + (doMes.length === 1 ? ' pedido' : ' pedidos') + '</span><span>Total ' + usd(total) + '</span>' +
+      '<span>Média ' + usd(total / doMes.length) + ' por pedido</span>' +
+      Object.keys(porQuem).sort(function (a, b) { return porQuem[b] - porQuem[a]; }).map(function (k) { return '<span>' + esc(pessoa(k)) + ': ' + usd(porQuem[k]) + '</span>'; }).join('')
+    : '';
+  document.getElementById('usoTabela').innerHTML = doMes.length
+    ? '<thead><tr><th>Quando</th><th>De onde</th><th>Quem</th><th>Leu (tokens)</th><th>Escreveu (tokens)</th><th>Custo</th></tr></thead><tbody>' +
+      doMes.slice(0, 30).map(function (x) {
+        return '<tr><td>' + new Date(x.quando).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }) + '</td>' +
+          '<td>' + (x.origem === 'teams' ? 'Teams' : 'Ficha do CRM') + '</td><td>' + esc(pessoa(x.quem)) + '</td>' +
+          '<td>' + x.tokensEntrada.toLocaleString('pt-BR') + '</td><td>' + x.tokensSaida.toLocaleString('pt-BR') + '</td><td><b>' + usd(x.custo) + '</b></td></tr>';
+      }).join('') + '</tbody>'
+    : '<tbody><tr><td class="vazio">Nenhum pedido à IA neste mês. O custo aparece aqui a partir da próxima ficha gerada.</td></tr></tbody>';
 }
 async function tentarDeNovo(btn, id) {
   btn.disabled = true; btn.textContent = 'Enviado…';

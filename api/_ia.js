@@ -38,7 +38,8 @@ async function analisarOpenAI(instrucoes, schema, transcricao) {
   });
   if (recusou) throw new ErroIA(422, 'A IA não quis analisar esta transcrição. Confira se o arquivo é mesmo a reunião.', 'recusa');
   if (r.status === 'incomplete') throw new ErroIA(502, 'A resposta da IA ficou incompleta. Tente de novo.');
-  return r.output_text;
+  const u = r.usage || {}, cache = (u.input_tokens_details || {}).cached_tokens || 0;
+  return { texto: r.output_text, uso: { entrada: (u.input_tokens || 0) - cache, saida: u.output_tokens || 0, cacheLeitura: cache, cacheEscrita: 0 } };
 }
 
 // Anthropic (Claude) — structured outputs + fallback do lado da API se o modelo recusar
@@ -57,7 +58,11 @@ async function analisarAnthropic(instrucoes, schema, transcricao, aoEscrever) {
   const msg = await stream.finalMessage();
   if (msg.stop_reason === 'refusal') throw new ErroIA(422, 'A IA não quis analisar esta transcrição. Confira se o arquivo é mesmo a reunião.', 'recusa');
   if (msg.stop_reason === 'max_tokens') throw new ErroIA(502, 'A resposta da IA ficou incompleta. Tente de novo.');
-  return msg.content.filter(function (b) { return b.type === 'text'; }).map(function (b) { return b.text; }).join('');
+  const u = msg.usage || {};
+  return {
+    texto: msg.content.filter(function (b) { return b.type === 'text'; }).map(function (b) { return b.text; }).join(''),
+    uso: { entrada: u.input_tokens || 0, saida: u.output_tokens || 0, cacheLeitura: u.cache_read_input_tokens || 0, cacheEscrita: u.cache_creation_input_tokens || 0 }
+  };
 }
 
 // Erros das duas APIs viram uma mensagem em português ({ status, erro, codigo })
@@ -89,8 +94,8 @@ export function traduzirErro(e) {
 export async function analisar(instrucoes, schema, transcricao, aoEscrever) {
   const qual = provedor();
   if (!qual) throw new ErroIA(503, 'A IA ainda não está ligada: falta a chave (OPENAI_API_KEY ou ANTHROPIC_API_KEY) nas variáveis de ambiente da Vercel.', 'sem_chave');
-  const texto = qual === 'openai'
+  const r = qual === 'openai'
     ? await analisarOpenAI(instrucoes, schema, transcricao)
     : await analisarAnthropic(instrucoes, schema, transcricao, aoEscrever);
-  return { resultado: JSON.parse(texto), provedor: qual };
+  return { resultado: JSON.parse(r.texto), provedor: qual, uso: r.uso };   // uso: tokens gastos (api/_uso.js)
 }
