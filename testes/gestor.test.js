@@ -52,4 +52,11 @@ assert.deepEqual(r.json.dolar, { valor: 5.5, data: '2026-11-27' });
 
 process.env.GESTOR_SENHA = 'outra';   // trocou a senha: a chave antiga deixa de valer
 assert.equal((await chamar({ acao: 'dados', chave: chave })).status, 401);
+assert.equal((await chamar({ acao: 'dados', chave: '' })).json.aberto, undefined);
+
+// Sem as variáveis o painel abre sem login
+delete process.env.GESTOR_SENHA;
+r = await chamar({ acao: 'dados', chave: '' });
+assert.equal(r.status, 200); assert.equal(r.json.aberto, true);
+assert.equal((await chamar({ acao: 'entrar' })).json.aberto, true);
 console.log('ok: api/gestor');
