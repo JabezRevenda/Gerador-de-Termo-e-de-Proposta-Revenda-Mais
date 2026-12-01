@@ -1,0 +1,44 @@
+// Teste do registro de acessos (api/_registro.js e api/acessos.js) com um Blob falso. Rodar: node testes/acessos.test.js
+import assert from 'node:assert/strict';
+import { blob } from '../api/_comum.js';
+import { POST } from '../api/acessos.js';
+import { registrar, mudancasDistribuidor, aparelho, diaDe } from '../api/_registro.js';
+
+const mem = new Map();
+let n = 0;
+blob.get = async function (c) { const v = mem.get(c); return v ? { statusCode: 200, stream: new Response(v.corpo).body, blob: { etag: v.etag } } : null; };
+blob.put = async function (c, corpo, op) {
+  const v = mem.get(c);
+  if ((v && !op.allowOverwrite) || (op.ifMatch && (!v || v.etag !== op.ifMatch))) { const e = new Error('versão'); e.name = 'BlobPreconditionFailedError'; throw e; }
+  mem.set(c, { corpo: corpo, etag: 'e' + (++n) }); return {};
+};
+const pedido = function (corpo) {
+  return new Request('http://x/api/acessos', { method: 'POST', body: JSON.stringify(corpo), headers: { 'user-agent': 'Mozilla/5.0 (Windows NT 10.0) Chrome/130.0', 'x-forwarded-for': '200.1.2.3, 10.0.0.1' } });
+};
+
+// Abrir uma ferramenta registra quem, onde e de qual aparelho; várias ao mesmo tempo não se perdem
+await Promise.all(['hub', 'distribuidor', 'processos'].map(function (f) { return POST(pedido({ acao: 'registrar', ferramenta: f, _quem: { nome: 'Giovanna Alves', email: 'gi@x.com' } })); }));
+assert.equal((await POST(pedido({ acao: 'registrar', ferramenta: 'qualquer' }))).status, 400);
+let r = await (await POST(pedido({ acao: 'listar' }))).json();
+assert.equal(r.eventos.length, 3);
+assert.deepEqual(r.eventos.map(function (e) { return e.acao; }).sort(), ['Abriu Distribuidor de Leads', 'Abriu Hub Comercial', 'Abriu Processos Comerciais']);
+assert.equal(r.eventos[0].nome, 'Giovanna Alves'); assert.equal(r.eventos[0].ip, '200.1.2.3'); assert.equal(r.eventos[0].aparelho, 'Chrome · Windows');
+assert.equal(aparelho('Mozilla/5.0 (iPhone; CPU iPhone OS 17_0) Version/17.0 Mobile Safari/604.1'), 'Safari · iPhone/iPad');
+
+// Distribuidor: a fila mexida à mão aparece com o antes, o depois e o próximo
+const cons = ['Bianca', 'Ramon', 'Renatha', 'Thyago'].map(function (nome, i) { return { id: 'c' + i, nome: nome, ativo: true }; });
+const base = { redes: [], marketing: [], consultores: cons, sdrs: [], ultimoConsultor: 'Thyago', historico: [{ id: 'h1', origem: 'fila', consultor: 'Thyago', lead: { nome: 'Andrade' } }] };
+const mexida = Object.assign({}, base, { ultimoConsultor: 'Ramon' });
+assert.deepEqual(mudancasDistribuidor(base, mexida), ['Mudou a fila à mão: último consultor de Thyago para Ramon (próximo agora: Renatha)']);
+// Distribuir pela fila também muda o último consultor, mas isso não é "à mão"
+const distribuiu = Object.assign({}, base, { ultimoConsultor: 'Bianca', historico: [{ id: 'h2', origem: 'fila', consultor: 'Bianca', idLead: '169', lead: { nome: 'Loja X' } }].concat(base.historico) });
+assert.deepEqual(mudancasDistribuidor(base, distribuiu), ['Distribuiu o lead Loja X (ID 169) para Bianca pela fila de reuniões']);
+// Pausar, excluir do histórico e cadastrar SDR
+const mexeuTudo = Object.assign({}, base, { historico: [], consultores: cons.map(function (c) { return c.nome === 'Ramon' ? Object.assign({}, c, { ativo: false }) : c; }), sdrs: [{ id: 's1', nome: 'Beatriz', ativo: true }] });
+assert.deepEqual(mudancasDistribuidor(base, mexeuTudo).sort(), ['Apagou todo o histórico', 'Cadastrou o SDR Beatriz', 'Excluiu do histórico: Andrade (Thyago)', 'Pausou o consultor do rodízio Ramon'].sort());
+assert.deepEqual(mudancasDistribuidor(base, base), []);
+
+// O arquivo do dia é o de São Paulo
+await registrar(null, { nome: 'Ana', email: '' }, 'hub', ['Salvou o Controle do mês', '']);
+assert.equal(JSON.parse(mem.get('logs/' + diaDe() + '.json').corpo).length, 4);
+console.log('ok: acessos');

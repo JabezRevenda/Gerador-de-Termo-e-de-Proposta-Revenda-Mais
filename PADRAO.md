@@ -12,6 +12,7 @@ Como o sistema é montado e como incluir uma funcionalidade nova sem fugir do pa
 | `/distribuidor` | `distribuidor.html` | Distribuidor de Leads (rodízio, bases, histórico, conversão) |
 | `/calculadora` | `calculadora.html` | Calculadora de planos para mostrar ao cliente |
 | `/custos` | `custos.html` | Quanto a IA e a transcrição gastaram |
+| `/acessos` | `acessos.html` | Quem abriu cada ferramenta e o que alterou (com IP e aparelho) |
 
 Toda página carrega, no `<head>`:
 
@@ -50,6 +51,7 @@ Tudo o que é do time ou de uma pessoa fica no **Vercel Blob privado**, sempre e
 | `avisos/_chaves.json` | Chaves do aviso no navegador (criadas sozinhas) | `api/_push.js` |
 | `teams/<id>.json` | Reuniões do Teams em andamento | `api/_teams.js` |
 | `uso/<AAAA-MM>/` | Um arquivo vazio por pedido à IA, com os números no nome | `api/_uso.js` |
+| `logs/<AAAA-MM-DD>.json` | Registro de acessos e alterações do dia (fuso de São Paulo) | `api/_registro.js`, `api/acessos.js` |
 
 No navegador, as chaves começam com `rm_` (`rm_perfil`, `rm_processos_edicao`, `rm_processos_migrado`). O Distribuidor ainda guarda uma cópia da fila (`rm-distribuidor-leads:v1`) e da Conversão (`rmConv.*`) só para abrir rápido e funcionar sem conexão; o que vale é o servidor.
 
@@ -77,7 +79,9 @@ export async function POST(request) {
 - **Chaves e senhas** só nas variáveis de ambiente da Vercel, nunca no código.
 - Erros voltam como `{ erro: 'mensagem para a pessoa' }`, em português.
 
-Na página, chame sempre por `RM.api`:
+**Registro de acessos:** toda alteração de dados entra no registro com `registrar(request, quemDe(corpo), 'ferramenta', 'O que foi feito')` (`api/_registro.js`), dentro de `waitUntil` para não atrasar a resposta. Abrir uma ferramenta já é registrado sozinho pelo `comum.js`.
+
+Na página, chame sempre por `RM.api` (ele manda junto o perfil de quem pede, `_quem`, que o registro usa):
 
 ```js
 const r = await RM.api('processos', { acao: 'ler' });   // lança Error com a mensagem do servidor

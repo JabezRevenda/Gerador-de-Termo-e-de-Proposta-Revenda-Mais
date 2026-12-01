@@ -4,6 +4,7 @@
 import { waitUntil } from '@vercel/functions';
 import { resposta, deOutroSite } from './_comum.js';
 import { registrarUso } from './_uso.js';
+import { registrar } from './_registro.js';
 
 export const deepgram = { url: 'https://api.deepgram.com/v1/listen' };   // trocado no teste (testes/transcrever.test.js)
 const PARAMETROS = '?model=nova-3&language=pt-BR&smart_format=true&utterances=true&diarize_model=latest';
@@ -70,5 +71,6 @@ export async function POST(request) {
   }
   const duracao = Number((j.metadata || {}).duration) || 0;
   if (duracao) waitUntil(registrarUso('transcricao', quem, { modelo: 'deepgram-nova-3', entrada: duracao, saida: 0, cacheLeitura: 0, cacheEscrita: 0 }));
+  if (duracao) waitUntil(registrar(request, { nome: quem, email: '' }, 'hub', 'Transcreveu ' + Math.round(duracao / 60) + ' min de uma ligação'));
   return resposta(200, { texto: falas(j), duracao: duracao });
 }

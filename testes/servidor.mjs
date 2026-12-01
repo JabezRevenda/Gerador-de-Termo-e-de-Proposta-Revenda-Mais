@@ -43,7 +43,7 @@ http.createServer(async function (req, res) {
     const modulo = await import(arq);
     const partes = [];
     for await (const p of req) partes.push(p);
-    const pedido = new Request(url, { method: req.method, headers: { host: req.headers.host, 'content-type': req.headers['content-type'] || '' },
+    const pedido = new Request(url, { method: req.method, headers: { host: req.headers.host, 'content-type': req.headers['content-type'] || '', 'user-agent': req.headers['user-agent'] || '' },
       body: req.method === 'GET' ? undefined : Buffer.concat(partes) });
     const fn = modulo[req.method];
     const r = fn ? await fn(pedido) : new Response('Método não aceito.', { status: 405 });

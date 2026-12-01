@@ -1,6 +1,8 @@
 // Liga e desliga o aviso do navegador de quem usa o Distribuidor (ver api/_push.js).
 import { resposta, deOutroSite, lerCorpo, emailDe, nomeDe } from './_comum.js';
+import { waitUntil } from '@vercel/functions';
 import { chaves, inscrever, sair } from './_push.js';
+import { registrar } from './_registro.js';
 
 export async function POST(request) {
   const recusa = deOutroSite(request);
@@ -20,6 +22,7 @@ export async function POST(request) {
     }
     const nome = nomeDe(corpo.nome);
     await inscrever(email, nome, { endpoint: sub.endpoint, keys: { p256dh: sub.keys.p256dh.slice(0, 200), auth: sub.keys.auth.slice(0, 100) } });
+    if (corpo.novo) waitUntil(registrar(request, { nome: nome, email: email }, 'distribuidor', 'Ligou os avisos no navegador'));
     return resposta(200, { ok: true });
   } catch (e) {
     console.error(e);
