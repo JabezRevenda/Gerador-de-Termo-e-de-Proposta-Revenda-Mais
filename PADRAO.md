@@ -1,0 +1,107 @@
+# Padrão do Hub Comercial
+
+Como o sistema é montado e como incluir uma funcionalidade nova sem fugir do padrão.
+
+## As páginas
+
+| Endereço | Arquivo | O que é |
+|---|---|---|
+| `/` | `index.html` | Entrada: escolhe a ferramenta; dentro, a faixa do topo troca entre elas |
+| `/hub` | `hub.html` | Renovação, CRM, Propostas, Termo de Adesão IA e Controle |
+| `/processos` | `processos.html` | Processos Comerciais (FAQ, trilha, simulados, materiais) |
+| `/distribuidor` | `distribuidor.html` | Distribuidor de Leads (rodízio, bases, histórico, conversão) |
+| `/calculadora` | `calculadora.html` | Calculadora de planos para mostrar ao cliente |
+| `/custos` | `custos.html` | Quanto a IA e a transcrição gastaram |
+
+Toda página carrega, no `<head>`:
+
+```html
+<link rel="stylesheet" href="/comum.css"/>
+<script src="/comum.js"></script>
+```
+
+## Quem está usando: um perfil só
+
+O perfil (`nome`, `email`, `fone`) é o mesmo em todas as ferramentas. Ele fica no navegador (`localStorage`, chave `rm_perfil`) e **só se mexe nele pelo `RM.perfil`** (`comum.js`):
+
+```js
+RM.perfil.get()          // { nome, email, fone } ou null
+await RM.perfil.garantir() // o perfil salvo ou abre a janela e espera
+await RM.perfil.pedir()  // abre a janela do perfil (a mesma em todo o sistema)
+RM.perfil.aoMudar(fn)    // avisa quando muda aqui, em outra aba ou em outra ferramenta da entrada
+```
+
+O **e-mail é a chave da pessoa** no servidor (Controle, avisos, progresso no Processos). O nome é o que aparece na fila e nos documentos ("Ramon Souza" casa com "Ramon" na fila).
+
+Ainda não há login: quem sabe o e-mail de alguém abre os dados dessa pessoa. O próximo passo é entrar com a conta Microsoft da empresa; como tudo passa pelo `RM.perfil` e pelo `api/_comum.js`, a troca fica nesses dois lugares.
+
+## Onde ficam os dados
+
+Tudo o que é do time ou de uma pessoa fica no **Vercel Blob privado**, sempre em JSON. O navegador guarda só o perfil, preferências de tela e cópias para abrir rápido.
+
+| Pasta no Blob | O que guarda | Função |
+|---|---|---|
+| `controle/<email>.json` | Renovações, metas e reuniões de cada vendedor | `api/controle.js` |
+| `distribuidor/estado.json` | Bases, rodízio, SDRs e histórico de distribuições | `api/distribuidor.js` |
+| `distribuidor/conversao.json` | Planilha de leads da tela Conversão | `api/distribuidor.js` |
+| `processos/conteudo.json` | Tudo o que se edita no Processos + progresso e simulados de cada pessoa (`vistos:`, `simulados:`, `res:` com o e-mail) | `api/processos.js` |
+| `processos/arquivos/` | Prints e arquivos grandes do Processos | `api/processos.js` |
+| `avisos/<email>.json` | Navegadores inscritos no aviso | `api/avisos.js` |
+| `avisos/_chaves.json` | Chaves do aviso no navegador (criadas sozinhas) | `api/_push.js` |
+| `teams/<id>.json` | Reuniões do Teams em andamento | `api/_teams.js` |
+| `uso/<AAAA-MM>/` | Um arquivo vazio por pedido à IA, com os números no nome | `api/_uso.js` |
+
+No navegador, as chaves começam com `rm_` (`rm_perfil`, `rm_processos_edicao`, `rm_processos_migrado`). O Distribuidor ainda guarda uma cópia da fila (`rm-distribuidor-leads:v1`) e da Conversão (`rmConv.*`) só para abrir rápido e funcionar sem conexão; o que vale é o servidor.
+
+## Funções do servidor (`api/`)
+
+Uma função por arquivo, recebendo `POST` com JSON `{ acao: '...', ... }`. Arquivos que começam com `_` são peças internas, não endereços. Toda função começa igual (`api/_comum.js`):
+
+```js
+import { resposta, deOutroSite, lerCorpo, emailDe, lerJson, gravarJson, conflito } from './_comum.js';
+
+export async function POST(request) {
+  const recusa = deOutroSite(request);          // só o próprio site chama
+  if (recusa) return recusa;
+  const corpo = await lerCorpo(request, 100000); // JSON com limite de tamanho
+  if (corpo instanceof Response) return corpo;
+  if (corpo.acao === 'ler') {
+    const r = await lerJson('pasta/arquivo.json'); // { dados, etag } ou null
+    return resposta(200, { dados: r ? r.dados : null });
+  }
+  ...
+}
+```
+
+- **Gravar sem atropelar ninguém:** leia com `lerJson` e grave com `gravarJson(caminho, dados, { etag })`. Se outra pessoa gravou antes, `conflito(e)` é verdadeiro: releia e tente de novo (exemplo em `api/processos.js`), ou devolva 409 e a página relê (exemplo em `api/distribuidor.js`).
+- **Chaves e senhas** só nas variáveis de ambiente da Vercel, nunca no código.
+- Erros voltam como `{ erro: 'mensagem para a pessoa' }`, em português.
+
+Na página, chame sempre por `RM.api`:
+
+```js
+const r = await RM.api('processos', { acao: 'ler' });   // lança Error com a mensagem do servidor
+```
+
+## Visual
+
+- Cores, fonte (Poppins), cantos e sombras ficam em `comum.css` (`--red`, `--text-heading`, `--bg-body`, `--shadow-card`...). Página nova usa essas variáveis, não cores soltas.
+- Logo da Revenda Mais (`/logo-revenda-mais.png`) no canto superior esquerdo de toda ferramenta, com 28 px de altura (24 px no celular).
+- Títulos de tela em Poppins 800; cartões brancos com canto de 22 a 26 px e a sombra `--shadow-card`; botão principal vermelho (`--red`).
+- Ícones de traço (estilo Lucide), sem emojis na interface.
+- Nada pode rolar para o lado: tabela larga rola dentro do próprio cartão (`overflow-x: auto` e `position: relative` na caixa da tabela). Conferir em 1440, 1024, 768 e 390 px.
+
+## Testar
+
+```bash
+npm test      # todos os testes de testes/*.test.js
+npm run dev   # o hub inteiro em http://localhost:4173, com o Blob em memória
+```
+
+Função nova ganha um `testes/<nome>.test.js` trocando `blob.get/put/list/del` por falsos em memória (veja `testes/processos.test.js`).
+
+## Incluir uma funcionalidade
+
+1. Dados do time ou da pessoa? Uma pasta no Blob e uma função em `api/` no padrão acima (ou uma ação nova numa função que já existe). Coloque a pasta na tabela acima.
+2. Na página: `RM.perfil` para saber quem é, `RM.api` para ler e gravar, variáveis de `comum.css` para o visual.
+3. Teste em `testes/`, confira no `npm run dev` nas quatro larguras e publique por pull request (a Vercel publica a `main` sozinha).

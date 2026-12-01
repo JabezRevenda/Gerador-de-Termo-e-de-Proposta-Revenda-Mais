@@ -5,16 +5,12 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
 <title>Hub Comercial · Revenda Mais</title>
 <link rel="icon" type="image/png" sizes="32x32" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAClUlEQVR4nO2Vz0sUYRjHv8/7zrjmktEP1NV2tqyTBGErdRyi2HZHQ1AmxHv/QFCHLtq5zkHQpQyC3WO4modkC4JAb3XokOJu6mo/DEF3h5l5nw67GxgrunqIYD7Hme/zfJ/3eZ9nBggICAj4x1AjYgYoA1vspbORUQTwwcuqaz62p/FB9PvqAGNMEB6ouUi85YzsuOBJXzCJuifUWdIWq8+x/ORGGra8hYx/qAJmYWpXkfMWY8neY5AvFNCjgUB1QhmABwXJyG+zf7urMD3DMDVCzmuoAIYtAWAeC6IP8+6yceNSM7RsSMh2hxVcVj8BVvViJYlTIQi4UCXH56HOr9npOcT1OLqr+p3zsaMABujv4Vkx+uNNQFYStRGAkvLvs8tPAYBJ+6MVyhEtMuxvi/KgLuQTQaQpcElBDbctTU3t5kP1Hn6LWoNElHBZtQJ0rVmIiABhm/17kXz24W7trFGMpUZ1Fs8FkSwrtQniSR1ik4F3S/liug/zbs2PauYAsNB9vfWo1zTRIrSbR0hCkIDHPhxW2FLe3fZ89hHD1MaRU+O7rpkpCTlvOZYabYaYaBW60EiCWaHEPkrsvyfXHTm5MlNgQFQLqEz5ipF62SZDI5vKg8PqC4FfN0GUHeYPkUI2vZ+pruSzJSHjL0eTiTBpiTL7OoPMkBAXwySx4btv3hbCiU/IMNLVgVuPJXvXDMv9FRvw1qLWqyWj//jOpIf7DvD5ZGjdsB7z2SEuGlb+Y4/dVBWaGgAUo6k7fM7mNcNyFmNWR+VdXJ+FqdW2olHSsGUlvuIBAN+NgeHV0/2XK/lBVL0HtdplXTmh6akfylnsLEw/q7cRh6GhfNzgP6IBiGHLutfJGBNsHrzdAQEBAf8tvwE3BR3LW/W6yQAAAABJRU5ErkJggg=="/>
+<link rel="stylesheet" href="/comum.css"/>
+<script src="/comum.js"></script>
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet"/>
 <style>
 /* Entrada do Hub Comercial: mesmos elementos do hub (barra branca com o logo e o cartão escuro
    da saudação). Dentro, uma faixa fina no topo troca de ferramenta sem perder o que estava aberto. */
-:root {
-  --red: #E8003D; --ink: #0b0b0f; --bg: #f2f3f6; --border: #eceef2;
-  --heading: #111827; --muted: #6b7280;
-  --shadow: 0 1px 2px rgba(17,24,39,0.04), 0 8px 28px rgba(17,24,39,0.06);
-  --suave: cubic-bezier(0.22, 1, 0.36, 1);
-}
 * { box-sizing: border-box; margin: 0; padding: 0; }
 html, body, #raiz, #entrada, #ferramentas { height: 100%; }
 html, body { overflow-x: clip; }
@@ -28,6 +24,10 @@ svg.ic { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-wid
 /* Entrada */
 .topo { height: 68px; display: flex; align-items: center; padding: 0 28px; background: #fff; border-bottom: 1px solid var(--border); }
 .topo img { height: 28px; display: block; }
+.topo .perfil { margin-left: auto; display: inline-flex; align-items: center; gap: 8px; font: 600 13px var(--fonte); color: var(--heading);
+  background: var(--bg); border: 1px solid var(--border); border-radius: 999px; padding: 8px 14px; cursor: pointer; transition: border-color 0.15s, color 0.15s; }
+.topo .perfil:hover { color: var(--red); border-color: var(--border-focus); }
+.topo .perfil .ic { width: 16px; height: 16px; }
 .pagina { max-width: 880px; margin: 0 auto; padding: 32px 28px 48px; }
 .ola {
   position: relative; overflow: hidden; isolation: isolate; animation: subir 0.55s var(--suave) both;
@@ -91,7 +91,8 @@ const ICONES = {
   hub: '<svg class="ic" viewBox="0 0 24 24"><path d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"/></svg>',
   processos: '<svg class="ic" viewBox="0 0 24 24"><path d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg>',
   distribuidor: '<svg class="ic" viewBox="0 0 24 24"><path d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/></svg>',
-  casa: '<svg class="ic" viewBox="0 0 24 24"><path d="M3 12l9-8 9 8M5 10v10h5v-6h4v6h5V10"/></svg>'
+  casa: '<svg class="ic" viewBox="0 0 24 24"><path d="M3 12l9-8 9 8M5 10v10h5v-6h4v6h5V10"/></svg>',
+  pessoa: '<svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg>'
 };
 const APPS = [
   { id: 'hub', nome: 'Hub Comercial', curto: 'Hub', desc: 'Propostas, termos e ficha do lead', src: '/hub' },
@@ -107,13 +108,13 @@ function rota() { const h = location.hash.slice(1); return APPS.some(function (a
 function ir(id) { if (location.hash.slice(1) !== id) location.hash = id; else desenhar(); }
 
 function saudacao() {
-  let nome = '';
-  try { nome = ((JSON.parse(localStorage.getItem('rm_perfil') || 'null') || {}).nome || '').trim().split(/\s+/)[0]; } catch (e) { /* sem perfil */ }
+  const nome = RM.perfil.primeiroNome();
   const h = new Date().getHours();
   return (h < 12 ? 'Bom dia' : h < 18 ? 'Boa tarde' : 'Boa noite') + (nome ? ', ' + nome : '');
 }
 function entrada() {
-  return '<header class="topo"><img src="/logo-revenda-mais.png" alt="Revenda Mais"/></header><main class="pagina"><section class="ola">' +
+  return '<header class="topo"><img src="/logo-revenda-mais.png" alt="Revenda Mais"/>' +
+    '<button type="button" class="perfil" onclick="RM.perfil.pedir()" title="Seu perfil: o mesmo em todas as ferramentas">' + ICONES.pessoa + '<span>' + (RM.esc(RM.perfil.primeiroNome()) || 'Entrar') + '</span></button></header><main class="pagina"><section class="ola">' +
     '<div class="ola-t">' + saudacao() + '</div><div class="ola-acoes">' + APPS.map(function (a, i) {
       return '<button type="button" class="ola-btn' + (i ? '' : ' claro') + '" onclick="ir(\'' + a.id + '\')">' + ICONES[a.id] + '<span><b>' + a.nome + '</b><small>' + a.desc + '</small></span></button>';
     }).join('') + '</div></section></main>';
@@ -148,7 +149,10 @@ function mostrar(id) {
 }
 
 window.addEventListener('hashchange', desenhar);
+// O perfil é um só para o hub, o Processos e o Distribuidor: pede aqui na entrada, uma vez
+RM.perfil.aoMudar(function () { if (rota() === 'inicio') desenhar(); });
 desenhar();
+if (!RM.perfil.get()) RM.perfil.pedir();
 </script>
 </body>
 </html>
