@@ -25,6 +25,9 @@
   --fonte: 'Poppins', sans-serif;
   --raio-card: 26px;
   --raio-campo: 14px;
+  /* nomes curtos usados na calculadora, nos custos e na entrada: as mesmas cores */
+  --ink: #0b0b0f; --bg: var(--bg-body); --card: var(--bg-card); --field: #f5f6f8;
+  --heading: var(--text-heading); --muted: var(--text-muted); --dim: var(--text-dim); --shadow: var(--shadow-card);
 }
 
 /* Janela do perfil (comum.js): a mesma em todas as ferramentas */
