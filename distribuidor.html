@@ -723,14 +723,71 @@ html{scrollbar-gutter:stable}
 .toast { background: var(--text-heading, #111827); color: #fff; }
 .toast--ok { background: var(--text-heading, #111827); }
 .toast--error { background: var(--error, #dc2626); }
-/* Tela de 1024 a 1439 px: o menu fica só com os nomes (sem ícones) e o chip do próximo sem o rótulo, para caber numa linha */
+/* Tela de 1024 a 1439 px: o chip do próximo sem o rótulo "Próximo:", para caber numa linha */
 @media (min-width:1024px) and (max-width:1439px){
-  .mainnav__link > svg{display:none!important}
-  .mainnav__link{padding:9px 11px!important}
   .next-chip__label{display:none!important}
   .brand{margin-right:12px!important}
-  #perfilChipName{display:none}
 }
+/* Menu: Dashboard, Distribuir e Histórico em destaque; Bases, Conversão, Qualidade e Ajustes em "Gestão" */
+.mainnav__grupo{position:relative}
+.mainnav__mais{border:0;background:none;font:inherit;cursor:pointer;width:100%;text-align:left}
+.mainnav__mais.is-atual{background:rgba(232,0,61,.08)!important;color:#E8003D!important}
+.mainnav__seta{width:14px!important;height:14px!important;transition:transform .2s}
+.mainnav__grupo.is-open .mainnav__seta{transform:rotate(180deg)}
+.badge--ponto{min-width:8px!important;width:8px;height:8px;padding:0!important;font-size:0!important}
+.mainnav__sub{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}
+@media (min-width:1024px){
+  .mainnav__sub{display:none;position:absolute;top:calc(100% + 10px);left:0;min-width:210px;padding:6px;background:#fff;border-radius:16px;
+    box-shadow:0 2px 4px rgba(17,24,39,.05),0 14px 36px rgba(17,24,39,.12);z-index:60;gap:2px}
+  .mainnav__grupo.is-open .mainnav__sub{display:flex}
+  .mainnav__sub .mainnav__link{width:100%;justify-content:flex-start}
+  .mainnav__sub .mainnav__link > svg{display:inline-block!important}
+  .mainnav__sub .badge{position:static!important;margin-left:auto}
+  .badge--ponto{position:absolute!important;top:4px!important;right:4px!important}
+}
+@media (max-width:1023px){
+  /* No menu do celular a lista de Gestão já vem aberta, com o título como separador */
+  .mainnav__mais{pointer-events:none;min-height:0!important;padding:14px 14px 4px!important;font-size:12px!important;color:#9ca3af!important;background:none!important}
+  .mainnav__mais > svg,.badge--ponto{display:none!important}
+}
+/* Histórico: Lista ou Cards */
+.hist-vistas{display:inline-flex;gap:4px;background:#e8e9ed;border-radius:14px;padding:4px;margin:4px 0 14px}
+.hist-vista{display:inline-flex;align-items:center;gap:6px;border:0;background:transparent;color:#6b7280;font:600 13px 'Poppins',sans-serif;border-radius:10px;padding:8px 14px;cursor:pointer;transition:background .2s,color .2s}
+.hist-vista .icon{width:16px;height:16px}
+.hist-vista[aria-pressed="true"]{background:#fff;color:#E8003D;box-shadow:0 1px 2px rgba(17,24,39,.06)}
+.hist-abrir{border:0;background:none;padding:0;font:inherit;font-weight:600;color:#111827;text-align:left;cursor:pointer;text-decoration:underline;text-decoration-color:#d1d5db;text-underline-offset:3px}
+.hist-obs{white-space:normal!important;font-size:.8rem;max-width:320px;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.mainnav__mais{position:relative}
+.hist-abrir:hover{color:#E8003D;text-decoration-color:currentColor}
+.hist-para{display:inline-block;font-weight:700;color:#E8003D;background:rgba(232,0,61,.08);border-radius:999px;padding:3px 10px;white-space:nowrap}
+.hist-chips{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px}
+.hist-chip{display:inline-flex;align-items:baseline;gap:8px;border:1px solid #eceef2;background:#fff;border-radius:999px;padding:7px 14px;font:500 13px 'Poppins',sans-serif;color:#6b7280;cursor:pointer;transition:border-color .2s,background .2s}
+.hist-chip strong{color:#111827;font-weight:700}
+.hist-chip small{color:#b45309;font-size:11.5px}
+.hist-chip:hover{border-color:rgba(232,0,61,.4)}
+.hist-chip[aria-pressed="true"]{background:rgba(232,0,61,.08);border-color:rgba(232,0,61,.4)}
+.hist-chip[aria-pressed="true"] strong{color:#E8003D}
+.hist-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:12px}
+.hist-card{display:flex;flex-direction:column;gap:8px;text-align:left;border:1px solid #eceef2;background:#fff;border-radius:18px;padding:16px;font:inherit;color:#1f2937;cursor:pointer;min-width:0;transition:border-color .2s,box-shadow .2s,transform .2s}
+button.hist-card:hover{border-color:rgba(232,0,61,.35);box-shadow:0 8px 24px rgba(17,24,39,.08);transform:translateY(-1px)}
+.hist-card--pulo{cursor:default;background:#fafbfc}
+.hist-card__lead{font-size:15px;font-weight:700;color:#111827;line-height:1.3;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.hist-card__para,.hist-card__sdr{display:flex;align-items:baseline;gap:8px;font-size:13px}
+.hist-card__para span,.hist-card__sdr span{color:#9ca3af;font-size:12px;min-width:34px}
+.hist-card__para strong{color:#E8003D;font-size:14px}
+.hist-card__sdr b{font-weight:600;color:#374151}
+.hist-card__pe{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;font-size:12px;color:#9ca3af;margin-top:2px;padding-top:10px;border-top:1px solid #f2f3f6}
+.hist-card__pe .tag{font-size:11px}
+/* Ficha do lead */
+.ficha__destaque{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
+.ficha__destaque > div{background:#f5f6f8;border-radius:14px;padding:12px 14px}
+.ficha__destaque > div > span,.ficha__rotulo{display:block;font-size:12px;color:#6b7280}
+.ficha__destaque strong{font-size:17px;color:#111827}
+.ficha__destaque > div:first-child strong{color:#E8003D}
+.ficha__grade{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,190px),1fr));gap:12px 16px}
+.ficha__item b{font-weight:600;color:#111827;overflow-wrap:anywhere}
+.ficha__item--largo{grid-column:1/-1}
+.ficha__item--largo b{font-weight:400;font-size:13.5px;line-height:1.55;color:#374151;white-space:pre-line}
 /* Celular: abas rolam de lado (nada cortado) e o topo fica com logo, aviso, perfil e menu */
 .tabs{overflow-x:auto;flex-wrap:nowrap!important;scrollbar-width:none}
 .tabs::-webkit-scrollbar{display:none}
@@ -781,6 +838,9 @@ html{scrollbar-gutter:stable}
     <symbol id="i-pause" viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></symbol>
     <symbol id="i-trend" viewBox="0 0 24 24"><path d="M3 17l6-6 4 4 8-8M15 7h6v6"/></symbol>
     <symbol id="i-play" viewBox="0 0 24 24"><path d="M7 5l12 7-12 7z"/></symbol>
+    <symbol id="i-seta" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></symbol>
+    <symbol id="i-sliders" viewBox="0 0 24 24"><path d="M4 6h10M4 12h4M12 12h8M4 18h12"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></symbol>
+    <symbol id="i-grid" viewBox="0 0 24 24"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/></symbol>
     <symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4z"/><path d="M10 21h4"/></symbol>
   </svg>
 
@@ -800,11 +860,16 @@ html{scrollbar-gutter:stable}
       <ul class="mainnav__list">
         <li><a class="mainnav__link" href="#/dashboard" data-route="dashboard"><svg class="icon"><use href="#i-home"/></svg><span>Dashboard</span></a></li>
         <li><a class="mainnav__link" href="#/distribuir" data-route="distribuir"><svg class="icon"><use href="#i-share"/></svg><span>Distribuir</span></a></li>
-        <li><a class="mainnav__link" href="#/bases" data-route="bases"><svg class="icon"><use href="#i-db"/></svg><span>Bases</span></a></li>
         <li><a class="mainnav__link" href="#/historico" data-route="historico"><svg class="icon"><use href="#i-clock"/></svg><span>Histórico</span></a></li>
-        <li><a class="mainnav__link" href="#/conversao" data-route="conversao"><svg class="icon"><use href="#i-trend"/></svg><span>Conversão</span></a></li>
-        <li><a class="mainnav__link" href="#/qualidade" data-route="qualidade"><svg class="icon"><use href="#i-shield"/></svg><span>Qualidade</span><span class="badge" id="qualityBadge" hidden></span></a></li>
-        <li><a class="mainnav__link" href="#/ajustes" data-route="ajustes"><svg class="icon"><use href="#i-gear"/></svg><span>Ajustes</span></a></li>
+        <li class="mainnav__grupo" id="navGrupo">
+          <button type="button" class="mainnav__link mainnav__mais" id="navMais" aria-expanded="false" aria-controls="navGestao"><svg class="icon"><use href="#i-gear"/></svg><span>Gestão</span><span class="badge badge--ponto" id="qualityDot" hidden></span><svg class="icon mainnav__seta" aria-hidden="true"><use href="#i-seta"/></svg></button>
+          <ul class="mainnav__sub" id="navGestao">
+            <li><a class="mainnav__link" href="#/bases" data-route="bases"><svg class="icon"><use href="#i-db"/></svg><span>Bases</span></a></li>
+            <li><a class="mainnav__link" href="#/conversao" data-route="conversao"><svg class="icon"><use href="#i-trend"/></svg><span>Conversão</span></a></li>
+            <li><a class="mainnav__link" href="#/qualidade" data-route="qualidade"><svg class="icon"><use href="#i-shield"/></svg><span>Qualidade</span><span class="badge" id="qualityBadge" hidden></span></a></li>
+            <li><a class="mainnav__link" href="#/ajustes" data-route="ajustes"><svg class="icon"><use href="#i-sliders"/></svg><span>Ajustes</span></a></li>
+          </ul>
+        </li>
       </ul>
     </nav>
 
@@ -1176,6 +1241,12 @@ html{scrollbar-gutter:stable}
             <button class="btn btn--danger-ghost" type="button" id="btnHistClear"><svg class="icon"><use href="#i-trash"/></svg>Limpar</button>
           </div>
         </div>
+        <div class="hist-vistas" role="group" aria-label="Formato do histórico">
+          <button type="button" class="hist-vista" data-vista="lista" aria-pressed="true"><svg class="icon"><use href="#i-menu"/></svg>Lista</button>
+          <button type="button" class="hist-vista" data-vista="cards" aria-pressed="false"><svg class="icon"><use href="#i-grid"/></svg>Cards</button>
+        </div>
+        <div class="hist-chips" id="histChips" hidden></div>
+        <div class="hist-cards" id="histCards" hidden></div>
         <div class="table-wrap" id="histResumo" hidden>
           <table class="table">
             <caption class="sr-only">Leads recebidos e pulos por consultor no período filtrado</caption>
@@ -1184,9 +1255,9 @@ html{scrollbar-gutter:stable}
           </table>
         </div>
         <p class="table-info" id="histInfo" aria-live="polite"></p>
-        <div class="table-wrap">
+        <div class="table-wrap" id="histLista">
           <table class="table">
-            <thead><tr><th scope="col">ID do lead</th><th scope="col">Data</th><th scope="col">Canal</th><th scope="col">Demonstração</th><th scope="col">Realizada</th><th scope="col">SDR</th><th scope="col">Status</th><th scope="col">Link da reunião</th><th scope="col">Lead</th><th scope="col">Contato</th><th scope="col">Origem / Local</th><th scope="col">Consultor</th><th scope="col">Distribuído em</th><th scope="col">Registrado por</th><th scope="col"><span class="sr-only">Ações</span></th></tr></thead>
+            <thead><tr><th scope="col">Lead</th><th scope="col">Para quem foi</th><th scope="col">SDR</th><th scope="col">ID do lead</th><th scope="col">Data</th><th scope="col">Canal</th><th scope="col">Status</th><th scope="col">Demonstração</th><th scope="col">Realizada</th><th scope="col">Link da reunião</th><th scope="col">Contato</th><th scope="col">Origem / Local</th><th scope="col">Distribuído em</th><th scope="col">Registrado por</th><th scope="col"><span class="sr-only">Ações</span></th></tr></thead>
             <tbody id="histBody"></tbody>
           </table>
         </div>
@@ -3104,6 +3175,7 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
       badge.hidden = q === 0;
       badge.textContent = String(q);
       badge.setAttribute('aria-label', `${q} pendências`);
+      $('#qualityDot').hidden = q === 0;   // o ponto em "Gestão" avisa que a Qualidade tem pendências
     },
   };
 
@@ -3949,9 +4021,15 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
   /* ---------- Histórico ---------- */
   const Historico = {
     page: 1,
+    vista: (() => { try { return localStorage.getItem('rm_dist_hist_vista') === 'cards' ? 'cards' : 'lista'; } catch { return 'lista'; } })(),
 
     init() {
       const rerender = () => { Historico.page = 1; Historico.render(); };
+      $$('.hist-vista').forEach((b) => b.addEventListener('click', () => {
+        Historico.vista = b.dataset.vista;
+        try { localStorage.setItem('rm_dist_hist_vista', Historico.vista); } catch { /* vale só nesta visita */ }
+        Historico.render();
+      }));
       $('#histSearch').addEventListener('input', debounce(rerender, 150));
       ['#histOrigin', '#histConsult', '#histCanal', '#histSdr', '#histStatus', '#histRealizada', '#histFrom', '#histTo']
         .forEach((s) => $(s).addEventListener('change', rerender));
@@ -4022,18 +4100,21 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
       $('#btnHistXlsx').disabled = rows.length === 0;
 
       $('#histBody').replaceChildren(...(slice.length ? slice.map((x) => h('tr', {},
-        h('td', { class: 't-strong', text: x.idLead || '—' }),
+        h('td', {}, x.origem === 'pulo'
+          ? h('span', { class: 't-soft', text: 'Pulou a vez' })
+          : h('button', { type: 'button', class: 'hist-abrir', title: 'Abrir o lead', onClick: () => Historico.abrir(x) }, x.lead.nome),
+          x.obs ? h('div', { class: 't-soft hist-obs', title: x.obs, text: x.obs }) : null),
+        h('td', {}, h('span', { class: 'hist-para' }, x.consultor)),
+        h('td', { text: x.sdr || '—' }),
+        h('td', { class: 't-soft', text: x.idLead || '—' }),
         h('td', { class: 't-soft', text: fmtDay(x.dataLead) || '—' }),
         h('td', { text: x.canal || '—' }),
+        h('td', {}, LeadFields.statusTag(x.status)),
         h('td', { class: 't-soft', text: fmtLocalDT(x.demonstracao) || '—' }),
         h('td', {}, x.origem === 'pulo' ? '—' : LeadFields.realizadaTag(x.realizada)),
-        h('td', { text: x.sdr || '—' }),
-        h('td', {}, LeadFields.statusTag(x.status)),
         h('td', {}, LeadFields.link(x.linkReuniao)),
-        h('td', {}, h('span', { class: 't-strong', text: x.lead.nome }), x.obs ? h('div', { class: 't-soft', style: 'white-space:normal;font-size:.8rem', text: x.obs }) : null),
         h('td', {}, x.lead.telefone ? h('div', { text: x.lead.telefone }) : null, x.lead.email ? h('div', { class: 't-soft', text: x.lead.email }) : null, !x.lead.telefone && !x.lead.email ? '—' : null),
         h('td', {}, originTag(x.origem), x.local ? h('div', { class: 't-soft', text: x.local }) : null),
-        h('td', {}, h('strong', { text: x.consultor })),
         h('td', { class: 't-soft', text: fmtDateTime(x.data) }, x.atualizadoEm ? h('div', { style: 'font-size:.75rem', text: `atualizado ${fmtDateTime(x.atualizadoEm)}` }) : null),
         h('td', {}, h('div', { text: x.por || '—' }), x.porEmail ? h('div', { class: 't-soft', text: x.porEmail }) : null, x.porFone ? h('div', { class: 't-soft', text: x.porFone }) : null),
         h('td', { class: 't-actions' },
@@ -4051,11 +4132,66 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
         tot.set(x.consultor, t);
       }
       const resumo = Array.from(tot.entries()).sort((a, b) => b[1].leads - a[1].leads || a[0].localeCompare(b[0], 'pt-BR'));
-      $('#histResumo').hidden = !resumo.length;
+      const cards = Historico.vista === 'cards';
+      $$('.hist-vista').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.vista === Historico.vista)));
+      $('#histLista').hidden = cards;
+      $('#histCards').hidden = !cards;
+      // Quem recebeu quanto aparece nas etiquetas em cima, nas duas vistas (clicar filtra pelo consultor)
+      $('#histChips').hidden = !resumo.length;
+      Historico.renderCards(slice, resumo, cards);
+      $('#histResumo').hidden = true;
       $('#histResumoBody').replaceChildren(...resumo.map(([nome, t]) => h('tr', {},
         h('td', {}, h('strong', { text: nome })),
         h('td', { text: fmtNum(t.leads) }),
         h('td', { class: t.pulos ? '' : 't-soft', text: fmtNum(t.pulos) }))));
+    },
+
+    /** Cards: em cima, cada consultor com o número de recebidos (clicar filtra); embaixo, um card por lead. */
+    renderCards(slice, resumo, comCards = true) {
+      const filtro = $('#histConsult').value;
+      $('#histChips').replaceChildren(...resumo.map(([nome, t]) => h('button', {
+        type: 'button', class: 'hist-chip', 'aria-pressed': String(filtro === nome), title: filtro === nome ? 'Mostrar todos' : `Só os leads de ${nome}`,
+        onClick: () => { $('#histConsult').value = filtro === nome ? '' : nome; Historico.page = 1; Historico.render(); },
+      }, h('strong', { text: nome }), h('span', { text: `${fmtNum(t.leads)} ${t.leads === 1 ? 'recebido' : 'recebidos'}` }),
+        t.pulos ? h('small', { text: `${t.pulos} ${t.pulos === 1 ? 'pulo' : 'pulos'}` }) : null)));
+      if (!comCards) return;
+      $('#histCards').replaceChildren(...(slice.length ? slice.map((x) => x.origem === 'pulo'
+        ? h('div', { class: 'hist-card hist-card--pulo' },
+            h('div', { class: 'hist-card__lead', text: 'Pulou a vez' }),
+            h('div', { class: 'hist-card__para' }, h('span', { text: 'Quem foi pulado' }), h('strong', { text: x.consultor })),
+            h('div', { class: 'hist-card__pe' }, h('span', { text: fmtDateTime(x.data) }), x.obs ? h('span', { text: x.obs }) : null))
+        : h('button', { type: 'button', class: 'hist-card', title: 'Abrir o lead', onClick: () => Historico.abrir(x) },
+            h('div', { class: 'hist-card__lead', text: x.lead.nome }),
+            h('div', { class: 'hist-card__para' }, h('span', { text: 'Para' }), h('strong', { text: x.consultor })),
+            h('div', { class: 'hist-card__sdr' }, h('span', { text: 'SDR' }), h('b', { text: x.sdr || '—' })),
+            h('div', { class: 'hist-card__pe' },
+              h('span', { text: fmtDay(x.dataLead) || fmtDateTime(x.data).slice(0, 10) }),
+              x.idLead ? h('span', { text: `ID ${x.idLead}` }) : null,
+              originTag(x.origem),
+              x.status ? LeadFields.statusTag(x.status) : null)))
+        : [h('p', { class: 'empty', text: 'Nenhuma distribuição com esses filtros.' })]));
+    },
+
+    /** Ficha do lead: tudo o que foi registrado, com atalho para editar. */
+    abrir(x) {
+      const item = (rotulo, valor, largo) => h('div', { class: `ficha__item${largo ? ' ficha__item--largo' : ''}` }, h('span', { class: 'ficha__rotulo', text: rotulo }),
+        valor instanceof Node ? h('div', {}, valor) : h('b', { text: valor || '—' }));
+      const corpo = h('div', { class: 'ficha' },
+        h('div', { class: 'ficha__destaque' },
+          h('div', {}, h('span', { text: 'Para quem foi' }), h('strong', { text: x.consultor })),
+          h('div', {}, h('span', { text: 'SDR' }), h('strong', { text: x.sdr || '—' }))),
+        h('div', { class: 'ficha__grade' },
+          item('ID do lead', x.idLead), item('Data', fmtDay(x.dataLead)), item('Canal', x.canal),
+          item('Status', x.status ? LeadFields.statusTag(x.status) : '—'),
+          item('Demonstração', fmtLocalDT(x.demonstracao)), item('Realizada', LeadFields.realizadaTag(x.realizada)),
+          item('Link da reunião', LeadFields.link(x.linkReuniao)),
+          item('Telefone', x.lead.telefone), item('E-mail', x.lead.email),
+          item('Origem', originTag(x.origem)), item('Local', x.local),
+          item('Distribuído em', fmtDateTime(x.data)), item('Registrado por', [x.por, x.porEmail].filter(Boolean).join(' · ')),
+          x.atualizadoEm ? item('Atualizado', `${fmtDateTime(x.atualizadoEm)}${x.atualizadoPor ? ' · ' + x.atualizadoPor : ''}`) : null,
+          x.obs ? item('Observação', x.obs, true) : null));
+      Modal.open({ title: x.lead.nome, body: corpo,
+        actions: [{ label: 'Fechar' }, { label: 'Editar', variant: 'btn--accent', icon: 'edit', onClick: () => { setTimeout(() => Historico.edit(x), 0); } }] });
     },
 
     /** Edita os campos da planilha (e contato) de uma distribuição já registrada. */
@@ -4367,6 +4503,8 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
       Router.current = name;
       $$('.view').forEach((v) => { v.hidden = v.dataset.view !== name; });
       $$('.mainnav__link').forEach((a) => { if (a.dataset.route === name) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
+      $('#navMais').classList.toggle('is-atual', !!$(`#navGestao [data-route="${name}"]`));
+      Menu.fecharGestao();
       document.title = `${VIEWS[name].title} · Distribuidor de Leads · Revenda Mais`;
       Menu.close();
       VIEWS[name].render();
@@ -4391,7 +4529,12 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
       btn.addEventListener('click', () => (btn.getAttribute('aria-expanded') === 'true' ? Menu.close() : Menu.open()));
       document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && btn.getAttribute('aria-expanded') === 'true') { Menu.close(); btn.focus(); } });
       document.addEventListener('click', (e) => { if (!e.target.closest('#mainNav, #menuToggle')) Menu.close(); });
+      // "Gestão": no computador abre a lista ao clicar; fecha ao clicar fora ou com Esc
+      $('#navMais').addEventListener('click', () => { const aberto = $('#navGrupo').classList.toggle('is-open'); $('#navMais').setAttribute('aria-expanded', String(aberto)); });
+      document.addEventListener('click', (e) => { if (!e.target.closest('#navGrupo')) Menu.fecharGestao(); });
+      document.addEventListener('keydown', (e) => { if (e.key === 'Escape') Menu.fecharGestao(); });
     },
+    fecharGestao() { $('#navGrupo').classList.remove('is-open'); $('#navMais').setAttribute('aria-expanded', 'false'); },
     open() {
       $('#mainNav').classList.add('is-open');
       $('#menuToggle').setAttribute('aria-expanded', 'true');
