@@ -4181,7 +4181,7 @@ async function iaAnalisar() {
       resp = await fetch(IA_ENDPOINT, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ instrucoes: iaInstrucoes(iaModo), schema: iaSchema(), transcricao: transcricao, aoVivo: true, tipo: iaModo, quem: (perfil && perfil.nome) || '' }),
+        body: JSON.stringify({ instrucoes: iaInstrucoes(iaModo), schema: iaSchema(), transcricao: transcricao, aoVivo: true, tipo: iaModo, quem: (perfil && perfil.nome) || '', _quem: perfil ? { nome: perfil.nome, email: perfil.email } : null }),
         signal: iaCtl.signal
       });
     } catch (e) {

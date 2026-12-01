@@ -2328,7 +2328,9 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
     online: null,
 
     async call(body) {
-      const r = await fetch('/api/distribuidor', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+      // _quem: o perfil de quem está mexendo, para o registro de acessos saber quem fez cada alteração
+      const quem = window.RM && RM.perfil.get();
+      const r = await fetch('/api/distribuidor', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ...body, _quem: quem ? { nome: quem.nome, email: quem.email } : null }) });
       const j = await r.json().catch(() => ({}));
       if (r.status !== 200 && r.status !== 409) throw new Error(j.erro || `HTTP ${r.status}`);
       return { status: r.status, j };
@@ -2484,12 +2486,13 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
           return j;
         };
         let sub = await reg.pushManager.getSubscription();
+        const novo = !sub;
         if (!sub) {
           const { chave } = await chamar({ acao: 'chave' });
           const b = atob(chave.replace(/-/g, '+').replace(/_/g, '/') + '='.repeat((4 - chave.length % 4) % 4));
           sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: Uint8Array.from(b, (c) => c.charCodeAt(0)) });
         }
-        await chamar({ acao: 'inscrever', nome: p.nome, email: p.email, sub: sub.toJSON() });
+        await chamar({ acao: 'inscrever', nome: p.nome, email: p.email, sub: sub.toJSON(), novo });
         Aviso.push = true;
       } catch (err) {
         console.warn('Aviso com o site fechado indisponível:', err);

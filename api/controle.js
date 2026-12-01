@@ -1,7 +1,11 @@
 // Guarda o controle de cada vendedor (renovações, calculadora e histórico de reuniões) no Vercel Blob,
 // um arquivo .json por pessoa, privado. A pessoa é o e-mail do perfil do hub: sem PIN, sem senha.
 // O Blob store precisa estar conectado ao projeto na Vercel (Storage → Blob, acesso Private).
+import { waitUntil } from '@vercel/functions';
 import { blob, resposta, deOutroSite, lerCorpo, emailDe, nomeDe, slug, mesmaVersao, lerJson, gravarJson, conflito, listar } from './_comum.js';
+import { registrar } from './_registro.js';
+
+export const registro = { depois: waitUntil, registrar: registrar };   // trocado no teste
 
 export { blob, mesmaVersao };   // os testes trocam o Blob por um falso (testes/controle.test.js)
 
@@ -67,6 +71,7 @@ export async function POST(request) {
   }
   try {
     const r = await gravarJson(caminho, { nome: nome || (atual && atual.dados.nome) || '', email: email, dados: corpo.dados }, { etag: atual && atual.etag });
+    registro.depois(registro.registrar(request, { nome: nome, email: email }, 'hub', 'Salvou o Controle do mês'));
     return resposta(200, { etag: r.etag });
   } catch (e) {
     if (conflito(e) || !atual) return resposta(409, { erro: 'Os dados mudaram em outro aparelho.' });

@@ -4,9 +4,10 @@
 import { waitUntil } from '@vercel/functions';
 import { blob, resposta, deOutroSite, lerCorpo, lerJson, gravarJson, conflito, comAspas } from './_comum.js';
 import { avisar, avisosDaMudanca } from './_push.js';
+import { registrar, quemDe, mudancasDistribuidor } from './_registro.js';
 
 export { blob };   // trocado por um falso no teste (testes/distribuidor.test.js)
-export const push = { avisar: avisar, depois: waitUntil };
+export const push = { avisar: avisar, depois: waitUntil, registrar: registrar };
 
 const CAMINHO = 'distribuidor/estado.json';
 const CONVERSAO = 'distribuidor/conversao.json';   // planilha de leads importada na tela Conversão e os ajustes dela
@@ -44,6 +45,7 @@ export async function POST(request) {
     if (!ok) return resposta(400, { erro: 'Dados inválidos.' });
     try {
       await gravarJson(CONVERSAO, { data: c.data, cfg: c.cfg, salvoEm: new Date().toISOString() }, { sobrescrever: true });
+      push.depois(push.registrar(request, quemDe(corpo), 'distribuidor', c.data ? 'Importou a planilha da Conversão (' + c.data.leads.length + ' leads)' : 'Apagou a planilha da Conversão'));
       return resposta(200, { ok: true });
     } catch (e) { console.error(e); return resposta(502, { erro: 'Não consegui salvar agora.' }); }
   }
@@ -60,6 +62,8 @@ export async function POST(request) {
     const r = await gravarJson(CAMINHO, e, { etag: corpo.etag ? comAspas(corpo.etag) : undefined });
     const avisos = antes ? avisosDaMudanca(antes, e) : [];
     if (avisos.length) push.depois(push.avisar(avisos, 'https://' + request.headers.get('host')).catch(console.error));
+    // O que mudou (inclusive a fila mexida à mão) vai para o registro de acessos, com quem fez
+    push.depois(push.registrar(request, quemDe(corpo), 'distribuidor', mudancasDistribuidor(antes, e)));
     return resposta(200, { etag: r.etag });
   } catch (err) {
     if (conflito(err) || !corpo.etag) return resposta(409, { erro: 'Outra pessoa mudou os dados antes.' });

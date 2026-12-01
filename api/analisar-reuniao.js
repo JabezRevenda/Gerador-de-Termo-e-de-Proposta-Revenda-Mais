@@ -6,6 +6,7 @@ import { waitUntil } from '@vercel/functions';
 import { analisar, traduzirErro, provedor } from './_ia.js';
 import { resposta, deOutroSite } from './_comum.js';
 import { registrarUso } from './_uso.js';
+import { registrar, quemDe } from './_registro.js';
 
 const LIMITE_TRANSCRICAO = 400000;   // caracteres (~3 h de reunião)
 const LIMITE_INSTRUCOES = 40000;
@@ -33,7 +34,11 @@ export async function POST(request) {
   if (!schema || typeof schema !== 'object' || JSON.stringify(schema).length > LIMITE_SCHEMA) return resposta(400, { erro: 'Formato de resposta inválido.' });
   const quem = typeof corpo.quem === 'string' ? corpo.quem : '';   // só para o painel saber quem gastou
   const origemUso = corpo.tipo === 'ligacao' ? 'ligacao' : 'crm';   // para o painel de custos separar reunião e ligação
-  const anotar = function (r) { waitUntil(registrarUso(origemUso, quem, r.uso)); return r; };
+  const anotar = function (r) {
+    waitUntil(registrarUso(origemUso, quem, r.uso));
+    waitUntil(registrar(request, quemDe(corpo), 'hub', origemUso === 'ligacao' ? 'Analisou uma ligação com a IA' : 'Analisou uma reunião com a IA'));
+    return r;
+  };
   const anotarErro = function (e) { if (e && e.uso) waitUntil(registrarUso(origemUso + '-erro', quem, e.uso)); return traduzirErro(e); };
 
   // Ao vivo: uma linha JSON por pedaço do que a IA escreve ({t}) e, no fim, {resultado} ou {erro}

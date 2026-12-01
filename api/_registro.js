@@ -1,0 +1,99 @@
+// Registro de acessos e alterações (a página /acessos mostra). Um arquivo por dia, no fuso de São Paulo:
+//   logs/<AAAA-MM-DD>.json   [{ quando, nome, email, ferramenta, acao, ip, aparelho }, ...]
+// Quem é a pessoa vem do perfil que a página manda em cada pedido (RM.api junta { _quem }).
+// Nunca derruba a ação: se não der para registrar, só fica no log da Vercel.
+import { lerJson, gravarJson, conflito, nomeDe, emailDe } from './_comum.js';
+
+export function diaDe(d) { return new Date(d || Date.now()).toLocaleDateString('sv-SE', { timeZone: 'America/Sao_Paulo' }); }
+export const caminhoDia = function (dia) { return 'logs/' + dia + '.json'; };
+
+/** Navegador e sistema, em poucas palavras, a partir do user-agent. */
+export function aparelho(ua) {
+  const u = String(ua || '');
+  const nav = /Edg\//.test(u) ? 'Edge' : /OPR\//.test(u) ? 'Opera' : /Chrome\//.test(u) ? 'Chrome' : /Firefox\//.test(u) ? 'Firefox' : /Safari\//.test(u) ? 'Safari' : 'Outro navegador';
+  const so = /iPhone|iPad/.test(u) ? 'iPhone/iPad' : /Android/.test(u) ? 'Android' : /Windows/.test(u) ? 'Windows' : /Mac OS X/.test(u) ? 'Mac' : /Linux/.test(u) ? 'Linux' : '';
+  return nav + (so ? ' · ' + so : '');
+}
+
+/** Quem está fazendo o pedido: o perfil mandado pela página (_quem), ou nome/e-mail do próprio corpo. */
+export function quemDe(corpo) {
+  const q = (corpo && corpo._quem) || {};
+  return { nome: nomeDe(q.nome) || nomeDe(corpo && corpo.nome) || nomeDe(corpo && corpo.quem), email: emailDe(q.email) || emailDe(corpo && corpo.email) };
+}
+
+/** Acrescenta eventos ao arquivo do dia. acoes: texto ou lista de textos. */
+export async function registrar(request, quem, ferramenta, acoes) {
+  const lista = [].concat(acoes || []).filter(Boolean);
+  if (!lista.length) return;
+  const agora = new Date().toISOString();
+  const h = request ? request.headers : new Headers();
+  const base = {
+    quando: agora, nome: quem.nome || '', email: quem.email || '', ferramenta: ferramenta,
+    ip: String(h.get('x-real-ip') || h.get('x-forwarded-for') || '').split(',')[0].trim().slice(0, 45),
+    aparelho: aparelho(h.get('user-agent'))
+  };
+  const caminho = caminhoDia(diaDe());
+  try {
+    for (let tentativa = 0; tentativa < 6; tentativa++) {   // várias pessoas ao mesmo tempo: relê e tenta de novo
+      const atual = await lerJson(caminho);
+      const eventos = (atual ? atual.dados : []).concat(lista.map(function (a) { return Object.assign({ acao: String(a).slice(0, 300) }, base); }));
+      try { await gravarJson(caminho, eventos, { etag: atual && atual.etag }); return; }
+      catch (e) { if (!conflito(e) && atual) throw e; }
+    }
+    console.error('registro: conflitos demais', ferramenta, lista);
+  } catch (e) { console.error('registro não gravado', e); }
+}
+
+/* ---------- O que mudou no Distribuidor, em frases ---------- */
+const ORIGEM = { rede: 'Rede Web', mkt: 'Lead Marketing', fila: 'fila de reuniões', pulo: 'pulo' };
+function proximo(estado) {
+  const l = estado.consultores || [];
+  const i = l.findIndex(function (c) { return c.nome === estado.ultimoConsultor; });
+  for (let p = 1; p <= l.length; p++) { const c = l[((i < 0 ? -1 : i) + p + l.length) % l.length]; if (c.ativo) return c.nome; }
+  return '—';
+}
+function porId(lista) { const m = new Map(); (lista || []).forEach(function (x) { if (x && x.id) m.set(x.id, x); }); return m; }
+
+export function mudancasDistribuidor(antes, depois) {
+  if (!antes) return ['Criou os dados do Distribuidor'];
+  const ev = [];
+  const hA = porId(antes.historico), hD = porId(depois.historico);
+  let andouFila = false;
+  depois.historico.forEach(function (x) {
+    if (hA.has(x.id)) return;
+    if (x.origem === 'fila' || x.origem === 'pulo') andouFila = true;
+    ev.push(x.origem === 'pulo'
+      ? 'Pulou ' + x.consultor + ' na fila' + (x.obs ? ' (motivo: ' + x.obs + ')' : '')
+      : 'Distribuiu o lead ' + ((x.lead && x.lead.nome) || '—') + (x.idLead ? ' (ID ' + x.idLead + ')' : '') + ' para ' + x.consultor + ' pela ' + (ORIGEM[x.origem] || x.origem));
+  });
+  hA.forEach(function (x, id) { if (!hD.has(id)) ev.push('Excluiu do histórico: ' + ((x.lead && x.lead.nome) || '—') + ' (' + x.consultor + ')'); });
+  hD.forEach(function (x, id) {
+    const a = hA.get(id);
+    if (a && JSON.stringify(a) !== JSON.stringify(x)) ev.push('Editou a distribuição de ' + ((x.lead && x.lead.nome) || '—') + (x.idLead ? ' (ID ' + x.idLead + ')' : ''));
+  });
+  if (antes.historico.length && !depois.historico.length) ev.push('Apagou todo o histórico');
+  if (antes.ultimoConsultor !== depois.ultimoConsultor && !andouFila) {
+    ev.push('Mudou a fila à mão: último consultor de ' + (antes.ultimoConsultor || '—') + ' para ' + (depois.ultimoConsultor || '—') + ' (próximo agora: ' + proximo(depois) + ')');
+  }
+  // Consultores do rodízio e SDRs: entrou, saiu, pausou, voltou, mudou de nome ou de ordem
+  [['consultores', 'consultor do rodízio'], ['sdrs', 'SDR']].forEach(function (par) {
+    const A = porId(antes[par[0]]), D = porId(depois[par[0]]);
+    D.forEach(function (c, id) {
+      const a = A.get(id);
+      if (!a) ev.push('Cadastrou o ' + par[1] + ' ' + c.nome);
+      else {
+        if (a.nome !== c.nome) ev.push('Renomeou o ' + par[1] + ' ' + a.nome + ' para ' + c.nome);
+        if (a.ativo !== c.ativo) ev.push((c.ativo ? 'Reativou' : 'Pausou') + ' o ' + par[1] + ' ' + c.nome);
+      }
+    });
+    A.forEach(function (a, id) { if (!D.has(id)) ev.push('Removeu o ' + par[1] + ' ' + a.nome); });
+  });
+  const ordem = function (l) { return (l || []).map(function (c) { return c.id; }).filter(function (id) { return porId(antes.consultores).has(id) && porId(depois.consultores).has(id); }).join(','); };
+  if (ordem(antes.consultores) !== ordem(depois.consultores)) ev.push('Mudou a ordem do rodízio: ' + depois.consultores.map(function (c) { return c.nome; }).join(', '));
+  [['redes', 'Rede Web'], ['marketing', 'Lead Marketing']].forEach(function (par) {
+    if (JSON.stringify(antes[par[0]]) !== JSON.stringify(depois[par[0]])) {
+      ev.push('Alterou a base ' + par[1] + ' (' + (antes[par[0]] || []).length + ' → ' + (depois[par[0]] || []).length + ' registros)');
+    }
+  });
+  return ev;
+}

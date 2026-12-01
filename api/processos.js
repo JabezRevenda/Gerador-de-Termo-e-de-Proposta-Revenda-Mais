@@ -4,7 +4,24 @@
 //   processos/conteudo.json         { itens: { chave: texto }, arquivos: { chave: versão } }
 //   processos/arquivos/<chave>.json  { valor: "data:image/jpeg;base64,..." }   prints e arquivos grandes
 // A página lê tudo com { acao: 'ler' } e grava uma chave por vez com { acao: 'salvar', chave, valor }.
+import { waitUntil } from '@vercel/functions';
 import { blob, resposta, deOutroSite, lerCorpo, lerJson, gravarJson, conflito, slug } from './_comum.js';
+import { registrar, quemDe } from './_registro.js';
+
+export const registro = { depois: waitUntil, registrar: registrar };   // trocado no teste
+
+/** A chave editada, em palavras, para o registro de acessos ('' = não registra: progresso de cada um). */
+function oQueMudou(chave, valor) {
+  if (/^(vistos|simulados):/.test(chave)) return '';
+  if (/^res:/.test(chave)) return valor ? 'Concluiu um simulado' : 'Removeu um resultado de simulado';
+  const nomes = { 'cfg:struct': 'a estrutura de módulos e tópicos', 'cfg:onb': 'a trilha do novato', 'cfg:dir': 'os direcionamentos', 'cfg:lib': 'os materiais',
+    'cfg:res': 'o painel de resultados', 'cfg:resp': 'o responsável pelos resultados', 'cfg:nov': 'a versão do novato', 'cfg:nav': 'a ordem do menu', 'cfg:tbl': 'a tabela da política' };
+  if (nomes[chave]) return 'Alterou ' + nomes[chave];
+  if (/^txt:/.test(chave)) return 'Editou o texto ' + chave.slice(4);
+  if (/^hide:/.test(chave)) return 'Mostrou/ocultou ' + chave.slice(5);
+  if (/^file:/.test(chave)) return valor ? 'Anexou um arquivo nos materiais' : 'Removeu um arquivo dos materiais';
+  return valor ? 'Colocou um print (' + chave + ')' : 'Removeu um print (' + chave + ')';
+}
 
 export { blob };   // trocado por um falso no teste (testes/processos.test.js)
 
@@ -51,6 +68,8 @@ export async function POST(request) {
         throw e;
       }
       if (tinhaArquivo && !arquivo) await blob.del(caminhoArquivo(chave)).catch(console.error);
+      const mudou = oQueMudou(chave, valor);
+      if (mudou) registro.depois(registro.registrar(request, quemDe(corpo), 'processos', mudou));
       return resposta(200, { ok: true, valor: arquivo ? '/api/processos?arquivo=' + encodeURIComponent(chave) + '&v=' + d.arquivos[chave] : valor });
     }
     return resposta(409, { erro: 'Muita gente salvando ao mesmo tempo. Tente de novo.' });

@@ -2,6 +2,7 @@
 //   RM.perfil  quem está usando: { nome, email, fone }, o mesmo em todas as ferramentas
 //   RM.api     chama uma função do servidor: await RM.api('controle', { acao: 'ler', ... })
 //   RM.brl, RM.esc, RM.norm, RM.slug, RM.fone   formatação
+// Cada ferramenta aberta fica no registro de acessos (/acessos), com o perfil de quem abriu.
 (function () {
   if (window.RM) return;
   const CHAVE = 'rm_perfil';
@@ -22,7 +23,9 @@
 
   /** Chama /api/<rota> com JSON. Devolve a resposta; em erro, lança Error com .status e a mensagem do servidor. */
   async function api(rota, corpo) {
-    const r = await fetch('/api/' + rota, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(corpo || {}) });
+    const p = perfil.get();   // quem está pedindo: o servidor usa no registro de acessos
+    const r = await fetch('/api/' + rota, { method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(Object.assign({}, corpo, { _quem: p ? { nome: p.nome, email: p.email } : null })) });
     const j = await r.json().catch(function () { return {}; });
     if (!r.ok) { const e = new Error(j.erro || 'Erro ' + r.status); e.status = r.status; e.dados = j; throw e; }
     return j;
@@ -82,7 +85,7 @@
         form.addEventListener('submit', function (e) {
           e.preventDefault();
           const nome = campo('rmPfNome').value.trim(), email = campo('rmPfEmail').value.trim();
-          const erro = !nome || nome.length < 2 ? ['rmPfNome', 'Preencha seu nome.'] : !emailOk(email) ? ['rmPfEmail', 'Preencha um e-mail válido.'] : null;
+          const erro = !/[A-Za-zÀ-ÿ]{2}/.test(nome) ? ['rmPfNome', 'Preencha seu nome (com letras).'] : !emailOk(email) ? ['rmPfEmail', 'Preencha um e-mail válido.'] : null;
           ['rmPfNome', 'rmPfEmail'].forEach(function (id) { campo(id).removeAttribute('aria-invalid'); });
           caixa.querySelector('.rm-perfil-erro').textContent = erro ? erro[1] : '';
           if (erro) { campo(erro[0]).setAttribute('aria-invalid', 'true'); campo(erro[0]).focus(); return; }
@@ -97,4 +100,21 @@
   window.addEventListener('storage', function (e) { if (e.key === CHAVE) { const p = perfil.get(); ouvintes.forEach(function (fn) { fn(p); }); } });
 
   window.RM = { perfil: perfil, api: api, esc: esc, norm: norm, slug: slug, brl: brl, fone: fone };
+
+  // Registro de acesso: uma vez por ferramenta a cada vez que a pessoa abre (por aba), já com o perfil.
+  // Sem perfil ainda (primeiro acesso), registra assim que a pessoa se identificar.
+  const ferramenta = ({ '/': 'entrada', '/index': 'entrada', '/index.html': 'entrada' })[location.pathname] ||
+    location.pathname.replace(/^\/|\.html$/g, '');
+  function registrarAcesso() {
+    const chave = 'rm_acesso_' + ferramenta;
+    try { if (sessionStorage.getItem(chave)) return; sessionStorage.setItem(chave, '1'); } catch (e) { /* sem armazenamento: registra mesmo assim */ }
+    api('acessos', { acao: 'registrar', ferramenta: ferramenta }).catch(function () { /* sem conexão: não registra */ });
+  }
+  // O hub escondido que a calculadora usa para gerar o PDF (aria-hidden) não conta como acesso
+  let escondido = false;
+  try { escondido = !!(window.frameElement && window.frameElement.getAttribute('aria-hidden') === 'true'); } catch (e) { /* outro site */ }
+  if (/^(entrada|hub|processos|distribuidor|calculadora|custos|acessos)$/.test(ferramenta) && location.protocol !== 'file:' && !escondido) {
+    if (perfil.get()) registrarAcesso();
+    else perfil.aoMudar(function (p) { if (p) registrarAcesso(); });
+  }
 })();
