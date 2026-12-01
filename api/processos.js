@@ -1,0 +1,76 @@
+// Conteúdo do Processos Comerciais (processos.html) no Vercel Blob, o mesmo para todo o time:
+// o que se edita (textos, estrutura, trilha, direcionamentos, materiais, prints) e o que é de cada
+// pessoa (progresso da trilha e resultados dos simulados, com o e-mail do perfil na chave).
+//   processos/conteudo.json         { itens: { chave: texto }, arquivos: { chave: versão } }
+//   processos/arquivos/<chave>.json  { valor: "data:image/jpeg;base64,..." }   prints e arquivos grandes
+// A página lê tudo com { acao: 'ler' } e grava uma chave por vez com { acao: 'salvar', chave, valor }.
+import { blob, resposta, deOutroSite, lerCorpo, lerJson, gravarJson, conflito, slug } from './_comum.js';
+
+export { blob };   // trocado por um falso no teste (testes/processos.test.js)
+
+const CONTEUDO = 'processos/conteudo.json';
+const LIMITE = 4400000;      // a Vercel aceita até 4,5 MB por pedido
+const GRANDE = 50000;        // acima disso, "data:..." vira arquivo à parte (a leitura do conteúdo continua leve)
+const caminhoArquivo = function (chave) { return 'processos/arquivos/' + slug(chave).slice(0, 150) + '.json'; };
+
+export async function POST(request) {
+  const recusa = deOutroSite(request);
+  if (recusa) return recusa;
+  const corpo = await lerCorpo(request, LIMITE);
+  if (corpo instanceof Response) return corpo;
+  // ponytail: sem login, como o resto do site; quem tem o endereço edita. Login vem depois (ver PADRAO.md).
+  try {
+    if (corpo.acao === 'ler') {
+      const c = (await lerJson(CONTEUDO)) || { dados: { itens: {}, arquivos: {} } };
+      const itens = Object.assign({}, c.dados.itens);
+      Object.keys(c.dados.arquivos || {}).forEach(function (k) {
+        itens[k] = '/api/processos?arquivo=' + encodeURIComponent(k) + '&v=' + c.dados.arquivos[k];
+      });
+      return resposta(200, { itens: itens });
+    }
+    if (corpo.acao !== 'salvar') return resposta(400, { erro: 'Ação inválida.' });
+    const chave = typeof corpo.chave === 'string' ? corpo.chave : '';
+    const valor = typeof corpo.valor === 'string' ? corpo.valor : null;
+    if (!chave || chave.length > 200 || valor === null) return resposta(400, { erro: 'Pedido inválido.' });
+    const arquivo = valor.length > GRANDE && valor.startsWith('data:');
+    if (arquivo) await gravarJson(caminhoArquivo(chave), { valor: valor }, { sobrescrever: true });
+
+    // Várias pessoas editando ao mesmo tempo: relê e tenta de novo, sem perder a chave de ninguém
+    for (let tentativa = 0; tentativa < 6; tentativa++) {
+      const c = await lerJson(CONTEUDO);
+      const d = c ? c.dados : { itens: {}, arquivos: {} };
+      d.itens = d.itens || {};
+      d.arquivos = d.arquivos || {};
+      const tinhaArquivo = !!d.arquivos[chave];
+      if (arquivo) { d.arquivos[chave] = Date.now(); delete d.itens[chave]; }
+      else { d.itens[chave] = valor; delete d.arquivos[chave]; }
+      try {
+        await gravarJson(CONTEUDO, d, { etag: c && c.etag });
+      } catch (e) {
+        if (conflito(e) || !c) continue;
+        throw e;
+      }
+      if (tinhaArquivo && !arquivo) await blob.del(caminhoArquivo(chave)).catch(console.error);
+      return resposta(200, { ok: true, valor: arquivo ? '/api/processos?arquivo=' + encodeURIComponent(chave) + '&v=' + d.arquivos[chave] : valor });
+    }
+    return resposta(409, { erro: 'Muita gente salvando ao mesmo tempo. Tente de novo.' });
+  } catch (e) {
+    console.error(e);
+    return resposta(502, { erro: 'Não consegui salvar agora. Tente de novo.' });
+  }
+}
+
+// Print ou arquivo guardado à parte: /api/processos?arquivo=<chave>
+export async function GET(request) {
+  const chave = new URL(request.url).searchParams.get('arquivo') || '';
+  try {
+    const a = chave && await lerJson(caminhoArquivo(chave));
+    const m = a && String(a.dados.valor).match(/^data:([^;,]+)?(;base64)?,(.*)$/s);
+    if (!m) return new Response('Não encontrado.', { status: 404 });
+    const bytes = m[2] ? Buffer.from(m[3], 'base64') : Buffer.from(decodeURIComponent(m[3]));
+    return new Response(bytes, { headers: { 'Content-Type': m[1] || 'application/octet-stream', 'Cache-Control': 'private, max-age=31536000, immutable' } });
+  } catch (e) {
+    console.error(e);
+    return new Response('Erro ao ler o arquivo.', { status: 502 });
+  }
+}

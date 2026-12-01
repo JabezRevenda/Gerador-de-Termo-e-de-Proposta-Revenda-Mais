@@ -1,6 +1,8 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
+<link rel="stylesheet" href="/comum.css"/>
+<script src="/comum.js"></script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Central de FAQs Comerciais · Revenda Mais</title>
@@ -1591,8 +1593,8 @@ function getO(){ try{ const o=JSON.parse(img('cfg:onb')||'null'); if(o&&o.secs) 
 function saveO(o){ USER['cfg:onb']=JSON.stringify(o); DB.put('cfg:onb',USER['cfg:onb']); rerender(); }
 const ytId = u => { const m=String(u).match(/(?:v=|youtu\.be\/|shorts\/|embed\/)([\w-]{11})/); return m?m[1]:''; };
 /* progresso individual (fica no navegador de cada pessoa) */
-function seenGet(){ try{ return JSON.parse(localStorage.getItem('faq-rm-seen')||'{}')||{}; }catch(e){ return window.__seen||(window.__seen={}); } }
-function seenSet(s){ try{ localStorage.setItem('faq-rm-seen',JSON.stringify(s)); }catch(e){ window.__seen=s; } }
+function seenGet(){ return meuGet('vistos','faq-rm-seen'); }
+function seenSet(s){ meuSet('vistos','faq-rm-seen',s); }
 function toggleSeen(id,ev){ if(ev) ev.stopPropagation(); const s=seenGet(); s[id]=!s[id]; if(!s[id]) delete s[id]; seenSet(s); rerender(); }
 function playVid(id){ if(location.protocol==='file:'){ const o2=getO(); let v2=null; o2.secs.forEach(s=>s.vids.forEach(x=>{ if(x.id===id) v2=x; })); if(!v2) return; const w=Math.min(1200,screen.availWidth-80), hh=Math.round(w*0.6); window.open(v2.u,'rmvideo',`width=${w},height=${hh},left=${Math.round((screen.availWidth-w)/2)},top=${Math.round((screen.availHeight-hh)/2)}`); toast('Vídeo aberto numa janela do YouTube. Depois de assistir, marque como assistido ✓'); return; }
   const o=getO(); let v=null; o.secs.forEach(s=>s.vids.forEach(x=>{ if(x.id===id) v=x; })); if(!v) return;
@@ -1744,15 +1746,18 @@ function hash36(s){ let h=7; for(let i=0;i<s.length;i++) h=(h*31+s.charCodeAt(i)
 function mkCode(o){ const j=btoa(unescape(encodeURIComponent(JSON.stringify(o)))); return 'RM1.'+j+'.'+hash36(j); }
 function readCode(c){ const m=c.match(/^RM1\.([A-Za-z0-9+/=]+)\.([a-z0-9]+)$/); if(!m||hash36(m[1])!==m[2]) return null; try{ return JSON.parse(decodeURIComponent(escape(atob(m[1])))); }catch(e){ return null; } }
 const simName = k => k==='trilha'?'Trilha do novato':((SIM_DEF[k]||{}).t||k);
-function needName(){ let n=novName(); if(!n){ n=(prompt('Digite seu nome para registrar o resultado:')||'').trim(); if(n){ try{ localStorage.setItem('faq-rm-name',n); }catch(e){ window.__nm=n; } } } return n; }
+async function needName(){ if(NO_SITE){ const p=await RM.perfil.garantir(); return p?p.nome:''; } let n=novName(); if(!n){ n=(prompt('Digite seu nome para registrar o resultado:')||'').trim(); if(n){ try{ localStorage.setItem('faq-rm-name',n); }catch(e){ window.__nm=n; } } } return n; }
 function resText(o,code){ return `Resultado · ${simName(o.s)}\nNome: ${o.n}\n${o.s==='trilha'?'Trilha concluída':'Nota: '+o.p+'% ('+o.r+' de '+o.t+')'+(o.p>=o.m?' · Aprovado':' · Abaixo do mínimo de '+o.m+'%')}\nData: ${new Date(o.d).toLocaleString('pt-BR',{dateStyle:'short',timeStyle:'short'})}\nCódigo: ${code}`; }
 function shareBox(o,code){ const t=resText(o,code), em=getResp();
+  if(NO_SITE) return `<div class="share"><div><b>Resultado registrado</b><p>Já aparece no painel de resultados do responsável. Não precisa enviar nada.</p></div></div>`;
   return `<div class="share"><div><b>📤 Envie seu resultado ao responsável</b><p>Ele registra no painel de resultados com o código abaixo.</p><code>${code.slice(0,38)}…</code></div>
     <div class="share-b"><button class="btn-copy" onclick="copyLink(this,decodeURIComponent('${encodeURIComponent(t)}'))">Copiar resultado</button>
     <a class="btn-sec" target="_blank" href="https://wa.me/?text=${encodeURIComponent(t)}">WhatsApp</a>
     <a class="btn-sec" href="mailto:${esc(em)}?subject=${encodeURIComponent('Resultado · '+simName(o.s)+' · '+o.n)}&body=${encodeURIComponent(t)}">E-mail</a></div></div>`; }
-function getRes(){ try{ return JSON.parse(img('cfg:res')||'[]')||[]; }catch(e){ return []; } }
-function saveRes(r){ USER['cfg:res']=JSON.stringify(r); DB.put('cfg:res',USER['cfg:res']); rerender(); }
+function getRes(){ let r=[]; try{ r=JSON.parse(img('cfg:res')||'[]')||[]; }catch(e){}
+  Object.keys(USER).forEach(k=>{ if(k.startsWith('res:')&&USER[k]){ try{ const o=JSON.parse(USER[k]); if(!r.some(x=>x.code===o.code)) r.push({...o, _k:k}); }catch(e){} } }); return r; }
+function saveRes(r){ const manual=r.filter(o=>!o._k); USER['cfg:res']=JSON.stringify(manual); DB.put('cfg:res',USER['cfg:res']);
+  Object.keys(USER).forEach(k=>{ if(k.startsWith('res:')&&USER[k]&&!r.some(o=>o._k===k)){ USER[k]=''; DB.put(k,''); } }); rerender(); }
 function resImport(){ const t=$('#resIn').value, codes=[...new Set(t.match(/RM1\.[A-Za-z0-9+/=]+\.[a-z0-9]+/g)||[])]; if(!codes.length){ toast('Nenhum código encontrado.'); return; }
   const R=getRes(); let ok=0, bad=0, dup=0; codes.forEach(c=>{ const o=readCode(c); if(!o){ bad++; return; } if(R.some(x=>x.code===c)){ dup++; return; } R.push({...o, code:c}); ok++; });
   saveRes(R); toast(`${ok} resultado(s) importado(s)${dup?' · '+dup+' repetido(s)':''}${bad?' · '+bad+' inválido(s)':''}`); }
@@ -1781,8 +1786,8 @@ function renderRes(){ const R=getRes().sort((a,b)=>b.d-a.d), fp=state.resP||'', 
 /* ---------- QUIZ (simulados e testes da trilha) ---------- */
 const NOV = window.NOVATO || null;
 const QS={};
-function qGet(){ try{ return JSON.parse(localStorage.getItem('faq-rm-quiz')||'{}')||{}; }catch(e){ return window.__qz||(window.__qz={}); } }
-function qSet(o){ try{ localStorage.setItem('faq-rm-quiz',JSON.stringify(o)); }catch(e){ window.__qz=o; } }
+function qGet(){ return meuGet('simulados','faq-rm-quiz'); }
+function qSet(o){ meuSet('simulados','faq-rm-quiz',o); }
 function quizData(qid){ if(qid.startsWith('sim:')) return (SIM_DEF[qid.slice(4)]||{}).qs||[]; if(qid.startsWith('onb:')) return ONB_Q[qid.slice(4)]||[]; return []; }
 function passPct(){ return NOV?NOV.pass:(getNov().pass||70); }
 function quizHTML(qid){ const qs=quizData(qid), S=QS[qid]||(QS[qid]={ans:{},done:false}), n=qs.length;
@@ -1794,10 +1799,11 @@ function quizHTML(qid){ const qs=quizData(qid), S=QS[qid]||(QS[qid]={ans:{},done
     <div class="qz-f">${S.done?`<div class="qz-score ${pass?'pass':'fail'}"><b>${right} de ${n}</b> · ${pct}% ${pass?'· Aprovado ✓':'· Mínimo para aprovação: '+passPct()+'%'}</div><button class="btn-sec" onclick="qReset('${qid}')">↺ Refazer</button>${S.code?shareBox(S.res,S.code):''}`
       :`<span class="qz-prog">${Object.keys(S.ans).length} de ${n} respondidas</span><button class="btn-start" onclick="qSubmit('${qid}')">Corrigir</button>`}</div></div>`; }
 function qPick(qid,i,j){ (QS[qid]||(QS[qid]={ans:{},done:false})).ans[i]=j; rerender(); }
-function qSubmit(qid){ const qs=quizData(qid), S=QS[qid]; const miss=qs.length-Object.keys(S.ans).length; if(miss&&!confirm(`Faltam ${miss} pergunta(s). Corrigir mesmo assim?`)) return;
-  let who=''; if(qid.startsWith('sim:')){ who=needName(); }
+async function qSubmit(qid){ const qs=quizData(qid), S=QS[qid]; const miss=qs.length-Object.keys(S.ans).length; if(miss&&!confirm(`Faltam ${miss} pergunta(s). Corrigir mesmo assim?`)) return;
+  let who=''; if(qid.startsWith('sim:')){ who=await needName(); }
   S.done=true; const right=qs.filter((q,i)=>S.ans[i]===q.c).length, pct=Math.round(right/qs.length*100); const G=qGet(), r=G[qid]||{};
-  if(qid.startsWith('sim:')&&who){ const o={n:who, s:qid.slice(4), p:pct, r:right, t:qs.length, m:passPct(), d:Date.now(), w:qs.map((q,i)=>S.ans[i]===q.c?-1:i).filter(i=>i>=0)}; S.res=o; S.code=mkCode(o); }
+  if(qid.startsWith('sim:')&&who){ const o={n:who, s:qid.slice(4), p:pct, r:right, t:qs.length, m:passPct(), d:Date.now(), w:qs.map((q,i)=>S.ans[i]===q.c?-1:i).filter(i=>i>=0)}; S.res=o; S.code=mkCode(o);
+    if(NO_SITE){ const k='res:'+o.d.toString(36)+RM.slug(who).slice(0,20); USER[k]=JSON.stringify({...o, code:S.code, email:(RM.perfil.get()||{}).email||''}); DB.put(k,USER[k]); } }
   r.last=pct; r.best=Math.max(r.best||0,pct); r.date=new Date().toLocaleDateString('pt-BR'); if(pct>=passPct()) r.passed=true; G[qid]=r; qSet(G); rerender();
   if(pct>=passPct()) toast('Aprovado! '+pct+'% ✓'); }
 function qReset(qid){ QS[qid]={ans:{},done:false}; rerender(); }
@@ -1833,7 +1839,7 @@ function renderCfg(){ const c=getNov(), tops=[['lib','📚 Materiais'],['prod','
         <p class="cfg-note">O novato digita o nome no início e, ao concluir tudo, recebe um certificado com nome e data para enviar ao responsável.</p></div>
     </div>
     <div class="lib-actions"><button class="btn-start" onclick="exportNovato()">⬇ Gerar versão do novato</button><span class="lib-hint">Baixa o arquivo <b>FAQ_Novato_Revenda_Mais.html</b>. Gere de novo sempre que atualizar a trilha.</span></div>`; }
-function exportNovato(){
+async function exportNovato(){
   const c=getNov(), inc=new Set(c.inc), mods=new Set(c.mods); let s=SOURCE; const strip1=(re,rep)=>{ s=s.replace(re,()=>rep); };
   const exTopics=[]; MODULES_DEF.concat(MODULES.filter(m=>!MODULES_DEF.some(d=>d.id===m.id))).forEach(m=>{ if(!mods.has(m.id)) (MODULES.find(x=>x.id===m.id)||m).topics.forEach(t=>exTopics.push(t.id)); });
   MODULES_DEF.forEach(m=>{ if(!mods.has(m.id)) m.topics.forEach(t=>{ if(!exTopics.includes(t.id)) exTopics.push(t.id); }); });
@@ -1850,6 +1856,7 @@ function exportNovato(){
   if(!inc.has('lib')) strip1(/const MAT_SEEDS=\[[\s\S]*?\n\]\}\];/,'const '+'MAT_SEEDS=[];');
   // dados salvos (prints, textos, arquivos)
   const merged={...IMAGES}; for(const k in USER){ if(USER[k]) merged[k]=USER[k]; else delete merged[k]; }
+  await embutir(merged);
   const out={}; const pre=(k,arr)=>arr.some(p=>k.startsWith(p));
   const drop=[]; exTopics.forEach(t=>drop.push('txt:'+t+'.')); exTuts.forEach(t=>drop.push(t+'-','hide:'+t+'-','txt:'+t+'-','txt:'+t+'.'));
   if(exTopics.includes('fluxo-sdr')) drop.push('flow');
@@ -1866,8 +1873,13 @@ function exportNovato(){
   const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([s],{type:'text/html'})); a.download='FAQ_Novato_Revenda_Mais.html'; document.body.appendChild(a); a.click(); a.remove();
   toast('Versão do novato gerada ✓'); }
 /* nome e certificado do novato */
-function novName(){ try{ return localStorage.getItem('faq-rm-name')||''; }catch(e){ return window.__nm||''; } }
-function setNovName(v){ try{ localStorage.setItem('faq-rm-name',v.trim()); }catch(e){ window.__nm=v.trim(); } rerender(); }
+const NO_SITE = !window.NOVATO && !!window.RM;   // no site: conteúdo no servidor e o perfil do hub; versão do novato: tudo neste navegador
+function novName(){ if(NO_SITE) return (RM.perfil.get()||{}).nome||''; try{ return localStorage.getItem('faq-rm-name')||''; }catch(e){ return window.__nm||''; } }
+function setNovName(v){ if(NO_SITE){ RM.perfil.pedir().then(rerender); return; } try{ localStorage.setItem('faq-rm-name',v.trim()); }catch(e){ window.__nm=v.trim(); } rerender(); }
+/* o que é de cada pessoa (progresso e simulados) fica no servidor com o e-mail do perfil na chave */
+function minhaChave(tipo){ const p=NO_SITE&&RM.perfil.get(); return p ? tipo+':'+RM.slug(p.email) : ''; }
+function meuGet(tipo, local){ const k=minhaChave(tipo); if(k){ try{ return JSON.parse(img(k)||'{}')||{}; }catch(e){ return {}; } } try{ return JSON.parse(localStorage.getItem(local)||'{}')||{}; }catch(e){ return {}; } }
+function meuSet(tipo, local, v){ const k=minhaChave(tipo); if(k){ USER[k]=JSON.stringify(v); DB.put(k,USER[k]); return; } try{ localStorage.setItem(local,JSON.stringify(v)); }catch(e){} }
 
 /* itens do topo do menu (ordenáveis) */
 const SVG=p=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${p}</svg>`;
@@ -2064,7 +2076,8 @@ function matDel(id){ const L=getL(); const m=L.mats.find(x=>x.id===id); if(!m||!
 function matMod(id,mod){ const L=getL(); const i=L.mats.findIndex(x=>x.id===id); const [m]=L.mats.splice(i,1); m.mod=mod; L.mats.push(m); saveL(L); toast('Material movido ✓'); }
 function matMove(id,dir){ const L=getL(); moveIn(L.mats,id,dir,'mod'); saveL(L); }
 function matOpen(id){ const L=getL(), m=L.mats.find(x=>x.id===id); if(!m) return; if(m.kind==='link'){ window.open(m.url,'_blank'); return; }
-  const d=img('file:'+id); if(!d){ toast('Arquivo não encontrado neste navegador.'); return; }
+  const d=img('file:'+id); if(!d){ toast('Arquivo não encontrado.'); return; }
+  if(d.startsWith('/api/')){ if(/^(pdf|png|jpe?g|gif|webp|txt|mp4|webm)$/i.test(m.name.split('.').pop())) window.open(d,'_blank'); else { const a=document.createElement('a'); a.href=d; a.download=m.name; document.body.appendChild(a); a.click(); a.remove(); } return; }
   const [h,b]=d.split(','), mime=(h.match(/data:([^;]+)/)||[])[1]||'application/octet-stream', bin=atob(b), arr=new Uint8Array(bin.length); for(let i=0;i<bin.length;i++) arr[i]=bin.charCodeAt(i);
   const url=URL.createObjectURL(new Blob([arr],{type:mime}));
   if(/pdf|image|text|video/.test(mime)) window.open(url,'_blank'); else { const a=document.createElement('a'); a.href=url; a.download=m.name; document.body.appendChild(a); a.click(); a.remove(); } }
@@ -2332,12 +2345,35 @@ function renderTopic(m,t,c){
 
 function openTut(id){ for(const k in CONTENT){ const c=CONTENT[k]; if(c.tutorials&&c.tutorials.some(x=>x.id===id)){ $('#q').value=''; state.view=k; state.tab='tut'; const f=findTopic(k); NAV_OPEN.add(f.m.id); render(); setTimeout(()=>document.getElementById('tut-'+id).scrollIntoView({behavior:'smooth'}),50); return; } } }
 /* ---------- EDIÇÃO DE PRINTS ---------- */
-const DB={db:null,
+const DB_LOCAL={db:null,
   open(){return new Promise(r=>{try{const q=indexedDB.open(window.NOVATO?'faq-revendamais-novato':'faq-revendamais',1);q.onupgradeneeded=()=>q.result.createObjectStore('imgs');q.onsuccess=()=>{this.db=q.result;r()};q.onerror=()=>r();}catch(e){r()}})},
   all(){return new Promise(r=>{if(!this.db)return r({});const out={};try{const c=this.db.transaction('imgs').objectStore('imgs').openCursor();c.onsuccess=e=>{const cur=e.target.result;if(cur){out[cur.key]=cur.value;cur.continue()}else r(out)};c.onerror=()=>r(out)}catch(e){r(out)}})},
   put(k,v){try{this.db&&this.db.transaction('imgs','readwrite').objectStore('imgs').put(v,k)}catch(e){}},
 };
-function toggleEdit(){ state.edit=!state.edit; state.slot=null; try{localStorage.setItem('faq-rm-edit',state.edit?'1':'0')}catch(e){} syncEditUI(); rerender(); }
+const DB_SITE={
+  open(){ return Promise.resolve(); },
+  async all(){
+    let itens={};
+    try{ itens=(await RM.api('processos',{acao:'ler'})).itens||{}; }
+    catch(e){ toast('Sem conexão com o servidor: mostrando o conteúdo padrão.'); return {}; }
+    // Quem editou antes da mudança tinha tudo só neste navegador: sobe o que o servidor ainda não tem
+    try{ if(!localStorage.getItem('rm_processos_migrado')){ await DB_LOCAL.open(); const velho=await DB_LOCAL.all(); const faltam=Object.keys(velho).filter(k=>!(k in itens));
+      for(const k of faltam){ await this.salvar(k, velho[k]); itens[k]=velho[k]; }
+      localStorage.setItem('rm_processos_migrado','1'); if(faltam.length) toast(faltam.length+' edições deste navegador agora são do time todo ✓'); } }catch(e){}
+    return itens;
+  },
+  async salvar(k,v){
+    if(v.length>4300000){ toast('Arquivo grande demais para o site (máx. ~3 MB). Use um link.'); throw new Error('grande'); }
+    const r=await RM.api('processos',{acao:'salvar', chave:k, valor:v});
+    if(r.valor!==v) USER[k]=r.valor;   // print grande: guardado à parte, volta como endereço
+    return r;
+  },
+  put(k,v){ this.salvar(k,v).catch(e=>{ if(e.message!=='grande') toast('Não consegui salvar: '+e.message); }); },
+};
+const DB = NO_SITE ? DB_SITE : DB_LOCAL;
+// Prints e arquivos guardados no servidor vêm como endereço; para baixar o arquivo do site, viram "data:" de novo
+async function embutir(o){ for(const k in o){ if(typeof o[k]==='string'&&o[k].startsWith('/api/processos?')){ try{ const b=await (await fetch(o[k])).blob(); o[k]=await new Promise(r=>{ const fr=new FileReader(); fr.onload=()=>r(fr.result); fr.readAsDataURL(b); }); }catch(e){ delete o[k]; } } } return o; }
+function toggleEdit(){ state.edit=!state.edit; state.slot=null; try{localStorage.setItem('rm_processos_edicao',state.edit?'1':'0')}catch(e){} syncEditUI(); rerender(); }
 function syncEditUI(){ document.body.classList.toggle('editing',state.edit); $('#btnEdit').textContent=state.edit?'✓ Sair da edição':'✏️ Modo edição'; }
 function rerender(){ const y=window.scrollY; if($('#q').value.trim()) $('#q').dispatchEvent(new Event('input')); else render(); window.scrollTo(0,y); }
 function selSlot(k,el){ state.slot=k; document.querySelectorAll('.shot-ph.act').forEach(x=>x.classList.remove('act')); el.classList.add('act'); el.focus(); }
@@ -2367,8 +2403,9 @@ function setImg(k,file){
 function delImg(k){ if(!confirm('Remover este print?')) return; USER[k]=''; DB.put(k,''); rerender(); }
 function toast(t){ let el=$('#toast'); if(!el){el=document.createElement('div');el.id='toast';document.body.appendChild(el);} el.textContent=t; el.classList.add('on'); clearTimeout(el._t); el._t=setTimeout(()=>el.classList.remove('on'),2200); }
 const SOURCE = '<!DOCTYPE html>\n'+document.documentElement.outerHTML;
-function exportFile(){
+async function exportFile(){
   const merged={...IMAGES}; for(const k in USER){ if(USER[k]) merged[k]=USER[k]; else delete merged[k]; }
+  await embutir(merged);
   const embed='<script id="embed">window.EMBED='+JSON.stringify(merged)+';window.START_EDIT=false;<\/script>';
   const out=SOURCE.replace(/<script id="embed">[\s\S]*?<\/script>/, ()=>embed);
   const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([out],{type:'text/html'}));
@@ -2396,7 +2433,7 @@ $('#q').addEventListener('input', e=>{
   if(res.length===1) document.querySelector('.faq').classList.add('open');
 });
 
-if(!window.NOVATO){ try{ const m=localStorage.getItem('faq-rm-edit'); if(m!==null) state.edit=(m==='1'); else if(state.edit) localStorage.setItem('faq-rm-edit','1'); }catch(e){} } else { document.body.classList.add('novato'); }
+if(!window.NOVATO){ try{ const m=localStorage.getItem('rm_processos_edicao')??localStorage.getItem('faq-rm-edit'); if(m!==null) state.edit=(m==='1'); }catch(e){} } else { document.body.classList.add('novato'); }
 syncEditUI();
 DB.open().then(()=>DB.all()).then(u=>{ USER=u; render(); });
 render();

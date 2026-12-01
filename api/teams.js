@@ -8,13 +8,11 @@
 // O id é o mesmo da reunião nos três eventos (ex.: o id da reunião no Teams).
 import { waitUntil } from '@vercel/functions';
 import { createHash, timingSafeEqual } from 'node:crypto';
+import { resposta } from './_comum.js';
 import { registrar, processar } from './_teams.js';
 
 const LIMITE = 500000;   // caracteres (~3 h de reunião)
 
-function resposta(status, corpo) {
-  return Response.json(corpo, { status: status });
-}
 function igual(a, b) {
   return timingSafeEqual(createHash('sha256').update(String(a)).digest(), createHash('sha256').update(String(b)).digest());
 }

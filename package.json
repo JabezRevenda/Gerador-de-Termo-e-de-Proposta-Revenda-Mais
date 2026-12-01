@@ -2,6 +2,10 @@
   "name": "gerador-de-termo-e-de-proposta-revenda-mais",
   "private": true,
   "type": "module",
+  "scripts": {
+    "dev": "node testes/servidor.mjs",
+    "test": "for t in testes/*.test.js; do node $t || exit 1; done"
+  },
   "dependencies": {
     "@anthropic-ai/sdk": "1.6.0",
     "@vercel/blob": "2.9.0",

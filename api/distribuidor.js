@@ -1,32 +1,22 @@
 // Estado do Distribuidor de Leads (bases, rodízio e histórico) num único arquivo no Vercel Blob,
 // o mesmo para todo mundo que abre /distribuidor. A página lê de poucos em poucos segundos;
 // quando nada mudou, o Blob responde 304 e quase nada trafega.
-import { get, put, BlobPreconditionFailedError } from '@vercel/blob';
 import { waitUntil } from '@vercel/functions';
+import { blob, resposta, deOutroSite, lerCorpo, lerJson, gravarJson, conflito, comAspas } from './_comum.js';
 import { avisar, avisosDaMudanca } from './_push.js';
 
-export const blob = { get, put };   // trocado por um falso no teste (testes/distribuidor.test.js)
+export { blob };   // trocado por um falso no teste (testes/distribuidor.test.js)
 export const push = { avisar: avisar, depois: waitUntil };
 
 const CAMINHO = 'distribuidor/estado.json';
+const CONVERSAO = 'distribuidor/conversao.json';   // planilha de leads importada na tela Conversão e os ajustes dela
 const LIMITE = 4000000;   // caracteres: bases (~80 KB) + alguns milhares de distribuições
 
-function resposta(status, corpo) {
-  return Response.json(corpo, { status: status });
-}
-const comAspas = function (e) { return '"' + String(e).replace(/^W\//, '').replace(/"/g, '') + '"'; };
-
 export async function POST(request) {
-  const origem = request.headers.get('origin');
-  if (origem) {
-    let hostOrigem = '';
-    try { hostOrigem = new URL(origem).host; } catch (e) { /* origem inválida */ }
-    if (hostOrigem !== request.headers.get('host')) return resposta(403, { erro: 'Origem não permitida.' });
-  }
-  const texto = await request.text();
-  if (texto.length > LIMITE) return resposta(413, { erro: 'Dados grandes demais.' });
-  let corpo;
-  try { corpo = JSON.parse(texto); } catch (e) { return resposta(400, { erro: 'Pedido inválido.' }); }
+  const recusa = deOutroSite(request);
+  if (recusa) return recusa;
+  const corpo = await lerCorpo(request, LIMITE);
+  if (corpo instanceof Response) return corpo;
 
   // ponytail: sem login, como o resto do site; quem tem o endereço lê os leads. Se precisar fechar,
   // pôr login de verdade (ex.: conta Microsoft da empresa) na frente desta rota.
@@ -42,30 +32,37 @@ export async function POST(request) {
     }
   }
 
+  if (corpo.acao === 'lerConversao') {
+    try {
+      const r = await lerJson(CONVERSAO);
+      return resposta(200, { conversao: r ? r.dados : null });
+    } catch (e) { console.error(e); return resposta(502, { erro: 'Não consegui ler os dados agora.' }); }
+  }
+  if (corpo.acao === 'salvarConversao') {
+    const c = corpo.conversao;
+    const ok = c && typeof c === 'object' && (c.data === null || (c.data && Array.isArray(c.data.leads))) && c.cfg && typeof c.cfg === 'object';
+    if (!ok) return resposta(400, { erro: 'Dados inválidos.' });
+    try {
+      await gravarJson(CONVERSAO, { data: c.data, cfg: c.cfg, salvoEm: new Date().toISOString() }, { sobrescrever: true });
+      return resposta(200, { ok: true });
+    } catch (e) { console.error(e); return resposta(502, { erro: 'Não consegui salvar agora.' }); }
+  }
+
   if (corpo.acao !== 'salvar') return resposta(400, { erro: 'Ação inválida.' });
   const e = corpo.estado;
   if (!e || typeof e !== 'object' || !Array.isArray(e.historico) || !Array.isArray(e.consultores) || !Array.isArray(e.redes) || !Array.isArray(e.marketing)) {
     return resposta(400, { erro: 'Dados inválidos.' });
   }
   // A versão de antes, para saber quem ganhou lead ou virou o próximo e avisar no navegador dessa pessoa
-  let antes = null;
-  try {
-    const r = await blob.get(CAMINHO, { access: 'private', useCache: false });
-    if (r && r.statusCode === 200) antes = JSON.parse(await new Response(r.stream).text());
-  } catch (err) { /* sem a versão de antes, só não avisa */ }
+  const antes = await lerJson(CAMINHO).then(function (r) { return r && r.dados; }).catch(function () { return null; });
   try {
     // Sem versão = arquivo novo (falha se alguém já criou); com versão = só grava se ninguém mudou antes
-    const r = await blob.put(CAMINHO, JSON.stringify(e), {
-      access: 'private', contentType: 'application/json', addRandomSuffix: false,
-      allowOverwrite: !!corpo.etag, ifMatch: corpo.etag ? comAspas(corpo.etag) : undefined
-    });
+    const r = await gravarJson(CAMINHO, e, { etag: corpo.etag ? comAspas(corpo.etag) : undefined });
     const avisos = antes ? avisosDaMudanca(antes, e) : [];
     if (avisos.length) push.depois(push.avisar(avisos, 'https://' + request.headers.get('host')).catch(console.error));
     return resposta(200, { etag: r.etag });
   } catch (err) {
-    if (err instanceof BlobPreconditionFailedError || err.name === 'BlobPreconditionFailedError' || !corpo.etag) {
-      return resposta(409, { erro: 'Outra pessoa mudou os dados antes.' });
-    }
+    if (conflito(err) || !corpo.etag) return resposta(409, { erro: 'Outra pessoa mudou os dados antes.' });
     console.error(err);
     return resposta(502, { erro: 'Não consegui salvar agora.' });
   }

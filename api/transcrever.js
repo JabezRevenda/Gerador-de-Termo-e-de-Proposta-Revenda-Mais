@@ -2,13 +2,13 @@
 // Recebe { url } (link direto da gravação) ou um trecho de áudio WAV que o navegador já cortou
 // (a Vercel aceita no máximo 4,5 MB por pedido). A chave fica só na Vercel: DEEPGRAM_API_KEY.
 import { waitUntil } from '@vercel/functions';
+import { resposta, deOutroSite } from './_comum.js';
 import { registrarUso } from './_uso.js';
 
 export const deepgram = { url: 'https://api.deepgram.com/v1/listen' };   // trocado no teste (testes/transcrever.test.js)
 const PARAMETROS = '?model=nova-3&language=pt-BR&smart_format=true&utterances=true&diarize_model=latest';
 const LIMITE = 4400000;
 
-function resposta(status, corpo) { return Response.json(corpo, { status: status }); }
 
 // "Falante 1: ..." por fala, juntando falas seguidas da mesma pessoa
 export function falas(j) {
@@ -27,12 +27,8 @@ export function falas(j) {
 }
 
 export async function POST(request) {
-  const origem = request.headers.get('origin');
-  if (origem) {
-    let hostOrigem = '';
-    try { hostOrigem = new URL(origem).host; } catch (e) { /* origem inválida */ }
-    if (hostOrigem !== request.headers.get('host')) return resposta(403, { erro: 'Origem não permitida.' });
-  }
+  const recusa = deOutroSite(request);
+  if (recusa) return recusa;
   const chave = process.env.DEEPGRAM_API_KEY;
   if (!chave) return resposta(503, { codigo: 'sem_chave', erro: 'A transcrição de ligações ainda não está ligada: falta a chave DEEPGRAM_API_KEY nas variáveis da Vercel.' });
 

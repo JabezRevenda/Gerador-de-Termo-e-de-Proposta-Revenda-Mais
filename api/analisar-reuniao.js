@@ -4,15 +4,13 @@
 // partir das mesmas tabelas de preço da proposta. A chamada à IA fica em api/_ia.js.
 import { waitUntil } from '@vercel/functions';
 import { analisar, traduzirErro, provedor } from './_ia.js';
+import { resposta, deOutroSite } from './_comum.js';
 import { registrarUso } from './_uso.js';
 
 const LIMITE_TRANSCRICAO = 400000;   // caracteres (~3 h de reunião)
 const LIMITE_INSTRUCOES = 40000;
 const LIMITE_SCHEMA = 20000;
 
-function resposta(status, corpo) {
-  return Response.json(corpo, { status: status });
-}
 
 export async function POST(request) {
   const qual = provedor();
@@ -21,12 +19,8 @@ export async function POST(request) {
   }
 
   // Só o próprio site chama esta função
-  const origem = request.headers.get('origin');
-  if (origem) {
-    let hostOrigem = '';
-    try { hostOrigem = new URL(origem).host; } catch (e) { /* origem inválida */ }
-    if (hostOrigem !== request.headers.get('host')) return resposta(403, { erro: 'Origem não permitida.' });
-  }
+  const recusa = deOutroSite(request);
+  if (recusa) return recusa;
 
   let corpo;
   try { corpo = await request.json(); } catch (e) { return resposta(400, { erro: 'Pedido inválido.' }); }

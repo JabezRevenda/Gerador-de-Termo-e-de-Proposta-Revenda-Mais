@@ -1,0 +1,51 @@
+/* comum.css: o padrão visual de todas as páginas do Hub Comercial (ver PADRAO.md).
+   Cores, fonte, cantos e sombras ficam aqui; cada página usa estas variáveis. */
+:root {
+  --red: #E8003D;
+  --red-dark: #B5002F;
+  --red-light: rgba(232, 0, 61, 0.08);
+  --bg-body: #f2f3f6;
+  --bg-header: #0f0f14;
+  --bg-card: #ffffff;
+  --bg-input: #ffffff;
+  --bg-card-header: #f8f9fa;
+  --border: #eceef2;
+  --border-focus: rgba(232, 0, 61, 0.5);
+  --border-input: #eceef2;
+  --text: #1f2937;
+  --text-heading: #111827;
+  --text-muted: #6b7280;
+  --text-dim: #9ca3af;
+  --text-label: #4b5563;
+  --shadow-card: 0 1px 2px rgba(17,24,39,0.04), 0 8px 28px rgba(17,24,39,0.06);
+  --shadow-card-hover: 0 2px 4px rgba(17,24,39,0.05), 0 14px 36px rgba(17,24,39,0.09);
+  --success: #059669;
+  --error: #dc2626;
+  --suave: cubic-bezier(0.22, 1, 0.36, 1);   /* movimentos: começam rápidos e assentam devagar */
+  --fonte: 'Poppins', sans-serif;
+  --raio-card: 26px;
+  --raio-campo: 14px;
+}
+
+/* Janela do perfil (comum.js): a mesma em todas as ferramentas */
+.rm-perfil { position: fixed; inset: 0; z-index: 2000; background: rgba(17,24,39,0.55); display: flex; align-items: center; justify-content: center; padding: 16px; font-family: var(--fonte); }
+.rm-perfil-card { background: var(--bg-card); border-radius: var(--raio-card); width: 100%; max-width: 440px; max-height: calc(100vh - 32px); overflow-y: auto;
+  padding: 30px 30px 26px; box-shadow: 0 20px 50px rgba(0,0,0,0.25); display: flex; flex-direction: column; gap: 16px; animation: rmSobe 0.3s var(--suave) both; box-sizing: border-box; }
+@keyframes rmSobe { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+.rm-perfil-olho { font-size: 13px; font-weight: 500; color: var(--text-muted); margin-bottom: -8px; }
+.rm-perfil-titulo { font-size: 28px; font-weight: 800; letter-spacing: -0.02em; color: var(--text-heading); line-height: 1.1; margin: 0; }
+.rm-perfil-titulo span { color: var(--red); }
+.rm-perfil-sub { font-size: 13px; color: var(--text-muted); line-height: 1.55; margin: -6px 0 0; }
+.rm-perfil-campo { display: flex; flex-direction: column; gap: 7px; }
+.rm-perfil-campo label { font-size: 13px; font-weight: 500; color: var(--text-label); }
+.rm-perfil-campo input { font-family: var(--fonte); font-size: 15px; font-weight: 500; color: var(--text); background: #f5f6f8; border: 1.5px solid transparent;
+  border-radius: var(--raio-campo); padding: 13px 16px; outline: none; width: 100%; box-sizing: border-box; transition: border-color 0.15s, box-shadow 0.15s; }
+.rm-perfil-campo input:focus { border-color: var(--border-focus); background: #fff; box-shadow: 0 0 0 4px var(--red-light); }
+.rm-perfil-campo input[aria-invalid="true"] { border-color: var(--error); }
+.rm-perfil-erro { font-size: 12px; color: var(--error); min-height: 0; margin: -4px 0 0; }
+.rm-perfil-acoes { display: flex; flex-direction: column; gap: 8px; margin-top: 4px; }
+.rm-perfil-salvar { font-family: var(--fonte); font-size: 15px; font-weight: 600; color: #fff; background: var(--red); border: none; border-radius: 16px; padding: 16px 24px; cursor: pointer; transition: background 0.2s; }
+.rm-perfil-salvar:hover { background: var(--red-dark); }
+.rm-perfil-cancelar { font-family: var(--fonte); font-size: 12px; font-weight: 600; color: var(--text-muted); background: none; border: none; padding: 8px; cursor: pointer; }
+.rm-perfil-cancelar:hover { color: var(--text-heading); }
+@media (max-width: 480px) { .rm-perfil-card { padding: 24px 20px 20px; } .rm-perfil-titulo { font-size: 24px; } }
