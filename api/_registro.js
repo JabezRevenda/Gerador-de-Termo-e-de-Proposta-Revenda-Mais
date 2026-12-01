@@ -62,10 +62,18 @@ export function mudancasDistribuidor(antes, depois) {
       : 'Distribuiu o lead ' + ((x.lead && x.lead.nome) || '—') + (x.idLead ? ' (ID ' + x.idLead + ')' : '') + ' para ' + x.consultor + ' pela ' + (ORIGEM[x.origem] || x.origem));
   });
   hA.forEach(function (x, id) { if (!hD.has(id)) ev.push('Excluiu do histórico: ' + ((x.lead && x.lead.nome) || '—') + ' (' + x.consultor + ')'); });
+  const REUNIAO = { '': 'pendente', Sim: 'teve reunião', 'Não': 'no-show' };
+  // Campos que mudam sozinhos no dia a dia (Kanban, ficha): uma frase para cada; o resto vira "Editou"
+  const DIA_A_DIA = ['status', 'realizada', 'movimentos', 'atualizadoEm', 'atualizadoPor'];
   hD.forEach(function (x, id) {
     const a = hA.get(id);
-    if (a && JSON.stringify(a) !== JSON.stringify(x)) {
-      ev.push('Editou a distribuição de ' + ((x.lead && x.lead.nome) || '—') + (x.idLead ? ' (ID ' + x.idLead + ')' : '') +
+    if (!a || JSON.stringify(a) === JSON.stringify(x)) return;
+    const lead = ((x.lead && x.lead.nome) || '—') + (x.idLead ? ' (ID ' + x.idLead + ')' : '');
+    if ((a.status || '') !== (x.status || '')) ev.push('Mudou o status de ' + lead + ': ' + (a.status || 'sem status') + ' → ' + (x.status || 'sem status'));
+    if ((a.realizada || '') !== (x.realizada || '')) ev.push('Marcou a reunião de ' + lead + ': ' + REUNIAO[x.realizada || ''] + (a.realizada ? ' (era ' + REUNIAO[a.realizada] + ')' : ''));
+    const outros = Object.keys(Object.assign({}, a, x)).filter(function (k) { return DIA_A_DIA.indexOf(k) === -1 && JSON.stringify(a[k]) !== JSON.stringify(x[k]); });
+    if (outros.length) {
+      ev.push('Editou a distribuição de ' + lead +
         (a.consultor !== x.consultor ? ': consultor de ' + a.consultor + ' para ' + x.consultor : '') +
         (a.origem !== x.origem ? (a.consultor !== x.consultor ? ',' : ':') + ' origem de ' + (ORIGEM[a.origem] || a.origem) + ' para ' + (ORIGEM[x.origem] || x.origem) : ''));
     }

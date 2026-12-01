@@ -778,6 +778,54 @@ button.hist-card:hover{border-color:rgba(232,0,61,.35);box-shadow:0 8px 24px rgb
 .hist-card__sdr b{font-weight:600;color:#374151}
 .hist-card__pe{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;font-size:12px;color:#9ca3af;margin-top:2px;padding-top:10px;border-top:1px solid #f2f3f6}
 .hist-card__pe .tag{font-size:11px}
+/* Kanban por status */
+.kanban{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(260px,1fr);gap:12px;overflow-x:auto;padding-bottom:8px;align-items:start}
+.kanban__col{background:#f5f6f8;border-radius:18px;padding:10px;min-height:120px;border:2px dashed transparent;transition:border-color .15s,background .15s}
+.kanban__col.is-alvo{border-color:rgba(232,0,61,.45);background:rgba(232,0,61,.05)}
+.kanban__topo{display:flex;align-items:center;justify-content:space-between;padding:4px 6px 10px}
+.kanban__topo strong{font-size:13.5px;color:#111827}
+.kanban__n{font-size:12px;font-weight:700;color:#6b7280;background:#fff;border-radius:999px;padding:2px 9px}
+.kanban__lista{display:flex;flex-direction:column;gap:8px;max-height:640px;overflow-y:auto}
+.kanban__lista .hist-card{padding:12px;gap:6px;cursor:grab}
+.kanban__lista .hist-card__lead{font-size:14px}
+.hist-card.is-arrastando{opacity:.45}
+.kanban__vazio{font-size:12px;color:#9ca3af;text-align:center;padding:18px 8px;border:1.5px dashed #e5e7eb;border-radius:12px;margin:0}
+/* Reuniões e no-show */
+.reunioes{border:1px solid #eceef2;border-radius:18px;padding:16px 16px 6px;margin:0 0 16px}
+.reunioes__topo{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.reunioes__topo h2{font-size:15px;font-weight:700;color:#111827;margin:0}
+.reunioes__abas{display:inline-flex;gap:4px;background:#f2f3f6;border-radius:12px;padding:3px}
+.reunioes__aba{border:0;background:transparent;font:600 12.5px 'Poppins',sans-serif;color:#6b7280;border-radius:9px;padding:6px 12px;cursor:pointer}
+.reunioes__aba[aria-pressed="true"]{background:#fff;color:#E8003D}
+.reunioes__kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-bottom:12px}
+.reunioes__kpi{background:#f5f6f8;border-radius:14px;padding:10px 12px;min-width:0}
+.reunioes__kpi span{display:block;font-size:12px;color:#6b7280}
+.reunioes__kpi strong{display:block;font-size:24px;font-weight:800;color:#111827;letter-spacing:-.02em;line-height:1.2}
+.reunioes__kpi small{display:block;font-size:11px;color:#9ca3af}
+.reunioes__kpi.is-ok strong{color:#15803d}
+.reunioes__kpi.is-no strong,.reunioes__no{color:#b91c1c!important;font-weight:700}
+.reunioes__kpi.is-alerta strong,.reunioes__alerta{color:#b45309!important;font-weight:700}
+.reunioes .hint{margin:8px 0 6px}
+.reunioes__detalhe{margin:0 0 8px}
+.reunioes__detalhe summary{cursor:pointer;font-size:13px;font-weight:600;color:#E8003D;padding:4px 0;list-style:none;display:inline-flex;align-items:center;gap:6px}
+.reunioes__detalhe summary::-webkit-details-marker{display:none}
+.reunioes__detalhe summary::after{content:'';width:7px;height:7px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg) translateY(-2px);transition:transform .2s}
+.reunioes__detalhe[open] summary::after{transform:rotate(-135deg) translateY(-1px)}
+.reunioes__detalhe .reunioes__abas{margin:10px 0 6px}
+/* Ficha: ações rápidas e linha do tempo */
+.ficha__acoes{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
+.ficha__acao{display:flex;flex-direction:column;gap:6px;min-width:0}
+.ficha__reunioes{display:flex;gap:6px}
+.ficha__reuniao{flex:1;border:1.5px solid #eceef2;background:#fff;border-radius:12px;padding:9px 6px;font:600 13px 'Poppins',sans-serif;color:#4b5563;cursor:pointer}
+.ficha__reuniao:hover{border-color:rgba(232,0,61,.35)}
+.ficha__reuniao.is-on{background:rgba(232,0,61,.08);border-color:rgba(232,0,61,.45);color:#E8003D}
+.ficha__linha{margin-top:16px;padding-top:14px;border-top:1px solid #eceef2}
+.ficha__linha ol{list-style:none;margin:8px 0 0;padding:0 0 0 14px;border-left:2px solid #eceef2;display:flex;flex-direction:column;gap:10px}
+.ficha__linha li{position:relative}
+.ficha__linha li::before{content:'';position:absolute;left:-20px;top:6px;width:10px;height:10px;border-radius:50%;background:#E8003D;box-shadow:0 0 0 3px #fff}
+.ficha__linha b{display:block;font-size:13px;color:#111827;font-weight:600}
+.ficha__linha small{font-size:12px;color:#9ca3af}
+@media (max-width:560px){ .ficha__acoes{grid-template-columns:1fr} }
 /* Ficha do lead */
 .ficha__destaque{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
 .ficha__destaque > div{background:#f5f6f8;border-radius:14px;padding:12px 14px}
@@ -841,6 +889,7 @@ button.hist-card:hover{border-color:rgba(232,0,61,.35);box-shadow:0 8px 24px rgb
     <symbol id="i-seta" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></symbol>
     <symbol id="i-sliders" viewBox="0 0 24 24"><path d="M4 6h10M4 12h4M12 12h8M4 18h12"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></symbol>
     <symbol id="i-grid" viewBox="0 0 24 24"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/></symbol>
+    <symbol id="i-colunas" viewBox="0 0 24 24"><rect x="3.5" y="4" width="5" height="16" rx="1.5"/><rect x="10" y="4" width="5" height="11" rx="1.5"/><rect x="16.5" y="4" width="5" height="7" rx="1.5"/></symbol>
     <symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4z"/><path d="M10 21h4"/></symbol>
   </svg>
 
@@ -1067,8 +1116,8 @@ button.hist-card:hover{border-color:rgba(232,0,61,.35);box-shadow:0 8px 24px rgb
                   <label class="field__label" for="leadRealizada">Realizada</label>
                   <select class="input" id="leadRealizada" name="realizada" aria-describedby="err-leadRealizada">
                     <option value="">Pendente</option>
-                    <option value="Sim">Sim</option>
-                    <option value="Não">Não</option>
+                    <option value="Sim">Sim (teve reunião)</option>
+                    <option value="Não">No-show (não teve)</option>
                   </select>
                   <p class="field__error" id="err-leadRealizada" role="alert"></p>
                 </div>
@@ -1223,8 +1272,8 @@ button.hist-card:hover{border-color:rgba(232,0,61,.35);box-shadow:0 8px 24px rgb
           <label class="sr-only" for="histRealizada">Realizada</label>
           <select class="input" id="histRealizada">
             <option value="">Demonstração: todas</option>
-            <option value="Sim">Realizada: Sim</option>
-            <option value="Não">Realizada: Não</option>
+            <option value="Sim">Teve reunião</option>
+            <option value="Não">No-show</option>
             <option value="pendente">Realizada: Pendente</option>
           </select>
           <div class="field field--inline">
@@ -1244,9 +1293,12 @@ button.hist-card:hover{border-color:rgba(232,0,61,.35);box-shadow:0 8px 24px rgb
         <div class="hist-vistas" role="group" aria-label="Formato do histórico">
           <button type="button" class="hist-vista" data-vista="lista" aria-pressed="true"><svg class="icon"><use href="#i-menu"/></svg>Lista</button>
           <button type="button" class="hist-vista" data-vista="cards" aria-pressed="false"><svg class="icon"><use href="#i-grid"/></svg>Cards</button>
+          <button type="button" class="hist-vista" data-vista="kanban" aria-pressed="false"><svg class="icon"><use href="#i-colunas"/></svg>Kanban</button>
         </div>
+        <section class="reunioes" id="histReunioes" hidden aria-label="Reuniões e no-show"></section>
         <div class="hist-chips" id="histChips" hidden></div>
         <div class="hist-cards" id="histCards" hidden></div>
+        <div class="kanban" id="histKanban" hidden></div>
         <div class="table-wrap" id="histResumo" hidden>
           <table class="table">
             <caption class="sr-only">Leads recebidos e pulos por consultor no período filtrado</caption>
@@ -2147,6 +2199,24 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
     'Prospecção', 'Social', 'Webmotors', 'Renave', 'Instagram', 'Limbo', 'WhatsApp', 'Webinar Renave',
     'Webinar Financeiro', 'Google', 'Outros', 'Revenda Mais'];
   const STATUS_SUGERIDOS = ['Aguardando', 'Demonstração agendada', 'Em negociação', 'Ganho', 'Perdido'];
+  /* Linha do tempo de cada lead: o que mudou no status, na reunião, na demonstração e no consultor, quando e quem fez */
+  const MOVIDOS = { status: 'Status', realizada: 'Reunião', demonstracao: 'Demonstração', consultor: 'Consultor' };
+  const REUNIAO = { '': 'Pendente', Sim: 'Teve reunião', 'Não': 'No-show' };
+  const Linha = {
+    aplicar(item, novo, quem) {
+      const em = new Date().toISOString();
+      Object.keys(MOVIDOS).forEach((campo) => {
+        if (!(campo in novo)) return;
+        const de = item[campo] || '', para = novo[campo] || '';
+        if (de !== para) (item.movimentos = item.movimentos || []).push({ em, por: quem || '', campo, de, para });
+      });
+      Object.assign(item, novo);
+    },
+    texto(m) {
+      const v = (x) => (m.campo === 'realizada' ? REUNIAO[x] || x : m.campo === 'demonstracao' ? fmtLocalDT(x) || '—' : x || (m.campo === 'status' ? 'sem status' : '—'));
+      return `${MOVIDOS[m.campo] || m.campo}: ${v(m.de)} → ${v(m.para)}`;
+    },
+  };
   const REALIZADA = ['Sim', 'Não'];
 
   const $ = (sel, root = document) => root.querySelector(sel);
@@ -3139,7 +3209,7 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
     /** Elementos de exibição para tabelas. */
     realizadaTag(v) {
       if (v === 'Sim') return h('span', { class: 'tag tag--ok', text: 'Sim' });
-      if (v === 'Não') return h('span', { class: 'tag tag--no', text: 'Não' });
+      if (v === 'Não') return h('span', { class: 'tag tag--no', text: 'No-show' });
       return h('span', { class: 'tag tag--neutral', text: 'Pendente' });
     },
     statusTag(v) {
@@ -3444,7 +3514,9 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
             Store.commit((s) => {
               const item = s.historico.find((y) => y.id === dup.id);
               if (!item) return;
-              Object.keys(campos).forEach((k) => { if (campos[k]) item[k] = campos[k]; });
+              const novos = {};
+              Object.keys(campos).forEach((k) => { if (campos[k]) novos[k] = campos[k]; });
+              Linha.aplicar(item, novos, p.nome);
               item.lead = { nome: nome || item.lead.nome, telefone: telefone || item.lead.telefone, email: email || item.lead.email };
               if (obs) item.obs = obs;
               item.atualizadoEm = new Date().toISOString();
@@ -4021,7 +4093,9 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
   /* ---------- Histórico ---------- */
   const Historico = {
     page: 1,
-    vista: (() => { try { return localStorage.getItem('rm_dist_hist_vista') === 'cards' ? 'cards' : 'lista'; } catch { return 'lista'; } })(),
+    vista: (() => { try { const v = localStorage.getItem('rm_dist_hist_vista'); return v === 'cards' || v === 'kanban' ? v : 'lista'; } catch { return 'lista'; } })(),
+    reunioesPor: 'consultor',
+    reunioesAberto: false,   // a tabela por consultor/SDR fica fechada até a pessoa abrir
 
     init() {
       const rerender = () => { Historico.page = 1; Historico.render(); };
@@ -4132,10 +4206,14 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
         tot.set(x.consultor, t);
       }
       const resumo = Array.from(tot.entries()).sort((a, b) => b[1].leads - a[1].leads || a[0].localeCompare(b[0], 'pt-BR'));
-      const cards = Historico.vista === 'cards';
+      const cards = Historico.vista === 'cards', kanban = Historico.vista === 'kanban';
       $$('.hist-vista').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.vista === Historico.vista)));
-      $('#histLista').hidden = cards;
+      $('#histLista').hidden = cards || kanban;
+      $('#histPager').hidden = kanban;
       $('#histCards').hidden = !cards;
+      $('#histKanban').hidden = !kanban;
+      if (kanban) Historico.renderKanban(rows);
+      Historico.renderReunioes(rows);
       // Quem recebeu quanto aparece nas etiquetas em cima, nas duas vistas (clicar filtra pelo consultor)
       $('#histChips').hidden = !resumo.length;
       Historico.renderCards(slice, resumo, cards);
@@ -4160,16 +4238,115 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
             h('div', { class: 'hist-card__lead', text: 'Pulou a vez' }),
             h('div', { class: 'hist-card__para' }, h('span', { text: 'Quem foi pulado' }), h('strong', { text: x.consultor })),
             h('div', { class: 'hist-card__pe' }, h('span', { text: fmtDateTime(x.data) }), x.obs ? h('span', { text: x.obs }) : null))
-        : h('button', { type: 'button', class: 'hist-card', title: 'Abrir o lead', onClick: () => Historico.abrir(x) },
-            h('div', { class: 'hist-card__lead', text: x.lead.nome }),
-            h('div', { class: 'hist-card__para' }, h('span', { text: 'Para' }), h('strong', { text: x.consultor })),
-            h('div', { class: 'hist-card__sdr' }, h('span', { text: 'SDR' }), h('b', { text: x.sdr || '—' })),
-            h('div', { class: 'hist-card__pe' },
-              h('span', { text: fmtDay(x.dataLead) || fmtDateTime(x.data).slice(0, 10) }),
-              x.idLead ? h('span', { text: `ID ${x.idLead}` }) : null,
-              originTag(x.origem),
-              x.status ? LeadFields.statusTag(x.status) : null)))
+        : Historico.card(x))
         : [h('p', { class: 'empty', text: 'Nenhuma distribuição com esses filtros.' })]));
+    },
+
+    /** Card de um lead: o lead, para quem foi, o SDR e o pé com data, ID, origem e situação. */
+    card(x, noKanban = false) {
+      const c = h('button', { type: 'button', class: 'hist-card', title: noKanban ? 'Arraste para mudar o status, ou clique para abrir' : 'Abrir o lead', onClick: () => Historico.abrir(x) },
+        h('div', { class: 'hist-card__lead', text: x.lead.nome }),
+        h('div', { class: 'hist-card__para' }, h('span', { text: 'Para' }), h('strong', { text: x.consultor })),
+        h('div', { class: 'hist-card__sdr' }, h('span', { text: 'SDR' }), h('b', { text: x.sdr || '—' })),
+        h('div', { class: 'hist-card__pe' },
+          h('span', { text: fmtDay(x.dataLead) || fmtDateTime(x.data).slice(0, 10) }),
+          x.idLead ? h('span', { text: `ID ${x.idLead}` }) : null,
+          noKanban ? null : originTag(x.origem),
+          noKanban ? null : (x.status ? LeadFields.statusTag(x.status) : null),
+          (x.demonstracao || x.realizada) ? LeadFields.realizadaTag(x.realizada) : null));
+      if (noKanban) {
+        c.draggable = true;
+        c.addEventListener('dragstart', (e) => { e.dataTransfer.setData('text/plain', x.id); e.dataTransfer.effectAllowed = 'move'; c.classList.add('is-arrastando'); });
+        c.addEventListener('dragend', () => c.classList.remove('is-arrastando'));
+      }
+      return c;
+    },
+
+    /** Kanban por status: uma coluna por etapa; arrastar um card muda o status (e fica na linha do tempo do lead). */
+    renderKanban(rows) {
+      const leads = rows.filter((x) => x.origem !== 'pulo');
+      const extras = uniqueSorted(leads.map((x) => x.status || '').filter((v) => v && !STATUS_SUGERIDOS.includes(v)));
+      const colunas = ['', ...STATUS_SUGERIDOS, ...extras];
+      $('#histKanban').replaceChildren(...colunas.map((st) => {
+        const doStatus = leads.filter((x) => (x.status || '') === st);
+        const col = h('section', { class: `kanban__col${st ? '' : ' kanban__col--sem'}`, 'data-status': st, 'aria-label': st || 'Sem status' },
+          h('header', { class: 'kanban__topo' }, h('strong', { text: st || 'Sem status' }), h('span', { class: 'kanban__n', text: fmtNum(doStatus.length) })),
+          h('div', { class: 'kanban__lista' }, ...doStatus.map((x) => Historico.card(x, true)),
+            doStatus.length ? null : h('p', { class: 'kanban__vazio', text: 'Arraste um card para cá' })));
+        col.addEventListener('dragover', (e) => { e.preventDefault(); col.classList.add('is-alvo'); });
+        col.addEventListener('dragleave', (e) => { if (!col.contains(e.relatedTarget)) col.classList.remove('is-alvo'); });
+        col.addEventListener('drop', (e) => {
+          e.preventDefault(); col.classList.remove('is-alvo');
+          const id = e.dataTransfer.getData('text/plain');
+          const x = Store.state.historico.find((y) => y.id === id);
+          if (x && (x.status || '') !== st) Historico.mudar(id, { status: st }, `“${x.lead.nome}”: ${st || 'sem status'}.`);
+        });
+        return col;
+      }));
+    },
+
+    /** Muda campos de um lead (status, reunião...) e guarda na linha do tempo, com quem fez. */
+    mudar(id, novo, aviso) {
+      Store.commit((s) => { const it = s.historico.find((y) => y.id === id); if (it) Linha.aplicar(it, novo, Perfil.get()?.nome); });
+      if (aviso) Toast.show(aviso);
+    },
+
+    /* Reuniões e no-show, pelo que está nos filtros. Regras fixas, para os números não mudarem de sentido:
+       - cada lead conta uma vez, pelo que está registrado agora (mudar o status não soma de novo);
+       - pulos não entram; o período é o da data do lead (o mesmo dos filtros);
+       - agendada = tem demonstração marcada ou já foi respondido se teve reunião;
+       - comparecimento = teve ÷ (teve + no-show); "a confirmar" = demonstração já passou e ninguém respondeu. */
+    contarReunioes(lista) {
+      const agora = Date.now();
+      const c = { leads: 0, agendadas: 0, teve: 0, noshow: 0, aConfirmar: 0, futuras: 0 };
+      lista.forEach((x) => {
+        if (x.origem === 'pulo') return;
+        c.leads++;
+        if (!x.demonstracao && !x.realizada) return;
+        c.agendadas++;
+        if (x.realizada === 'Sim') c.teve++;
+        else if (x.realizada === 'Não') c.noshow++;
+        else if (x.demonstracao && new Date(x.demonstracao).getTime() > agora) c.futuras++;
+        else c.aConfirmar++;
+      });
+      c.comparecimento = c.teve + c.noshow ? c.teve / (c.teve + c.noshow) : null;
+      return c;
+    },
+    renderReunioes(rows) {
+      const box = $('#histReunioes');
+      const t = Historico.contarReunioes(rows);
+      box.hidden = !t.leads;
+      if (!t.leads) return;
+      const pct = (v) => (v == null ? '—' : `${Math.round(v * 100)}%`);
+      const kpi = (rotulo, valor, extra, cls = '') => h('div', { class: `reunioes__kpi ${cls}` }, h('span', { text: rotulo }), h('strong', { text: valor }), extra ? h('small', { text: extra }) : null);
+      const chave = Historico.reunioesPor === 'sdr' ? 'sdr' : 'consultor';
+      const grupos = new Map();
+      rows.forEach((x) => { if (x.origem === 'pulo') return; const k = x[chave] || (chave === 'sdr' ? 'Sem SDR' : '—'); if (!grupos.has(k)) grupos.set(k, []); grupos.get(k).push(x); });
+      const linhas = [...grupos.entries()].map(([nome, l]) => [nome, Historico.contarReunioes(l)]).sort((a, b) => b[1].agendadas - a[1].agendadas || b[1].leads - a[1].leads);
+      const aba = (v, rotulo) => h('button', { type: 'button', class: 'reunioes__aba', 'aria-pressed': String(Historico.reunioesPor === v), onClick: () => { Historico.reunioesPor = v; Historico.renderReunioes(Historico.filtered()); } }, rotulo);
+      const detalhe = h('details', { class: 'reunioes__detalhe', open: Historico.reunioesAberto || null },
+        h('summary', { text: 'Ver por consultor e por SDR' }),
+        h('div', { class: 'reunioes__abas' }, aba('consultor', 'Por consultor'), aba('sdr', 'Por SDR')),
+      );
+      detalhe.addEventListener('toggle', () => { Historico.reunioesAberto = detalhe.open; });
+      box.replaceChildren(
+        h('div', { class: 'reunioes__topo' }, h('h2', { text: 'Reuniões e no-show' })),
+        h('div', { class: 'reunioes__kpis' },
+          kpi('Leads', fmtNum(t.leads), 'no período'),
+          kpi('Agendadas', fmtNum(t.agendadas), t.futuras ? `${fmtNum(t.futuras)} ainda vão acontecer` : ''),
+          kpi('Teve reunião', fmtNum(t.teve), '', 'is-ok'),
+          kpi('No-show', fmtNum(t.noshow), '', 'is-no'),
+          kpi('A confirmar', fmtNum(t.aConfirmar), 'já passou, sem resposta', t.aConfirmar ? 'is-alerta' : ''),
+          kpi('Comparecimento', pct(t.comparecimento), 'teve ÷ (teve + no-show)')),
+        detalhe);
+      detalhe.append(
+        h('div', { class: 'table-wrap' }, h('table', { class: 'table reunioes__tabela' },
+          h('thead', {}, h('tr', {}, ...[chave === 'sdr' ? 'SDR' : 'Consultor', 'Leads', 'Agendadas', 'Teve', 'No-show', 'A confirmar', 'Comparecimento'].map((th) => h('th', { scope: 'col', text: th })))),
+          h('tbody', {}, ...linhas.map(([nome, c]) => h('tr', {},
+            h('td', {}, h('strong', { text: nome })), h('td', { text: fmtNum(c.leads) }), h('td', { text: fmtNum(c.agendadas) }),
+            h('td', { text: fmtNum(c.teve) }), h('td', { class: c.noshow ? 'reunioes__no' : '', text: fmtNum(c.noshow) }),
+            h('td', { class: c.aConfirmar ? 'reunioes__alerta' : '', text: fmtNum(c.aConfirmar) }), h('td', { text: pct(c.comparecimento) })))))),
+        h('p', { class: 'hint', text: 'Cada lead conta uma vez, pelo que está registrado agora. Pulos não entram. Período pela data do lead, o mesmo dos filtros acima.' }));
     },
 
     /** Ficha do lead: tudo o que foi registrado, com atalho para editar. */
@@ -4182,14 +4359,33 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
           h('div', {}, h('span', { text: 'SDR' }), h('strong', { text: x.sdr || '—' }))),
         h('div', { class: 'ficha__grade' },
           item('ID do lead', x.idLead), item('Data', fmtDay(x.dataLead)), item('Canal', x.canal),
-          item('Status', x.status ? LeadFields.statusTag(x.status) : '—'),
-          item('Demonstração', fmtLocalDT(x.demonstracao)), item('Realizada', LeadFields.realizadaTag(x.realizada)),
+          item('Demonstração', fmtLocalDT(x.demonstracao)),
           item('Link da reunião', LeadFields.link(x.linkReuniao)),
           item('Telefone', x.lead.telefone), item('E-mail', x.lead.email),
           item('Origem', originTag(x.origem)), item('Local', x.local),
           item('Distribuído em', fmtDateTime(x.data)), item('Registrado por', [x.por, x.porEmail].filter(Boolean).join(' · ')),
           x.atualizadoEm ? item('Atualizado', `${fmtDateTime(x.atualizadoEm)}${x.atualizadoPor ? ' · ' + x.atualizadoPor : ''}`) : null,
           x.obs ? item('Observação', x.obs, true) : null));
+      // Ações rápidas: status e se teve reunião; cada mudança entra na linha do tempo e a ficha se atualiza
+      const reabrir = () => setTimeout(() => { const y = Store.state.historico.find((z) => z.id === x.id); if (y) Historico.abrir(y); }, 0);
+      const statusSel = h('select', { class: 'input', id: 'fichaStatus', 'aria-label': 'Status' },
+        h('option', { value: '', text: 'Sem status' }),
+        ...uniqueSorted([...STATUS_SUGERIDOS, x.status || ''].filter(Boolean)).sort((a, b) => (STATUS_SUGERIDOS.indexOf(a) + 1 || 99) - (STATUS_SUGERIDOS.indexOf(b) + 1 || 99)).map((v) => h('option', { value: v, text: v })));
+      statusSel.value = x.status || '';
+      statusSel.addEventListener('change', () => { Historico.mudar(x.id, { status: statusSel.value }, 'Status atualizado.'); reabrir(); });
+      const reuniaoBtn = (v, rotulo) => h('button', { type: 'button', class: `ficha__reuniao${(x.realizada || '') === v ? ' is-on' : ''}`, 'aria-pressed': String((x.realizada || '') === v),
+        onClick: () => {
+          if ((x.realizada || '') === v) return;
+          if (v === 'Sim' && x.demonstracao && new Date(x.demonstracao) > new Date()) { Toast.show('A demonstração ainda não aconteceu. Ajuste a data em Editar.', 'error'); return; }
+          Historico.mudar(x.id, { realizada: v }, v === 'Não' ? 'Marcado como no-show.' : v === 'Sim' ? 'Marcado: teve reunião.' : 'Reunião voltou para pendente.'); reabrir();
+        } }, rotulo);
+      corpo.prepend(h('div', { class: 'ficha__acoes' },
+        h('label', { class: 'ficha__acao' }, h('span', { class: 'ficha__rotulo', text: 'Status' }), statusSel),
+        h('div', { class: 'ficha__acao' }, h('span', { class: 'ficha__rotulo', text: 'Teve a reunião?' }),
+          h('div', { class: 'ficha__reunioes' }, reuniaoBtn('Sim', 'Teve'), reuniaoBtn('Não', 'No-show'), reuniaoBtn('', 'Pendente')))));
+      const mov = [{ em: x.data, texto: `Distribuído para ${x.consultor}`, por: x.por }, ...(x.movimentos || []).map((m) => ({ em: m.em, texto: Linha.texto(m), por: m.por }))];
+      corpo.append(h('div', { class: 'ficha__linha' }, h('span', { class: 'ficha__rotulo', text: 'Histórico do lead' }),
+        h('ol', {}, ...mov.map((m) => h('li', {}, h('b', { text: m.texto }), h('small', { text: `${fmtDateTime(m.em)}${m.por ? ' · ' + m.por : ''}` }))))));
       Modal.open({ title: x.lead.nome, body: corpo,
         actions: [{ label: 'Fechar' }, { label: 'Editar', variant: 'btn--accent', icon: 'edit', onClick: () => { setTimeout(() => Historico.edit(x), 0); } }] });
     },
@@ -4205,7 +4401,7 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
         return el;
       };
       const realizada = h('select', { class: 'input', id: 'editRealizada', 'aria-describedby': 'err-editRealizada' },
-        h('option', { value: '', text: 'Pendente' }), ...REALIZADA.map((v) => h('option', { value: v, text: v })));
+        h('option', { value: '', text: 'Pendente' }), ...REALIZADA.map((v) => h('option', { value: v, text: v === 'Não' ? 'No-show (não teve)' : 'Sim (teve reunião)' })));
       const canal = h('select', { class: 'input', id: 'editCanal', 'aria-describedby': 'err-editCanal' });
       const nomeEl = input('editName', { type: 'text', maxlength: 120, value: x.lead.nome });
       const phoneEl = input('editPhone', { type: 'tel', maxlength: 16, value: x.lead.telefone });
@@ -4264,9 +4460,8 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
         if (!campos || !ok) { $('[aria-invalid="true"]', form)?.focus(); return; }
         Store.commit((s) => {
           const item = s.historico.find((y) => y.id === x.id);
-          Object.assign(item, campos);
+          Linha.aplicar(item, { ...campos, consultor }, Perfil.get()?.nome);
           item.lead = { nome, telefone, email };
-          item.consultor = consultor;
           item.local = local;
           if (item.origem !== origem) { item.origem = origem; item.rede = ''; item.estado = ''; }
         });

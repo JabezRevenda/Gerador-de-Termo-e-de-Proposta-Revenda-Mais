@@ -39,6 +39,9 @@ assert.deepEqual(mudancasDistribuidor(base, distribuiu), ['Distribuiu o lead Loj
 const mexeuTudo = Object.assign({}, base, { historico: [], consultores: cons.map(function (c) { return c.nome === 'Ramon' ? Object.assign({}, c, { ativo: false }) : c; }), sdrs: [{ id: 's1', nome: 'Beatriz', ativo: true }] });
 assert.deepEqual(mudancasDistribuidor(base, mexeuTudo).sort(), ['Apagou todo o histórico', 'Cadastrou o SDR Beatriz', 'Excluiu do histórico: Andrade (Thyago)', 'Pausou o consultor do rodízio Ramon'].sort());
 assert.deepEqual(mudancasDistribuidor(base, base), []);
+// Kanban e ficha: status e reunião viram frases próprias (sem "Editou" junto)
+const andou = Object.assign({}, base, { historico: [Object.assign({}, base.historico[0], { status: 'Demonstração agendada', realizada: 'Não', movimentos: [{ campo: 'status' }] })] });
+assert.deepEqual(mudancasDistribuidor(base, andou), ['Mudou o status de Andrade: sem status → Demonstração agendada', 'Marcou a reunião de Andrade: no-show']);
 
 // O arquivo do dia é o de São Paulo
 await registrar(null, { nome: 'Ana', email: '' }, 'hub', ['Salvou o Controle do mês', '']);
