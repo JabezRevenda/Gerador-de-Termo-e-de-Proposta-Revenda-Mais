@@ -3,18 +3,21 @@ import assert from 'node:assert/strict';
 import { POST, blob, push } from '../api/distribuidor.js';
 push.avisar = async function () {}; push.depois = function () {};   // os avisos têm teste próprio (testes/avisos.test.js)
 
-let arq = null, n = 0;
+const mem = new Map();
+let n = 0;
 const sem = function (e) { return String(e || '').replace(/"/g, ''); };
 blob.get = async function (c, op) {
+  const arq = mem.get(c);
   if (!arq) return null;
   if (op.ifNoneMatch && sem(op.ifNoneMatch) === arq.etag) return { statusCode: 304, stream: null };
   return { statusCode: 200, stream: new Response(arq.corpo).body, blob: { etag: '"' + arq.etag + '"' } };
 };
 blob.put = async function (c, corpo, op) {
+  const arq = mem.get(c);
   if (arq && !op.allowOverwrite) throw new Error('já existe');
-  if (op.ifMatch && sem(op.ifMatch) !== arq.etag) { const e = new Error('etag'); e.name = 'BlobPreconditionFailedError'; throw e; }
-  arq = { corpo: corpo, etag: 'e' + (++n) };
-  return { etag: arq.etag };   // sem aspas, como a Vercel às vezes devolve
+  if (op.ifMatch && (!arq || sem(op.ifMatch) !== arq.etag)) { const e = new Error('etag'); e.name = 'BlobPreconditionFailedError'; throw e; }
+  mem.set(c, { corpo: corpo, etag: 'e' + (++n) });
+  return { etag: 'e' + n };   // sem aspas, como a Vercel às vezes devolve
 };
 async function chamar(corpo) {
   const r = await POST(new Request('http://x/api/distribuidor', { method: 'POST', body: JSON.stringify(corpo) }));
@@ -43,4 +46,10 @@ assert.equal((await chamar({ acao: 'ler' })).json.estado.historico[0].id, 'b');
 
 assert.equal((await chamar({ acao: 'salvar', etag: 'x', estado: { historico: [] } })).status, 400);
 assert.equal((await chamar({ acao: 'apagar' })).status, 400);
-console.log('ok');
+
+// Conversão: a planilha importada fica no servidor para toda a equipe (arquivo à parte do estado da fila)
+assert.deepEqual((await chamar({ acao: 'lerConversao' })).json, { conversao: null });
+assert.equal((await chamar({ acao: 'salvarConversao', conversao: { data: { leads: 'x' }, cfg: {} } })).status, 400);
+assert.equal((await chamar({ acao: 'salvarConversao', conversao: { data: { leads: [{ id: '1', c: 'Ana' }], sheets: [] }, cfg: { internos: ['Ana'], min: 3 } } })).status, 200);
+assert.equal((await chamar({ acao: 'lerConversao' })).json.conversao.data.leads[0].c, 'Ana');
+console.log('ok: api/distribuidor');

@@ -1,6 +1,8 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
+<link rel="stylesheet" href="/comum.css"/>
+<script src="/comum.js"></script>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="description" content="Distribuidor de leads Revenda Mais: encontra o consultor responsável por cidade, bairro ou rodízio, registra cada distribuição e mede a conversão por consultor e canal.">
@@ -430,12 +432,30 @@ select.input { cursor: pointer; padding-right: 32px; }
   .grid--quality { grid-template-columns: repeat(2, 1fr); }
   .grid--settings { grid-template-columns: repeat(3, 1fr); }
   .dist-layout { grid-template-columns: minmax(0, 1.5fr) minmax(320px, 1fr); align-items: start; }
-  .dist-form { position: sticky; top: calc(var(--bar-h) + 20px); }
+  /* formulário ficou mais longo: sem sticky para não cortar os últimos campos */
 }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
+
+/* Grupo "Dados do lead" no formulário de distribuição */
+.fieldset { border: 1px solid var(--c-border); border-radius: var(--radius-sm); padding: 12px 14px 0; margin: 0 0 14px; min-width: 0; }
+.fieldset__legend { padding: 0 6px; font-size: .78rem; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; color: var(--c-teal); }
+.tag--ok { background: var(--c-ok-soft); color: var(--c-ok); }
+.tag--no { background: #fdecea; color: var(--c-danger); }
+.tag--neutral { background: var(--c-bg); color: var(--c-text-soft); }
+#histBody .t-strong, #dashRecent .t-strong { white-space: nowrap; }
+.link-cell { display: inline-flex; align-items: center; gap: 6px; font-weight: 600; white-space: nowrap; }
+.form-grid { display: grid; gap: 0 12px; grid-template-columns: 1fr; }
+@media (min-width: 560px) { .form-grid { grid-template-columns: 1fr 1fr; } .form-grid .field--full { grid-column: 1 / -1; } }
+
+/* Lista de SDRs (sem numeração de ordem) */
+.consult-list--plain .consult::before { content: none; }
+#sdrForm { align-items: flex-start; }
+#sdrForm .btn { margin-top: 27px; }
+.field__hint { font-size: .78rem; color: var(--c-text-soft); }
+.field__hint a { font-weight: 600; }
 
 /* Botão de ordenação no cabeçalho das tabelas */
 .th-sort { border: 0; background: none; padding: 4px 2px; font-weight: 600; color: inherit; cursor: pointer; border-radius: 6px; }
@@ -691,6 +711,12 @@ html{scrollbar-gutter:stable}
 @keyframes fade{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
 .view{animation:fade .5s cubic-bezier(.22,1,.36,1)!important}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+/* Avisos de canto escuros, legíveis sobre o fundo claro (a barra do tema ficou branca) */
+.toast { background: var(--text-heading, #111827); color: #fff; }
+.toast--ok { background: var(--text-heading, #111827); }
+.toast--error { background: var(--error, #dc2626); }
+/* Histórico com as colunas da planilha: telefone, datas e etiquetas não quebram linha */
+#histBody td:nth-child(10) div, #histBody td:nth-child(13), #histBody .tag { white-space: nowrap; }
 </style></head>
 <body>
   <!-- Ícones (sprite SVG inline: funciona offline e sem requisições extras) -->
@@ -722,6 +748,7 @@ html{scrollbar-gutter:stable}
     <symbol id="i-calendar" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15.5" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/></symbol>
     <symbol id="i-chart" viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></symbol>
     <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 11a8 8 0 0 0-14.6-4.5L4 8M4 4v4h4M4 13a8 8 0 0 0 14.6 4.5L20 16M20 20v-4h-4"/></symbol>
+    <symbol id="i-link" viewBox="0 0 24 24"><path d="M10 14a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1"/><path d="M14 10a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1"/></symbol>
     <symbol id="i-pause" viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></symbol>
     <symbol id="i-trend" viewBox="0 0 24 24"><path d="M3 17l6-6 4 4 8-8M15 7h6v6"/></symbol>
     <symbol id="i-play" viewBox="0 0 24 24"><path d="M7 5l12 7-12 7z"/></symbol>
@@ -820,7 +847,7 @@ html{scrollbar-gutter:stable}
           <h2 class="card__title"><svg class="icon icon--accent"><use href="#i-clock"/></svg>Distribuições recentes</h2>
           <div class="table-wrap">
             <table class="table table--compact">
-              <thead><tr><th scope="col">Lead</th><th scope="col">Origem</th><th scope="col">Local</th><th scope="col">Consultor</th><th scope="col">Data</th></tr></thead>
+              <thead><tr><th scope="col">ID do lead</th><th scope="col">Lead</th><th scope="col">Data</th><th scope="col">Canal</th><th scope="col">Consultor</th><th scope="col">SDR</th><th scope="col">Status</th></tr></thead>
               <tbody id="dashRecent"></tbody>
             </table>
           </div>
@@ -913,6 +940,60 @@ html{scrollbar-gutter:stable}
               <input class="input" id="leadName" name="nome" type="text" required maxlength="120" autocomplete="off" aria-describedby="err-leadName">
               <p class="field__error" id="err-leadName" role="alert"></p>
             </div>
+            <fieldset class="fieldset">
+              <legend class="fieldset__legend">Dados do lead</legend>
+              <div class="field-row">
+                <div class="field">
+                  <label class="field__label" for="leadId">ID do lead</label>
+                  <input class="input" id="leadId" name="idLead" type="text" inputmode="numeric" maxlength="30" autocomplete="off" placeholder="Ex.: 16274026" aria-describedby="err-leadId">
+                  <p class="field__error" id="err-leadId" role="alert"></p>
+                </div>
+                <div class="field">
+                  <label class="field__label" for="leadDate">Data <span aria-hidden="true">*</span></label>
+                  <input class="input" id="leadDate" name="dataLead" type="date" required aria-describedby="err-leadDate">
+                  <p class="field__error" id="err-leadDate" role="alert"></p>
+                </div>
+              </div>
+              <div class="field-row">
+                <div class="field">
+                  <label class="field__label" for="leadCanal">Canal</label>
+                  <select class="input" id="leadCanal" name="canal" aria-describedby="err-leadCanal"></select>
+                  <p class="field__error" id="err-leadCanal" role="alert"></p>
+                </div>
+                <div class="field">
+                  <label class="field__label" for="leadSdr">SDR</label>
+                  <select class="input" id="leadSdr" name="sdr" aria-describedby="err-leadSdr"></select>
+                  <p class="field__error" id="err-leadSdr" role="alert"></p>
+                </div>
+              </div>
+              <div class="field-row">
+                <div class="field">
+                  <label class="field__label" for="leadDemo">Demonstração</label>
+                  <input class="input" id="leadDemo" name="demonstracao" type="datetime-local" aria-describedby="err-leadDemo">
+                  <p class="field__error" id="err-leadDemo" role="alert"></p>
+                </div>
+                <div class="field">
+                  <label class="field__label" for="leadRealizada">Realizada</label>
+                  <select class="input" id="leadRealizada" name="realizada" aria-describedby="err-leadRealizada">
+                    <option value="">Pendente</option>
+                    <option value="Sim">Sim</option>
+                    <option value="Não">Não</option>
+                  </select>
+                  <p class="field__error" id="err-leadRealizada" role="alert"></p>
+                </div>
+              </div>
+              <div class="field">
+                <label class="field__label" for="leadStatus">Status</label>
+                <input class="input" id="leadStatus" name="status" type="text" maxlength="40" autocomplete="off" list="dl-status" aria-describedby="err-leadStatus">
+                <datalist id="dl-status"></datalist>
+                <p class="field__error" id="err-leadStatus" role="alert"></p>
+              </div>
+              <div class="field">
+                <label class="field__label" for="leadLink">Link da reunião</label>
+                <input class="input" id="leadLink" name="linkReuniao" type="url" inputmode="url" maxlength="300" autocomplete="off" placeholder="https://" aria-describedby="err-leadLink">
+                <p class="field__error" id="err-leadLink" role="alert"></p>
+              </div>
+            </fieldset>
             <div class="field-row">
               <div class="field">
                 <label class="field__label" for="leadPhone">Telefone</label>
@@ -950,6 +1031,7 @@ html{scrollbar-gutter:stable}
         <button class="tabs__tab" role="tab" type="button" id="btab-redes" aria-controls="bpanel" data-tab="redes">Rede Web</button>
         <button class="tabs__tab" role="tab" type="button" id="btab-marketing" aria-controls="bpanel" data-tab="marketing">Lead Marketing</button>
         <button class="tabs__tab" role="tab" type="button" id="btab-consultores" aria-controls="bpanel" data-tab="consultores">Consultores do rodízio</button>
+        <button class="tabs__tab" role="tab" type="button" id="btab-sdrs" aria-controls="bpanel" data-tab="sdrs">SDRs</button>
       </div>
 
       <div class="card" role="tabpanel" id="bpanel">
@@ -995,6 +1077,20 @@ html{scrollbar-gutter:stable}
           <p class="hint">A ordem abaixo é a ordem do rodízio. Consultores pausados (férias, folga) são pulados automaticamente.</p>
           <ol class="consult-list" id="consultList"></ol>
         </div>
+
+        <!-- SDRs -->
+        <div id="sdrArea" hidden>
+          <form class="toolbar" id="sdrForm" novalidate>
+            <div class="field field--grow">
+              <label class="field__label" for="sdrName">Cadastrar SDR</label>
+              <input class="input" id="sdrName" type="text" maxlength="60" placeholder="Nome do SDR" autocomplete="off" aria-describedby="err-sdrName">
+              <p class="field__error" id="err-sdrName" role="alert"></p>
+            </div>
+            <button class="btn btn--accent" type="submit"><svg class="icon"><use href="#i-plus"/></svg>Adicionar</button>
+          </form>
+          <p class="hint">Os SDRs ativos aparecem para seleção no campo “SDR” da distribuição, da edição no histórico e nos filtros. SDRs inativos continuam no histórico, mas não aparecem para novos registros.</p>
+          <ul class="consult-list consult-list--plain" id="sdrList"></ul>
+        </div>
       </div>
     </section>
 
@@ -1008,7 +1104,7 @@ html{scrollbar-gutter:stable}
           <div class="toolbar__search">
             <label class="sr-only" for="histSearch">Pesquisar no histórico</label>
             <svg class="icon"><use href="#i-search"/></svg>
-            <input class="input" id="histSearch" type="search" placeholder="Lead, telefone, local…" maxlength="80">
+            <input class="input" id="histSearch" type="search" placeholder="ID do lead, lead, telefone, local, link…" maxlength="80">
           </div>
           <label class="sr-only" for="histOrigin">Origem</label>
           <select class="input" id="histOrigin">
@@ -1020,8 +1116,21 @@ html{scrollbar-gutter:stable}
           </select>
           <label class="sr-only" for="histConsult">Consultor</label>
           <select class="input" id="histConsult"></select>
+          <label class="sr-only" for="histCanal">Canal</label>
+          <select class="input" id="histCanal"></select>
+          <label class="sr-only" for="histSdr">SDR</label>
+          <select class="input" id="histSdr"></select>
+          <label class="sr-only" for="histStatus">Status</label>
+          <select class="input" id="histStatus"></select>
+          <label class="sr-only" for="histRealizada">Realizada</label>
+          <select class="input" id="histRealizada">
+            <option value="">Demonstração: todas</option>
+            <option value="Sim">Realizada: Sim</option>
+            <option value="Não">Realizada: Não</option>
+            <option value="pendente">Realizada: Pendente</option>
+          </select>
           <div class="field field--inline">
-            <label class="field__label" for="histFrom">De</label>
+            <label class="field__label" for="histFrom">Data de</label>
             <input class="input" id="histFrom" type="date">
           </div>
           <div class="field field--inline">
@@ -1029,6 +1138,7 @@ html{scrollbar-gutter:stable}
             <input class="input" id="histTo" type="date">
           </div>
           <div class="toolbar__actions">
+            <button class="btn btn--ghost" type="button" id="btnHistXlsx"><svg class="icon"><use href="#i-download"/></svg>Excel</button>
             <button class="btn btn--ghost" type="button" id="btnHistExport"><svg class="icon"><use href="#i-download"/></svg>CSV</button>
             <button class="btn btn--danger-ghost" type="button" id="btnHistClear"><svg class="icon"><use href="#i-trash"/></svg>Limpar</button>
           </div>
@@ -1043,7 +1153,7 @@ html{scrollbar-gutter:stable}
         <p class="table-info" id="histInfo" aria-live="polite"></p>
         <div class="table-wrap">
           <table class="table">
-            <thead><tr><th scope="col">Data</th><th scope="col">Lead</th><th scope="col">Contato</th><th scope="col">Origem</th><th scope="col">Local</th><th scope="col">Consultor</th><th scope="col">Registrado por</th><th scope="col"><span class="sr-only">Ações</span></th></tr></thead>
+            <thead><tr><th scope="col">ID do lead</th><th scope="col">Data</th><th scope="col">Canal</th><th scope="col">Demonstração</th><th scope="col">Realizada</th><th scope="col">SDR</th><th scope="col">Status</th><th scope="col">Link da reunião</th><th scope="col">Lead</th><th scope="col">Contato</th><th scope="col">Origem / Local</th><th scope="col">Consultor</th><th scope="col">Distribuído em</th><th scope="col">Registrado por</th><th scope="col"><span class="sr-only">Ações</span></th></tr></thead>
             <tbody id="histBody"></tbody>
           </table>
         </div>
@@ -1510,8 +1620,8 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
           return;
         }
         data = { leads: res.leads, sheets: res.sheets, file: file.name, importedAt: new Date().toISOString() };
-        if (!save(KEY_DATA, data)) toast('Importado, mas o navegador não deixou salvar. Os dados somem ao fechar.', true);
-        else toast(fmtInt(res.leads.length) + ' leads importados de ' + res.sheets.length + ' abas.');
+        guardar();
+        toast(fmtInt(res.leads.length) + ' leads importados de ' + res.sheets.length + ' abas. Já aparecem para toda a equipe.');
         state.from = ''; state.to = ''; state.fCons = ''; state.fCh = '';
         boot();
       } catch (err) {
@@ -1820,17 +1930,16 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
 
     $('#cvInternos').addEventListener('change', function (e) {
       cfg.internos = e.target.value.split('\n').map(function (s) { return s.trim(); }).filter(Boolean);
-      intSet = internosKeys(); save(KEY_CFG, cfg); render();
+      intSet = internosKeys(); guardar(); render();
       toast('Lista de internos atualizada.');
     });
     $('#cvMin').addEventListener('change', function (e) {
       var v = Math.max(1, Math.min(50, parseInt(e.target.value, 10) || 1));
-      e.target.value = v; cfg.min = v; save(KEY_CFG, cfg); render();
+      e.target.value = v; cfg.min = v; guardar(); render();
     });
     $('#cvClear').addEventListener('click', function () {
-      if (!window.confirm('Apagar os leads importados deste navegador? A planilha original não é alterada.')) return;
-      try { localStorage.removeItem(KEY_DATA); } catch (err) { /* ignora */ }
-      data = null; boot(); toast('Dados apagados.');
+      if (!window.confirm('Apagar os leads importados para toda a equipe? A planilha original não é alterada.')) return;
+      data = null; guardar(); boot(); toast('Dados apagados.');
     });
 
   }
@@ -1850,10 +1959,30 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
     render();
   }
 
+  /* A planilha importada e os ajustes ficam no servidor (api/distribuidor), iguais para toda a equipe.
+     A cópia neste navegador só serve para abrir rápido e para quando estiver sem conexão. */
+  function guardar() {
+    save(KEY_DATA, data); save(KEY_CFG, cfg);
+    if (!window.RM) return;
+    RM.api('distribuidor', { acao: 'salvarConversao', conversao: { data: data, cfg: cfg } })
+      .catch(function (e) { toast('Não consegui salvar no servidor: ' + e.message, true); });
+  }
+  function lerServidor() {
+    if (!window.RM) return;
+    RM.api('distribuidor', { acao: 'lerConversao' }).then(function (r) {
+      if (r.conversao) {
+        data = r.conversao.data || null;
+        if (r.conversao.cfg && Array.isArray(r.conversao.cfg.internos)) { cfg = r.conversao.cfg; intSet = internosKeys(); }
+        save(KEY_DATA, data); save(KEY_CFG, cfg);
+        boot();
+      } else if (data && data.leads && data.leads.length) guardar();   // primeira vez: sobe o que estava só neste navegador
+    }).catch(function () { toast('Sem conexão com o servidor: mostrando a última cópia deste navegador.', true); });
+  }
+
   var ready = false;
   window.ConversaoView = {
     render: function () {
-      if (!ready) { bind(); ready = true; }
+      if (!ready) { bind(); ready = true; lerServidor(); }
       boot();
     }
   };
@@ -1897,6 +2026,24 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
   const UFS = ['AC', 'AL', 'AM', 'AP', 'BA', 'CE', 'DF', 'ES', 'GO', 'MA', 'MG', 'MS', 'MT', 'PA', 'PB', 'PE',
     'PI', 'PR', 'RJ', 'RN', 'RO', 'RR', 'RS', 'SC', 'SE', 'SP', 'TO'];
   const ORIGENS = { rede: 'Rede Web', mkt: 'Lead Marketing', fila: 'Fila de reuniões', pulo: 'Pulou a vez' };
+
+  /* Campos da planilha de controle de leads (Pasta2 · linha 1), na mesma ordem */
+  const CAMPOS_PLANILHA = [
+    { key: 'idLead', label: 'ID do lead' },
+    { key: 'dataLead', label: 'Data' },
+    { key: 'canal', label: 'Canal' },
+    { key: 'demonstracao', label: 'Demonstração' },
+    { key: 'realizada', label: 'Realizada' },
+    { key: 'sdr', label: 'SDR' },
+    { key: 'status', label: 'Status' },
+    { key: 'linkReuniao', label: 'Link da reunião' },
+  ];
+  /* Canais na grafia oficial (mesma lista da tela Conversão) */
+  const CANAIS = ['Paid Search', 'Organic Search', 'Direct', 'E-mail', 'Indicação', 'Suporte R+', 'Referral',
+    'Prospecção', 'Social', 'Webmotors', 'Renave', 'Instagram', 'Limbo', 'WhatsApp', 'Webinar Renave',
+    'Webinar Financeiro', 'Google', 'Outros', 'Revenda Mais'];
+  const STATUS_SUGERIDOS = ['Aguardando', 'Demonstração agendada', 'Em negociação', 'Ganho', 'Perdido'];
+  const REALIZADA = ['Sim', 'Não'];
 
   const $ = (sel, root = document) => root.querySelector(sel);
   const $$ = (sel, root = document) => Array.from(root.querySelectorAll(sel));
@@ -1966,6 +2113,20 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
   const dateTimeFmt = new Intl.DateTimeFormat('pt-BR', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' });
   const fmtDateTime = (iso) => dateTimeFmt.format(new Date(iso));
   const localDateKey = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  /** 'AAAA-MM-DD' -> 'DD/MM/AAAA' (sem conversão de fuso). */
+  const fmtDay = (ymd) => (/^\d{4}-\d{2}-\d{2}$/.test(ymd || '') ? ymd.split('-').reverse().join('/') : '');
+  /** 'AAAA-MM-DDTHH:MM' -> 'DD/MM/AAAA HH:MM'. */
+  const fmtLocalDT = (v) => (/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/.test(v || '') ? `${fmtDay(v.slice(0, 10))} ${v.slice(11, 16)}` : '');
+  const isValidDay = (v) => /^\d{4}-\d{2}-\d{2}$/.test(v) && !Number.isNaN(new Date(`${v}T00:00`).getTime());
+  const isValidLocalDT = (v) => /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(v) && !Number.isNaN(new Date(v).getTime());
+  /** Aceita apenas links http/https (bloqueia javascript:, data: etc.). */
+  function safeUrl(value) {
+    try {
+      const u = new URL(String(value || '').trim());
+      return (u.protocol === 'https:' || u.protocol === 'http:') ? u.href : '';
+    } catch { return ''; }
+  }
+  const isValidLeadId = (v) => /^[A-Za-z0-9._\-#]{1,30}$/.test(v);
 
   /* --- Validação de contato --- */
   const onlyDigits = (s) => String(s ?? '').replace(/\D/g, '');
@@ -2068,6 +2229,7 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
         redes: seed.redes.map(([cidade, uf, rede, responsavel]) => ({ id: uid(), cidade, uf, rede, responsavel })),
         marketing: seed.marketing.map(([estado, cidade, bairro, consultor]) => ({ id: uid(), estado, cidade, bairro, consultor })),
         consultores: seed.consultores.map((nome) => ({ id: uid(), nome, ativo: true })),
+        sdrs: [],
         ultimoConsultor: seed.ultimoConsultor || '',
         historico: [],
       };
@@ -2077,8 +2239,8 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
         if (raw) {
-          const parsed = JSON.parse(raw);
-          if (Store.isValid(parsed)) { Store.state = parsed; return; }
+          const parsed = Store.migrate(JSON.parse(raw));
+          if (Store.isValid(parsed)) { Store.state = parsed; Store.save(); return; }
         }
       } catch (err) {
         console.warn('Falha ao ler dados salvos; usando a planilha original.', err);
@@ -2107,6 +2269,17 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
 
     subscribe(fn) { Store.listeners.add(fn); },
 
+    /** Atualiza dados salvos por versões anteriores (sem cadastro de SDRs). */
+    migrate(s) {
+      if (s && typeof s === 'object' && !Array.isArray(s.sdrs)) {
+        const nomes = Array.isArray(s.historico)
+          ? Array.from(new Set(s.historico.map((x) => cleanText(x && x.sdr, 60)).filter(Boolean)))
+          : [];
+        s.sdrs = nomes.sort((a, b) => a.localeCompare(b, 'pt-BR')).map((nome) => ({ id: uid(), nome, ativo: true }));
+      }
+      return s;
+    },
+
     /** Valida a estrutura (usado ao carregar e ao restaurar backup). */
     isValid(s) {
       const str = (v) => typeof v === 'string';
@@ -2115,6 +2288,7 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
         && Array.isArray(s.marketing) && s.marketing.every((r) => r && str(r.id) && str(r.estado) && str(r.cidade) && str(r.bairro) && str(r.consultor))
         && Array.isArray(s.consultores) && s.consultores.every((c) => c && str(c.id) && str(c.nome) && typeof c.ativo === 'boolean')
         && str(s.ultimoConsultor)
+        && Array.isArray(s.sdrs) && s.sdrs.every((c) => c && str(c.id) && str(c.nome) && typeof c.ativo === 'boolean')
         && Array.isArray(s.historico) && s.historico.every((x) => x && str(x.id) && str(x.data) && str(x.origem) && str(x.consultor) && x.lead && str(x.lead.nome));
     },
   };
@@ -2143,6 +2317,7 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
       const { j } = await Sync.call({ acao: 'ler', etag: force ? null : Sync.etag });
       if (j.igual) return;
       if (!j.estado) { Sync.etag = null; if (!Sync.pending.length) Sync.pending.push(() => {}); return; }   // servidor vazio: sobe o deste navegador
+      j.estado = Store.migrate(j.estado);   // versões antigas, sem o cadastro de SDRs
       if (!Store.isValid(j.estado)) throw new Error('Dados do servidor em formato inesperado.');
       const antes = Sync.etag ? { ids: new Set(Store.state.historico.map((x) => x.id)), prox: Domain.nextConsultant()?.nome } : null;
       Store.state = j.estado;
@@ -2301,55 +2476,18 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
     },
   };
 
-  /* ---------- Perfil de quem usa: o mesmo do Hub Comercial (nome, e-mail e telefone) ---------- */
+  /* ---------- Perfil de quem usa: o mesmo de todo o Hub Comercial (comum.js) ---------- */
   const PERFIL_KEY = 'rm_perfil';
   const Perfil = {
-    get() {
-      try { const p = JSON.parse(localStorage.getItem(PERFIL_KEY) || 'null'); return p && p.nome && p.email ? p : null; } catch { return null; }
-    },
-
+    get: () => RM.perfil.get(),
     /** Abre a janela do perfil. Resolve com o perfil salvo, ou null se cancelar. */
-    edit(primeiro) {
-      return new Promise((resolve) => {
-        const p = Perfil.get() || {};
-        const campo = (id, label, attrs) => h('div', { class: 'field' },
-          h('label', { class: 'field__label', for: id, text: label }),
-          h('input', { class: 'input', id, 'aria-describedby': `err-${id}`, ...attrs }),
-          h('p', { class: 'field__error', id: `err-${id}`, role: 'alert' }));
-        const form = h('form', { id: 'perfilForm', novalidate: true },
-          h('p', { class: 'hint', text: 'O mesmo perfil do Hub Comercial. Fica registrado no histórico em cada lead que você passar ou pular.' }),
-          campo('pfNome', 'Seu nome', { maxlength: 60, value: p.nome || '', autocomplete: 'name', placeholder: 'Nome e sobrenome' }),
-          campo('pfEmail', 'E-mail', { type: 'email', maxlength: 120, value: p.email || '', autocomplete: 'email', placeholder: 'nome@revendamais.com.br' }),
-          campo('pfFone', 'Telefone / WhatsApp', { type: 'tel', maxlength: 16, value: p.fone || '', autocomplete: 'tel', placeholder: '(00) 00000-0000' }));
-        const fone = $('#pfFone', form);
-        fone.addEventListener('input', () => { fone.value = maskPhone(fone.value); });
-        let salvo = null;
-        form.addEventListener('submit', (e) => {
-          e.preventDefault();
-          const nomeEl = $('#pfNome', form), emailEl = $('#pfEmail', form);
-          const nome = cleanText(nomeEl.value, 60), email = cleanText(emailEl.value, 120).toLowerCase(), tel = cleanText(fone.value, 16);
-          let ok = setFieldError(nomeEl, nome.length < 2 ? 'Preencha seu nome.' : '');
-          ok = setFieldError(emailEl, !isValidEmail(email) ? 'Preencha um e-mail válido.' : '') && ok;
-          ok = setFieldError(fone, tel && !isValidPhone(tel) ? 'Telefone inválido. Use DDD + número.' : '') && ok;
-          if (!ok) { $('[aria-invalid="true"]', form).focus(); return; }
-          salvo = { ...p, nome, email, fone: tel };
-          try { localStorage.setItem(PERFIL_KEY, JSON.stringify(salvo)); } catch { /* vale só nesta visita */ }
-          Modal.close();
-          Header.render();
-          Aviso.inscrever();   // o nome do perfil decide de quem é o aviso
-          Toast.show(`Tudo pronto, ${nome.split(' ')[0]}!`);
-        });
-        Modal.open({
-          title: primeiro ? 'Quem está usando?' : 'Seu perfil',
-          body: form,
-          onClose: () => resolve(salvo),
-          actions: [{ label: 'Cancelar' }, { label: primeiro ? 'Começar' : 'Salvar', variant: 'btn--accent', submit: 'perfilForm', icon: 'check' }],
-        });
-      });
+    async edit() {
+      const p = await RM.perfil.pedir();
+      if (p) { Header.render(); Aviso.inscrever(); Toast.show(`Tudo pronto, ${RM.perfil.primeiroNome(p)}!`); }
+      return p;
     },
-
     /** Perfil para registrar: o salvo ou, se não houver, pede agora. */
-    ensure: () => Promise.resolve(Perfil.get() || Perfil.edit(true)),
+    ensure: () => Promise.resolve(Perfil.get() || Perfil.edit()),
 
     /** Os campos de "quem registrou" gravados em cada distribuição. */
     campos: (p) => ({ por: p.nome, porEmail: p.email, porFone: p.fone || '' }),
@@ -2790,6 +2928,111 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
     });
   }
 
+  /* --- Campos da planilha (formulário de distribuição e edição no histórico) --- */
+  const LeadFields = {
+    /** Valores já usados no histórico, somados às sugestões padrão. */
+    suggestions(key, defaults = []) {
+      return uniqueSorted([...defaults, ...Store.state.historico.map((x) => x[key] || '')]);
+    },
+
+    /** Preenche selects/datalists de um formulário (ids com prefixo). */
+    fillOptions(prefix, current = {}) {
+      const canal = document.getElementById(`${prefix}Canal`);
+      const canais = uniqueSorted([...CANAIS, ...Store.state.historico.map((x) => x.canal || '')])
+        .sort((a, b) => (CANAIS.indexOf(a) + 1 || 99) - (CANAIS.indexOf(b) + 1 || 99));
+      const keep = current.canal ?? canal.value;
+      canal.replaceChildren(h('option', { value: '', text: 'Selecione' }), ...canais.map((c) => h('option', { value: c, text: c })));
+      canal.value = canais.includes(keep) ? keep : '';
+      const fillList = (id, values) => { const dl = document.getElementById(id); if (dl) dl.replaceChildren(...values.map((v) => h('option', { value: v }))); };
+      LeadFields.fillSdrSelect(document.getElementById(`${prefix}Sdr`), current.sdr);
+      fillList(`dl-status${prefix === 'lead' ? '' : '-edit'}`, LeadFields.suggestions('status', STATUS_SUGERIDOS));
+    },
+
+    /** SDRs ativos cadastrados em Bases, em ordem alfabética. */
+    activeSdrs: () => Store.state.sdrs.filter((s) => s.ativo).map((s) => s.nome).sort((a, b) => a.localeCompare(b, 'pt-BR')),
+
+    /**
+     * Monta o select de SDR com os cadastrados ativos.
+     * Se o registro já tiver um SDR inativo ou removido, ele aparece marcado para não se perder.
+     */
+    fillSdrSelect(select, current) {
+      if (!select) return;
+      const keep = current ?? select.value;
+      const ativos = LeadFields.activeSdrs();
+      const opts = [h('option', { value: '', text: ativos.length ? 'Selecione' : 'Nenhum SDR cadastrado' })];
+      if (keep && !ativos.includes(keep)) {
+        const cadastrado = Store.state.sdrs.some((s) => s.nome === keep);
+        opts.push(h('option', { value: keep, text: `${keep} (${cadastrado ? 'inativo' : 'não cadastrado'})` }));
+      }
+      opts.push(...ativos.map((n) => h('option', { value: n, text: n })));
+      select.replaceChildren(...opts);
+      select.value = keep && (ativos.includes(keep) || opts.some((o) => o.value === keep)) ? keep : '';
+    },
+
+    /** Lê e valida os 8 campos. Retorna o objeto ou null (e marca os erros). */
+    read(prefix, sdrAnterior = '') {
+      const el = (suffix) => document.getElementById(`${prefix}${suffix}`);
+      const data = {
+        idLead: cleanText(el('Id').value, 30).replace(/\s/g, ''),
+        dataLead: el('Date').value,
+        canal: cleanText(el('Canal').value, 40),
+        demonstracao: el('Demo').value,
+        realizada: el('Realizada').value,
+        sdr: cleanText(el('Sdr').value, 60),
+        status: cleanText(el('Status').value, 40),
+        linkReuniao: cleanText(el('Link').value, 300),
+      };
+      let ok = true;
+      ok = setFieldError(el('Id'), data.idLead && !isValidLeadId(data.idLead) ? 'Use só letras, números, ponto, hífen ou #.' : '') && ok;
+      ok = setFieldError(el('Date'), !isValidDay(data.dataLead) ? 'Informe a data do lead.' : '') && ok;
+      ok = setFieldError(el('Canal'), data.canal && data.canal.length < 2 ? 'Canal inválido.' : '') && ok;
+      let demoErr = '';
+      if (data.demonstracao && !isValidLocalDT(data.demonstracao)) demoErr = 'Data/hora da demonstração inválida.';
+      else if (data.realizada === 'Sim' && !data.demonstracao) demoErr = 'Informe quando a demonstração foi feita.';
+      else if (data.realizada === 'Sim' && new Date(data.demonstracao) > new Date()) demoErr = 'Demonstração no futuro não pode estar como realizada.';
+      ok = setFieldError(el('Demo'), demoErr) && ok;
+      ok = setFieldError(el('Realizada'), data.realizada && !REALIZADA.includes(data.realizada) ? 'Valor inválido.' : '') && ok;
+      ok = setFieldError(el('Sdr'), data.sdr && !LeadFields.activeSdrs().includes(data.sdr) && data.sdr !== sdrAnterior
+        ? 'Selecione um SDR cadastrado em Bases › SDRs.' : '') && ok;
+      if (data.linkReuniao) {
+        const url = safeUrl(data.linkReuniao);
+        ok = setFieldError(el('Link'), url ? '' : 'Link inválido. Use um endereço começando com https://') && ok;
+        if (url) data.linkReuniao = url;
+      } else setFieldError(el('Link'), '');
+      return ok ? data : null;
+    },
+
+    clearErrors(prefix) {
+      ['Id', 'Date', 'Canal', 'Demo', 'Realizada', 'Sdr', 'Status', 'Link'].forEach((s) => {
+        const e = document.getElementById(`${prefix}${s}`);
+        if (e) setFieldError(e, '');
+      });
+    },
+
+    /** Elementos de exibição para tabelas. */
+    realizadaTag(v) {
+      if (v === 'Sim') return h('span', { class: 'tag tag--ok', text: 'Sim' });
+      if (v === 'Não') return h('span', { class: 'tag tag--no', text: 'Não' });
+      return h('span', { class: 'tag tag--neutral', text: 'Pendente' });
+    },
+    statusTag(v) {
+      if (!v) return '—';
+      const n = norm(v);
+      const cls = n.startsWith('ganho') ? 'tag--ok' : n.startsWith('perdido') ? 'tag--no' : 'tag--warn';
+      return h('span', { class: `tag ${cls}`, text: v });
+    },
+    link(v) {
+      const url = safeUrl(v);
+      if (!url) return '—';
+      return h('a', { class: 'link-cell', href: url, target: '_blank', rel: 'noopener noreferrer', title: url }, icon('link'), 'Abrir');
+    },
+
+    /** Linha no formato da planilha (8 colunas) + colunas do distribuidor. */
+    exportHeader: () => [...CAMPOS_PLANILHA.map((c) => c.label), 'Lead / loja', 'Telefone', 'E-mail', 'Consultor', 'Origem', 'Local', 'Rede', 'Estado', 'Distribuído em', 'Observação', 'Registrado por', 'E-mail de quem registrou', 'Telefone de quem registrou'],
+    exportRow: (x) => [x.idLead || '', fmtDay(x.dataLead), x.canal || '', fmtLocalDT(x.demonstracao), x.realizada || '', x.sdr || '', x.status || '', x.linkReuniao || '',
+      x.lead.nome, x.lead.telefone, x.lead.email, x.consultor, ORIGENS[x.origem] || x.origem, x.local, x.rede, x.estado, fmtDateTime(x.data), x.obs, x.por || '', x.porEmail || '', x.porFone || ''],
+  };
+
   /* ======================================================================
      5. TELAS
      ====================================================================== */
@@ -2833,12 +3076,14 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
       const recent = s.historico.slice(0, 6);
       const tbody = $('#dashRecent');
       tbody.replaceChildren(...(recent.length ? recent.map((x) => h('tr', {},
-        h('td', { class: 't-strong', text: x.lead.nome }),
-        h('td', {}, originTag(x.origem)),
-        h('td', { text: x.local || '—' }),
+        h('td', { class: 't-soft', text: x.idLead || '—' }),
+        h('td', {}, h('span', { class: 't-strong', text: x.lead.nome }), h('div', {}, originTag(x.origem))),
+        h('td', { class: 't-soft', text: fmtDay(x.dataLead) || fmtDateTime(x.data) }),
+        h('td', { text: x.canal || '—' }),
         h('td', { text: x.consultor }),
-        h('td', { class: 't-soft', text: fmtDateTime(x.data) }),
-      )) : [h('tr', {}, h('td', { colspan: 5, class: 'empty', text: 'Nenhuma distribuição registrada ainda.' }))]));
+        h('td', { text: x.sdr || '—' }),
+        h('td', {}, LeadFields.statusTag(x.status)),
+      )) : [h('tr', {}, h('td', { colspan: 7, class: 'empty', text: 'Nenhuma distribuição registrada ainda.' }))]));
     },
 
     bars(ul, map, emptyText, limit = 10, unit = 'leads') {
@@ -2887,6 +3132,10 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
       $('#leadName').addEventListener('input', (e) => setFieldError(e.target, ''));
       $('#leadEmail').addEventListener('input', (e) => setFieldError(e.target, ''));
       $('#leadForm').addEventListener('submit', (e) => { e.preventDefault(); Distribuir.submit(); });
+      ['#leadId', '#leadDate', '#leadCanal', '#leadDemo', '#leadRealizada', '#leadSdr', '#leadStatus', '#leadLink']
+        .forEach((s) => ['input', 'change'].forEach((ev) => $(s).addEventListener(ev, (e) => setFieldError(e.target, ''))));
+      $('#err-leadSdr').before(h('p', { class: 'field__hint', id: 'hint-leadSdr' }, h('a', { href: '#/bases?base=sdrs', text: 'Cadastrar SDRs' })));
+      Distribuir.resetLeadFields();
 
       // Fila
       $('#btnSkip').addEventListener('click', Distribuir.skip);
@@ -3019,6 +3268,13 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
       Toast.show(`${next.nome} foi pulado. Próximo: ${Domain.nextConsultant()?.nome || '—'}.`);
     },
 
+    /** Valores padrão dos campos da planilha após cada registro. */
+    resetLeadFields() {
+      $('#leadDate').value = localDateKey(new Date());
+      $('#leadRealizada').value = '';
+      LeadFields.fillOptions('lead', { sdr: '' });
+    },
+
     async submit() {
       const nameEl = $('#leadName');
       const phoneEl = $('#leadPhone');
@@ -3030,6 +3286,8 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
       let ok = setFieldError(nameEl, nome.length < 2 ? 'Informe o nome do lead (mínimo 2 caracteres).' : '');
       ok = setFieldError(phoneEl, telefone && !isValidPhone(telefone) ? 'Telefone inválido. Use DDD + número.' : '') && ok;
       ok = setFieldError(emailEl, email && !isValidEmail(email) ? 'E-mail inválido.' : '') && ok;
+      const campos = LeadFields.read('lead');
+      ok = !!campos && ok;
       if (!ok) { $('[aria-invalid="true"]', $('#leadForm')).focus(); return; }
 
       await Sync.atualizar();
@@ -3037,6 +3295,47 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
       if (!a) { Toast.show('Selecione uma localidade ou um consultor ativo antes de registrar.', 'error'); return; }
       const p = await Perfil.ensure();
       if (!p) { Toast.show('Preencha seu perfil para registrar a distribuição.', 'error'); return; }
+      const obs = cleanText($('#leadNote').value, 300);
+      const limpar = () => {
+        $('#leadForm').reset();
+        [nameEl, phoneEl, emailEl].forEach((el) => setFieldError(el, ''));
+        LeadFields.clearErrors('lead');
+        Distribuir.resetLeadFields();
+        nameEl.focus();
+      };
+
+      // Mesmo ID do lead já distribuído: atualizar aquele registro com os dados novos (a fila não anda) ou distribuir de novo
+      if (campos.idLead) {
+        const dup = Store.state.historico.find((x) => x.origem !== 'pulo' && (x.idLead || '').toLowerCase() === campos.idLead.toLowerCase());
+        if (dup) {
+          const escolha = await new Promise((resolve) => {
+            let r = null;
+            Modal.open({
+              title: `ID ${campos.idLead} já distribuído`,
+              body: [h('p', { text: `Este lead foi distribuído em ${fmtDateTime(dup.data)} para ${dup.consultor} (${dup.lead.nome}).` }),
+                h('p', { class: 'hint', text: `Atualizar: o registro existente recebe os dados preenchidos agora e continua com ${dup.consultor}; a fila não anda. Distribuir de novo: cria outro registro para ${a.consultor}.` })],
+              onClose: () => resolve(r),
+              actions: [{ label: 'Cancelar' }, { label: 'Distribuir de novo', onClick: () => { r = 'novo'; } },
+                { label: 'Atualizar o registro', variant: 'btn--accent', icon: 'check', onClick: () => { r = 'atualizar'; } }],
+            });
+          });
+          if (!escolha) { $('#leadId').focus(); return; }
+          if (escolha === 'atualizar') {
+            Store.commit((s) => {
+              const item = s.historico.find((y) => y.id === dup.id);
+              if (!item) return;
+              Object.keys(campos).forEach((k) => { if (campos[k]) item[k] = campos[k]; });
+              item.lead = { nome: nome || item.lead.nome, telefone: telefone || item.lead.telefone, email: email || item.lead.email };
+              if (obs) item.obs = obs;
+              item.atualizadoEm = new Date().toISOString();
+              item.atualizadoPor = p.nome;
+            });
+            limpar();
+            Toast.show(`Registro do ID ${campos.idLead} atualizado (continua com ${dup.consultor}).`);
+            return;
+          }
+        }
+      }
 
       const entry = {
         id: uid(),
@@ -3047,7 +3346,8 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
         rede: a.rede || '',
         estado: a.estado || '',
         lead: { nome, telefone, email },
-        obs: cleanText($('#leadNote').value, 300),
+        obs,
+        ...campos,
         ...Perfil.campos(p),
       };
       Store.commit((s) => {
@@ -3059,14 +3359,13 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
         }
         s.historico.unshift(entry);
       });
-      $('#leadForm').reset();
-      [nameEl, phoneEl, emailEl].forEach((el) => setFieldError(el, ''));
+      limpar();
       Toast.show(`Lead “${nome}” atribuído a ${entry.consultor}.`);
-      nameEl.focus();
     },
 
     render() {
       Distribuir.renderQueue();
+      LeadFields.fillOptions('lead');
       // Se a base mudou, revalida a seleção atual
       for (const tab of ['rede', 'mkt']) {
         const pick = Distribuir.picks[tab];
@@ -3144,6 +3443,8 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
       keyboardFileLabel($('#lblBaseImport'));
 
       $('#consultForm').addEventListener('submit', (e) => { e.preventDefault(); Bases.addConsultant(); });
+      $('#sdrForm').addEventListener('submit', (e) => { e.preventDefault(); Sdrs.add(); });
+      $('#sdrName').addEventListener('input', (e) => setFieldError(e.target, ''));
       $('#consultName').addEventListener('input', (e) => setFieldError(e.target, ''));
     },
 
@@ -3157,8 +3458,9 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
     render() {
       const isTable = !!BASES[Bases.base];
       $('#baseTableArea').hidden = !isTable;
-      $('#consultArea').hidden = isTable;
-      if (isTable) { Bases.renderFilters(); Bases.renderTable(); } else Bases.renderConsultants();
+      $('#consultArea').hidden = Bases.base !== 'consultores';
+      $('#sdrArea').hidden = Bases.base !== 'sdrs';
+      if (isTable) { Bases.renderFilters(); Bases.renderTable(); } else if (Bases.base === 'sdrs') Sdrs.render(); else Bases.renderConsultants();
     },
 
     renderFilters() {
@@ -3443,6 +3745,94 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
     },
   };
 
+  /* ---------- SDRs (cadastro usado nos campos "SDR") ---------- */
+  const Sdrs = {
+    validate(input, ignoreId = null) {
+      const nome = cleanText(input.value, 60);
+      if (nome.length < 2) return setFieldError(input, 'Informe um nome com pelo menos 2 caracteres.') && null;
+      if (Store.state.sdrs.some((s) => s.id !== ignoreId && norm(s.nome) === norm(nome))) return setFieldError(input, 'Esse SDR já está cadastrado.') && null;
+      setFieldError(input, '');
+      return nome;
+    },
+
+    add() {
+      const input = $('#sdrName');
+      const nome = Sdrs.validate(input);
+      if (!nome) { input.focus(); return; }
+      Store.commit((s) => { s.sdrs.push({ id: uid(), nome, ativo: true }); });
+      input.value = '';
+      input.focus();
+      Toast.show(`SDR ${nome} cadastrado.`);
+    },
+
+    render() {
+      const list = $('#sdrList');
+      const monthKey = localDateKey(new Date()).slice(0, 7);
+      const count = new Map();
+      for (const x of Store.state.historico) {
+        if (!x.sdr) continue;
+        const total = count.get(x.sdr) || { mes: 0, total: 0 };
+        total.total++;
+        if ((x.dataLead || localDateKey(new Date(x.data))).startsWith(monthKey)) total.mes++;
+        count.set(x.sdr, total);
+      }
+      const sdrs = [...Store.state.sdrs].sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR'));
+      if (!sdrs.length) { list.replaceChildren(h('li', { class: 'empty', text: 'Nenhum SDR cadastrado. Use o campo acima para incluir.' })); return; }
+      list.replaceChildren(...sdrs.map((sdr) => {
+        const c = count.get(sdr.nome) || { mes: 0, total: 0 };
+        return h('li', { class: `consult${sdr.ativo ? '' : ' is-paused'}` },
+          h('span', { class: 'consult__name' }, sdr.nome,
+            !sdr.ativo ? h('span', { class: 'tag tag--warn', style: 'margin-left:8px', text: 'Inativo' }) : null),
+          h('span', { class: 'consult__count', text: `${c.mes} leads no mês · ${c.total} no total` }),
+          h('span', { class: 'consult__actions' },
+            h('button', { type: 'button', class: 'icon-btn', 'aria-pressed': String(!sdr.ativo), 'aria-label': sdr.ativo ? `Inativar ${sdr.nome}` : `Reativar ${sdr.nome}`, title: sdr.ativo ? 'Inativar' : 'Reativar', onClick: () => Sdrs.toggle(sdr.id) }, icon(sdr.ativo ? 'pause' : 'play')),
+            h('button', { type: 'button', class: 'icon-btn', 'aria-label': `Renomear ${sdr.nome}`, onClick: () => Sdrs.rename(sdr) }, icon('edit')),
+            h('button', { type: 'button', class: 'icon-btn icon-btn--danger', 'aria-label': `Excluir ${sdr.nome}`, onClick: () => Sdrs.remove(sdr) }, icon('trash'))));
+      }));
+    },
+
+    toggle(id) {
+      let nome = '';
+      let ativo = false;
+      Store.commit((s) => { const x = s.sdrs.find((y) => y.id === id); x.ativo = !x.ativo; nome = x.nome; ativo = x.ativo; });
+      Toast.show(`${nome} ${ativo ? 'reativado' : 'inativado'}.`);
+    },
+
+    rename(sdr) {
+      const input = h('input', { class: 'input', id: 'sdrRenameInput', maxlength: 60, value: sdr.nome, 'aria-describedby': 'err-sdrRenameInput' });
+      const apply = h('input', { type: 'checkbox', id: 'sdrRenameAll', checked: true });
+      const form = h('form', { id: 'sdrRenameForm', novalidate: true },
+        h('div', { class: 'field' }, h('label', { class: 'field__label', for: 'sdrRenameInput', text: 'Novo nome' }), input,
+          h('p', { class: 'field__error', id: 'err-sdrRenameInput', role: 'alert' })),
+        h('label', { style: 'display:flex;gap:8px;align-items:center' }, apply, 'Atualizar também nas distribuições já registradas'));
+      form.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const nome = Sdrs.validate(input, sdr.id);
+        if (!nome) { input.focus(); return; }
+        const antigo = sdr.nome;
+        Store.commit((s) => {
+          s.sdrs.find((y) => y.id === sdr.id).nome = nome;
+          if (apply.checked) s.historico.forEach((x) => { if (x.sdr === antigo) x.sdr = nome; });
+        });
+        Modal.close();
+        Toast.show('SDR renomeado.');
+      });
+      Modal.open({ title: `Renomear ${sdr.nome}`, body: form, actions: [{ label: 'Cancelar' }, { label: 'Salvar', variant: 'btn--accent', submit: 'sdrRenameForm', icon: 'check' }] });
+    },
+
+    async remove(sdr) {
+      const usos = Store.state.historico.filter((x) => x.sdr === sdr.nome).length;
+      const ok = await Modal.confirm({
+        title: 'Excluir SDR',
+        message: `Excluir ${sdr.nome} do cadastro?${usos ? ` As ${usos} distribuições com esse SDR continuam no histórico com o nome atual.` : ''} Se for só uma pausa, prefira inativar.`,
+        confirmLabel: 'Excluir', danger: true,
+      });
+      if (!ok) return;
+      Store.commit((s) => { s.sdrs = s.sdrs.filter((y) => y.id !== sdr.id); });
+      Toast.show(`${sdr.nome} excluído.`);
+    },
+  };
+
   /* ---------- Histórico ---------- */
   const Historico = {
     page: 1,
@@ -3450,8 +3840,10 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
     init() {
       const rerender = () => { Historico.page = 1; Historico.render(); };
       $('#histSearch').addEventListener('input', debounce(rerender, 150));
-      ['#histOrigin', '#histConsult', '#histFrom', '#histTo'].forEach((s) => $(s).addEventListener('change', rerender));
+      ['#histOrigin', '#histConsult', '#histCanal', '#histSdr', '#histStatus', '#histRealizada', '#histFrom', '#histTo']
+        .forEach((s) => $(s).addEventListener('change', rerender));
       $('#btnHistExport').addEventListener('click', Historico.exportCSV);
+      $('#btnHistXlsx').addEventListener('click', Historico.exportXLSX);
       $('#btnHistClear').addEventListener('click', Historico.clear);
     },
 
@@ -3461,15 +3853,24 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
       const consultor = $('#histConsult').value;
       const from = $('#histFrom').value;
       const to = $('#histTo').value;
+      const canal = $('#histCanal').value;
+      const sdr = $('#histSdr').value;
+      const status = $('#histStatus').value;
+      const realizada = $('#histRealizada').value;
       const tokens = q ? q.split(' ') : [];
       return Store.state.historico.filter((x) => {
         if (origem && x.origem !== origem) return false;
         if (consultor && x.consultor !== consultor) return false;
-        const day = localDateKey(new Date(x.data));
+        if (canal && (x.canal || '') !== canal) return false;
+        if (sdr && (x.sdr || '') !== sdr) return false;
+        if (status && (x.status || '') !== status) return false;
+        if (realizada && (realizada === 'pendente' ? !!x.realizada : x.realizada !== realizada)) return false;
+        // Período pela coluna "Data" da planilha (ou data da distribuição em registros antigos)
+        const day = x.dataLead || localDateKey(new Date(x.data));
         if (from && day < from) return false;
         if (to && day > to) return false;
         if (!tokens.length) return true;
-        const hay = norm(`${x.lead.nome} ${x.lead.telefone} ${onlyDigits(x.lead.telefone)} ${x.lead.email} ${x.local} ${x.consultor} ${x.obs} ${x.por || ''} ${x.porEmail || ''}`);
+        const hay = norm(`${x.idLead || ''} ${x.lead.nome} ${x.lead.telefone} ${onlyDigits(x.lead.telefone)} ${x.lead.email} ${x.local} ${x.consultor} ${x.obs} ${x.por || ''} ${x.porEmail || ''} ${x.canal || ''} ${x.sdr || ''} ${x.status || ''} ${x.linkReuniao || ''}`);
         return tokens.every((t) => hay.includes(t));
       });
     },
@@ -3480,6 +3881,22 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
       const names = uniqueSorted(Store.state.historico.map((x) => x.consultor));
       sel.replaceChildren(h('option', { value: '', text: 'Todos os consultores' }), ...names.map((n) => h('option', { value: n, text: n })));
       sel.value = names.includes(current) ? current : '';
+      const fillFilter = (id, label, key) => {
+        const el = $(id);
+        const cur = el.value;
+        const vals = uniqueSorted(Store.state.historico.map((x) => x[key] || ''));
+        el.replaceChildren(h('option', { value: '', text: label }), ...vals.map((v) => h('option', { value: v, text: v })));
+        el.value = vals.includes(cur) ? cur : '';
+      };
+      fillFilter('#histCanal', 'Todos os canais', 'canal');
+      {
+        const el = $('#histSdr');
+        const cur = el.value;
+        const vals = uniqueSorted([...Store.state.sdrs.map((s) => s.nome), ...Store.state.historico.map((x) => x.sdr || '')]);
+        el.replaceChildren(h('option', { value: '', text: 'Todos os SDRs' }), ...vals.map((v) => h('option', { value: v, text: v })));
+        el.value = vals.includes(cur) ? cur : '';
+      }
+      fillFilter('#histStatus', 'Todos os status', 'status');
 
       const rows = Historico.filtered();
       const total = Store.state.historico.length;
@@ -3489,18 +3906,27 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
       $('#histInfo').textContent = rows.length === total ? `${fmtNum(total)} distribuições` : `${fmtNum(rows.length)} de ${fmtNum(total)} distribuições`;
       $('#btnHistClear').disabled = total === 0;
       $('#btnHistExport').disabled = rows.length === 0;
+      $('#btnHistXlsx').disabled = rows.length === 0;
 
       $('#histBody').replaceChildren(...(slice.length ? slice.map((x) => h('tr', {},
-        h('td', { class: 't-soft', text: fmtDateTime(x.data) }),
+        h('td', { class: 't-strong', text: x.idLead || '—' }),
+        h('td', { class: 't-soft', text: fmtDay(x.dataLead) || '—' }),
+        h('td', { text: x.canal || '—' }),
+        h('td', { class: 't-soft', text: fmtLocalDT(x.demonstracao) || '—' }),
+        h('td', {}, x.origem === 'pulo' ? '—' : LeadFields.realizadaTag(x.realizada)),
+        h('td', { text: x.sdr || '—' }),
+        h('td', {}, LeadFields.statusTag(x.status)),
+        h('td', {}, LeadFields.link(x.linkReuniao)),
         h('td', {}, h('span', { class: 't-strong', text: x.lead.nome }), x.obs ? h('div', { class: 't-soft', style: 'white-space:normal;font-size:.8rem', text: x.obs }) : null),
         h('td', {}, x.lead.telefone ? h('div', { text: x.lead.telefone }) : null, x.lead.email ? h('div', { class: 't-soft', text: x.lead.email }) : null, !x.lead.telefone && !x.lead.email ? '—' : null),
-        h('td', {}, originTag(x.origem)),
-        h('td', { text: x.local || '—' }),
+        h('td', {}, originTag(x.origem), x.local ? h('div', { class: 't-soft', text: x.local }) : null),
         h('td', {}, h('strong', { text: x.consultor })),
+        h('td', { class: 't-soft', text: fmtDateTime(x.data) }, x.atualizadoEm ? h('div', { style: 'font-size:.75rem', text: `atualizado ${fmtDateTime(x.atualizadoEm)}` }) : null),
         h('td', {}, h('div', { text: x.por || '—' }), x.porEmail ? h('div', { class: 't-soft', text: x.porEmail }) : null, x.porFone ? h('div', { class: 't-soft', text: x.porFone }) : null),
         h('td', { class: 't-actions' },
+          x.origem === 'pulo' ? null : h('button', { type: 'button', class: 'icon-btn', 'aria-label': `Editar distribuição de ${x.lead.nome}`, onClick: () => Historico.edit(x) }, icon('edit')),
           h('button', { type: 'button', class: 'icon-btn icon-btn--danger', 'aria-label': `Excluir distribuição de ${x.lead.nome}`, onClick: () => Historico.remove(x) }, icon('trash'))),
-      )) : [h('tr', {}, h('td', { colspan: 8, class: 'empty', text: total ? 'Nenhuma distribuição com esses filtros.' : 'Nenhuma distribuição registrada ainda.' }))]));
+      )) : [h('tr', {}, h('td', { colspan: 15, class: 'empty', text: total ? 'Nenhuma distribuição com esses filtros.' : 'Nenhuma distribuição registrada ainda.' }))]));
 
       renderPager($('#histPager'), Historico.page, pages, (p) => { Historico.page = p; Historico.render(); });
 
@@ -3519,6 +3945,66 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
         h('td', { class: t.pulos ? '' : 't-soft', text: fmtNum(t.pulos) }))));
     },
 
+    /** Edita os campos da planilha (e contato) de uma distribuição já registrada. */
+    edit(x) {
+      const field = (id, label, control, full = false) => h('div', { class: `field${full ? ' field--full' : ''}` },
+        h('label', { class: 'field__label', for: id, text: label }), control,
+        h('p', { class: 'field__error', id: `err-${id}`, role: 'alert' }));
+      const input = (id, attrs) => {
+        const el = h('input', { class: 'input', id, autocomplete: 'off', 'aria-describedby': `err-${id}`, ...attrs });
+        el.addEventListener('input', () => setFieldError(el, ''));
+        return el;
+      };
+      const realizada = h('select', { class: 'input', id: 'editRealizada', 'aria-describedby': 'err-editRealizada' },
+        h('option', { value: '', text: 'Pendente' }), ...REALIZADA.map((v) => h('option', { value: v, text: v })));
+      const canal = h('select', { class: 'input', id: 'editCanal', 'aria-describedby': 'err-editCanal' });
+      const nomeEl = input('editName', { type: 'text', maxlength: 120, value: x.lead.nome });
+      const phoneEl = input('editPhone', { type: 'tel', maxlength: 16, value: x.lead.telefone });
+      phoneEl.addEventListener('input', () => { phoneEl.value = maskPhone(phoneEl.value); });
+      const emailEl = input('editEmail', { type: 'email', maxlength: 120, value: x.lead.email });
+
+      const form = h('form', { id: 'histEditForm', novalidate: true },
+        h('div', { class: 'form-grid' },
+          field('editId', 'ID do lead', input('editId', { type: 'text', inputmode: 'numeric', maxlength: 30, value: x.idLead || '' })),
+          field('editDate', 'Data *', input('editDate', { type: 'date', value: x.dataLead || localDateKey(new Date(x.data)) })),
+          field('editCanal', 'Canal', canal),
+          field('editSdr', 'SDR', h('select', { class: 'input', id: 'editSdr', 'aria-describedby': 'err-editSdr' })),
+          field('editDemo', 'Demonstração', input('editDemo', { type: 'datetime-local', value: x.demonstracao || '' })),
+          field('editRealizada', 'Realizada', realizada),
+          field('editStatus', 'Status', [input('editStatus', { type: 'text', maxlength: 40, list: 'dl-status-edit', value: x.status || '' }), h('datalist', { id: 'dl-status-edit' })]),
+          field('editLink', 'Link da reunião', input('editLink', { type: 'url', maxlength: 300, placeholder: 'https://', value: x.linkReuniao || '' })),
+          field('editName', 'Nome do lead / loja *', nomeEl, true),
+          field('editPhone', 'Telefone', phoneEl),
+          field('editEmail', 'E-mail', emailEl)));
+
+      form.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const nome = cleanText(nomeEl.value, 120);
+        const telefone = cleanText(phoneEl.value, 16);
+        const email = cleanText(emailEl.value, 120).toLowerCase();
+        let ok = setFieldError(nomeEl, nome.length < 2 ? 'Informe o nome do lead (mínimo 2 caracteres).' : '');
+        ok = setFieldError(phoneEl, telefone && !isValidPhone(telefone) ? 'Telefone inválido. Use DDD + número.' : '') && ok;
+        ok = setFieldError(emailEl, email && !isValidEmail(email) ? 'E-mail inválido.' : '') && ok;
+        const campos = LeadFields.read('edit', x.sdr || '');
+        if (!campos || !ok) { $('[aria-invalid="true"]', form)?.focus(); return; }
+        Store.commit((s) => {
+          const item = s.historico.find((y) => y.id === x.id);
+          Object.assign(item, campos);
+          item.lead = { nome, telefone, email };
+        });
+        Modal.close();
+        Toast.show('Distribuição atualizada.');
+      });
+
+      Modal.open({
+        title: `Editar distribuição · ${x.lead.nome}`,
+        body: form,
+        actions: [{ label: 'Cancelar' }, { label: 'Salvar', variant: 'btn--accent', submit: 'histEditForm', icon: 'check' }],
+      });
+      LeadFields.fillOptions('edit', { canal: x.canal || '', sdr: x.sdr || '' });
+      realizada.value = x.realizada || '';
+    },
+
     async remove(x) {
       const ok = await Modal.confirm({ title: 'Excluir distribuição', message: `Excluir o registro de “${x.lead.nome}” (${x.consultor})? O rodízio não é alterado.`, confirmLabel: 'Excluir', danger: true });
       if (!ok) return;
@@ -3534,10 +4020,24 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
     },
 
     exportCSV() {
-      const rows = [['Data', 'Lead', 'Telefone', 'E-mail', 'Origem', 'Local', 'Rede', 'Estado', 'Consultor', 'Observação', 'Registrado por', 'E-mail de quem registrou', 'Telefone de quem registrou'],
-        ...Historico.filtered().map((x) => [fmtDateTime(x.data), x.lead.nome, x.lead.telefone, x.lead.email, ORIGENS[x.origem] || x.origem, x.local, x.rede, x.estado, x.consultor, x.obs, x.por || '', x.porEmail || '', x.porFone || ''])];
+      const rows = [LeadFields.exportHeader(), ...Historico.filtered().map(LeadFields.exportRow)];
       download(`historico-distribuicao-${localDateKey(new Date())}.csv`, toCSV(rows), 'text/csv;charset=utf-8');
       Toast.show(`${fmtNum(rows.length - 1)} distribuições exportadas.`);
+    },
+
+    /** Excel no layout da planilha de controle: as 8 colunas na mesma ordem, seguidas dos dados da distribuição. */
+    exportXLSX() {
+      if (!window.XLSX) { Toast.show('Exportação para Excel indisponível neste arquivo. Use o CSV.', 'error'); return; }
+      const rows = [LeadFields.exportHeader(), ...Historico.filtered().map((x) => LeadFields.exportRow(x).map((v) => {
+        const s = String(v ?? '');
+        return /^[=+\-@]/.test(s) ? `'${s}` : s; // neutraliza fórmulas
+      }))];
+      const ws = window.XLSX.utils.aoa_to_sheet(rows);
+      ws['!cols'] = rows[0].map((hd, i) => ({ wch: Math.min(45, Math.max(hd.length, ...rows.slice(1).map((r) => String(r[i]).length)) + 2) }));
+      const wb = window.XLSX.utils.book_new();
+      window.XLSX.utils.book_append_sheet(wb, ws, 'Planilha1');
+      window.XLSX.writeFile(wb, `historico-distribuicao-${localDateKey(new Date())}.xlsx`);
+      Toast.show(`${fmtNum(rows.length - 1)} distribuições exportadas para Excel.`);
     },
   };
 
@@ -3655,7 +4155,7 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
       const file = input.files[0];
       input.value = '';
       try {
-        const data = JSON.parse(await readFile(file));
+        const data = Store.migrate(JSON.parse(await readFile(file)));
         if (!Store.isValid(data)) throw new Error('Arquivo de backup inválido ou de outra aplicação.');
         const ok = await Modal.confirm({ title: 'Restaurar backup', message: `Substituir todos os dados atuais por este backup (${fmtNum(data.redes.length)} cidades, ${fmtNum(data.marketing.length)} bairros, ${fmtNum(data.historico.length)} distribuições)?`, confirmLabel: 'Restaurar', danger: true });
         if (!ok) return;
@@ -3665,8 +4165,13 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
           s.redes = data.redes.map(clean);
           s.marketing = data.marketing.map(clean);
           s.consultores = data.consultores.map(clean);
+          s.sdrs = data.sdrs.map(clean);
           s.ultimoConsultor = cleanText(data.ultimoConsultor, 60);
-          s.historico = data.historico.map((x) => ({ ...clean(x), lead: clean(x.lead) }));
+          s.historico = data.historico.map((x) => {
+            const item = { ...clean(x), lead: clean(x.lead) };
+            if (item.linkReuniao) item.linkReuniao = safeUrl(item.linkReuniao);
+            return item;
+          });
         });
         Toast.show('Backup restaurado.');
       } catch (err) {
@@ -3686,7 +4191,7 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
       let bytes = 0;
       try { bytes = new Blob([localStorage.getItem(STORAGE_KEY) || '']).size; } catch { /* armazenamento indisponível */ }
       const s = Store.state;
-      $('#storageInfo').textContent = `Dados: ${(bytes / 1024).toFixed(0)} KB · ${fmtNum(s.redes.length)} cidades, ${fmtNum(s.marketing.length)} áreas de marketing, ${fmtNum(s.consultores.length)} consultores e ${fmtNum(s.historico.length)} distribuições. ${Sync.online === false ? 'Sem conexão com o servidor agora: as alterações ficam neste navegador até voltar.' : 'Fila e histórico são compartilhados com toda a equipe que abre o Distribuidor.'}`;
+      $('#storageInfo').textContent = `Dados: ${(bytes / 1024).toFixed(0)} KB · ${fmtNum(s.redes.length)} cidades, ${fmtNum(s.marketing.length)} áreas de marketing, ${fmtNum(s.consultores.length)} consultores, ${fmtNum(s.sdrs.length)} SDRs e ${fmtNum(s.historico.length)} distribuições. ${Sync.online === false ? 'Sem conexão com o servidor agora: as alterações ficam neste navegador até voltar.' : 'Fila e histórico são compartilhados com toda a equipe que abre o Distribuidor.'}`;
     },
   };
 
@@ -3772,7 +4277,7 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
     // Mantém abas abertas em paralelo sincronizadas
     window.addEventListener('storage', (e) => {
       if (e.key !== STORAGE_KEY || !e.newValue) return;
-      try { const s = JSON.parse(e.newValue); if (Store.isValid(s)) { Store.state = s; Domain.rebuild(); Router.refresh(); } } catch { /* ignora */ }
+      try { const s = Store.migrate(JSON.parse(e.newValue)); if (Store.isValid(s)) { Store.state = s; Domain.rebuild(); Router.refresh(); } } catch { /* ignora */ }
     });
     Header.render();
     Router.go();
@@ -3780,10 +4285,10 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
     Aviso.render();
     Aviso.inscrever();   // renova a inscrição a cada visita (o navegador pode trocar)
     $('#avisoChip').addEventListener('click', Aviso.ativar);
-    $('#perfilChip').addEventListener('click', () => Perfil.edit(!Perfil.get()));
+    $('#perfilChip').addEventListener('click', () => Perfil.edit());
     // Perfil alterado no Hub (outra aba ou o quadro ao lado) aparece aqui também
     window.addEventListener('storage', (e) => { if (e.key === PERFIL_KEY) Header.render(); });
-    if (!Perfil.get()) Perfil.edit(true);
+    if (!Perfil.get()) Perfil.edit();
   }
 
   document.addEventListener('DOMContentLoaded', init);

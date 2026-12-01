@@ -2,21 +2,15 @@
 // guarda aqui a "inscrição" do navegador dela; quando a fila manda lead para ela, o servidor avisa.
 // As chaves (VAPID) são criadas sozinhas no primeiro uso e ficam no Blob privado: nada para configurar na Vercel.
 import webpush from 'web-push';
-import { get, put, list, del } from '@vercel/blob';
+import { blob, lerJson, gravarJson, listar, slug, norm } from './_comum.js';
 
-export const blob = { get, put, list, del };   // trocado por um falso no teste (testes/avisos.test.js)
+export { blob, norm };   // blob: trocado por um falso no teste (testes/avisos.test.js)
 export const envio = { mandar: (sub, corpo, op) => webpush.sendNotification(sub, corpo, op) };
 
 const CHAVES = 'avisos/_chaves.json';
 
-async function ler(caminho) {
-  const r = await blob.get(caminho, { access: 'private', useCache: false });
-  if (!r || r.statusCode !== 200) return null;
-  return JSON.parse(await new Response(r.stream).text());
-}
-function gravar(caminho, dados, sobrescrever) {
-  return blob.put(caminho, JSON.stringify(dados), { access: 'private', contentType: 'application/json', addRandomSuffix: false, allowOverwrite: !!sobrescrever });
-}
+async function ler(caminho) { const r = await lerJson(caminho); return r && r.dados; }
+function gravar(caminho, dados, sobrescrever) { return gravarJson(caminho, dados, { sobrescrever: sobrescrever }); }
 
 export async function chaves() {
   const ja = await ler(CHAVES);
@@ -26,8 +20,7 @@ export async function chaves() {
   catch (e) { return ler(CHAVES); }   // outra função criou ao mesmo tempo: vale a dela
 }
 
-export const norm = function (s) { return String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/\s+/g, ' ').trim(); };
-export function caminhoDo(email) { return 'avisos/' + email.replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') + '.json'; }
+export function caminhoDo(email) { return 'avisos/' + slug(email) + '.json'; }
 
 /** "Ramon" (nome na fila) casa com o perfil "Ramon Souza". */
 export function mesmaPessoa(perfil, consultor) {
@@ -53,12 +46,11 @@ export async function avisar(avisos, site) {
   if (!avisos.length) return;
   const k = await chaves();
   const pessoas = [];
-  let cursor;
-  do {
-    const pg = await blob.list({ prefix: 'avisos/', cursor: cursor });
-    for (const b of pg.blobs) if (b.pathname !== CHAVES) { const p = await ler(b.pathname).catch(function () { return null; }); if (p) pessoas.push({ caminho: b.pathname, p: p }); }
-    cursor = pg.hasMore ? pg.cursor : undefined;
-  } while (cursor);
+  for (const c of await listar('avisos/')) {
+    if (c === CHAVES) continue;
+    const p = await ler(c).catch(function () { return null; });
+    if (p) pessoas.push({ caminho: c, p: p });
+  }
   const op = { vapidDetails: { subject: site, publicKey: k.publicKey, privateKey: k.privateKey }, TTL: 3600 };
   for (const a of avisos) {
     for (const x of pessoas) {

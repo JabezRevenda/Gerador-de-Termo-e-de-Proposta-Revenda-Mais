@@ -1,12 +1,12 @@
 // Reuniões do Teams: o Power Automate manda os eventos (api/teams.js), a IA analisa no servidor e o
 // resultado vai para o Controle do vendedor (achado pelo e-mail). Cada reunião tem um arquivo
 // teams/<id>.json com a situação (aguardando, analisando, pronta ou erro com o motivo).
-import { get, put, list, BlobPreconditionFailedError } from '@vercel/blob';
+import { blob, lerJson, gravarJson, conflito, listar } from './_comum.js';
 import { analisar, traduzirErro } from './_ia.js';
 import { pedido } from './_pedido.js';
 import { registrarUso } from './_uso.js';
 
-export const blob = { get, put, list };   // trocados por falsos no teste (testes/teams.test.js)
+export { blob };   // trocado por um falso no teste (testes/teams.test.js)
 export const ia = { analisar };
 
 const REUNIOES_MAX = 100;
@@ -14,20 +14,13 @@ const REUNIOES_MAX = 100;
 function txt(v) { return String(v == null ? '' : v).trim(); }
 export function idSeguro(id) { return txt(id).replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 80); }
 
-async function lerJson(caminho) {
-  const r = await blob.get(caminho, { access: 'private', useCache: false });
-  if (!r || r.statusCode !== 200) return null;
-  return { dados: JSON.parse(await new Response(r.stream).text()), etag: r.blob.etag };
-}
 export async function lerReuniao(id) {
   const r = await lerJson('teams/' + idSeguro(id) + '.json');
   return r && r.dados;
 }
 async function salvarReuniao(m) {
   m.atualizadoEm = new Date().toISOString();
-  await blob.put('teams/' + m.id + '.json', JSON.stringify(m), {
-    access: 'private', contentType: 'application/json', addRandomSuffix: false, allowOverwrite: true
-  });
+  await gravarJson('teams/' + m.id + '.json', m, { sobrescrever: true });
   return m;
 }
 function falhou(m, motivo) {
@@ -86,15 +79,10 @@ export async function processar(id) {
 
 async function acharVendedor(email) {
   if (!email) return null;
-  let cursor;
-  do {
-    const pg = await blob.list({ prefix: 'controle/', cursor: cursor });
-    for (const b of pg.blobs) {
-      const r = await lerJson(b.pathname);
-      if (r && txt(r.dados.email).toLowerCase() === email) return { caminho: b.pathname, nome: r.dados.nome };
-    }
-    cursor = pg.hasMore ? pg.cursor : undefined;
-  } while (cursor);
+  for (const c of await listar('controle/')) {
+    const r = await lerJson(c);
+    if (r && txt(r.dados.email).toLowerCase() === email) return { caminho: c, nome: r.dados.nome };
+  }
   return null;
 }
 
@@ -119,9 +107,7 @@ async function entregar(m) {
     if (!arq.dados.meses) arq.dados.meses = {};
     arq.dados.reunioes = [item].concat((arq.dados.reunioes || []).filter(function (x) { return x.id !== item.id; })).slice(0, REUNIOES_MAX);
     try {
-      await blob.put(vend.caminho, JSON.stringify(arq), {
-        access: 'private', contentType: 'application/json', addRandomSuffix: false, allowOverwrite: true, ifMatch: atual.etag
-      });
+      await gravarJson(vend.caminho, arq, { etag: atual.etag });
       m.status = 'pronta';
       m.motivo = '';
       m.vendedor = arq.nome;
@@ -129,7 +115,7 @@ async function entregar(m) {
       delete m.resultado;
       return salvarReuniao(m);
     } catch (e) {
-      if (!(e instanceof BlobPreconditionFailedError) && e.name !== 'BlobPreconditionFailedError') {
+      if (!conflito(e)) {
         console.error(e);
         return falhou(m, 'Não consegui guardar no Controle de ' + vend.nome + '.');
       }

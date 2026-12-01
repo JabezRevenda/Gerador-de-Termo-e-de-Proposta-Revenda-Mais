@@ -1,8 +1,8 @@
 // Quanto a IA gastou: cada análise vira um arquivo vazio em uso/<AAAA-MM>/ com os números no
 // próprio nome. Assim o painel de custos (custos.html) soma tudo só listando a pasta, sem abrir arquivo.
-import { put, list } from '@vercel/blob';
+import { blob, slug, listar } from './_comum.js';
 
-export const blob = { put, list };   // trocados por falsos no teste (testes/uso.test.js)
+export { blob };   // trocado por um falso no teste (testes/uso.test.js)
 
 // Preço em US$ por 1 milhão de tokens (tabela da Anthropic): entrada, saída, leitura e escrita de cache.
 // O raciocínio da IA (thinking) já vem somado nos tokens de saída.
@@ -32,7 +32,7 @@ export async function cotacaoDolar() {
   } catch (e) { return null; }
 }
 
-function limpo(v) { return String(v || '').normalize('NFD').replace(/[^a-zA-Z0-9]+/g, '-').replace(/^-|-$/g, '').toLowerCase().slice(0, 40) || 'x'; }
+function limpo(v) { return slug(v).slice(0, 40) || 'x'; }
 
 // Nunca derruba a análise: se não der para guardar, só fica no log
 export async function registrarUso(origem, quem, u) {
@@ -49,19 +49,14 @@ export async function registrarUso(origem, quem, u) {
 // ponytail: lista tudo a cada abertura; se passar de uns milhares de pedidos, listar só os meses pedidos.
 export async function listarUso() {
   const saida = [];
-  let cursor;
-  do {
-    const pg = await blob.list({ prefix: 'uso/', cursor: cursor });
-    pg.blobs.forEach(function (b) {
-      const p = b.pathname.split('/').pop().replace(/\.txt$/, '').split('_');
+  (await listar('uso/')).forEach(function (caminho) {
+      const p = caminho.split('/').pop().replace(/\.txt$/, '').split('_');
       if (p.length < 7) return;
       const u = { entrada: +p[2], saida: +p[3], cacheLeitura: +p[4], cacheEscrita: +p[5] };
       const modelo = p[7] || 'claude-opus-5-5';   // os primeiros registros, sem o modelo no nome, foram no Opus
       const audio = /^deepgram/.test(modelo);
       saida.push({ quando: new Date(+p[0]).toISOString(), origem: p[1].replace(/-erro$/, ''), erro: /-erro$/.test(p[1]), quem: p[6], modelo: NOMES[modelo] || modelo,
         segundos: audio ? u.entrada : 0, entrada: audio ? 0 : u.entrada, cacheLeitura: u.cacheLeitura, cacheEscrita: u.cacheEscrita, saida: u.saida, custo: custo(u, modelo) });
-    });
-    cursor = pg.hasMore ? pg.cursor : undefined;
-  } while (cursor);
+  });
   return saida.sort(function (a, b) { return b.quando.localeCompare(a.quando); });
 }
