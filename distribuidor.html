@@ -130,6 +130,8 @@ a { color: var(--c-link); }
 }
 .next-chip:hover { background: rgba(255,255,255,.18); }
 .next-chip strong { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#avisoChip { position: relative; }
+#avisoChip::after { content: ''; position: absolute; top: 7px; right: 9px; width: 7px; height: 7px; border-radius: 50%; background: var(--c-accent, #E8003D); }
 button.next-chip { border: 0; font: inherit; cursor: pointer; }
 .next-chip__label { display: none; }
 
@@ -723,6 +725,7 @@ html{scrollbar-gutter:stable}
     <symbol id="i-pause" viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></symbol>
     <symbol id="i-trend" viewBox="0 0 24 24"><path d="M3 17l6-6 4 4 8-8M15 7h6v6"/></symbol>
     <symbol id="i-play" viewBox="0 0 24 24"><path d="M7 5l12 7-12 7z"/></symbol>
+    <symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4z"/><path d="M10 21h4"/></symbol>
   </svg>
 
   <a class="skip-link" href="#main">Pular para o conteúdo</a>
@@ -754,6 +757,10 @@ html{scrollbar-gutter:stable}
       <span class="next-chip__label">Próximo:</span>
       <strong id="nextChipName">—</strong>
     </a>
+    <button class="next-chip" type="button" id="avisoChip" hidden title="Receber aviso no navegador quando chegar lead para você">
+      <svg class="icon"><use href="#i-bell"/></svg>
+      <span class="sr-only" id="avisoChipTxt">Ativar avisos</span>
+    </button>
     <button class="next-chip" type="button" id="perfilChip" title="Seu perfil (o mesmo do Hub Comercial)">
       <svg class="icon"><use href="#i-user"/></svg>
       <strong id="perfilChipName">Entrar</strong>
@@ -2137,12 +2144,14 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
       if (j.igual) return;
       if (!j.estado) { Sync.etag = null; if (!Sync.pending.length) Sync.pending.push(() => {}); return; }   // servidor vazio: sobe o deste navegador
       if (!Store.isValid(j.estado)) throw new Error('Dados do servidor em formato inesperado.');
+      const antes = Sync.etag ? { ids: new Set(Store.state.historico.map((x) => x.id)), prox: Domain.nextConsultant()?.nome } : null;
       Store.state = j.estado;
       Sync.etag = j.etag;
       Sync.pending.forEach((m) => m(Store.state));   // o que ainda não subiu continua valendo
       Store.save();
       Domain.rebuild();
       Store.listeners.forEach((fn) => fn());
+      if (antes) Aviso.comparar(antes);
     },
 
     async push() {
@@ -2173,6 +2182,12 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
 
     queue(mutator) { Sync.pending.push(mutator); Sync.tick(); },
 
+    /** Antes de distribuir ou pular: busca a fila mais nova (o navegador pode ter ficado parado em segundo plano). */
+    async atualizar() {
+      for (let i = 0; Sync.busy && i < 50; i++) await new Promise((r) => setTimeout(r, 100));
+      await Sync.tick();
+    },
+
     setOnline(v) {
       if (v === Sync.online) return;
       const antes = Sync.online;
@@ -2195,8 +2210,61 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
         });
       }
       Sync.tick();
-      setInterval(() => { if (!document.hidden) Sync.tick(); }, 4000);
+      // Lê a cada 4 s também em segundo plano (o navegador espaça isso em abas escondidas, até 1 vez por minuto).
+      // Ao voltar para a aba, ao reconectar ou ao acordar do stand by, lê na hora.
+      setInterval(Sync.tick, 4000);
       document.addEventListener('visibilitychange', () => { if (!document.hidden) Sync.tick(); });
+      ['focus', 'online', 'pageshow'].forEach((ev) => window.addEventListener(ev, () => Sync.tick()));
+    },
+  };
+
+  /* ---------- Avisos no navegador: lead novo para mim e "você é o próximo da fila" ---------- */
+  const Aviso = {
+    pode: () => 'Notification' in window,
+
+    /** O consultor da fila sou eu? Compara com o nome do perfil ("Ramon" casa com "Ramon Souza"). */
+    souEu(consultor) {
+      const p = Perfil.get();
+      if (!p || !consultor) return false;
+      const n = norm(p.nome), c = norm(consultor);
+      return n === c || n.startsWith(c + ' ');
+    },
+
+    mostrar(titulo, corpo) {
+      Toast.show(`${titulo}: ${corpo}`);
+      if (!Aviso.pode() || Notification.permission !== 'granted') return;
+      try {
+        const n = new Notification(titulo, { body: corpo, tag: 'rm-distribuidor-' + Date.now() });
+        n.onclick = () => { try { window.top.focus(); } catch { window.focus(); } location.hash = '#/distribuir?aba=fila'; n.close(); };
+      } catch { /* alguns celulares só avisam por service worker */ }
+    },
+
+    /** Chamado depois de ler do servidor, com o histórico e o próximo de antes. */
+    comparar(antes) {
+      for (const x of Store.state.historico) {
+        if (antes.ids.has(x.id) || x.origem === 'pulo' || !Aviso.souEu(x.consultor)) continue;
+        Aviso.mostrar('Lead novo para você', `${x.lead?.nome || 'Lead'}${x.local ? ' · ' + x.local : ''}${x.por ? ' (passado por ' + x.por.split(' ')[0] + ')' : ''}`);
+      }
+      const prox = Domain.nextConsultant()?.nome;
+      if (prox && prox !== antes.prox && Aviso.souEu(prox)) Aviso.mostrar('Você é o próximo da fila', 'A próxima reunião do rodízio é sua.');
+    },
+
+    render() {
+      const chip = $('#avisoChip');
+      const perm = Aviso.pode() ? Notification.permission : 'denied';
+      chip.hidden = !Aviso.pode() || perm === 'granted';
+      $('#avisoChipTxt').textContent = perm === 'denied' ? 'Avisos bloqueados' : 'Ativar avisos';
+      chip.title = perm === 'denied'
+        ? 'O navegador bloqueou os avisos deste site. Libere em Configurações do site (cadeado ao lado do endereço) → Notificações.'
+        : 'Receber aviso no navegador quando chegar lead para você';
+    },
+
+    async ativar() {
+      if (!Aviso.pode()) return;
+      if (Notification.permission === 'denied') { Toast.show($('#avisoChip').title, 'error'); return; }
+      const r = await Notification.requestPermission();
+      Aviso.render();
+      if (r === 'granted') Aviso.mostrar('Avisos ligados', 'Você será avisado quando chegar lead para você ou quando for o próximo da fila.');
     },
   };
 
@@ -2890,6 +2958,7 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
     async skip() {
       const p = await Perfil.ensure();
       if (!p) return;
+      await Sync.atualizar();
       const next = Domain.nextConsultant();
       if (!next) return;
       const motivo = await new Promise((resolve) => {
@@ -2929,6 +2998,7 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
       ok = setFieldError(emailEl, email && !isValidEmail(email) ? 'E-mail inválido.' : '') && ok;
       if (!ok) { $('[aria-invalid="true"]', $('#leadForm')).focus(); return; }
 
+      await Sync.atualizar();
       const a = Distribuir.assignment();
       if (!a) { Toast.show('Selecione uma localidade ou um consultor ativo antes de registrar.', 'error'); return; }
       const p = await Perfil.ensure();
@@ -2957,7 +3027,7 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
       });
       $('#leadForm').reset();
       [nameEl, phoneEl, emailEl].forEach((el) => setFieldError(el, ''));
-      Toast.show(`Lead “${nome}” atribuído a ${a.consultor}.`);
+      Toast.show(`Lead “${nome}” atribuído a ${entry.consultor}.`);
       nameEl.focus();
     },
 
@@ -3673,6 +3743,8 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
     Header.render();
     Router.go();
     Sync.start();
+    Aviso.render();
+    $('#avisoChip').addEventListener('click', Aviso.ativar);
     $('#perfilChip').addEventListener('click', () => Perfil.edit(!Perfil.get()));
     // Perfil alterado no Hub (outra aba ou o quadro ao lado) aparece aqui também
     window.addEventListener('storage', (e) => { if (e.key === PERFIL_KEY) Header.render(); });
