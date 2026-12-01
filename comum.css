@@ -1,6 +1,8 @@
 /* comum.css: o padrão visual de todas as páginas do Hub Comercial (ver PADRAO.md).
-   Cores, fonte, cantos e sombras ficam aqui; cada página usa estas variáveis. */
-:root {
+   Cores, fonte, cantos e sombras ficam aqui; cada página usa estas variáveis (nada de cor solta).
+   Modo escuro: comum.js põe data-tema="escuro" no <html> e só as variáveis mudam (bloco no fim).
+   Documentos (propostas, termos, PDF) ficam sempre claros: .paper e .rm-claro repetem as cores claras. */
+:root, .paper, .rm-claro {
   --red: #E8003D;
   --red-dark: #B5002F;
   --red-light: rgba(232, 0, 61, 0.08);
@@ -25,10 +27,65 @@
   --fonte: 'Poppins', sans-serif;
   --raio-card: 26px;
   --raio-campo: 14px;
+  --field: #f5f6f8;            /* fundo de campo e de bloco cinza */
+  --bg-suave: #fafbfc;         /* fundo quase branco (linhas, cabeçalhos de tabela) */
+  --bg-hover: #f3f4f6;         /* passar o mouse */
+  --segmento: #e8e9ed;         /* trilho das abas e botões segmentados */
+  --bg-topo: rgba(255,255,255,0.94);
+  /* cores de estado: fundo e texto (teve/ok, no-show/erro, alerta, informação, roxo, amarelo) */
+  --ok: #15803d; --ok-bg: #e7f6ec;
+  --no: #b91c1c; --no-bg: #fde8ec;
+  --alerta: #b45309; --alerta-bg: #fff4e5;
+  --info: #4f52b2; --info-bg: #eef0fb;
+  --roxo: #5b3aa6; --roxo-bg: #f1eafd;
+  --amarelo-bg: #fff9d9;
+  color-scheme: light;
   /* nomes curtos usados na calculadora, nos custos e na entrada: as mesmas cores */
-  --ink: #0b0b0f; --bg: var(--bg-body); --card: var(--bg-card); --field: #f5f6f8;
+  --ink: #0b0b0f; --bg: var(--bg-body); --card: var(--bg-card);
   --heading: var(--text-heading); --muted: var(--text-muted); --dim: var(--text-dim); --shadow: var(--shadow-card);
 }
+
+/* Modo escuro: as mesmas variáveis com tons escuros. O vermelho, os cartões em degradê e os fundos
+   já escuros (--ink) não mudam. */
+:root[data-tema="escuro"] {
+  color-scheme: dark;
+  --bg-body: #0f1014;
+  --bg-card: #17181d;
+  --bg-input: #1e1f25;
+  --bg-card-header: #1b1c21;
+  --border: #2a2c33;
+  --border-input: #2a2c33;
+  --border-focus: rgba(255, 77, 120, 0.6);
+  --red-light: rgba(232, 0, 61, 0.16);
+  --text: #e3e5e9;
+  --text-heading: #f4f5f7;
+  --text-muted: #a2a8b3;
+  --text-dim: #737a86;
+  --text-label: #c6cad2;
+  --shadow-card: 0 1px 2px rgba(0,0,0,0.35), 0 8px 28px rgba(0,0,0,0.35);
+  --shadow-card-hover: 0 2px 4px rgba(0,0,0,0.4), 0 14px 36px rgba(0,0,0,0.45);
+  --field: #202128;
+  --bg-suave: #1b1c21;
+  --bg-hover: #24252c;
+  --segmento: #23242b;
+  --bg-topo: rgba(23,24,29,0.92);
+  --ok: #4ade80; --ok-bg: rgba(34,197,94,0.15);
+  --no: #fb7185; --no-bg: rgba(244,63,94,0.15);
+  --alerta: #fbbf24; --alerta-bg: rgba(245,158,11,0.15);
+  --info: #a5b4fc; --info-bg: rgba(99,102,241,0.18);
+  --roxo: #c4b5fd; --roxo-bg: rgba(139,92,246,0.18);
+  --amarelo-bg: rgba(234,179,8,0.14);
+}
+:root[data-tema="escuro"] .paper, :root[data-tema="escuro"] .rm-claro { color-scheme: light; }
+html { transition: background-color 0.25s ease; }
+body { background-color: var(--bg-body); }
+
+/* Botão de tema (comum.js): sol no escuro, lua no claro */
+.rm-tema { display: inline-flex; align-items: center; justify-content: center; width: 38px; height: 38px; flex: none; padding: 0;
+  border-radius: 999px; border: 1px solid var(--border); background: var(--bg-card); color: var(--text-heading); cursor: pointer;
+  transition: color 0.15s, border-color 0.15s, background 0.15s; }
+.rm-tema:hover { color: var(--red); border-color: var(--border-focus); }
+.rm-tema svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
 
 /* Janela do perfil (comum.js): a mesma em todas as ferramentas */
 .rm-perfil { position: fixed; inset: 0; z-index: 2000; background: rgba(17,24,39,0.55); display: flex; align-items: center; justify-content: center; padding: 16px; font-family: var(--fonte); }

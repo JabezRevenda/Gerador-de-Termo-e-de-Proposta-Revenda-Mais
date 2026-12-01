@@ -1,10 +1,51 @@
 // comum.js: o que toda página do Hub Comercial usa (ver PADRAO.md). Carregar com /comum.css.
 //   RM.perfil  quem está usando: { nome, email, fone }, o mesmo em todas as ferramentas
 //   RM.api     chama uma função do servidor: await RM.api('controle', { acao: 'ler', ... })
+//   RM.tema    modo claro/escuro (segue o computador até a pessoa escolher); botão: <button data-rm-tema></button>
 //   RM.brl, RM.esc, RM.norm, RM.slug, RM.fone   formatação
 // Cada ferramenta aberta fica no registro de acessos (/acessos), com o perfil de quem abriu.
 (function () {
   if (window.RM) return;
+
+  /* ---------- Tema: aplicado já no <head>, antes de desenhar, para não piscar ---------- */
+  const TEMA = 'rm_tema';
+  const midia = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
+  let semTela = false;   // o hub escondido que a calculadora usa para o PDF fica sempre claro
+  try { semTela = !!(window.frameElement && window.frameElement.getAttribute('aria-hidden') === 'true'); } catch (e) { /* outro site */ }
+  const LOGO_ESCURO = '/logo-revenda-mais-escuro.png';
+  const SOL = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>';
+  const LUA = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg>';
+  const tema = {
+    escolha() { try { return localStorage.getItem(TEMA) || 'sistema'; } catch (e) { return 'sistema'; } },
+    atual() { const e = tema.escolha(); return semTela ? 'claro' : e === 'sistema' ? (midia && midia.matches ? 'escuro' : 'claro') : e; },
+    aplicar() {
+      const t = tema.atual();
+      document.documentElement.setAttribute('data-tema', t);
+      // Logo do topo: a versão com "revenda" em branco no escuro
+      document.querySelectorAll('img.rm-logo').forEach(function (img) {
+        if (!img.dataset.claro && img.getAttribute('src')) img.dataset.claro = img.getAttribute('src');
+        const src = t === 'escuro' ? LOGO_ESCURO : img.dataset.claro;
+        if (src && img.getAttribute('src') !== src) img.setAttribute('src', src);
+      });
+      document.querySelectorAll('[data-rm-tema]').forEach(function (b) {
+        b.classList.add('rm-tema');
+        b.type = 'button';
+        b.innerHTML = t === 'escuro' ? SOL : LUA;
+        b.title = t === 'escuro' ? 'Usar o modo claro' : 'Usar o modo escuro';
+        b.setAttribute('aria-label', b.title);
+      });
+    },
+    alternar() {
+      try { localStorage.setItem(TEMA, tema.atual() === 'escuro' ? 'claro' : 'escuro'); } catch (e) { /* vale só nesta visita */ }
+      tema.aplicar();
+    }
+  };
+  tema.aplicar();
+  document.addEventListener('DOMContentLoaded', tema.aplicar);
+  document.addEventListener('click', function (e) { if (e.target.closest && e.target.closest('[data-rm-tema]')) tema.alternar(); });
+  if (midia && midia.addEventListener) midia.addEventListener('change', function () { if (tema.escolha() === 'sistema') tema.aplicar(); });
+  window.addEventListener('storage', function (e) { if (e.key === TEMA) tema.aplicar(); });   // as outras ferramentas da entrada acompanham
+
   const CHAVE = 'rm_perfil';
   const ouvintes = [];
 
@@ -99,7 +140,7 @@
   // Outra aba ou outro quadro do hub mudou o perfil
   window.addEventListener('storage', function (e) { if (e.key === CHAVE) { const p = perfil.get(); ouvintes.forEach(function (fn) { fn(p); }); } });
 
-  window.RM = { perfil: perfil, api: api, esc: esc, norm: norm, slug: slug, brl: brl, fone: fone };
+  window.RM = { perfil: perfil, api: api, tema: tema, esc: esc, norm: norm, slug: slug, brl: brl, fone: fone };
 
   // Registro de acesso: uma vez por ferramenta a cada vez que a pessoa abre (por aba), já com o perfil.
   // Sem perfil ainda (primeiro acesso), registra assim que a pessoa se identificar.
