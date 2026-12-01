@@ -3,6 +3,7 @@
 // Quem é a pessoa vem do perfil que a página manda em cada pedido (RM.api junta { _quem }).
 // Nunca derruba a ação: se não der para registrar, só fica no log da Vercel.
 import { lerJson, gravarJson, conflito, nomeDe, emailDe } from './_comum.js';
+import { ultimoDaFila, proximo } from './_push.js';
 
 export function diaDe(d) { return new Date(d || Date.now()).toLocaleDateString('sv-SE', { timeZone: 'America/Sao_Paulo' }); }
 export const caminhoDia = function (dia) { return 'logs/' + dia + '.json'; };
@@ -46,12 +47,6 @@ export async function registrar(request, quem, ferramenta, acoes) {
 
 /* ---------- O que mudou no Distribuidor, em frases ---------- */
 const ORIGEM = { rede: 'Rede Web', mkt: 'Lead Marketing', fila: 'fila de reuniões', pulo: 'pulo' };
-function proximo(estado) {
-  const l = estado.consultores || [];
-  const i = l.findIndex(function (c) { return c.nome === estado.ultimoConsultor; });
-  for (let p = 1; p <= l.length; p++) { const c = l[((i < 0 ? -1 : i) + p + l.length) % l.length]; if (c.ativo) return c.nome; }
-  return '—';
-}
 function porId(lista) { const m = new Map(); (lista || []).forEach(function (x) { if (x && x.id) m.set(x.id, x); }); return m; }
 
 export function mudancasDistribuidor(antes, depois) {
@@ -69,11 +64,17 @@ export function mudancasDistribuidor(antes, depois) {
   hA.forEach(function (x, id) { if (!hD.has(id)) ev.push('Excluiu do histórico: ' + ((x.lead && x.lead.nome) || '—') + ' (' + x.consultor + ')'); });
   hD.forEach(function (x, id) {
     const a = hA.get(id);
-    if (a && JSON.stringify(a) !== JSON.stringify(x)) ev.push('Editou a distribuição de ' + ((x.lead && x.lead.nome) || '—') + (x.idLead ? ' (ID ' + x.idLead + ')' : ''));
+    if (a && JSON.stringify(a) !== JSON.stringify(x)) {
+      ev.push('Editou a distribuição de ' + ((x.lead && x.lead.nome) || '—') + (x.idLead ? ' (ID ' + x.idLead + ')' : '') +
+        (a.consultor !== x.consultor ? ': consultor de ' + a.consultor + ' para ' + x.consultor : '') +
+        (a.origem !== x.origem ? (a.consultor !== x.consultor ? ',' : ':') + ' origem de ' + (ORIGEM[a.origem] || a.origem) + ' para ' + (ORIGEM[x.origem] || x.origem) : ''));
+    }
   });
   if (antes.historico.length && !depois.historico.length) ev.push('Apagou todo o histórico');
-  if (antes.ultimoConsultor !== depois.ultimoConsultor && !andouFila) {
-    ev.push('Mudou a fila à mão: último consultor de ' + (antes.ultimoConsultor || '—') + ' para ' + (depois.ultimoConsultor || '—') + ' (próximo agora: ' + proximo(depois) + ')');
+  // A fila anda sozinha pelo histórico; mudou sem distribuir nem pular = alguém editou/excluiu o histórico ou mexeu nos consultores
+  const uA = ultimoDaFila(antes), uD = ultimoDaFila(depois);
+  if (uA !== uD && !andouFila) {
+    ev.push('Mudou a fila: último consultor de ' + (uA || '—') + ' para ' + (uD || '—') + ' (próximo agora: ' + (proximo(depois) || '—') + ')');
   }
   // Consultores do rodízio e SDRs: entrou, saiu, pausou, voltou, mudou de nome ou de ordem
   [['consultores', 'consultor do rodízio'], ['sdrs', 'SDR']].forEach(function (par) {

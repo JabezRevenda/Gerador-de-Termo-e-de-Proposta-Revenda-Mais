@@ -327,6 +327,13 @@ select.input { cursor: pointer; padding-right: 32px; }
 .table .t-strong { color: var(--c-link); font-weight: 600; text-transform: uppercase; font-size: .84rem; }
 .table .t-soft { color: var(--c-text-soft); white-space: nowrap; }
 .table .t-actions { white-space: nowrap; text-align: right; width: 1%; }
+.table .t-check { width: 1%; padding-right: 0; text-align: center; }
+.table .t-check input { width: 17px; height: 17px; accent-color: var(--c-accent); cursor: pointer; vertical-align: middle; }
+.table tbody tr.is-selected { background: var(--c-accent-soft); }
+.bulkbar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 0 0 12px; padding: 10px 14px; background: var(--c-accent-soft); border: 1px solid #f4c2ce; border-radius: var(--radius-sm); font-size: .9rem; }
+.bulkbar[hidden] { display: none; }
+.bulkbar__count { font-weight: 600; margin-right: auto; }
+.queue-note { margin: 12px 0 0; }
 .tag { display: inline-block; padding: 2px 10px; border-radius: 99px; font-size: .76rem; font-weight: 600; white-space: nowrap; }
 .tag--rede { background: var(--c-teal-soft); color: var(--c-teal); }
 .tag--mkt { background: #efe9fb; color: #5b3aa6; }
@@ -933,7 +940,7 @@ html{scrollbar-gutter:stable}
             <h2 class="card__title">Fila do consultor que atenderá o próximo lead</h2>
             <div class="queue-summary">
               <div class="queue-summary__item">
-                <span class="queue-summary__label">Último consultor selecionado</span>
+                <span class="queue-summary__label">Último consultor (conforme o Histórico)</span>
                 <strong id="queueLast">—</strong>
               </div>
               <svg class="icon queue-summary__arrow" aria-hidden="true"><use href="#i-send"/></svg>
@@ -945,11 +952,8 @@ html{scrollbar-gutter:stable}
             <ol class="queue" id="queueList" aria-label="Ordem do rodízio"></ol>
             <div class="queue-actions">
               <button class="btn btn--ghost" type="button" id="btnSkip"><svg class="icon"><use href="#i-skip"/></svg>Pular próximo</button>
-              <div class="field field--inline">
-                <label class="field__label" for="setLast">Definir último manualmente</label>
-                <select class="input" id="setLast"></select>
-              </div>
             </div>
+            <p class="hint queue-note">O último consultor é lido automaticamente do Histórico (último lead registrado na Fila de reuniões). Ao editar o consultor de um lead no Histórico, o próximo da vez é recalculado.</p>
           </div>
         </div>
 
@@ -1070,6 +1074,7 @@ html{scrollbar-gutter:stable}
             <label class="sr-only" for="baseFilterB">Filtro 2</label>
             <select class="input" id="baseFilterB"></select>
             <div class="toolbar__actions">
+              <button class="btn btn--danger-ghost" type="button" id="btnBaseBulkDel" hidden><svg class="icon"><use href="#i-trash"/></svg><span id="btnBaseBulkDelLabel">Excluir selecionados</span></button>
               <button class="btn btn--accent" type="button" id="btnBaseAdd"><svg class="icon"><use href="#i-plus"/></svg>Novo</button>
               <button class="btn btn--ghost" type="button" id="btnBaseExport"><svg class="icon"><use href="#i-download"/></svg>CSV</button>
               <label class="btn btn--ghost" for="baseImport" tabindex="0" id="lblBaseImport"><svg class="icon"><use href="#i-upload"/></svg>Importar</label>
@@ -1077,6 +1082,12 @@ html{scrollbar-gutter:stable}
             </div>
           </div>
           <p class="table-info" id="baseInfo" aria-live="polite"></p>
+          <div class="bulkbar" id="baseBulkBar" hidden>
+            <span class="bulkbar__count" id="baseBulkCount" aria-live="polite"></span>
+            <button class="btn btn--sm btn--ghost" type="button" id="btnBaseSelAll"></button>
+            <button class="btn btn--sm btn--ghost" type="button" id="btnBaseSelNone">Limpar seleção</button>
+            <button class="btn btn--sm btn--danger" type="button" id="btnBaseBulkDel2"><svg class="icon"><use href="#i-trash"/></svg>Excluir selecionados</button>
+          </div>
           <div class="table-wrap">
             <table class="table" id="baseTable">
               <thead id="baseHead"></thead>
@@ -2021,7 +2032,7 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
  *  - Rede Web:       Cidade-UF  -> Rede + Consultor responsável  (PROCV na aba "Base de dados Redes")
  *  - Lead Marketing: Cidade/Bairro -> Estado + Consultor         (PROCV na aba "Base de dados Lead Market")
  *  - Fila de reuniões: rodízio circular entre os consultores da aba "Base de dados do consultor";
- *    o próximo é sempre o seguinte ao "último consultor selecionado".
+ *    o próximo é sempre o seguinte ao último consultor da Fila de reuniões registrado no Histórico.
  *
  * Organização do arquivo:
  *  1. Utilitários (DOM seguro, texto, validação, CSV, download)
@@ -2253,6 +2264,7 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
         consultores: seed.consultores.map((nome) => ({ id: uid(), nome, ativo: true })),
         sdrs: [],
         ultimoConsultor: seed.ultimoConsultor || '',
+        ultimoConsultorEm: '',
         historico: [],
       };
     },
@@ -2579,7 +2591,26 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
       }
       return null;
     },
-    nextConsultant: () => Domain.nextAfter(Store.state.ultimoConsultor),
+    nextConsultant: () => Domain.nextAfter(Domain.lastConsultant()),
+
+    /**
+     * Último consultor da fila de reuniões, lido do Histórico: o registro mais recente da Fila de reuniões
+     * ou de "Pulou a vez". Renomear/remover consultor grava o ajuste em ultimoConsultorEm, que vale se for mais novo.
+     * Sem nada da fila no histórico, usa o valor da planilha original. (A mesma regra no servidor: api/_push.js)
+     */
+    lastConsultant() {
+      const s = Store.state;
+      let best = '';
+      let bestT = -Infinity;
+      for (const x of s.historico) {
+        if ((x.origem !== 'fila' && x.origem !== 'pulo') || !x.consultor) continue;
+        const t = Date.parse(x.data) || 0;
+        if (t > bestT) { best = x.consultor; bestT = t; }
+      }
+      const skipT = s.ultimoConsultorEm ? Date.parse(s.ultimoConsultorEm) : NaN;
+      if (!best) return s.ultimoConsultor;
+      return !Number.isNaN(skipT) && skipT > bestT ? s.ultimoConsultor : best;
+    },
 
     /* --- Estatísticas --- */
     stats() {
@@ -2692,10 +2723,10 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
         if (field === 'rede') {
           s.redes.forEach((r) => { if (r.rede === from) r.rede = to; });
         } else {
+          if (norm(Domain.lastConsultant()) === norm(from)) { s.ultimoConsultor = to; s.ultimoConsultorEm = new Date().toISOString(); }
           s.redes.forEach((r) => { if (r.responsavel === from) r.responsavel = to; });
           s.marketing.forEach((r) => { if (r.consultor === from) r.consultor = to; });
           s.consultores.forEach((c) => { if (c.nome === from) c.nome = to; });
-          if (s.ultimoConsultor === from) s.ultimoConsultor = to;
         }
       });
     },
@@ -3093,7 +3124,7 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
 
       const next = Domain.nextConsultant();
       $('#dashNextName').textContent = next ? next.nome : 'Nenhum consultor ativo';
-      $('#dashLastName').textContent = s.ultimoConsultor || '—';
+      $('#dashLastName').textContent = Domain.lastConsultant() || '—';
 
       Dashboard.bars($('#dashByConsultant'), st.porConsultor, 'Nenhum lead distribuído neste mês.');
       Dashboard.bars($('#dashCoverage'), st.cobertura, 'Base Rede Web vazia.', 12, 'cidades');
@@ -3164,12 +3195,6 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
 
       // Fila
       $('#btnSkip').addEventListener('click', Distribuir.skip);
-      $('#setLast').addEventListener('change', (e) => {
-        const nome = e.target.value;
-        if (!nome) return;
-        Store.commit((s) => { s.ultimoConsultor = nome; });
-        Toast.show(`Último consultor definido como ${nome}.`);
-      });
     },
 
     /** Seleciona um resultado da busca (ou limpa). */
@@ -3245,20 +3270,18 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
     renderQueue() {
       const s = Store.state;
       const next = Domain.nextConsultant();
-      $('#queueLast').textContent = s.ultimoConsultor || '—';
+      const last = Domain.lastConsultant();
+      $('#queueLast').textContent = last || '—';
       $('#queueNext').textContent = next ? next.nome : 'Nenhum ativo';
       $('#queueList').replaceChildren(...s.consultores.map((c) => {
         const cls = ['queue__item'];
         if (next && c.id === next.id) cls.push('is-next');
-        if (norm(c.nome) === norm(s.ultimoConsultor)) cls.push('is-last');
+        if (norm(c.nome) === norm(last)) cls.push('is-last');
         if (!c.ativo) cls.push('is-paused');
         return h('li', { class: cls.join(' ') }, c.nome,
           !c.ativo ? h('span', { class: 'sr-only', text: ' (pausado)' }) : null,
           next && c.id === next.id ? h('span', { class: 'sr-only', text: ' (próximo)' }) : null);
       }));
-      const sel = $('#setLast');
-      sel.replaceChildren(h('option', { value: '', text: 'Selecione…' }),
-        ...s.consultores.map((c) => h('option', { value: c.nome, text: c.nome, selected: c.nome === s.ultimoConsultor })));
       $('#btnSkip').disabled = !next;
     },
 
@@ -3444,11 +3467,13 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
     page: 1,
     sort: { key: 'cidade', dir: 1 },
     tabs: null,
+    selected: new Set(), // ids marcados para exclusão em lote
 
     init() {
       Bases.tabs = setupTabs($('#baseTabs'), (name) => {
         Bases.base = name;
         Bases.page = 1;
+        Bases.selected.clear();
         $('#bpanel').setAttribute('aria-labelledby', `btab-${name}`);
         if (BASES[name]) {
           Bases.sort = { key: 'cidade', dir: 1 };
@@ -3463,6 +3488,10 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
       $('#baseFilterA').addEventListener('change', rerender);
       $('#baseFilterB').addEventListener('change', rerender);
       $('#btnBaseAdd').addEventListener('click', () => Bases.openForm(null));
+      $('#btnBaseBulkDel').addEventListener('click', () => Bases.removeSelected());
+      $('#btnBaseBulkDel2').addEventListener('click', () => Bases.removeSelected());
+      $('#btnBaseSelNone').addEventListener('click', () => { Bases.selected.clear(); Bases.renderTable(); });
+      $('#btnBaseSelAll').addEventListener('click', () => { Bases.filtered().forEach((r) => Bases.selected.add(r.id)); Bases.renderTable(); });
       $('#btnBaseExport').addEventListener('click', Bases.exportCSV);
       $('#baseImport').addEventListener('change', Bases.importCSV);
       keyboardFileLabel($('#lblBaseImport'));
@@ -3525,12 +3554,23 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
       const pages = Math.max(1, Math.ceil(rows.length / PAGE_SIZE));
       Bases.page = Math.min(Bases.page, pages);
       const slice = rows.slice((Bases.page - 1) * PAGE_SIZE, Bases.page * PAGE_SIZE);
+      // A seleção só vale para o que está visível nos filtros atuais (evita excluir o que o usuário não vê)
+      const visibleIds = new Set(rows.map((r) => r.id));
+      Bases.selected = new Set([...Bases.selected].filter((id) => visibleIds.has(id)));
 
       $('#baseInfo').textContent = rows.length === total
         ? `${fmtNum(total)} registros`
         : `${fmtNum(rows.length)} de ${fmtNum(total)} registros`;
 
+      const checkAll = h('input', {
+        type: 'checkbox', id: 'baseCheckAll', 'aria-label': 'Selecionar todos os registros desta página',
+        onChange: (e) => {
+          slice.forEach((r) => (e.target.checked ? Bases.selected.add(r.id) : Bases.selected.delete(r.id)));
+          Bases.renderTable();
+        },
+      });
       $('#baseHead').replaceChildren(h('tr', {},
+        h('th', { scope: 'col', class: 't-check' }, checkAll),
         cfg.cols.map((c) => {
           const active = Bases.sort.key === c.key;
           return h('th', { scope: 'col', 'aria-sort': active ? (Bases.sort.dir === 1 ? 'ascending' : 'descending') : 'none' },
@@ -3541,15 +3581,61 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
         }),
         h('th', { scope: 'col' }, h('span', { class: 'sr-only', text: 'Ações' }))));
 
-      $('#baseBody').replaceChildren(...(slice.length ? slice.map((r) => h('tr', {},
+      const rowLabel = (r) => (Bases.base === 'redes' ? `${r.cidade} - ${r.uf}` : `${r.cidade}${r.bairro ? ' / ' + r.bairro : ''}`);
+      $('#baseBody').replaceChildren(...(slice.length ? slice.map((r) => h('tr', { class: Bases.selected.has(r.id) ? 'is-selected' : '' },
+        h('td', { class: 't-check' }, h('input', {
+          type: 'checkbox', 'aria-label': `Selecionar ${rowLabel(r)}`, checked: Bases.selected.has(r.id),
+          onChange: (e) => {
+            if (e.target.checked) Bases.selected.add(r.id); else Bases.selected.delete(r.id);
+            e.target.closest('tr').classList.toggle('is-selected', e.target.checked);
+            Bases.updateSelection(slice, rows.length);
+          },
+        })),
         cfg.cols.map((c, i) => h('td', { class: i === 0 && Bases.base === 'redes' ? 't-strong' : '' },
           r[c.key] || h('span', { class: 'tag tag--warn', text: c.key === 'bairro' ? 'Todo o município' : 'vazio' }))),
         h('td', { class: 't-actions' },
           h('button', { type: 'button', class: 'icon-btn', 'aria-label': `Editar ${r.cidade}`, onClick: () => Bases.openForm(r) }, icon('edit')),
           h('button', { type: 'button', class: 'icon-btn icon-btn--danger', 'aria-label': `Excluir ${r.cidade}`, onClick: () => Bases.remove(r) }, icon('trash'))),
-      )) : [h('tr', {}, h('td', { colspan: cfg.cols.length + 1, class: 'empty', text: 'Nenhum registro encontrado.' }))]));
+      )) : [h('tr', {}, h('td', { colspan: cfg.cols.length + 2, class: 'empty', text: 'Nenhum registro encontrado.' }))]));
+      Bases.updateSelection(slice, rows.length);
 
       renderPager($('#basePager'), Bases.page, pages, (p) => { Bases.page = p; Bases.renderTable(); $('#baseTable').scrollIntoView({ block: 'start', behavior: 'smooth' }); });
+    },
+
+    /** Atualiza barra de seleção, botões de exclusão em lote e o checkbox "selecionar página". */
+    updateSelection(slice, totalFiltered) {
+      const n = Bases.selected.size;
+      const onPage = slice.filter((r) => Bases.selected.has(r.id)).length;
+      const all = $('#baseCheckAll');
+      if (all) {
+        all.checked = slice.length > 0 && onPage === slice.length;
+        all.indeterminate = onPage > 0 && onPage < slice.length;
+        all.disabled = slice.length === 0;
+      }
+      $('#baseBulkBar').hidden = n === 0;
+      $('#btnBaseBulkDel').hidden = n === 0;
+      $('#btnBaseBulkDelLabel').textContent = `Excluir selecionados (${fmtNum(n)})`;
+      $('#baseBulkCount').textContent = `${fmtNum(n)} ${n === 1 ? 'registro selecionado' : 'registros selecionados'}`;
+      const sa = $('#btnBaseSelAll');
+      sa.hidden = n >= totalFiltered;
+      sa.textContent = `Selecionar todos os ${fmtNum(totalFiltered)} registros${totalFiltered === Store.state[Bases.base].length ? '' : ' filtrados'}`;
+    },
+
+    /** Exclui em lote os registros marcados. */
+    async removeSelected() {
+      const baseName = Bases.base;
+      const ids = new Set(Bases.selected);
+      const n = ids.size;
+      if (!n) return;
+      const ok = await Modal.confirm({
+        title: `Excluir ${fmtNum(n)} ${n === 1 ? 'registro' : 'registros'}`,
+        message: `Excluir ${fmtNum(n)} ${n === 1 ? 'registro' : 'registros'} da base ${BASES[baseName].title}? Esta ação não pode ser desfeita e leads dessas localidades deixarão de ter consultor definido.`,
+        confirmLabel: `Excluir ${fmtNum(n)}`, danger: true,
+      });
+      if (!ok) return;
+      Store.commit((s) => { s[baseName] = s[baseName].filter((r) => !ids.has(r.id)); });
+      Bases.selected.clear();
+      Toast.show(`${fmtNum(n)} ${n === 1 ? 'registro excluído' : 'registros excluídos'}.`);
     },
 
     /** Formulário de inclusão/edição de registro. */
@@ -3616,6 +3702,7 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
       const label = baseName === 'redes' ? `${record.cidade} - ${record.uf}` : `${record.cidade} / ${record.bairro || 'Todo o município'}`;
       const ok = await Modal.confirm({ title: 'Excluir registro', message: `Excluir “${label}” da base ${BASES[baseName].title}? Leads dessa localidade deixarão de ter consultor definido.`, confirmLabel: 'Excluir', danger: true });
       if (!ok) return;
+      Bases.selected.delete(record.id);
       Store.commit((s) => { s[baseName] = s[baseName].filter((r) => r.id !== record.id); });
       Toast.show('Registro excluído.');
     },
@@ -3748,7 +3835,7 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
         const nome = Bases.validateConsultantName(input, c.id);
         if (!nome) { input.focus(); return; }
         if (apply.checked) Domain.renameEverywhere('consultor', c.nome, nome);
-        else Store.commit((s) => { s.consultores.find((x) => x.id === c.id).nome = nome; if (s.ultimoConsultor === c.nome) s.ultimoConsultor = nome; });
+        else Store.commit((s) => { if (norm(Domain.lastConsultant()) === norm(c.nome)) { s.ultimoConsultor = nome; s.ultimoConsultorEm = new Date().toISOString(); } s.consultores.find((x) => x.id === c.id).nome = nome; });
         Modal.close();
         Toast.show('Consultor renomeado.');
       });
@@ -3761,8 +3848,9 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
       Store.commit((s) => {
         const idx = s.consultores.findIndex((x) => x.id === c.id);
         // Mantém a sequência: se o removido era o "último", o anterior a ele assume essa posição
-        if (norm(s.ultimoConsultor) === norm(c.nome) && s.consultores.length > 1) {
+        if (norm(Domain.lastConsultant()) === norm(c.nome) && s.consultores.length > 1) {
           s.ultimoConsultor = s.consultores[(idx - 1 + s.consultores.length) % s.consultores.length].nome;
+          s.ultimoConsultorEm = new Date().toISOString();
         }
         s.consultores.splice(idx, 1);
       });
@@ -3987,6 +4075,25 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
       const phoneEl = input('editPhone', { type: 'tel', maxlength: 16, value: x.lead.telefone });
       phoneEl.addEventListener('input', () => { phoneEl.value = maskPhone(phoneEl.value); });
       const emailEl = input('editEmail', { type: 'email', maxlength: 120, value: x.lead.email });
+      const origemEl = h('select', { class: 'input', id: 'editOrigem', 'aria-describedby': 'err-editOrigem' },
+        ...Object.entries(ORIGENS).map(([v, label]) => h('option', { value: v, text: label })));
+      origemEl.value = ORIGENS[x.origem] ? x.origem : 'fila';
+      if (!ORIGENS[x.origem]) origemEl.append(h('option', { value: x.origem, text: x.origem, selected: true }));
+      const localEl = input('editLocal', { type: 'text', maxlength: 120, list: 'dl-local-edit', value: x.local || '', placeholder: 'Ex.: Cidade - UF ou Cidade / Bairro' });
+      const localList = h('datalist', { id: 'dl-local-edit' });
+      const fillLocais = () => {
+        const o = origemEl.value;
+        const vals = new Set(Store.state.historico.filter((y) => y.origem === o && y.local).map((y) => y.local));
+        if (o === 'rede') Store.state.redes.forEach((r) => vals.add(`${r.cidade} - ${r.uf}`));
+        if (o === 'mkt') Store.state.marketing.forEach((r) => vals.add(`${r.cidade} / ${r.bairro || 'Todo o município'}`));
+        localList.replaceChildren(...uniqueSorted([...vals]).slice(0, 500).map((v) => h('option', { value: v })));
+      };
+      origemEl.addEventListener('change', fillLocais);
+      fillLocais();
+      const consultorEl = h('select', { class: 'input', id: 'editConsultor', 'aria-describedby': 'err-editConsultor' });
+      const consultorNomes = uniqueSorted([...Domain.allConsultantNames(), ...Store.state.historico.map((y) => y.consultor), x.consultor]);
+      consultorEl.replaceChildren(...consultorNomes.map((n) => h('option', { value: n, text: n })));
+      consultorEl.value = x.consultor;
 
       const form = h('form', { id: 'histEditForm', novalidate: true },
         h('div', { class: 'form-grid' },
@@ -4000,7 +4107,10 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
           field('editLink', 'Link da reunião', input('editLink', { type: 'url', maxlength: 300, placeholder: 'https://', value: x.linkReuniao || '' })),
           field('editName', 'Nome do lead / loja *', nomeEl, true),
           field('editPhone', 'Telefone', phoneEl),
-          field('editEmail', 'E-mail', emailEl)));
+          field('editEmail', 'E-mail', emailEl),
+          field('editOrigem', 'Origem', origemEl),
+          field('editLocal', 'Local', [localEl, localList]),
+          field('editConsultor', 'Consultor *', consultorEl)));
 
       form.addEventListener('submit', (e) => {
         e.preventDefault();
@@ -4010,12 +4120,19 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
         let ok = setFieldError(nomeEl, nome.length < 2 ? 'Informe o nome do lead (mínimo 2 caracteres).' : '');
         ok = setFieldError(phoneEl, telefone && !isValidPhone(telefone) ? 'Telefone inválido. Use DDD + número.' : '') && ok;
         ok = setFieldError(emailEl, email && !isValidEmail(email) ? 'E-mail inválido.' : '') && ok;
+        const consultor = cleanText(consultorEl.value, 60);
+        ok = setFieldError(consultorEl, consultor ? '' : 'Selecione o consultor.') && ok;
+        const origem = origemEl.value;
+        const local = cleanText(localEl.value, 120);
         const campos = LeadFields.read('edit', x.sdr || '');
         if (!campos || !ok) { $('[aria-invalid="true"]', form)?.focus(); return; }
         Store.commit((s) => {
           const item = s.historico.find((y) => y.id === x.id);
           Object.assign(item, campos);
           item.lead = { nome, telefone, email };
+          item.consultor = consultor;
+          item.local = local;
+          if (item.origem !== origem) { item.origem = origem; item.rede = ''; item.estado = ''; }
         });
         Modal.close();
         Toast.show('Distribuição atualizada.');
@@ -4192,6 +4309,7 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
           s.consultores = data.consultores.map(clean);
           s.sdrs = data.sdrs.map(clean);
           s.ultimoConsultor = cleanText(data.ultimoConsultor, 60);
+          s.ultimoConsultorEm = cleanText(data.ultimoConsultorEm || '', 40);
           s.historico = data.historico.map((x) => {
             const item = { ...clean(x), lead: clean(x.lead) };
             if (item.linkReuniao) item.linkReuniao = safeUrl(item.linkReuniao);
@@ -4208,7 +4326,7 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
       const ok = await Modal.confirm({ title: 'Restaurar dados originais', message: 'As bases e o rodízio voltarão a ser os da planilha original. Alterações feitas nas bases serão perdidas; o histórico é mantido.', confirmLabel: 'Restaurar', danger: true });
       if (!ok) return;
       const fresh = Store.seed();
-      Store.commit((s) => { s.redes = fresh.redes; s.marketing = fresh.marketing; s.consultores = fresh.consultores; s.ultimoConsultor = fresh.ultimoConsultor; });
+      Store.commit((s) => { s.redes = fresh.redes; s.marketing = fresh.marketing; s.consultores = fresh.consultores; s.ultimoConsultor = fresh.ultimoConsultor; s.ultimoConsultorEm = ''; });
       Toast.show('Dados originais restaurados.');
     },
 
