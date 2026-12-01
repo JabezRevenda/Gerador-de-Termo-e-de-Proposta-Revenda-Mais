@@ -2230,9 +2230,11 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
       return n === c || n.startsWith(c + ' ');
     },
 
+    push: false,   // com o aviso pelo servidor ligado, quem mostra a notificação é ele (sem aparecer duas vezes)
+
     mostrar(titulo, corpo) {
       Toast.show(`${titulo}: ${corpo}`);
-      if (!Aviso.pode() || Notification.permission !== 'granted') return;
+      if (!Aviso.pode() || Notification.permission !== 'granted' || Aviso.push) return;
       try {
         const n = new Notification(titulo, { body: corpo, tag: 'rm-distribuidor-' + Date.now() });
         n.onclick = () => { try { window.top.focus(); } catch { window.focus(); } location.hash = '#/distribuir?aba=fila'; n.close(); };
@@ -2264,7 +2266,38 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
       if (Notification.permission === 'denied') { Toast.show($('#avisoChip').title, 'error'); return; }
       const r = await Notification.requestPermission();
       Aviso.render();
-      if (r === 'granted') Aviso.mostrar('Avisos ligados', 'Você será avisado quando chegar lead para você ou quando for o próximo da fila.');
+      if (r !== 'granted') return;
+      await Aviso.inscrever();
+      Toast.show(Aviso.push
+        ? 'Avisos ligados: você será avisado de lead novo e de quando for o próximo, mesmo com o Distribuidor fechado.'
+        : 'Avisos ligados enquanto o Distribuidor estiver aberto (este navegador não aceita aviso com ele fechado).');
+    },
+
+    /** Inscreve este navegador no aviso pelo servidor (Web Push): chega mesmo com o site fechado. */
+    async inscrever() {
+      const p = Perfil.get();
+      if (!p || !('serviceWorker' in navigator) || !('PushManager' in window) || Notification.permission !== 'granted') return;
+      try {
+        const reg = await navigator.serviceWorker.register('/sw.js');
+        await navigator.serviceWorker.ready;
+        const chamar = async (corpo) => {
+          const r = await fetch('/api/avisos', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(corpo) });
+          const j = await r.json().catch(() => ({}));
+          if (!r.ok) throw new Error(j.erro || `HTTP ${r.status}`);
+          return j;
+        };
+        let sub = await reg.pushManager.getSubscription();
+        if (!sub) {
+          const { chave } = await chamar({ acao: 'chave' });
+          const b = atob(chave.replace(/-/g, '+').replace(/_/g, '/') + '='.repeat((4 - chave.length % 4) % 4));
+          sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: Uint8Array.from(b, (c) => c.charCodeAt(0)) });
+        }
+        await chamar({ acao: 'inscrever', nome: p.nome, email: p.email, sub: sub.toJSON() });
+        Aviso.push = true;
+      } catch (err) {
+        console.warn('Aviso com o site fechado indisponível:', err);
+        Aviso.push = false;
+      }
     },
   };
 
@@ -2303,6 +2336,7 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
           try { localStorage.setItem(PERFIL_KEY, JSON.stringify(salvo)); } catch { /* vale só nesta visita */ }
           Modal.close();
           Header.render();
+          Aviso.inscrever();   // o nome do perfil decide de quem é o aviso
           Toast.show(`Tudo pronto, ${nome.split(' ')[0]}!`);
         });
         Modal.open({
@@ -3744,6 +3778,7 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
     Router.go();
     Sync.start();
     Aviso.render();
+    Aviso.inscrever();   // renova a inscrição a cada visita (o navegador pode trocar)
     $('#avisoChip').addEventListener('click', Aviso.ativar);
     $('#perfilChip').addEventListener('click', () => Perfil.edit(!Perfil.get()));
     // Perfil alterado no Hub (outra aba ou o quadro ao lado) aparece aqui também

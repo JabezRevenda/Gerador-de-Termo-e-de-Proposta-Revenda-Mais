@@ -1,6 +1,7 @@
 // Teste do api/distribuidor.js com um Blob falso em memória. Rodar: node testes/distribuidor.test.js
 import assert from 'node:assert/strict';
-import { POST, blob } from '../api/distribuidor.js';
+import { POST, blob, push } from '../api/distribuidor.js';
+push.avisar = async function () {}; push.depois = function () {};   // os avisos têm teste próprio (testes/avisos.test.js)
 
 let arq = null, n = 0;
 const sem = function (e) { return String(e || '').replace(/"/g, ''); };
