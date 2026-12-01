@@ -130,6 +130,7 @@ a { color: var(--c-link); }
 }
 .next-chip:hover { background: rgba(255,255,255,.18); }
 .next-chip strong { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+button.next-chip { border: 0; font: inherit; cursor: pointer; }
 .next-chip__label { display: none; }
 
 /* ---------- 4. Layout de páginas ---------- */
@@ -753,6 +754,10 @@ html{scrollbar-gutter:stable}
       <span class="next-chip__label">Próximo:</span>
       <strong id="nextChipName">—</strong>
     </a>
+    <button class="next-chip" type="button" id="perfilChip" title="Seu perfil (o mesmo do Hub Comercial)">
+      <svg class="icon"><use href="#i-user"/></svg>
+      <strong id="perfilChipName">Entrar</strong>
+    </button>
   </header>
 
   <main id="main" class="page" tabindex="-1">
@@ -2195,18 +2200,58 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
     },
   };
 
-  /** Quem está registrando: o nome do perfil do hub; sem perfil, pergunta uma vez. */
-  const QUEM_KEY = 'rm-distribuidor-quem';
-  function quemRegistra() {
-    let n = '';
-    try { n = (JSON.parse(localStorage.getItem('rm_perfil') || 'null') || {}).nome || localStorage.getItem(QUEM_KEY) || ''; } catch { /* sem storage */ }
-    n = cleanText(n, 60);
-    if (!n) {
-      n = cleanText(window.prompt('Seu nome (fica no histórico como quem passou o lead):') || '', 60);
-      if (n) { try { localStorage.setItem(QUEM_KEY, n); } catch { /* vale só agora */ } }
-    }
-    return n;
-  }
+  /* ---------- Perfil de quem usa: o mesmo do Hub Comercial (nome, e-mail e telefone) ---------- */
+  const PERFIL_KEY = 'rm_perfil';
+  const Perfil = {
+    get() {
+      try { const p = JSON.parse(localStorage.getItem(PERFIL_KEY) || 'null'); return p && p.nome && p.email ? p : null; } catch { return null; }
+    },
+
+    /** Abre a janela do perfil. Resolve com o perfil salvo, ou null se cancelar. */
+    edit(primeiro) {
+      return new Promise((resolve) => {
+        const p = Perfil.get() || {};
+        const campo = (id, label, attrs) => h('div', { class: 'field' },
+          h('label', { class: 'field__label', for: id, text: label }),
+          h('input', { class: 'input', id, 'aria-describedby': `err-${id}`, ...attrs }),
+          h('p', { class: 'field__error', id: `err-${id}`, role: 'alert' }));
+        const form = h('form', { id: 'perfilForm', novalidate: true },
+          h('p', { class: 'hint', text: 'O mesmo perfil do Hub Comercial. Fica registrado no histórico em cada lead que você passar ou pular.' }),
+          campo('pfNome', 'Seu nome', { maxlength: 60, value: p.nome || '', autocomplete: 'name', placeholder: 'Nome e sobrenome' }),
+          campo('pfEmail', 'E-mail', { type: 'email', maxlength: 120, value: p.email || '', autocomplete: 'email', placeholder: 'nome@revendamais.com.br' }),
+          campo('pfFone', 'Telefone / WhatsApp', { type: 'tel', maxlength: 16, value: p.fone || '', autocomplete: 'tel', placeholder: '(00) 00000-0000' }));
+        const fone = $('#pfFone', form);
+        fone.addEventListener('input', () => { fone.value = maskPhone(fone.value); });
+        let salvo = null;
+        form.addEventListener('submit', (e) => {
+          e.preventDefault();
+          const nomeEl = $('#pfNome', form), emailEl = $('#pfEmail', form);
+          const nome = cleanText(nomeEl.value, 60), email = cleanText(emailEl.value, 120).toLowerCase(), tel = cleanText(fone.value, 16);
+          let ok = setFieldError(nomeEl, nome.length < 2 ? 'Preencha seu nome.' : '');
+          ok = setFieldError(emailEl, !isValidEmail(email) ? 'Preencha um e-mail válido.' : '') && ok;
+          ok = setFieldError(fone, tel && !isValidPhone(tel) ? 'Telefone inválido. Use DDD + número.' : '') && ok;
+          if (!ok) { $('[aria-invalid="true"]', form).focus(); return; }
+          salvo = { ...p, nome, email, fone: tel };
+          try { localStorage.setItem(PERFIL_KEY, JSON.stringify(salvo)); } catch { /* vale só nesta visita */ }
+          Modal.close();
+          Header.render();
+          Toast.show(`Tudo pronto, ${nome.split(' ')[0]}!`);
+        });
+        Modal.open({
+          title: primeiro ? 'Quem está usando?' : 'Seu perfil',
+          body: form,
+          onClose: () => resolve(salvo),
+          actions: [{ label: 'Cancelar' }, { label: primeiro ? 'Começar' : 'Salvar', variant: 'btn--accent', submit: 'perfilForm', icon: 'check' }],
+        });
+      });
+    },
+
+    /** Perfil para registrar: o salvo ou, se não houver, pede agora. */
+    ensure: () => Promise.resolve(Perfil.get() || Perfil.edit(true)),
+
+    /** Os campos de "quem registrou" gravados em cada distribuição. */
+    campos: (p) => ({ por: p.nome, porEmail: p.email, porFone: p.fone || '' }),
+  };
 
   /* ======================================================================
      3. DOMÍNIO
@@ -2652,6 +2697,7 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
     render() {
       const next = Domain.nextConsultant();
       $('#nextChipName').textContent = next ? next.nome : 'ninguém ativo';
+      $('#perfilChipName').textContent = Perfil.get()?.nome.split(' ')[0] || 'Seu perfil';
       const q = Domain.quality().total;
       const badge = $('#qualityBadge');
       badge.hidden = q === 0;
@@ -2841,16 +2887,25 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
     },
 
     /** Pula o próximo da fila (ex.: consultor ocupado) sem registrar lead. */
-    skip() {
+    async skip() {
+      const p = await Perfil.ensure();
+      if (!p) return;
       const next = Domain.nextConsultant();
       if (!next) return;
-      const motivo = window.prompt(`Pular ${next.nome} na fila? Motivo (opcional):`, '');
+      const motivo = await new Promise((resolve) => {
+        const area = h('textarea', { class: 'input', id: 'skipMotivo', rows: 3, maxlength: 300, placeholder: 'Ex.: em reunião, de folga…' });
+        const form = h('form', { id: 'skipForm', novalidate: true },
+          h('p', { text: `${next.nome} perde a vez e o lead vai para o seguinte da fila. Fica registrado no histórico em seu nome.` }),
+          h('div', { class: 'field' }, h('label', { class: 'field__label', for: 'skipMotivo', text: 'Motivo (opcional)' }), area));
+        let r = null;
+        form.addEventListener('submit', (e) => { e.preventDefault(); r = cleanText(area.value, 300); Modal.close(); });
+        Modal.open({ title: `Pular ${next.nome}?`, body: form, onClose: () => resolve(r),
+          actions: [{ label: 'Cancelar' }, { label: `Pular ${next.nome}`, variant: 'btn--accent', submit: 'skipForm', icon: 'skip' }] });
+      });
       if (motivo === null) return;
-      const por = quemRegistra();
-      if (!por) { Toast.show('Informe seu nome para registrar o pulo.', 'error'); return; }
       const entry = {
         id: uid(), data: new Date().toISOString(), origem: 'pulo', consultor: next.nome, local: '', rede: '', estado: '',
-        lead: { nome: '—', telefone: '', email: '' }, obs: cleanText(motivo, 300), por,
+        lead: { nome: '—', telefone: '', email: '' }, obs: motivo, ...Perfil.campos(p),
       };
       Store.commit((s) => {
         // Se outra pessoa mexeu na fila ao mesmo tempo, isto roda de novo em cima da fila dela: pula quem for o próximo agora
@@ -2861,7 +2916,7 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
       Toast.show(`${next.nome} foi pulado. Próximo: ${Domain.nextConsultant()?.nome || '—'}.`);
     },
 
-    submit() {
+    async submit() {
       const nameEl = $('#leadName');
       const phoneEl = $('#leadPhone');
       const emailEl = $('#leadEmail');
@@ -2876,8 +2931,8 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
 
       const a = Distribuir.assignment();
       if (!a) { Toast.show('Selecione uma localidade ou um consultor ativo antes de registrar.', 'error'); return; }
-      const por = quemRegistra();
-      if (!por) { Toast.show('Informe seu nome para registrar a distribuição.', 'error'); return; }
+      const p = await Perfil.ensure();
+      if (!p) { Toast.show('Preencha seu perfil para registrar a distribuição.', 'error'); return; }
 
       const entry = {
         id: uid(),
@@ -2889,7 +2944,7 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
         estado: a.estado || '',
         lead: { nome, telefone, email },
         obs: cleanText($('#leadNote').value, 300),
-        por,
+        ...Perfil.campos(p),
       };
       Store.commit((s) => {
         if (a.origem === 'fila') {
@@ -3310,7 +3365,7 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
         if (from && day < from) return false;
         if (to && day > to) return false;
         if (!tokens.length) return true;
-        const hay = norm(`${x.lead.nome} ${x.lead.telefone} ${onlyDigits(x.lead.telefone)} ${x.lead.email} ${x.local} ${x.consultor} ${x.obs} ${x.por || ''}`);
+        const hay = norm(`${x.lead.nome} ${x.lead.telefone} ${onlyDigits(x.lead.telefone)} ${x.lead.email} ${x.local} ${x.consultor} ${x.obs} ${x.por || ''} ${x.porEmail || ''}`);
         return tokens.every((t) => hay.includes(t));
       });
     },
@@ -3338,7 +3393,7 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
         h('td', {}, originTag(x.origem)),
         h('td', { text: x.local || '—' }),
         h('td', {}, h('strong', { text: x.consultor })),
-        h('td', { class: 't-soft', text: x.por || '—' }),
+        h('td', {}, h('div', { text: x.por || '—' }), x.porEmail ? h('div', { class: 't-soft', text: x.porEmail }) : null, x.porFone ? h('div', { class: 't-soft', text: x.porFone }) : null),
         h('td', { class: 't-actions' },
           h('button', { type: 'button', class: 'icon-btn icon-btn--danger', 'aria-label': `Excluir distribuição de ${x.lead.nome}`, onClick: () => Historico.remove(x) }, icon('trash'))),
       )) : [h('tr', {}, h('td', { colspan: 8, class: 'empty', text: total ? 'Nenhuma distribuição com esses filtros.' : 'Nenhuma distribuição registrada ainda.' }))]));
@@ -3375,8 +3430,8 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
     },
 
     exportCSV() {
-      const rows = [['Data', 'Lead', 'Telefone', 'E-mail', 'Origem', 'Local', 'Rede', 'Estado', 'Consultor', 'Observação', 'Registrado por'],
-        ...Historico.filtered().map((x) => [fmtDateTime(x.data), x.lead.nome, x.lead.telefone, x.lead.email, ORIGENS[x.origem] || x.origem, x.local, x.rede, x.estado, x.consultor, x.obs, x.por || ''])];
+      const rows = [['Data', 'Lead', 'Telefone', 'E-mail', 'Origem', 'Local', 'Rede', 'Estado', 'Consultor', 'Observação', 'Registrado por', 'E-mail de quem registrou', 'Telefone de quem registrou'],
+        ...Historico.filtered().map((x) => [fmtDateTime(x.data), x.lead.nome, x.lead.telefone, x.lead.email, ORIGENS[x.origem] || x.origem, x.local, x.rede, x.estado, x.consultor, x.obs, x.por || '', x.porEmail || '', x.porFone || ''])];
       download(`historico-distribuicao-${localDateKey(new Date())}.csv`, toCSV(rows), 'text/csv;charset=utf-8');
       Toast.show(`${fmtNum(rows.length - 1)} distribuições exportadas.`);
     },
@@ -3618,6 +3673,10 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
     Header.render();
     Router.go();
     Sync.start();
+    $('#perfilChip').addEventListener('click', () => Perfil.edit(!Perfil.get()));
+    // Perfil alterado no Hub (outra aba ou o quadro ao lado) aparece aqui também
+    window.addEventListener('storage', (e) => { if (e.key === PERFIL_KEY) Header.render(); });
+    if (!Perfil.get()) Perfil.edit(true);
   }
 
   document.addEventListener('DOMContentLoaded', init);
