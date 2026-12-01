@@ -656,7 +656,7 @@ input::placeholder, textarea::placeholder { color: var(--text-dim); font-weight:
 }
 .readonly-row.off { background: #f7f8fa; }
 .readonly-row.off .rr-label { text-decoration: line-through; color: var(--text-muted); }
-.readonly-row.off .rr-desc, .readonly-row.off .price-stack { opacity: 0.4; }
+.readonly-row.off .rr-desc, .readonly-row.off .price-stack, .readonly-row.off .rr-val { opacity: 0.4; }
 .readonly-row .rr-desc { font-size: 11px; color: var(--text-muted); margin-top: 1px; }
 .readonly-row .rr-val { font-size: 14px; font-weight: 700; color: var(--text-heading); white-space: nowrap; }
 .readonly-row .rr-val small { display: block; font-size: 9.5px; font-weight: 500; color: var(--text-dim); text-decoration: line-through; }
@@ -1643,11 +1643,11 @@ html, body { overflow-x: clip; }
                 <span class="ps-final" id="av_crm_calcVal">R$ 500,00</span>
               </div>
             </div>
-            <div class="readonly-row">
-              <div>
+            <div class="readonly-row" id="av_crm_setup_row">
+              <label class="mod-chk"><input type="checkbox" id="av_crm_setup" checked title="Incluir o setup na proposta"/><div>
                 <div class="rr-label">Taxa de Setup</div>
-                <div class="rr-desc">Pago uma vez, fora do desconto</div>
-              </div>
+                <div class="rr-desc">Pago uma vez, fora do desconto. Desmarque para não incluir</div>
+              </div></label>
               <div class="rr-val">R$ 390,00</div>
             </div>
             <div class="field">
@@ -1707,7 +1707,15 @@ html, body { overflow-x: clip; }
               <label>Desconto (R$)</label>
               <input id="av_ia_desconto" class="money" type="text" placeholder="0,00"/>
             </div>
-            <div class="hint">Sem fidelidade. O desconto abate só da mensalidade, não do lead excedente.</div>
+            <div class="field">
+              <label for="av_ia_desc_pct">Desconto na IA (%)</label>
+              <input id="av_ia_desc_pct" type="text" inputmode="decimal" placeholder="0"/>
+            </div>
+            <div class="field">
+              <label for="av_ia_desc_meses">Desconto válido por (meses)</label>
+              <input id="av_ia_desc_meses" type="number" min="0" step="1" inputmode="numeric" placeholder="Sem prazo"/>
+            </div>
+            <div class="hint">Sem fidelidade. Os descontos abatem só da mensalidade, não do lead excedente. Depois do prazo, a IA volta ao valor de tabela.</div>
           </div>
         </div>
 
@@ -1762,6 +1770,10 @@ html, body { overflow-x: clip; }
               <div class="crm-nested">
                 Franquias: <input id="av_ia_add_franquias" class="mini-num" type="number" min="1" value="1" onchange="onAvAddonChange()" oninput="onAvAddonChange()"/>
               </div>
+              <div class="crm-nested">
+                Desconto: <input id="av_ia_add_desc_pct" class="mini-num" type="text" inputmode="decimal" placeholder="0" title="Desconto na IA (%)"/> %
+                por <input id="av_ia_add_desc_meses" class="mini-num" type="number" min="0" step="1" inputmode="numeric" placeholder="—" title="Meses de desconto (vazio = sem prazo)"/> meses
+              </div>
             </div>
             <div class="addon-val"><span class="addon-fix" id="av_ia_add_val">R$ 996,00</span></div>
           </div>
@@ -1803,6 +1815,7 @@ html, body { overflow-x: clip; }
               <div class="crm-nested">
                 Usuários: <input id="av_crm_addon_usuarios" class="mini-num" type="number" min="1" value="3" onchange="onAvAddonChange()" oninput="onAvAddonChange()"/>
               </div>
+              <label class="crm-nested" style="cursor:pointer"><input type="checkbox" id="av_crm_addon_setup" checked onchange="onAvAddonChange()"/> Incluir taxa de setup (R$ 390,00, pagamento único)</label>
             </div>
             <div class="addon-val"><span class="addon-fix" id="av_crm_addon_val">R$ 500,00</span></div>
           </div>
@@ -1813,6 +1826,10 @@ html, body { overflow-x: clip; }
               <div class="addon-desc">Cada franquia atende até 500 leads/mês · excedente R$ 5,00 por lead · sem fidelidade</div>
               <div class="crm-nested">
                 Franquias: <input id="av_nf_ia_franquias" class="mini-num" type="number" min="1" value="1" onchange="onAvAddonChange()" oninput="onAvAddonChange()"/>
+              </div>
+              <div class="crm-nested">
+                Desconto: <input id="av_nf_ia_desc_pct" class="mini-num" type="text" inputmode="decimal" placeholder="0" title="Desconto na IA (%)"/> %
+                por <input id="av_nf_ia_desc_meses" class="mini-num" type="number" min="0" step="1" inputmode="numeric" placeholder="—" title="Meses de desconto (vazio = sem prazo)"/> meses
               </div>
             </div>
             <div class="addon-val"><span class="addon-fix" id="av_nf_ia_val">R$ 996,00</span></div>
@@ -3011,6 +3028,21 @@ function onAvPlanoChange() {
 function avFranquias(id) {
   return Math.min(100, Math.max(1, parseInt(document.getElementById(id).value, 10) || 1));
 }
+// Desconto só na IA: % sobre a mensalidade da IA, válido por N meses (vazio = sem prazo)
+function avIaDesc(id, iaValor) {
+  const pct = Math.min(100, Math.max(0, parseFloat(String(document.getElementById(id + '_pct').value).replace(',', '.')) || 0));
+  const meses = Math.max(0, parseInt(document.getElementById(id + '_meses').value, 10) || 0);
+  return { pct: pct, meses: meses, valor: Math.round(iaValor * pct) / 100 };
+}
+function iaDescRotulo(x) {
+  return 'Desconto IA — ' + x.pct.toLocaleString('pt-BR') + '%' + (x.meses ? ' por ' + x.meses + (x.meses === 1 ? ' mês' : ' meses') : '');
+}
+// Depois do prazo, a mensalidade volta sem o desconto da IA
+function iaDescNota(x, depois) {
+  if (!x.valor) return '';
+  return '<div class="pp-note"><b>Desconto na IA:</b> ' + x.pct.toLocaleString('pt-BR') + '% sobre a mensalidade da IA' +
+    (x.meses ? ', válido ' + (x.meses === 1 ? 'no primeiro mês' : 'nos primeiros ' + x.meses + ' meses') + '. A partir do ' + (x.meses + 1) + 'º mês, ' + depois + '.' : ', sem prazo de término.') + '</div>';
+}
 function onAvAddonChange() {
   // RENAVE no CRM só faz sentido com a NF-e marcada
   const nfe = document.getElementById('av_ck_nfe').checked;
@@ -3020,9 +3052,9 @@ function onAvAddonChange() {
   document.getElementById('av_nf_ia_val').textContent = pBRL(AV_TABELA.iaMensal * avFranquias('av_nf_ia_franquias'));
   const c = avCrmCalc(document.getElementById('av_crm_addon_usuarios').value);
   document.getElementById('av_crm_addon_val').textContent = pBRL(c.valor);
-  document.getElementById('av_crm_addon_desc').textContent = c.extra > 0
-    ? (c.usuarios + ' usuários (3 inclusos + ' + c.extra + ' extra) + R$ 390,00 de setup (à parte)')
-    : '3 usuários inclusos + R$ 390,00 de setup (à parte)';
+  const setup = document.getElementById('av_crm_addon_setup').checked ? ' + ' + pBRL(AV_TABELA.crmSetup) + ' de setup (à parte)' : ' · sem setup';
+  document.getElementById('av_crm_addon_desc').textContent = (c.extra > 0
+    ? c.usuarios + ' usuários (3 inclusos + ' + c.extra + ' extra)' : '3 usuários inclusos') + setup;
   pRender();   // o texto do CNPJ adicional é atualizado dentro do pRender
 }
 
@@ -3506,16 +3538,17 @@ function avColetar() {
     const iaOn = document.getElementById('av_ck_ia').checked;
     const iaFranquias = avFranquias('av_ia_add_franquias');
     const iaValor = iaOn ? AV_TABELA.iaMensal * iaFranquias : 0;
+    const iaDesc = avIaDesc('av_ia_add_desc', iaValor);
     const somaAdd = (nfeOn ? AV_TABELA.nfMensal : 0) + (renaveOn ? AV_TABELA.renave : 0) + iaValor;
     const bruto = calc.valor + somaAdd;
     // Desconto abate só o valor mensal calculado (nunca o setup), travando em R$ 0,00
-    const desconto = Math.min(pParse(document.getElementById('av_crm_desconto').value), bruto);
-    const total = Math.max(0, bruto - desconto);
+    const desconto = Math.min(pParse(document.getElementById('av_crm_desconto').value), bruto - iaDesc.valor);
+    const total = Math.max(0, bruto - iaDesc.valor - desconto);
     return Object.assign(base, {
       crmUsuarios: calc.usuarios, crmExtra: calc.extra, crmBaseCalc: calc.valor,
-      crmSetup: AV_TABELA.crmSetup,
-      nfeOn: nfeOn, renaveOn: renaveOn, iaOn: iaOn, iaFranquias: iaFranquias, iaValor: iaValor, somaAdd: somaAdd,
-      bruto: bruto, desconto: desconto, total: total,
+      crmSetup: document.getElementById('av_crm_setup').checked ? AV_TABELA.crmSetup : 0,
+      nfeOn: nfeOn, renaveOn: renaveOn, iaOn: iaOn, iaFranquias: iaFranquias, iaValor: iaValor, iaDesc: iaDesc, somaAdd: somaAdd,
+      bruto: bruto, desconto: desconto, total: total, totalDepois: Math.max(0, bruto - desconto),
       mensalidade: total
     });
   }
@@ -3524,11 +3557,12 @@ function avColetar() {
     const franquias = Math.min(100, Math.max(1, parseInt(document.getElementById('av_ia_franquias').value, 10) || 1));
     const bruto = AV_TABELA.iaMensal * franquias;
     // Desconto abate só a mensalidade (nunca o valor por lead excedente), travando em R$ 0,00
-    const desconto = Math.min(pParse(document.getElementById('av_ia_desconto').value), bruto);
-    const total = Math.max(0, bruto - desconto);
+    const iaDesc = avIaDesc('av_ia_desc', bruto);
+    const desconto = Math.min(pParse(document.getElementById('av_ia_desconto').value), bruto - iaDesc.valor);
+    const total = Math.max(0, bruto - iaDesc.valor - desconto);
     return Object.assign(base, {
       franquias: franquias, leads: AV_TABELA.iaLeads * franquias,
-      bruto: bruto, desconto: desconto, total: total,
+      bruto: bruto, desconto: desconto, total: total, iaDesc: iaDesc, totalDepois: Math.max(0, bruto - desconto),
       mensalidade: total
     });
   }
@@ -3540,21 +3574,26 @@ function avColetar() {
   const cnpjCalc = avCnpjCalc();
   const iaOn = document.getElementById('av_ck_nf_ia').checked;
   const iaFranquias = avFranquias('av_nf_ia_franquias');
-  const iaValor = iaOn ? AV_TABELA.iaMensal * iaFranquias : 0;
-  const somaAdd = (renaveOn ? AV_TABELA.renave : 0) + (cnpjOn ? cnpjCalc.valor : 0) + (crmOn ? crmCalc.valor : 0) + iaValor;
-  const crmSetupShown = crmOn ? AV_TABELA.crmSetup : 0;
+  const iaTabela = iaOn ? AV_TABELA.iaMensal * iaFranquias : 0;
+  const iaDesc = avIaDesc('av_nf_ia_desc', iaTabela);
+  const iaValor = iaTabela - iaDesc.valor;
+  // Desconto da IA por mês em cada modalidade: com prazo, rateado nos n meses (ex.: 2 meses de desconto no anual = 2/12)
+  const iaD = function (n) { return iaDesc.meses ? iaDesc.valor * Math.min(iaDesc.meses, n) / n : iaDesc.valor; };
+  const somaAdd = (renaveOn ? AV_TABELA.renave : 0) + (cnpjOn ? cnpjCalc.valor : 0) + (crmOn ? crmCalc.valor : 0) + iaTabela;
+  const crmSetupShown = crmOn && document.getElementById('av_crm_addon_setup').checked ? AV_TABELA.crmSetup : 0;
   const descontoInput = pParse(document.getElementById('av_nf_desconto').value);
 
   const mensalBruto = AV_TABELA.nfMensal + somaAdd;
   const triBruto = AV_TABELA.nfTrimestral + somaAdd;
   const anualBruto = AV_TABELA.nfAnual + somaAdd;
   // Desconto único em R$, travado em R$ 0,00 em cada modalidade — também abate o total dos adicionais
-  const totalMensal = Math.max(0, mensalBruto - Math.min(descontoInput, mensalBruto));
-  const totalTri = Math.max(0, triBruto - Math.min(descontoInput, triBruto));
-  const totalAnual = Math.max(0, anualBruto - Math.min(descontoInput, anualBruto));
+  const liq = function (bruto, n) { const b = bruto - iaD(n); return Math.max(0, b - Math.min(descontoInput, b)); };
+  const totalMensal = liq(mensalBruto, 1);
+  const totalTri = liq(triBruto, 3);
+  const totalAnual = liq(anualBruto, 12);
 
   return Object.assign(base, {
-    renaveOn: renaveOn, crmOn: crmOn, iaOn: iaOn, iaFranquias: iaFranquias, iaValor: iaValor, crmUsuarios: crmCalc.usuarios, crmExtra: crmCalc.extra, crmAddonValor: crmCalc.valor,
+    renaveOn: renaveOn, crmOn: crmOn, iaOn: iaOn, iaFranquias: iaFranquias, iaValor: iaValor, iaTabela: iaTabela, iaDesc: iaDesc, crmUsuarios: crmCalc.usuarios, crmExtra: crmCalc.extra, crmAddonValor: crmCalc.valor,
     cnpjOn: cnpjOn, cnpjQtd: cnpjCalc.qtd, cnpjValor: cnpjCalc.valor, cnpjTabela: cnpjCalc.tabela, cnpjManual: cnpjCalc.manual,
     crmSetupShown: crmSetupShown,
     somaAdd: somaAdd, desconto: descontoInput,
@@ -3597,16 +3636,17 @@ function avMontarPapel(d) {
       (d.nfeOn ? '<div class="pp-row"><span>NF-e (adicional)</span><span>' + pBRL(AV_TABELA.nfMensal) + '</span></div>' : '') +
       (d.renaveOn ? '<div class="pp-row"><span>RENAVE (adicional)</span><span>' + pBRL(AV_TABELA.renave) + '</span></div>' : '') +
       (d.iaOn ? '<div class="pp-row"><span>IA — ' + (d.iaFranquias > 1 ? d.iaFranquias + ' franquias, ' : '') + 'até ' + (AV_TABELA.iaLeads * d.iaFranquias).toLocaleString('pt-BR') + ' leads (adicional)</span><span>' + pBRL(d.iaValor) + '</span></div>' : '') +
+      (d.iaOn && d.iaDesc.valor > 0 ? '<div class="pp-row desc"><span>' + iaDescRotulo(d.iaDesc) + '</span><span>− ' + pBRL(d.iaDesc.valor) + '</span></div>' : '') +
       (d.desconto > 0 ? '<div class="pp-row desc"><span>Desconto comercial</span><span>− ' + pBRL(d.desconto) + '</span></div>' : '') +
       '<div class="pp-row"><span><b>Valor mensal</b></span><span><b>' + pBRL(d.total) + '</b></span></div>' +
-      '<div class="pp-row"><span>Taxa de Setup (pagamento único)</span><span>' + pBRL(d.crmSetup) + '</span></div>' +
+      (d.crmSetup ? '<div class="pp-row"><span>Taxa de Setup (pagamento único)</span><span>' + pBRL(d.crmSetup) + '</span></div>' : '') +
       (d.iaOn ? '<div class="pp-row"><span>IA — lead excedente (acima de ' + (AV_TABELA.iaLeads * d.iaFranquias).toLocaleString('pt-BR') + '/mês)</span><span>' + pBRL(AV_TABELA.iaExcedente) + ' por lead</span></div>' : '');
 
     secaoInvestimento =
       '<div class="pp-sec">Investimento</div><div class="pp-inv">' + linhas + '</div>' +
       '<div class="pp-pay"><span>Forma de pagamento: <b>Pós-pago, exclusivamente via boleto</b></span></div>';
     notasHtml = '<div class="pp-note"><b>CRM:</b> cobrado separadamente, via boleto, na virada de cada mês, pois a cobrança é pós-paga.</div>' +
-      (d.iaOn ? iaNotaHtml(d.iaFranquias) : '');
+      (d.iaOn ? iaNotaHtml(d.iaFranquias) + iaDescNota(d.iaDesc, 'o valor mensal passa a ' + pBRL(d.totalDepois)) : '');
   } else if (d.avPlano === 'ia') {
     secaoPlano =
       '<div class="pp-sec">Solução Contratada</div>' +
@@ -3617,6 +3657,7 @@ function avMontarPapel(d) {
 
     const linhas =
       '<div class="pp-row"><span>Mensalidade IA (' + (d.franquias > 1 ? d.franquias + ' franquias, ' : '') + 'até ' + d.leads.toLocaleString('pt-BR') + ' leads)</span><span>' + pBRL(d.bruto) + '</span></div>' +
+      (d.iaDesc.valor > 0 ? '<div class="pp-row desc"><span>' + iaDescRotulo(d.iaDesc) + '</span><span>− ' + pBRL(d.iaDesc.valor) + '</span></div>' : '') +
       (d.desconto > 0 ? '<div class="pp-row desc"><span>Desconto comercial</span><span>− ' + pBRL(d.desconto) + '</span></div>' : '') +
       '<div class="pp-row"><span><b>Valor mensal</b></span><span><b>' + pBRL(d.total) + '</b></span></div>' +
       '<div class="pp-row"><span>Lead excedente (acima de ' + d.leads.toLocaleString('pt-BR') + '/mês)</span><span>' + pBRL(AV_TABELA.iaExcedente) + ' por lead</span></div>';
@@ -3624,7 +3665,7 @@ function avMontarPapel(d) {
     secaoInvestimento =
       '<div class="pp-sec">Investimento</div><div class="pp-inv">' + linhas + '</div>' +
       '<div class="pp-pay"><span>Forma de pagamento: <b>' + esc(d.forma) + '</b></span><span>Sem fidelidade</span></div>';
-    notasHtml = iaNotaHtml(d.franquias);
+    notasHtml = iaNotaHtml(d.franquias) + iaDescNota(d.iaDesc, 'o valor mensal passa a ' + pBRL(d.totalDepois));
   } else {
     secaoPlano =
       '<div class="pp-sec">Solução Contratada</div>' +
@@ -3653,7 +3694,8 @@ function avMontarPapel(d) {
       valor: d.cnpjValor
     });
     if (d.iaOn) itensAdd.push({ nome: 'IA', desc: (d.iaFranquias > 1 ? d.iaFranquias + ' franquias, ' : '') + 'até ' +
-      (AV_TABELA.iaLeads * d.iaFranquias).toLocaleString('pt-BR') + ' leads/mês · excedente ' + pBRL(AV_TABELA.iaExcedente) + ' por lead', valor: d.iaValor });
+      (AV_TABELA.iaLeads * d.iaFranquias).toLocaleString('pt-BR') + ' leads/mês · excedente ' + pBRL(AV_TABELA.iaExcedente) + ' por lead' +
+      (d.iaDesc.valor > 0 ? ' · ' + d.iaDesc.pct.toLocaleString('pt-BR') + '% de desconto' + (d.iaDesc.meses ? ' por ' + d.iaDesc.meses + (d.iaDesc.meses === 1 ? ' mês' : ' meses') : '') + ' (tabela ' + pBRL(d.iaTabela) + ')' : ''), valor: d.iaValor });
     if (d.crmOn) itensAdd.push({ nome: 'CRM', desc: d.crmUsuarios + ' usuário' + (d.crmUsuarios === 1 ? '' : 's') + (d.crmExtra > 0 ? ' (3 inclusos + ' + d.crmExtra + ' extra)' : ' (3 inclusos)'), valor: d.crmAddonValor });
     if (itensAdd.length) {
       addonsHtml = '<div class="pp-sec">Produtos Adicionais</div><div class="pp-addons">' +
@@ -3663,9 +3705,10 @@ function avMontarPapel(d) {
         }).join('') + '</div>';
     }
     if (d.crmOn) {
-      notasHtml = '<div class="pp-note"><b>CRM:</b> cobrado separadamente, via boleto, na virada de cada mês (pós-pago). Taxa de setup de ' + pBRL(d.crmSetupShown) + ' paga uma única vez, à parte.</div>';
+      notasHtml = '<div class="pp-note"><b>CRM:</b> cobrado separadamente, via boleto, na virada de cada mês (pós-pago).' +
+        (d.crmSetupShown ? ' Taxa de setup de ' + pBRL(d.crmSetupShown) + ' paga uma única vez, à parte.' : '') + '</div>';
     }
-    if (d.iaOn) notasHtml += iaNotaHtml(d.iaFranquias);
+    if (d.iaOn) notasHtml += iaNotaHtml(d.iaFranquias) + iaDescNota(d.iaDesc, 'a IA volta a ' + pBRL(d.iaTabela) + ' por mês');
   }
 
   return '' +
@@ -3738,6 +3781,7 @@ function pRender() {
     document.getElementById('av_crm_calcDesc').textContent =
       pBRL(AV_TABELA.crmBase) + ' (3 usuários)' +
       (d.crmExtra > 0 ? ' + ' + pBRL(d.crmExtra * AV_TABELA.crmExtra) + ' (' + d.crmExtra + ' extra)' : '');
+    document.getElementById('av_crm_setup_row').classList.toggle('off', !d.crmSetup);
     setPriceStack('av_crm_calcVal', 'av_crm_calcDe', d.crmBaseCalc,
       Math.max(0, d.crmBaseCalc - Math.min(d.desconto, d.crmBaseCalc)));
   }
@@ -3763,7 +3807,8 @@ function pRender() {
     if (d.avPlano === 'crm') {
       document.getElementById('p_totalView').textContent = pBRL(d.total);
       document.getElementById('p_totalSub').innerHTML =
-        'Setup de ' + pBRL(d.crmSetup) + ' (pagamento único)' +
+        (d.crmSetup ? 'Setup de ' + pBRL(d.crmSetup) + ' (pagamento único)' : 'Sem taxa de setup') +
+        (d.iaOn && d.iaDesc.valor > 0 && d.iaDesc.meses ? '<br/>Depois de ' + d.iaDesc.meses + (d.iaDesc.meses === 1 ? ' mês' : ' meses') + ': ' + pBRL(d.totalDepois) : '') +
         (d.iaOn ? '<br/>IA: excedente de ' + pBRL(AV_TABELA.iaExcedente) + ' por lead acima de ' + (AV_TABELA.iaLeads * d.iaFranquias).toLocaleString('pt-BR') : '') +
         (d.desconto > 0 ? '<br/>Desconto de ' + pBRL(d.desconto) + ' aplicado' : '');
     } else if (d.avPlano === 'ia') {
@@ -3771,6 +3816,7 @@ function pRender() {
       document.getElementById('p_totalSub').innerHTML =
         'Até ' + d.leads.toLocaleString('pt-BR') + ' leads · excedente ' + pBRL(AV_TABELA.iaExcedente) + ' por lead' +
         '<br/>Sem fidelidade' +
+        (d.iaDesc.valor > 0 && d.iaDesc.meses ? '<br/>Depois de ' + d.iaDesc.meses + (d.iaDesc.meses === 1 ? ' mês' : ' meses') + ': ' + pBRL(d.totalDepois) : '') +
         (d.desconto > 0 ? '<br/>Desconto de ' + pBRL(d.desconto) + ' aplicado' : '');
     } else {
       const linhas = totalModalidades(d, { mensal: d.totalMensal, tri: d.tri, anual: d.anual });
