@@ -150,7 +150,7 @@ td.quem small, td.onde small { display: block; margin: 0; }
 <script>
 let eventos = [], ferramentas = {}, limite = 200;
 const el = (id) => document.getElementById(id);
-const tipo = (e) => /^Abriu /.test(e.acao) ? 'acesso' : /fila/i.test(e.acao) && /^(Mudou a fila|Pulou)/.test(e.acao) ? 'fila' : 'alt';
+const tipo = (e) => /^Abriu /.test(e.acao) ? 'acesso' : /fila/i.test(e.acao) && (/^(Mudou a fila|Pulou)/.test(e.acao) || /consultor de .* para /.test(e.acao)) ? 'fila' : 'alt';
 const quemTxt = (e) => e.nome || 'Sem perfil';
 const hora = (iso) => new Date(iso).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
 
@@ -192,7 +192,7 @@ function desenhar() {
     kpi('Pessoas', pessoas.size, 'que abriram alguma ferramenta') +
     kpi('Acessos', eventos.length - alteracoes.length, 'ferramentas abertas') +
     kpi('Alterações', alteracoes.length, 'distribuições, edições e ajustes') +
-    kpi('Fila mexida à mão', eventos.filter((e) => /^Mudou a fila/.test(e.acao)).length, 'trocas do último consultor');
+    kpi('Fila mexida', eventos.filter((e) => /^Mudou a fila/.test(e.acao)).length, 'mudanças fora da distribuição');
 
   // Por pessoa: último acesso, quantos acessos e alterações
   const porPessoa = new Map();

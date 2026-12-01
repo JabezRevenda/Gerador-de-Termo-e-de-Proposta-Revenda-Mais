@@ -25,13 +25,15 @@ assert.deepEqual(r.eventos.map(function (e) { return e.acao; }).sort(), ['Abriu 
 assert.equal(r.eventos[0].nome, 'Giovanna Alves'); assert.equal(r.eventos[0].ip, '200.1.2.3'); assert.equal(r.eventos[0].aparelho, 'Chrome · Windows');
 assert.equal(aparelho('Mozilla/5.0 (iPhone; CPU iPhone OS 17_0) Version/17.0 Mobile Safari/604.1'), 'Safari · iPhone/iPad');
 
-// Distribuidor: a fila mexida à mão aparece com o antes, o depois e o próximo
+// Distribuidor: a fila anda pelo histórico. Trocar o consultor do último lead da fila muda o próximo e aparece no registro
 const cons = ['Bianca', 'Ramon', 'Renatha', 'Thyago'].map(function (nome, i) { return { id: 'c' + i, nome: nome, ativo: true }; });
-const base = { redes: [], marketing: [], consultores: cons, sdrs: [], ultimoConsultor: 'Thyago', historico: [{ id: 'h1', origem: 'fila', consultor: 'Thyago', lead: { nome: 'Andrade' } }] };
-const mexida = Object.assign({}, base, { ultimoConsultor: 'Ramon' });
-assert.deepEqual(mudancasDistribuidor(base, mexida), ['Mudou a fila à mão: último consultor de Thyago para Ramon (próximo agora: Renatha)']);
+const base = { redes: [], marketing: [], consultores: cons, sdrs: [], ultimoConsultor: 'Thyago', historico: [{ id: 'h1', data: '2026-12-01T16:22:00Z', origem: 'fila', consultor: 'Thyago', lead: { nome: 'Andrade' } }] };
+const mexida = Object.assign({}, base, { historico: [Object.assign({}, base.historico[0], { consultor: 'Ramon' })] });
+assert.deepEqual(mudancasDistribuidor(base, mexida), ['Editou a distribuição de Andrade: consultor de Thyago para Ramon', 'Mudou a fila: último consultor de Thyago para Ramon (próximo agora: Renatha)']);
+// O campo antigo "último consultor" sozinho não muda mais a fila (o histórico manda)
+assert.deepEqual(mudancasDistribuidor(base, Object.assign({}, base, { ultimoConsultor: 'Ramon' })), []);
 // Distribuir pela fila também muda o último consultor, mas isso não é "à mão"
-const distribuiu = Object.assign({}, base, { ultimoConsultor: 'Bianca', historico: [{ id: 'h2', origem: 'fila', consultor: 'Bianca', idLead: '169', lead: { nome: 'Loja X' } }].concat(base.historico) });
+const distribuiu = Object.assign({}, base, { ultimoConsultor: 'Bianca', historico: [{ id: 'h2', data: '2026-12-01T17:00:00Z', origem: 'fila', consultor: 'Bianca', idLead: '169', lead: { nome: 'Loja X' } }].concat(base.historico) });
 assert.deepEqual(mudancasDistribuidor(base, distribuiu), ['Distribuiu o lead Loja X (ID 169) para Bianca pela fila de reuniões']);
 // Pausar, excluir do histórico e cadastrar SDR
 const mexeuTudo = Object.assign({}, base, { historico: [], consultores: cons.map(function (c) { return c.nome === 'Ramon' ? Object.assign({}, c, { ativo: false }) : c; }), sdrs: [{ id: 's1', nome: 'Beatriz', ativo: true }] });

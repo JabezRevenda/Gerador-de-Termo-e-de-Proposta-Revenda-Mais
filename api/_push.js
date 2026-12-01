@@ -68,11 +68,27 @@ export async function avisar(avisos, site) {
   }
 }
 
-/** Próximo da fila depois de "nome", pulando quem está pausado (a mesma regra da página). */
-function proximo(estado) {
+/** Último consultor da fila, lido do histórico: o registro mais recente da fila de reuniões ou de pulo.
+ *  Renomear/remover consultor grava ultimoConsultor + ultimoConsultorEm, que vale se for mais novo.
+ *  Sem nada da fila no histórico, vale ultimoConsultor. A mesma regra da página (Domain.lastConsultant). */
+export function ultimoDaFila(estado) {
+  let melhor = '', t0 = -Infinity;
+  (estado.historico || []).forEach(function (x) {
+    if ((x.origem !== 'fila' && x.origem !== 'pulo') || !x.consultor) return;
+    const t = Date.parse(x.data) || 0;
+    if (t > t0) { melhor = x.consultor; t0 = t; }
+  });
+  if (!melhor) return estado.ultimoConsultor || '';
+  const ajuste = estado.ultimoConsultorEm ? Date.parse(estado.ultimoConsultorEm) : NaN;
+  return !Number.isNaN(ajuste) && ajuste > t0 ? estado.ultimoConsultor : melhor;
+}
+
+/** Próximo da fila depois do último, pulando quem está pausado (a mesma regra da página). */
+export function proximo(estado) {
   const l = estado.consultores || [];
   if (!l.some(function (c) { return c.ativo; })) return null;
-  const i = l.findIndex(function (c) { return norm(c.nome) === norm(estado.ultimoConsultor); });
+  const ultimo = ultimoDaFila(estado);
+  const i = l.findIndex(function (c) { return norm(c.nome) === norm(ultimo); });
   for (let p = 1; p <= l.length; p++) { const c = l[((i < 0 ? -1 : i) + p + l.length) % l.length]; if (c.ativo) return c.nome; }
   return null;
 }

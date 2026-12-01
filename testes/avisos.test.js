@@ -45,4 +45,16 @@ await avisar(av, 'https://site');
 assert.deepEqual(enviados.map(function (e) { return e.para.split('/').pop() + ': ' + e.titulo; }), ['ramon-pc: Lead novo para você', 'renatha: Você é o próximo da fila']);
 // A inscrição que o navegador desativou (410) sai da lista
 assert.equal(JSON.parse(mem.get('avisos/ramon-x-com.json')).subs.length, 1);
-console.log('ok: avisos');
+// A fila anda pelo histórico (a mesma regra da página): o registro mais novo da fila ou de pulo manda
+import('../api/_push.js').then(function (m) {
+  const c4 = ['Bianca', 'Ramon', 'Renatha', 'Thyago'].map(function (n) { return { nome: n, ativo: true }; });
+  const e = { consultores: c4, ultimoConsultor: 'Ramon', historico: [
+    { origem: 'rede', consultor: 'Allan', data: '2026-12-01T19:00:00Z' },
+    { origem: 'fila', consultor: 'Thyago', data: '2026-12-01T16:22:00Z' },
+    { origem: 'pulo', consultor: 'Renatha', data: '2026-12-01T16:21:00Z' }] };
+  assert.equal(m.ultimoDaFila(e), 'Thyago'); assert.equal(m.proximo(e), 'Bianca');
+  // Ajuste mais novo (consultor renomeado ou removido) vale sobre o histórico
+  assert.equal(m.ultimoDaFila(Object.assign({}, e, { ultimoConsultorEm: '2026-12-01T20:00:00Z' })), 'Ramon');
+  assert.equal(m.ultimoDaFila({ consultores: c4, ultimoConsultor: 'Bianca', historico: [] }), 'Bianca');
+  console.log('ok: avisos');
+});
