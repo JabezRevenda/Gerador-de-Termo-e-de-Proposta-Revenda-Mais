@@ -758,6 +758,11 @@ html{scrollbar-gutter:stable}
 .hist-abrir{border:0;background:none;padding:0;font:inherit;font-weight:600;color:#111827;text-align:left;cursor:pointer;text-decoration:underline;text-decoration-color:#d1d5db;text-underline-offset:3px}
 .hist-obs{white-space:normal!important;font-size:.8rem;max-width:320px;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
 .mainnav__mais{position:relative}
+.t-editar{width:1%;padding-right:4px!important}
+.hist-editar{display:inline-flex;align-items:center;gap:6px;border:0;background:rgba(232,0,61,.08);color:#E8003D;font:600 12.5px 'Poppins',sans-serif;border-radius:10px;padding:7px 11px;cursor:pointer;white-space:nowrap;transition:background .2s}
+.hist-editar:hover{background:rgba(232,0,61,.16)}
+.hist-editar .icon{width:15px;height:15px}
+.hist-id{font-weight:700;color:#111827;white-space:nowrap;font-variant-numeric:tabular-nums}
 .hist-abrir:hover{color:#E8003D;text-decoration-color:currentColor}
 .hist-para{display:inline-block;font-weight:700;color:#E8003D;background:rgba(232,0,61,.08);border-radius:999px;padding:3px 10px;white-space:nowrap}
 .hist-chips{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px}
@@ -1309,7 +1314,7 @@ button.hist-card:hover{border-color:rgba(232,0,61,.35);box-shadow:0 8px 24px rgb
         <p class="table-info" id="histInfo" aria-live="polite"></p>
         <div class="table-wrap" id="histLista">
           <table class="table">
-            <thead><tr><th scope="col">Lead</th><th scope="col">Para quem foi</th><th scope="col">SDR</th><th scope="col">ID do lead</th><th scope="col">Data</th><th scope="col">Canal</th><th scope="col">Status</th><th scope="col">Demonstração</th><th scope="col">Realizada</th><th scope="col">Link da reunião</th><th scope="col">Contato</th><th scope="col">Origem / Local</th><th scope="col">Distribuído em</th><th scope="col">Registrado por</th><th scope="col"><span class="sr-only">Ações</span></th></tr></thead>
+            <thead><tr><th scope="col"><span class="sr-only">Editar</span></th><th scope="col">ID do lead</th><th scope="col">Lead</th><th scope="col">Para quem foi</th><th scope="col">SDR</th><th scope="col">Data</th><th scope="col">Canal</th><th scope="col">Status</th><th scope="col">Demonstração</th><th scope="col">Realizada</th><th scope="col">Link da reunião</th><th scope="col">Contato</th><th scope="col">Origem / Local</th><th scope="col">Distribuído em</th><th scope="col">Registrado por</th><th scope="col"><span class="sr-only">Ações</span></th></tr></thead>
             <tbody id="histBody"></tbody>
           </table>
         </div>
@@ -4174,13 +4179,16 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
       $('#btnHistXlsx').disabled = rows.length === 0;
 
       $('#histBody').replaceChildren(...(slice.length ? slice.map((x) => h('tr', {},
+        // Editar logo no começo da linha: abre o formulário com todos os campos do lead
+        h('td', { class: 't-editar' }, x.origem === 'pulo' ? null
+          : h('button', { type: 'button', class: 'hist-editar', 'aria-label': `Editar ${x.lead.nome}`, title: 'Editar ou completar as informações do lead', onClick: () => Historico.edit(x) }, icon('edit'), 'Editar')),
+        h('td', { class: 'hist-id', text: x.idLead || '—' }),
         h('td', {}, x.origem === 'pulo'
           ? h('span', { class: 't-soft', text: 'Pulou a vez' })
           : h('button', { type: 'button', class: 'hist-abrir', title: 'Abrir o lead', onClick: () => Historico.abrir(x) }, x.lead.nome),
           x.obs ? h('div', { class: 't-soft hist-obs', title: x.obs, text: x.obs }) : null),
         h('td', {}, h('span', { class: 'hist-para' }, x.consultor)),
         h('td', { text: x.sdr || '—' }),
-        h('td', { class: 't-soft', text: x.idLead || '—' }),
         h('td', { class: 't-soft', text: fmtDay(x.dataLead) || '—' }),
         h('td', { text: x.canal || '—' }),
         h('td', {}, LeadFields.statusTag(x.status)),
@@ -4192,9 +4200,8 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
         h('td', { class: 't-soft', text: fmtDateTime(x.data) }, x.atualizadoEm ? h('div', { style: 'font-size:.75rem', text: `atualizado ${fmtDateTime(x.atualizadoEm)}` }) : null),
         h('td', {}, h('div', { text: x.por || '—' }), x.porEmail ? h('div', { class: 't-soft', text: x.porEmail }) : null, x.porFone ? h('div', { class: 't-soft', text: x.porFone }) : null),
         h('td', { class: 't-actions' },
-          x.origem === 'pulo' ? null : h('button', { type: 'button', class: 'icon-btn', 'aria-label': `Editar distribuição de ${x.lead.nome}`, onClick: () => Historico.edit(x) }, icon('edit')),
           h('button', { type: 'button', class: 'icon-btn icon-btn--danger', 'aria-label': `Excluir distribuição de ${x.lead.nome}`, onClick: () => Historico.remove(x) }, icon('trash'))),
-      )) : [h('tr', {}, h('td', { colspan: 15, class: 'empty', text: total ? 'Nenhuma distribuição com esses filtros.' : 'Nenhuma distribuição registrada ainda.' }))]));
+      )) : [h('tr', {}, h('td', { colspan: 16, class: 'empty', text: total ? 'Nenhuma distribuição com esses filtros.' : 'Nenhuma distribuição registrada ainda.' }))]));
 
       renderPager($('#histPager'), Historico.page, pages, (p) => { Historico.page = p; Historico.render(); });
 
