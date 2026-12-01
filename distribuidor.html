@@ -326,6 +326,7 @@ select.input { cursor: pointer; padding-right: 32px; }
 .tag--rede { background: var(--c-teal-soft); color: var(--c-teal); }
 .tag--mkt { background: #efe9fb; color: #5b3aa6; }
 .tag--fila { background: var(--c-accent-soft); color: var(--c-accent-dark); }
+.tag--pulo { background: var(--c-warn-soft); color: var(--c-warn); }
 .tag--warn { background: var(--c-warn-soft); color: var(--c-warn); }
 .pager { display: flex; justify-content: center; align-items: center; gap: 6px; margin-top: 14px; flex-wrap: wrap; }
 .pager__btn { min-width: 40px; height: 40px; padding: 0 10px; border-radius: 8px; border: 1px solid var(--c-border); background: #fff; cursor: pointer; font-weight: 600; }
@@ -1003,6 +1004,7 @@ html{scrollbar-gutter:stable}
             <option value="rede">Rede Web</option>
             <option value="mkt">Lead Marketing</option>
             <option value="fila">Fila de reuniões</option>
+            <option value="pulo">Pulou a vez</option>
           </select>
           <label class="sr-only" for="histConsult">Consultor</label>
           <select class="input" id="histConsult"></select>
@@ -1019,10 +1021,17 @@ html{scrollbar-gutter:stable}
             <button class="btn btn--danger-ghost" type="button" id="btnHistClear"><svg class="icon"><use href="#i-trash"/></svg>Limpar</button>
           </div>
         </div>
+        <div class="table-wrap" id="histResumo" hidden>
+          <table class="table">
+            <caption class="sr-only">Leads recebidos e pulos por consultor no período filtrado</caption>
+            <thead><tr><th scope="col">Consultor</th><th scope="col">Leads recebidos</th><th scope="col">Pulou a vez</th></tr></thead>
+            <tbody id="histResumoBody"></tbody>
+          </table>
+        </div>
         <p class="table-info" id="histInfo" aria-live="polite"></p>
         <div class="table-wrap">
           <table class="table">
-            <thead><tr><th scope="col">Data</th><th scope="col">Lead</th><th scope="col">Contato</th><th scope="col">Origem</th><th scope="col">Local</th><th scope="col">Consultor</th><th scope="col"><span class="sr-only">Ações</span></th></tr></thead>
+            <thead><tr><th scope="col">Data</th><th scope="col">Lead</th><th scope="col">Contato</th><th scope="col">Origem</th><th scope="col">Local</th><th scope="col">Consultor</th><th scope="col">Registrado por</th><th scope="col"><span class="sr-only">Ações</span></th></tr></thead>
             <tbody id="histBody"></tbody>
           </table>
         </div>
@@ -1875,7 +1884,7 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
 
   const UFS = ['AC', 'AL', 'AM', 'AP', 'BA', 'CE', 'DF', 'ES', 'GO', 'MA', 'MG', 'MS', 'MT', 'PA', 'PB', 'PE',
     'PI', 'PR', 'RJ', 'RN', 'RO', 'RR', 'RS', 'SC', 'SE', 'SP', 'TO'];
-  const ORIGENS = { rede: 'Rede Web', mkt: 'Lead Marketing', fila: 'Fila de reuniões' };
+  const ORIGENS = { rede: 'Rede Web', mkt: 'Lead Marketing', fila: 'Fila de reuniões', pulo: 'Pulou a vez' };
 
   const $ = (sel, root = document) => root.querySelector(sel);
   const $$ = (sel, root = document) => Array.from(root.querySelectorAll(sel));
@@ -2081,6 +2090,7 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
       Store.save();
       Domain.rebuild();
       Store.listeners.forEach((fn) => fn());
+      Sync.queue(mutator);
     },
 
     subscribe(fn) { Store.listeners.add(fn); },
@@ -2096,6 +2106,107 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
         && Array.isArray(s.historico) && s.historico.every((x) => x && str(x.id) && str(x.data) && str(x.origem) && str(x.consultor) && x.lead && str(x.lead.nome));
     },
   };
+
+  /* ---------- Sincronização com o servidor (todo mundo vê a mesma fila e o mesmo histórico) ----------
+   * O estado fica num arquivo só (api/distribuidor.js). Cada alteração é um "mutator": aplica na hora
+   * aqui e sobe; se outra pessoa gravou antes (409), relê o do servidor, reaplica e tenta de novo.
+   * A cada poucos segundos (com a aba visível) relê; sem mudança o servidor responde só "igual".
+   * Os mutators da fila calculam o consultor de novo ao serem reaplicados, para ninguém receber dois seguidos. */
+  const SYNC_KEY = 'rm-distribuidor-leads:sync';
+  const Sync = {
+    etag: null,
+    pending: [],
+    busy: false,
+    online: null,
+
+    async call(body) {
+      const r = await fetch('/api/distribuidor', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+      const j = await r.json().catch(() => ({}));
+      if (r.status !== 200 && r.status !== 409) throw new Error(j.erro || `HTTP ${r.status}`);
+      return { status: r.status, j };
+    },
+
+    /** Lê do servidor. force: ignora a versão que temos (depois de um conflito). */
+    async pull(force) {
+      const { j } = await Sync.call({ acao: 'ler', etag: force ? null : Sync.etag });
+      if (j.igual) return;
+      if (!j.estado) { Sync.etag = null; if (!Sync.pending.length) Sync.pending.push(() => {}); return; }   // servidor vazio: sobe o deste navegador
+      if (!Store.isValid(j.estado)) throw new Error('Dados do servidor em formato inesperado.');
+      Store.state = j.estado;
+      Sync.etag = j.etag;
+      Sync.pending.forEach((m) => m(Store.state));   // o que ainda não subiu continua valendo
+      Store.save();
+      Domain.rebuild();
+      Store.listeners.forEach((fn) => fn());
+    },
+
+    async push() {
+      for (let tent = 0; Sync.pending.length; tent++) {
+        if (tent > 6) throw new Error('Conflitos demais ao salvar.');
+        const n = Sync.pending.length;
+        const { status, j } = await Sync.call({ acao: 'salvar', estado: Store.state, etag: Sync.etag });
+        if (status === 200) { Sync.etag = j.etag; Sync.pending.splice(0, n); }
+        else await Sync.pull(true);
+      }
+    },
+
+    async tick() {
+      if (Sync.busy) return;
+      Sync.busy = true;
+      try {
+        if (Sync.pending.length) await Sync.push(); else await Sync.pull();
+        if (!Sync.pending.length) { try { localStorage.setItem(SYNC_KEY, '1'); } catch { /* ignora */ } }
+        Sync.setOnline(true);
+      } catch (err) {
+        console.warn(err);
+        Sync.setOnline(false);
+      } finally {
+        Sync.busy = false;
+      }
+      if (Sync.pending.length && Sync.online) setTimeout(Sync.tick, 0);   // alteração feita durante a leitura
+    },
+
+    queue(mutator) { Sync.pending.push(mutator); Sync.tick(); },
+
+    setOnline(v) {
+      if (v === Sync.online) return;
+      const antes = Sync.online;
+      Sync.online = v;
+      if (!v) Toast.show('Sem conexão com o servidor: o que você fizer fica neste navegador e sobe quando voltar.', 'error');
+      else if (antes === false) Toast.show('Conectado de novo: dados sincronizados com a equipe.');
+      if (Router.current === 'ajustes') Ajustes.render();
+    },
+
+    start() {
+      // Primeira vez deste navegador: o histórico que só existia aqui entra no compartilhado (sem duplicar)
+      let migrado = false;
+      try { migrado = !!localStorage.getItem(SYNC_KEY); } catch { /* ignora */ }
+      const local = Store.state.historico.slice();
+      if (!migrado && local.length) {
+        Sync.pending.push((s) => {
+          const ids = new Set(s.historico.map((x) => x.id));
+          const extra = local.filter((x) => !ids.has(x.id));
+          if (extra.length) s.historico = s.historico.concat(extra).sort((a, b) => b.data.localeCompare(a.data));
+        });
+      }
+      Sync.tick();
+      setInterval(() => { if (!document.hidden) Sync.tick(); }, 4000);
+      document.addEventListener('visibilitychange', () => { if (!document.hidden) Sync.tick(); });
+    },
+  };
+
+  /** Quem está registrando: o nome do perfil do hub; sem perfil, pergunta uma vez. */
+  const QUEM_KEY = 'rm-distribuidor-quem';
+  function quemRegistra() {
+    let n = '';
+    try { n = (JSON.parse(localStorage.getItem('rm_perfil') || 'null') || {}).nome || localStorage.getItem(QUEM_KEY) || ''; } catch { /* sem storage */ }
+    n = cleanText(n, 60);
+    if (!n) {
+      n = cleanText(window.prompt('Seu nome (fica no histórico como quem passou o lead):') || '', 60);
+      if (n) { try { localStorage.setItem(QUEM_KEY, n); } catch { /* vale só agora */ } }
+    }
+    return n;
+  }
 
   /* ======================================================================
      3. DOMÍNIO
@@ -2170,6 +2281,7 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
       let mes = 0;
       const porConsultor = new Map();
       for (const x of s.historico) {
+        if (x.origem === 'pulo') continue;
         const key = localDateKey(new Date(x.data));
         if (key === today) hoje++;
         if (key.startsWith(monthKey)) {
@@ -2732,7 +2844,20 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
     skip() {
       const next = Domain.nextConsultant();
       if (!next) return;
-      Store.commit((s) => { s.ultimoConsultor = next.nome; });
+      const motivo = window.prompt(`Pular ${next.nome} na fila? Motivo (opcional):`, '');
+      if (motivo === null) return;
+      const por = quemRegistra();
+      if (!por) { Toast.show('Informe seu nome para registrar o pulo.', 'error'); return; }
+      const entry = {
+        id: uid(), data: new Date().toISOString(), origem: 'pulo', consultor: next.nome, local: '', rede: '', estado: '',
+        lead: { nome: '—', telefone: '', email: '' }, obs: cleanText(motivo, 300), por,
+      };
+      Store.commit((s) => {
+        // Se outra pessoa mexeu na fila ao mesmo tempo, isto roda de novo em cima da fila dela: pula quem for o próximo agora
+        entry.consultor = Domain.nextConsultant()?.nome || next.nome;
+        s.historico.unshift(entry);
+        s.ultimoConsultor = entry.consultor;
+      });
       Toast.show(`${next.nome} foi pulado. Próximo: ${Domain.nextConsultant()?.nome || '—'}.`);
     },
 
@@ -2751,6 +2876,8 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
 
       const a = Distribuir.assignment();
       if (!a) { Toast.show('Selecione uma localidade ou um consultor ativo antes de registrar.', 'error'); return; }
+      const por = quemRegistra();
+      if (!por) { Toast.show('Informe seu nome para registrar a distribuição.', 'error'); return; }
 
       const entry = {
         id: uid(),
@@ -2762,10 +2889,16 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
         estado: a.estado || '',
         lead: { nome, telefone, email },
         obs: cleanText($('#leadNote').value, 300),
+        por,
       };
       Store.commit((s) => {
+        if (a.origem === 'fila') {
+          // Duas pessoas registrando pela fila no mesmo instante: a segunda pega o próximo, não o mesmo
+          entry.consultor = Domain.nextConsultant()?.nome || a.consultor;
+          s.ultimoConsultor = entry.consultor;
+          if (entry.consultor !== a.consultor) Toast.show(`Outra pessoa registrou pela fila ao mesmo tempo: “${nome}” ficou com ${entry.consultor}.`, 'error');
+        }
         s.historico.unshift(entry);
-        if (a.origem === 'fila') s.ultimoConsultor = a.consultor;
       });
       $('#leadForm').reset();
       [nameEl, phoneEl, emailEl].forEach((el) => setFieldError(el, ''));
@@ -3177,7 +3310,7 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
         if (from && day < from) return false;
         if (to && day > to) return false;
         if (!tokens.length) return true;
-        const hay = norm(`${x.lead.nome} ${x.lead.telefone} ${onlyDigits(x.lead.telefone)} ${x.lead.email} ${x.local} ${x.consultor} ${x.obs}`);
+        const hay = norm(`${x.lead.nome} ${x.lead.telefone} ${onlyDigits(x.lead.telefone)} ${x.lead.email} ${x.local} ${x.consultor} ${x.obs} ${x.por || ''}`);
         return tokens.every((t) => hay.includes(t));
       });
     },
@@ -3205,11 +3338,26 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
         h('td', {}, originTag(x.origem)),
         h('td', { text: x.local || '—' }),
         h('td', {}, h('strong', { text: x.consultor })),
+        h('td', { class: 't-soft', text: x.por || '—' }),
         h('td', { class: 't-actions' },
           h('button', { type: 'button', class: 'icon-btn icon-btn--danger', 'aria-label': `Excluir distribuição de ${x.lead.nome}`, onClick: () => Historico.remove(x) }, icon('trash'))),
-      )) : [h('tr', {}, h('td', { colspan: 7, class: 'empty', text: total ? 'Nenhuma distribuição com esses filtros.' : 'Nenhuma distribuição registrada ainda.' }))]));
+      )) : [h('tr', {}, h('td', { colspan: 8, class: 'empty', text: total ? 'Nenhuma distribuição com esses filtros.' : 'Nenhuma distribuição registrada ainda.' }))]));
 
       renderPager($('#histPager'), Historico.page, pages, (p) => { Historico.page = p; Historico.render(); });
+
+      // Quantos leads cada consultor recebeu (e quantas vezes foi pulado) no período filtrado
+      const tot = new Map();
+      for (const x of rows) {
+        const t = tot.get(x.consultor) || { leads: 0, pulos: 0 };
+        if (x.origem === 'pulo') t.pulos++; else t.leads++;
+        tot.set(x.consultor, t);
+      }
+      const resumo = Array.from(tot.entries()).sort((a, b) => b[1].leads - a[1].leads || a[0].localeCompare(b[0], 'pt-BR'));
+      $('#histResumo').hidden = !resumo.length;
+      $('#histResumoBody').replaceChildren(...resumo.map(([nome, t]) => h('tr', {},
+        h('td', {}, h('strong', { text: nome })),
+        h('td', { text: fmtNum(t.leads) }),
+        h('td', { class: t.pulos ? '' : 't-soft', text: fmtNum(t.pulos) }))));
     },
 
     async remove(x) {
@@ -3220,15 +3368,15 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
     },
 
     async clear() {
-      const ok = await Modal.confirm({ title: 'Limpar histórico', message: `Apagar todas as ${fmtNum(Store.state.historico.length)} distribuições? Exporte um CSV antes se precisar guardar.`, confirmLabel: 'Apagar tudo', danger: true });
+      const ok = await Modal.confirm({ title: 'Limpar histórico', message: `Apagar todas as ${fmtNum(Store.state.historico.length)} distribuições para toda a equipe? Exporte um CSV antes se precisar guardar.`, confirmLabel: 'Apagar tudo', danger: true });
       if (!ok) return;
       Store.commit((s) => { s.historico = []; });
       Toast.show('Histórico apagado.');
     },
 
     exportCSV() {
-      const rows = [['Data', 'Lead', 'Telefone', 'E-mail', 'Origem', 'Local', 'Rede', 'Estado', 'Consultor', 'Observação'],
-        ...Historico.filtered().map((x) => [fmtDateTime(x.data), x.lead.nome, x.lead.telefone, x.lead.email, ORIGENS[x.origem] || x.origem, x.local, x.rede, x.estado, x.consultor, x.obs])];
+      const rows = [['Data', 'Lead', 'Telefone', 'E-mail', 'Origem', 'Local', 'Rede', 'Estado', 'Consultor', 'Observação', 'Registrado por'],
+        ...Historico.filtered().map((x) => [fmtDateTime(x.data), x.lead.nome, x.lead.telefone, x.lead.email, ORIGENS[x.origem] || x.origem, x.local, x.rede, x.estado, x.consultor, x.obs, x.por || ''])];
       download(`historico-distribuicao-${localDateKey(new Date())}.csv`, toCSV(rows), 'text/csv;charset=utf-8');
       Toast.show(`${fmtNum(rows.length - 1)} distribuições exportadas.`);
     },
@@ -3379,7 +3527,7 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
       let bytes = 0;
       try { bytes = new Blob([localStorage.getItem(STORAGE_KEY) || '']).size; } catch { /* armazenamento indisponível */ }
       const s = Store.state;
-      $('#storageInfo').textContent = `Dados salvos neste navegador: ${(bytes / 1024).toFixed(0)} KB · ${fmtNum(s.redes.length)} cidades, ${fmtNum(s.marketing.length)} áreas de marketing, ${fmtNum(s.consultores.length)} consultores e ${fmtNum(s.historico.length)} distribuições. Os dados não saem do seu computador.`;
+      $('#storageInfo').textContent = `Dados: ${(bytes / 1024).toFixed(0)} KB · ${fmtNum(s.redes.length)} cidades, ${fmtNum(s.marketing.length)} áreas de marketing, ${fmtNum(s.consultores.length)} consultores e ${fmtNum(s.historico.length)} distribuições. ${Sync.online === false ? 'Sem conexão com o servidor agora: as alterações ficam neste navegador até voltar.' : 'Fila e histórico são compartilhados com toda a equipe que abre o Distribuidor.'}`;
     },
   };
 
@@ -3469,6 +3617,7 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
     });
     Header.render();
     Router.go();
+    Sync.start();
   }
 
   document.addEventListener('DOMContentLoaded', init);
