@@ -89,8 +89,14 @@ const r = await RM.api('processos', { acao: 'ler' });   // lança Error com a me
 
 ## Visual
 
-- Cores, fonte (Poppins), cantos e sombras ficam em `comum.css` (`--red`, `--text-heading`, `--bg-body`, `--shadow-card`...). Página nova usa essas variáveis, não cores soltas.
-- Logo da Revenda Mais (`/logo-revenda-mais.png`) no canto superior esquerdo de toda ferramenta, com 28 px de altura (24 px no celular).
+- **Uma paleta só, a do hub**, em `comum.css`. Toda ferramenta usa as mesmas variáveis, nunca cor solta:
+  - fundos: `--bg-body` (página), `--bg-card` (cartão), `--field` (campo e bloco cinza), `--bg-suave`, `--bg-hover`, `--segmento` (trilho de abas), `--bg-topo` (barra do topo);
+  - texto: `--text-heading`, `--text`, `--text-label`, `--text-muted`, `--text-dim`; borda: `--border`; marca: `--red`, `--red-dark`, `--red-light`;
+  - estados (fundo e texto): `--ok`/`--ok-bg` (teve, aprovado), `--no`/`--no-bg` (no-show, erro), `--alerta`/`--alerta-bg` (a confirmar), `--info`, `--roxo`, `--amarelo-bg`.
+  As cores próprias que o Processos e o Distribuidor tinham (`--g1`, `--c-bg`...) só apontam para essas.
+- **Modo escuro:** o botão de sol/lua (`<button data-rm-tema></button>`, preenchido pelo `comum.js`) vale para o sistema todo e é lembrado no navegador; sem escolha, segue o computador. Ele só troca as variáveis (`:root[data-tema="escuro"]` no `comum.css`), então cor nova feita com variável já funciona nos dois modos. Exceções de propósito: os cartões em degradê/preto e o branco de destaque dentro deles ficam iguais nos dois modos.
+- **Documentos sempre claros:** propostas e termos ficam dentro de `.paper` (ou `.rm-claro`), que repete as cores claras; o PDF da calculadora usa um hub escondido que é sempre claro.
+- Logo da Revenda Mais (`/logo-revenda-mais.png`, com a classe `rm-logo`) no canto superior esquerdo de toda ferramenta, com 28 px de altura (24 px no celular). No escuro o `comum.js` troca para `/logo-revenda-mais-escuro.png`.
 - Títulos de tela em Poppins 800; cartões brancos com canto de 22 a 26 px e a sombra `--shadow-card`; botão principal vermelho (`--red`).
 - Ícones de traço (estilo Lucide), sem emojis na interface.
 - Nada pode rolar para o lado: tabela larga rola dentro do próprio cartão (`overflow-x: auto` e `position: relative` na caixa da tabela). Conferir em 1440, 1024, 768 e 390 px.
