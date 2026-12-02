@@ -8,7 +8,7 @@ Como o sistema é montado e como incluir uma funcionalidade nova sem fugir do pa
 |---|---|---|
 | `/` | `index.html` | Entrada: escolhe a ferramenta; dentro, a faixa do topo troca entre elas |
 | `/hub` | `hub.html` | Renovação, CRM, Propostas, Termo de Adesão IA e Controle |
-| `/processos` | `processos.html` | Processos Comerciais (FAQ, trilha, simulados, materiais) |
+| `/processos` | `processos.html` | Processos Comerciais (decisões e diretrizes da diretoria, FAQ, trilha, simulados, materiais) |
 | `/distribuidor` | `distribuidor.html` | Distribuidor de Leads (dashboard com a agenda do dia, distribuir, CRM em Kanban e lista, histórico, bases, conversão) |
 | `/calculadora` | `calculadora.html` | Calculadora de planos para mostrar ao cliente |
 | `/custos` | `custos.html` | Quanto a IA e a transcrição gastaram |
@@ -95,7 +95,8 @@ const r = await RM.api('processos', { acao: 'ler' });   // lança Error com a me
   - texto: `--text-heading`, `--text`, `--text-label`, `--text-muted`, `--text-dim`; borda: `--border`; marca: `--red`, `--red-dark`, `--red-light`;
   - estados (fundo e texto): `--ok`/`--ok-bg` (teve, aprovado), `--no`/`--no-bg` (no-show, erro), `--alerta`/`--alerta-bg` (a confirmar), `--info`, `--roxo`, `--amarelo-bg`.
   As cores próprias que o Processos e o Distribuidor tinham (`--g1`, `--c-bg`...) só apontam para essas.
-- **Visual do painel (Distribuidor e Processos):** `painel.css`, carregado por último nas duas páginas, troca as variáveis e os componentes para o visual do painel de supervisão: Inter Tight, fundo cinza, menu em pílulas (a ativa preta), cartões de borda fina, títulos grandes em peso 500 e rótulos em caixa alta. O hub ainda usa o visual antigo.
+- **Visual do painel:** `painel.css`, carregado por último em todas as páginas, deixa tudo no visual do painel de supervisão: fonte Inter Tight, fundo cinza, menu em pílulas (a ativa preta), cartões de borda fina, sem títulos grandes nas abas. O `comum.js` marca a página (`<html data-ferramenta="hub">`) e as regras de cada ferramenta só valem nela. Documentos (`.paper`, `.rm-claro`) ficam com a fonte e as cores de sempre.
+- **Canto de cima igual em todas as ferramentas:** `<div data-rm-topo></div>` vira, pelo `comum.js`, o próximo da fila (lido em `api/distribuidor`, ação `proximo`), o botão de tema e o perfil. Dentro da entrada não há faixa de ferramentas: o logo de cada uma volta para o início.
 - **Modo escuro:** o botão de sol/lua (`<button data-rm-tema></button>`, preenchido pelo `comum.js`) vale para o sistema todo e é lembrado no navegador; sem escolha, segue o computador. Ele só troca as variáveis (`:root[data-tema="escuro"]` no `comum.css`), então cor nova feita com variável já funciona nos dois modos. Exceções de propósito: os cartões em degradê/preto e o branco de destaque dentro deles ficam iguais nos dois modos.
 - **Documentos sempre claros:** propostas e termos ficam dentro de `.paper` (ou `.rm-claro`), que repete as cores claras; o PDF da calculadora usa um hub escondido que é sempre claro.
 - Logo da Revenda Mais (`/logo-revenda-mais.png`, com a classe `rm-logo`) no canto superior esquerdo de toda ferramenta, com 28 px de altura (24 px no celular). No escuro o `comum.js` troca para `/logo-revenda-mais-escuro.png`.

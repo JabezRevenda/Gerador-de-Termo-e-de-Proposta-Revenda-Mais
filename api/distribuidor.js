@@ -3,7 +3,7 @@
 // quando nada mudou, o Blob responde 304 e quase nada trafega.
 import { waitUntil } from '@vercel/functions';
 import { blob, resposta, deOutroSite, lerCorpo, lerJson, gravarJson, conflito, comAspas } from './_comum.js';
-import { avisar, avisosDaMudanca } from './_push.js';
+import { avisar, avisosDaMudanca, proximo } from './_push.js';
 import { registrar, quemDe, mudancasDistribuidor } from './_registro.js';
 
 export { blob };   // trocado por um falso no teste (testes/distribuidor.test.js)
@@ -31,6 +31,14 @@ export async function POST(request) {
       console.error(e);
       return resposta(502, { erro: 'Não consegui ler os dados agora.' });
     }
+  }
+
+  // Só o nome do próximo da fila: o canto de cima de todas as ferramentas mostra (comum.js)
+  if (corpo.acao === 'proximo') {
+    try {
+      const r = await lerJson(CAMINHO);
+      return resposta(200, { proximo: r ? proximo(r.dados) : null });
+    } catch (e) { console.error(e); return resposta(502, { erro: 'Não consegui ler a fila agora.' }); }
   }
 
   if (corpo.acao === 'lerConversao') {
