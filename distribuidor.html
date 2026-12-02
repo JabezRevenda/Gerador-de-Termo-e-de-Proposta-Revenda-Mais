@@ -2562,7 +2562,7 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
   /* ---------- Sincronização com o servidor (todo mundo vê a mesma fila e o mesmo histórico) ----------
    * O estado fica num arquivo só (api/distribuidor.js). Cada alteração é um "mutator": aplica na hora
    * aqui e sobe; se outra pessoa gravou antes (409), relê o do servidor, reaplica e tenta de novo.
-   * A cada poucos segundos (com a aba visível) relê; sem mudança o servidor responde só "igual".
+   * A cada 10 s (com a tela à vista) relê; sem mudança o servidor responde só "igual".
    * Os mutators da fila calculam o consultor de novo ao serem reaplicados, para ninguém receber dois seguidos. */
   const SYNC_KEY = 'rm-distribuidor-leads:sync';
   const Sync = {
@@ -2653,9 +2653,13 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
         });
       }
       Sync.tick();
-      // Lê a cada 4 s também em segundo plano (o navegador espaça isso em abas escondidas, até 1 vez por minuto).
-      // Ao voltar para a aba, ao reconectar ou ao acordar do stand by, lê na hora.
-      setInterval(Sync.tick, 4000);
+      // Lê a cada 10 s só com a tela à vista (aba aberta e, dentro da entrada, a ferramenta escolhida).
+      // Em segundo plano quem avisa é a notificação; ao voltar para a aba, reconectar ou acordar do stand by, lê na hora.
+      const aVista = () => {
+        if (document.hidden) return false;
+        try { const f = window.frameElement; return !f || (f.classList.contains('on') && f.offsetParent !== null); } catch { return true; }
+      };
+      setInterval(() => { if (aVista()) Sync.tick(); }, 10000);
       document.addEventListener('visibilitychange', () => { if (!document.hidden) Sync.tick(); });
       ['focus', 'online', 'pageshow'].forEach((ev) => window.addEventListener(ev, () => Sync.tick()));
     },
