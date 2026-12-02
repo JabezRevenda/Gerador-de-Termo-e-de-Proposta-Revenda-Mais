@@ -595,6 +595,20 @@ input::placeholder, textarea::placeholder { color:var(--text-dim); font-weight: 
 .pp-mod-v small { font-size: 9.5px; font-weight: 600; color:var(--text-muted, #6b7280); }
 .pp-mod-alt { font-size: 10.5px; font-weight: 600; color:var(--text-label, #374151); margin-top: 3px; line-height: 1.3; }
 .pp-mod-d { font-size: 9.5px; color:var(--text-muted, #6b7280); font-weight: 500; margin-top: 5px; line-height: 1.4; }
+.pp-passos { display: flex; align-items: stretch; gap: 10px; margin-bottom: 8px; }
+.pp-passo { flex: 1; border:1px solid var(--border, #eceef2); border-radius:14px; padding: 14px 18px; background:#fff; }
+.pp-passo.um { flex: 0 1 60%; }
+.pp-passo.destaque { background: #0b0b0f; border-color: #0b0b0f; color: #fff; }
+.pp-passo-t { font-size: 10px; font-weight: 600; color:var(--text-muted, #6b7280); text-transform: uppercase; letter-spacing: .04em; }
+.pp-passo.destaque .pp-passo-t { color: #ff8aa6; }
+.pp-passo-v { font-size: 24px; font-weight: 800; color:var(--text-heading, #111827); margin: 4px 0 2px; letter-spacing: -.01em; }
+.pp-passo.destaque .pp-passo-v { color: #fff; }
+.pp-passo-v small { font-size: 11px; font-weight: 600; color:var(--text-muted, #6b7280); }
+.pp-passo-d { font-size: 10.5px; color:var(--text-label, #4b5563); line-height: 1.45; }
+.pp-passo.destaque .pp-passo-d { color: #d6d6de; }
+.pp-passo-seta { display: flex; align-items: center; font-size: 20px; font-weight: 700; color:var(--red, #E8003D); }
+.pp-passos-resumo { font-size: 11px; color:var(--text-label, #4b5563); background:var(--red-light, rgba(232,0,61,.08)); border-radius: 10px; padding: 9px 14px; margin-bottom: 16px; }
+.pp-passos-resumo b { color:var(--text-heading, #111827); }
 .pp-pay { display: flex; justify-content: space-between; background:var(--field, #f5f6f8); border-radius:12px; padding: 11px 18px; margin-bottom: 14px; font-size: 10.5px; color:var(--text-label, #4b5563); font-weight: 500; }
 .pp-pay b { color:var(--text-heading, #111827); font-weight: 700; }
 .pp-mod-de { font-size: 10px; color:var(--text-dim, #9ca3af); text-decoration: line-through; margin-bottom: 1px; }
@@ -3564,6 +3578,27 @@ function iaNotaHtml(franquias) {
     ' leads. Leads acima desse volume no mês são cobrados a ' + pBRL(AV_TABELA.iaExcedente) + ' cada. ' +
     'Sem fidelidade — a contratação é formalizada mediante assinatura do termo.</div>';
 }
+// CRM avulso (com ou sem IA): o que o cliente paga e quando. Primeiro só o setup; a mensalidade vem depois.
+function pagamentoCrmHtml(d) {
+  const nome = 'CRM' + (d.iaOn ? ' + IA' : '') + (d.nfeOn ? ' + NF-e' : '') + (d.renaveOn ? ' + RENAVE' : '');
+  const comPrazo = d.iaOn && d.iaDesc.valor > 0 && d.iaDesc.meses;
+  const mensal = '<div class="pp-passo' + (d.crmSetup ? '' : ' um') + '">' +
+      '<div class="pp-passo-t">' + (d.crmSetup ? '2 · Depois, todo mês' : 'Todo mês') + '</div>' +
+      '<div class="pp-passo-v">' + pBRL(d.total) + '<small> /mês</small></div>' +
+      '<div class="pp-passo-d">Mensalidade do ' + esc(nome) + ', por boleto, na virada de cada mês (pós-pago)' +
+        (comPrazo ? '. Nos ' + d.iaDesc.meses + (d.iaDesc.meses === 1 ? ' primeiro mês' : ' primeiros meses') + '; depois, ' + pBRL(d.totalDepois) + ' /mês' : '') + '</div></div>';
+  if (!d.crmSetup) {
+    return '<div class="pp-sec">Como fica o pagamento</div><div class="pp-passos">' + mensal + '</div>' +
+      '<div class="pp-passos-resumo">Sem taxa de setup: o primeiro pagamento já é a mensalidade.</div>';
+  }
+  return '<div class="pp-sec">Como fica o pagamento</div><div class="pp-passos">' +
+      '<div class="pp-passo destaque"><div class="pp-passo-t">1 · Primeiro pagamento, na contratação</div>' +
+        '<div class="pp-passo-v">' + pBRL(d.crmSetup) + '</div>' +
+        '<div class="pp-passo-d">Taxa de setup, paga uma única vez. É só ela no início.</div></div>' +
+      '<div class="pp-passo-seta" aria-hidden="true">→</div>' + mensal + '</div>' +
+    '<div class="pp-passos-resumo">Primeiro, o cliente paga <b>só o setup de ' + pBRL(d.crmSetup) + '</b>. A mensalidade de <b>' + pBRL(d.total) + '</b> vem depois, todo mês, por boleto.</div>';
+}
+
 function avMontarPapel(d) {
   const condicoes = d.condicoes
     ? '<div class="pp-cond"><div class="l">Condições Especiais</div>' +
@@ -3591,7 +3626,7 @@ function avMontarPapel(d) {
       (d.crmSetup ? '<div class="pp-row"><span>Taxa de Setup (pagamento único)</span><span>' + pBRL(d.crmSetup) + '</span></div>' : '') +
       (d.iaOn ? '<div class="pp-row"><span>IA — lead excedente (acima de ' + (AV_TABELA.iaLeads * d.iaFranquias).toLocaleString('pt-BR') + '/mês)</span><span>' + pBRL(AV_TABELA.iaExcedente) + ' por lead</span></div>' : '');
 
-    secaoInvestimento =
+    secaoInvestimento = pagamentoCrmHtml(d) +
       '<div class="pp-sec">Investimento</div><div class="pp-inv">' + linhas + '</div>' +
       '<div class="pp-pay"><span>Forma de pagamento: <b>Pós-pago, exclusivamente via boleto</b></span></div>';
     notasHtml = '<div class="pp-note"><b>CRM:</b> cobrado separadamente, via boleto, na virada de cada mês, pois a cobrança é pós-paga.</div>' +
@@ -3756,7 +3791,7 @@ function pRender() {
     if (d.avPlano === 'crm') {
       document.getElementById('p_totalView').textContent = pBRL(d.total);
       document.getElementById('p_totalSub').innerHTML =
-        (d.crmSetup ? 'Setup de ' + pBRL(d.crmSetup) + ' (pagamento único)' : 'Sem taxa de setup') +
+        (d.crmSetup ? '<b>1º pagamento:</b> só o setup de ' + pBRL(d.crmSetup) + ' (único)<br/><b>Depois:</b> ' + pBRL(d.total) + ' por mês, no boleto' : 'Sem taxa de setup: o 1º pagamento já é a mensalidade') +
         (d.iaOn && d.iaDesc.valor > 0 && d.iaDesc.meses ? '<br/>Depois de ' + d.iaDesc.meses + (d.iaDesc.meses === 1 ? ' mês' : ' meses') + ': ' + pBRL(d.totalDepois) : '') +
         (d.iaOn ? '<br/>IA: excedente de ' + pBRL(AV_TABELA.iaExcedente) + ' por lead acima de ' + (AV_TABELA.iaLeads * d.iaFranquias).toLocaleString('pt-BR') : '') +
         (d.desconto > 0 ? '<br/>Desconto de ' + pBRL(d.desconto) + ' aplicado' : '');
