@@ -633,7 +633,6 @@ textarea.cv-input { resize: vertical; line-height: 1.5; }
 }
 
 /* CRM: Kanban por etapa e lista, no visual do painel de supervisão */
-.dash-ola{display:flex;flex-direction:column;align-items:flex-start;gap:16px;min-width:0}
 .selo{display:inline-flex;align-items:center;height:24px;padding:0 10px;border-radius:999px;border:1px solid color-mix(in srgb,var(--text-heading) 25%,transparent);font-size:11px;font-weight:500;color:var(--text-heading);white-space:nowrap}
 .crm-topo{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:24px 48px;align-items:end;margin:6px 0 22px}
 .crm-topo > div{display:flex;flex-direction:column;align-items:flex-start;gap:16px}
@@ -711,6 +710,19 @@ button.crm-col__fina:hover{color:var(--text-heading)}
 /* Agenda do dia (Dashboard) */
 .agenda-dia{margin:0;padding:22px 24px}
 .dash-leads{margin:16px 0 4px}
+.dash-leads--fim{margin:0}
+.funil{display:flex;flex-direction:column}
+.funil__linha{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:baseline;gap:6px 12px;padding:9px 0}
+.funil__linha > span:first-child{font-size:15px;color:var(--text-heading)}
+.funil__linha b{font-size:22px;font-weight:500;letter-spacing:-.02em;font-variant-numeric:tabular-nums;color:var(--text-heading)}
+.funil__barra{grid-column:1/-1;height:6px;border-radius:99px;background:color-mix(in srgb,var(--text-heading) 8%,transparent);overflow:hidden}
+.funil__barra i{display:block;height:100%;border-radius:inherit;background:var(--ink-forte)}
+.funil__linha small{grid-column:1/-1;font-size:12px;color:var(--text-muted)}
+.funil__linha.is-no > span:first-child,.funil__linha.is-no b{color:#e5484d}
+.funil__linha.is-no .funil__barra i{background:#e5484d}
+.funil__linha.is-ganho .funil__barra i{background:#22c55e}
+.funil__total{display:flex;justify-content:space-between;align-items:baseline;gap:12px;border-top:1px solid var(--border);margin-top:8px;padding-top:14px;font-size:14px;color:var(--text-muted)}
+.funil__total b{font-size:26px;font-weight:500;letter-spacing:-.02em;color:var(--text-heading)}
 .agenda-dia__topo{display:flex;flex-wrap:wrap;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:10px}
 .agenda-dia__topo .card__title{margin:0}
 .agenda-dia__data{margin:4px 0 0;font-size:14px;color:var(--text-muted)}
@@ -1080,13 +1092,7 @@ a.dash-kpi:hover{box-shadow:0 2px 4px rgba(17,24,39,.05),0 14px 36px rgba(17,24,
 
     <!-- ================= DASHBOARD ================= -->
     <section class="view" id="view-dashboard" data-view="dashboard" aria-labelledby="h-dashboard" hidden>
-      <div class="view__head">
-        <div class="dash-ola">
-          <span class="selo" id="dashSelo">Hoje</span>
-          <h1 class="crm-titulo" id="h-dashboard">Dashboard</h1>
-        </div>
-        <a class="btn btn--accent" href="#/distribuir"><svg class="icon"><use href="#i-send"/></svg>Distribuir lead</a>
-      </div>
+      <h1 class="sr-only" id="h-dashboard">Dashboard</h1>
 
       <div class="grid grid--kpi">
         <article class="card kpi">
@@ -1137,8 +1143,13 @@ a.dash-kpi:hover{box-shadow:0 2px 4px rgba(17,24,39,.05),0 14px 36px rgba(17,24,
       </div>
 
       <article class="card dash-leads">
-        <h2 class="card__title">Leads por consultor <small>(mês atual)</small></h2>
-        <ul class="bars bars--cols" id="dashByConsultant"></ul>
+        <h2 class="card__title"><svg class="icon icon--accent"><use href="#i-clock"/></svg>Distribuições recentes</h2>
+        <div class="table-wrap">
+          <table class="table table--compact">
+            <thead><tr><th scope="col">ID do lead</th><th scope="col">Lead</th><th scope="col">Data</th><th scope="col">Canal</th><th scope="col">Consultor</th><th scope="col">SDR</th><th scope="col">Status</th></tr></thead>
+            <tbody id="dashRecent"></tbody>
+          </table>
+        </div>
       </article>
 
       <!-- Reuniões do mês: as mesmas regras do Histórico (cada lead conta uma vez; mês pela data do lead) -->
@@ -1149,7 +1160,11 @@ a.dash-kpi:hover{box-shadow:0 2px 4px rgba(17,24,39,.05),0 14px 36px rgba(17,24,
         </div>
         <div class="dash-reun__kpis" id="dashReunKpis"></div>
         <div class="dash-reun__grade">
-          <article class="card dash-reun__largo">
+          <article class="card">
+            <h2 class="card__title">Funil do mês <small>leads até o ganho</small></h2>
+            <div class="funil" id="dashFunil"></div>
+          </article>
+          <article class="card">
             <div class="dash-reun__cab">
               <h2 class="card__title">No mês, por pessoa</h2>
               <div class="reunioes__abas" id="dashReunAbas"></div>
@@ -1164,18 +1179,10 @@ a.dash-kpi:hover{box-shadow:0 2px 4px rgba(17,24,39,.05),0 14px 36px rgba(17,24,
         </div>
       </section>
 
-      <div class="grid grid--dash grid--dash-baixo">
-        <article class="card card--wide">
-          <h2 class="card__title"><svg class="icon icon--accent"><use href="#i-clock"/></svg>Distribuições recentes</h2>
-          <div class="table-wrap">
-            <table class="table table--compact">
-              <thead><tr><th scope="col">ID do lead</th><th scope="col">Lead</th><th scope="col">Data</th><th scope="col">Canal</th><th scope="col">Consultor</th><th scope="col">SDR</th><th scope="col">Status</th></tr></thead>
-              <tbody id="dashRecent"></tbody>
-            </table>
-          </div>
-        </article>
-
-      </div>
+      <article class="card dash-leads dash-leads--fim">
+        <h2 class="card__title">Leads por consultor <small>(mês atual)</small></h2>
+        <ul class="bars bars--cols" id="dashByConsultant"></ul>
+      </article>
     </section>
 
     <!-- ================= DISTRIBUIR ================= -->
@@ -3472,16 +3479,6 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
       const st = Domain.stats();
       const s = Store.state;
       $('#kpiToday').textContent = fmtNum(st.hoje);
-      // Título no tom do painel: a saudação e o número que importa agora
-      {
-        const agora = new Date(), hora = agora.getHours();
-        const diaHoje = localDateKey(agora);
-        const demos = s.historico.filter((x) => x.origem !== 'pulo' && x.demonstracao && x.demonstracao.slice(0, 10) === diaHoje).length;
-        $('#dashSelo').textContent = `Hoje · ${agora.toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long' })}`;
-        $('#h-dashboard').replaceChildren(`${hora < 12 ? 'Bom dia' : hora < 18 ? 'Boa tarde' : 'Boa noite'}. `,
-          h('span', { class: 'crm-destaque', text: `${fmtNum(st.hoje)} ${st.hoje === 1 ? 'lead distribuído' : 'leads distribuídos'}` }),
-          ` hoje e ${fmtNum(demos)} ${demos === 1 ? 'demonstração' : 'demonstrações'} na agenda.`);
-      }
       $('#kpiOntem').textContent = fmtNum(st.ontem);
       // Leads no mês, com o mês passado até o mesmo dia
       $('#kpiMes').textContent = fmtNum(st.mes);
@@ -3551,6 +3548,24 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
         kpi('Tiveram reunião', fmtNum(t.teve), `comparecimento ${pct(t.comparecimento)}`, 'is-ok', comp(t.teve, a.teve)),
         kpi('No-show', fmtNum(t.noshow), `taxa ${pct(taxaNo)} das respondidas`, 'is-no', comp(t.noshow, a.noshow, true)),
         kpi('A confirmar', fmtNum(t.aConfirmar), t.aConfirmar ? 'já passaram e ninguém marcou' : 'tudo respondido', t.aConfirmar ? 'is-alerta' : '', null, '#/historico'));
+
+      // Funil do mês: quantos leads viraram demonstração, quantos vieram, quantos faltaram e quantos fecharam
+      {
+        const ganhos = doMes.filter((x) => Crm.etapa(x) === 'Ganho').length;
+        const pctDe = (v, de) => (de ? `${Math.round((v / de) * 100)}%` : '—');
+        const base = Math.max(1, t.leads);
+        const linha = (rotulo, valor, nota, cls = '') => h('div', { class: `funil__linha ${cls}` },
+          h('span', { text: rotulo }), h('b', { text: fmtNum(valor) }),
+          h('span', { class: 'funil__barra' }, h('i', { style: `width:${Math.min(100, (valor / base) * 100)}%` })),
+          nota ? h('small', { text: nota }) : null);
+        $('#dashFunil').replaceChildren(
+          linha('Leads recebidos', t.leads, ''),
+          linha('Viraram demonstração', t.agendadas, `${pctDe(t.agendadas, t.leads)} dos leads`),
+          linha('Compareceram', t.teve, `${pctDe(t.teve, t.agendadas)} das demonstrações`),
+          linha('Não vieram (no-show)', t.noshow, `${pctDe(t.noshow, t.teve + t.noshow)} das respondidas`, 'is-no'),
+          linha('Fecharam (Ganho)', ganhos, `${pctDe(ganhos, t.teve)} de quem compareceu`, 'is-ganho'),
+          h('div', { class: 'funil__total' }, h('span', { text: 'Conversão do funil · leads → ganhos' }), h('b', { text: t.leads ? `${(Math.round((ganhos / t.leads) * 1000) / 10).toLocaleString('pt-BR')}%` : '—' })));
+      }
 
       // Agenda do dia: demonstrações de hoje (ou de amanhã) em ordem de horário; a próxima fica marcada
       const amanha = (() => { const x = new Date(); x.setDate(x.getDate() + 1); return localDateKey(x); })();

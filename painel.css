@@ -76,26 +76,19 @@ body { background: var(--bg-body) !important; color: var(--text) !important; -we
 .dash-reun__topo { margin-top: 8px; }
 .agenda-dia { margin-top: 0 !important; }
 
-/* Indicadores do topo: número grande; o primeiro em vermelho cheio e o último em preto, como na referência */
+/* Indicadores do topo: número grande, cartões brancos */
 .kpi { position: relative; min-height: 200px; padding: 22px 24px !important; }
 .kpi__icon { position: absolute; top: 18px; right: 18px; width: 34px !important; height: 34px !important; padding: 9px !important; border-radius: 50% !important;
   background: var(--ink-forte) !important; color: var(--sobre-ink) !important; margin: 0 !important; }
 .kpi__title { padding-right: 46px; }
 .kpi__value { font-size: 56px !important; font-weight: 400 !important; letter-spacing: -0.04em !important; line-height: 1 !important; margin: 26px 0 10px !important; color: var(--text-heading) !important; }
 .kpi__foot { font-size: 13px !important; color: var(--text-muted) !important; margin-top: auto !important; }
-.grid--kpi > .kpi:first-child { background: var(--red) !important; border-color: var(--red) !important; }
-.grid--kpi > .kpi:first-child *:not(.kpi__icon):not(.kpi__icon *) { color: #fff !important; }
-.grid--kpi > .kpi:first-child .kpi__icon { background: #fff !important; color: var(--red) !important; }
-.grid--kpi > .kpi:last-child { background: #0b0b0c !important; border-color: #0b0b0c !important; }
-.grid--kpi > .kpi:last-child *:not(.kpi__icon):not(.kpi__icon *) { color: #fff !important; }
-.grid--kpi > .kpi:last-child .kpi__foot { color: rgba(255, 255, 255, 0.7) !important; }
-.grid--kpi > .kpi:last-child .kpi__icon { background: #fff !important; color: #0b0b0c !important; }
 .kpi-origens { margin-top: 18px; width: 100%; }
 .dash-kpi .kpi__value { font-size: 44px !important; margin-top: 14px !important; }
 .dash-kpi { min-height: 0; }
 
-/* Próximo da fila: o cartão preto, sem degradê exagerado */
-.next-card { background: #0b0b0c !important; border-color: #0b0b0c !important; }
+/* Próximo da fila: mantém o degradê vermelho e preto do hub */
+.next-card { border: 0 !important; }
 .next-card__name { font-size: 44px !important; font-weight: 500 !important; letter-spacing: -0.035em !important; }
 .next-card .btn--accent { border-radius: 999px !important; }
 
