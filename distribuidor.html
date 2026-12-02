@@ -783,6 +783,11 @@ button.hist-card:hover{border-color:rgba(232,0,61,.35);box-shadow:0 8px 24px rgb
 .hist-card__sdr b{font-weight:600;color:var(--text-label, #374151)}
 .hist-card__pe{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;font-size:12px;color:var(--text-dim, #9ca3af);margin-top:2px;padding-top:10px;border-top:1px solid var(--border, #f2f3f6)}
 .hist-card__pe .tag{font-size:11px}
+/* Dashboard: card "Por onde chegaram no mês" (três números num card) */
+.kpi-origens{order:2;display:flex;flex-direction:column;gap:6px;width:100%;margin-top:2px}
+.kpi-origem{display:flex;align-items:baseline;justify-content:space-between;gap:10px;font-size:13px;color:var(--text-muted, #6b7280)}
+.kpi-origem strong{font-size:20px;font-weight:800;color:var(--text-heading, #111827);letter-spacing:-.02em}
+#kpiMesComp .dash-comp{margin-top:0}
 /* Dashboard: reuniões do mês */
 .dash-reun{margin:18px 0 18px}
 .grid--dash-baixo{margin-top:0}
@@ -1007,25 +1012,24 @@ a.dash-kpi:hover{box-shadow:0 2px 4px rgba(17,24,39,.05),0 14px 36px rgba(17,24,
           <h2 class="kpi__title">Leads distribuídos hoje</h2>
           <svg class="kpi__icon"><use href="#i-send"/></svg>
           <p class="kpi__value" id="kpiToday">0</p>
-          <p class="kpi__foot">No mês: <span id="kpiMonth">0</span></p>
+          <p class="kpi__foot">Ontem: <span id="kpiOntem">0</span></p>
         </article>
         <article class="card kpi">
-          <h2 class="kpi__title">Cidades na Rede Web</h2>
-          <svg class="kpi__icon"><use href="#i-pin"/></svg>
-          <p class="kpi__value" id="kpiCities">0</p>
-          <p class="kpi__foot">Redes: <span id="kpiRedes">0</span> · UFs: <span id="kpiUfs">0</span></p>
+          <h2 class="kpi__title">Leads no mês</h2>
+          <svg class="kpi__icon"><use href="#i-calendar"/></svg>
+          <p class="kpi__value" id="kpiMes">0</p>
+          <p class="kpi__foot" id="kpiMesComp">—</p>
         </article>
         <article class="card kpi">
-          <h2 class="kpi__title">Áreas Lead Marketing</h2>
-          <svg class="kpi__icon"><use href="#i-target"/></svg>
-          <p class="kpi__value" id="kpiMkt">0</p>
-          <p class="kpi__foot">Cidades: <span id="kpiMktCities">0</span></p>
+          <h2 class="kpi__title">Por onde chegaram no mês</h2>
+          <svg class="kpi__icon"><use href="#i-share"/></svg>
+          <div class="kpi-origens" id="kpiOrigens"></div>
         </article>
         <article class="card kpi">
           <h2 class="kpi__title">Consultores no rodízio</h2>
           <svg class="kpi__icon"><use href="#i-users"/></svg>
-          <p class="kpi__value" id="kpiQueue">0</p>
-          <p class="kpi__foot">Ativos agora: <span id="kpiQueueActive">0</span></p>
+          <p class="kpi__value" id="kpiQueueActive">0</p>
+          <p class="kpi__foot" id="kpiQueueFoot">—</p>
         </article>
       </div>
 
@@ -2846,22 +2850,34 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
       const now = new Date();
       const today = localDateKey(now);
       const monthKey = today.slice(0, 7);
+      // mês passado até o mesmo dia, para comparar o ritmo sem esperar o mês fechar
+      const ant = new Date(now.getFullYear(), now.getMonth() - 1, 1);
+      const monthAnt = localDateKey(ant).slice(0, 7);
+      const ateAnt = `${monthAnt}-${today.slice(8)}`;
+      const ontemKey = localDateKey(new Date(now.getFullYear(), now.getMonth(), now.getDate() - 1));
       let hoje = 0;
+      let ontem = 0;
       let mes = 0;
+      let mesAnt = 0;
+      let pulosMes = 0;
+      const porOrigem = { rede: 0, mkt: 0, fila: 0 };
       const porConsultor = new Map();
       for (const x of s.historico) {
-        if (x.origem === 'pulo') continue;
         const key = localDateKey(new Date(x.data));
+        if (x.origem === 'pulo') { if (key.startsWith(monthKey)) pulosMes++; continue; }
         if (key === today) hoje++;
+        if (key === ontemKey) ontem++;
+        if (key.startsWith(monthAnt) && key <= ateAnt) mesAnt++;
         if (key.startsWith(monthKey)) {
           mes++;
+          if (x.origem in porOrigem) porOrigem[x.origem]++;
           porConsultor.set(x.consultor, (porConsultor.get(x.consultor) || 0) + 1);
         }
       }
       const cobertura = new Map();
       for (const r of s.redes) cobertura.set(r.responsavel, (cobertura.get(r.responsavel) || 0) + 1);
       return {
-        hoje, mes, porConsultor, cobertura,
+        hoje, ontem, mes, mesAnt, monthAnt, porOrigem, pulosMes, porConsultor, cobertura,
         cidades: Domain.redeIndex.length,
         redes: new Set(s.redes.map((r) => norm(r.rede)).filter(Boolean)).size,
         ufs: new Set(s.redes.map((r) => r.uf)).size,
@@ -3342,14 +3358,22 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
       const st = Domain.stats();
       const s = Store.state;
       $('#kpiToday').textContent = fmtNum(st.hoje);
-      $('#kpiMonth').textContent = fmtNum(st.mes);
-      $('#kpiCities').textContent = fmtNum(st.cidades);
-      $('#kpiRedes').textContent = fmtNum(st.redes);
-      $('#kpiUfs').textContent = fmtNum(st.ufs);
-      $('#kpiMkt').textContent = fmtNum(st.mkt);
-      $('#kpiMktCities').textContent = fmtNum(st.mktCidades);
-      $('#kpiQueue').textContent = fmtNum(s.consultores.length);
-      $('#kpiQueueActive').textContent = fmtNum(Domain.activeConsultants().length);
+      $('#kpiOntem').textContent = fmtNum(st.ontem);
+      // Leads no mês, com o mês passado até o mesmo dia
+      $('#kpiMes').textContent = fmtNum(st.mes);
+      const dif = st.mes - st.mesAnt;
+      const nomeAnt = MESES_NOME[+st.monthAnt.slice(5) - 1].toLowerCase();
+      $('#kpiMesComp').replaceChildren(st.mes || st.mesAnt
+        ? h('span', { class: `dash-comp ${dif > 0 ? 'is-bom' : dif < 0 ? 'is-ruim' : ''}`, text: `${dif > 0 ? '+' : ''}${fmtNum(dif)} vs ${nomeAnt} no mesmo dia` })
+        : 'Nenhum lead distribuído ainda');
+      // De onde veio o volume do mês
+      $('#kpiOrigens').replaceChildren(...[['rede', 'Rede Web'], ['mkt', 'Lead Marketing'], ['fila', 'Fila de reuniões']].map(([k, r]) =>
+        h('div', { class: 'kpi-origem' }, h('span', { text: r }), h('strong', { text: fmtNum(st.porOrigem[k]) }))));
+      // Rodízio: quantos ativos, pausados e quantas vezes alguém foi pulado no mês
+      const ativos = Domain.activeConsultants().length;
+      const pausados = s.consultores.length - ativos;
+      $('#kpiQueueActive').textContent = fmtNum(ativos);
+      $('#kpiQueueFoot').textContent = `ativos${pausados ? ` · ${fmtNum(pausados)} ${pausados === 1 ? 'pausado' : 'pausados'}` : ''} · ${fmtNum(st.pulosMes)} ${st.pulosMes === 1 ? 'pulo' : 'pulos'} no mês`;
 
       const next = Domain.nextConsultant();
       $('#dashNextName').textContent = next ? next.nome : 'Nenhum consultor ativo';
