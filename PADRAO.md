@@ -38,9 +38,9 @@ Ainda não há login: quem sabe o e-mail de alguém abre os dados dessa pessoa. 
 
 ## Onde ficam os dados
 
-Tudo o que é do time ou de uma pessoa fica no **Vercel Blob privado**, sempre em JSON. O navegador guarda só o perfil, preferências de tela e cópias para abrir rápido.
+Tudo o que é do time ou de uma pessoa fica no **Supabase**, na tabela `arquivos` (um JSON por caminho, com `caminho`, `conteudo`, `etag` e `atualizado`; RLS ligado e sem políticas, então só a chave secreta do servidor lê e grava). O servidor precisa das variáveis `SUPABASE_URL` e `SUPABASE_SECRET_KEY` na Vercel. Saímos do Vercel Blob porque o plano gratuito dele cobra cada leitura e trava o acesso ao passar de 10 mil no mês. O navegador guarda só o perfil, preferências de tela e cópias para abrir rápido.
 
-| Pasta no Blob | O que guarda | Função |
+| Caminho | O que guarda | Função |
 |---|---|---|
 | `controle/<email>.json` | Renovações, metas e reuniões de cada vendedor | `api/controle.js` |
 | `distribuidor/estado.json` | Bases, rodízio, SDRs e histórico de distribuições | `api/distribuidor.js` |
@@ -108,10 +108,10 @@ npm test      # todos os testes de testes/*.test.js
 npm run dev   # o hub inteiro em http://localhost:4173, com o Blob em memória
 ```
 
-Função nova ganha um `testes/<nome>.test.js` trocando `blob.get/put/list/del` por falsos em memória (veja `testes/processos.test.js`).
+Função nova ganha um `testes/<nome>.test.js` trocando `blob.get/put/list/del` (o acesso ao Supabase em `api/_comum.js`) por falsos em memória (veja `testes/processos.test.js`).
 
 ## Incluir uma funcionalidade
 
-1. Dados do time ou da pessoa? Uma pasta no Blob e uma função em `api/` no padrão acima (ou uma ação nova numa função que já existe). Coloque a pasta na tabela acima.
+1. Dados do time ou da pessoa? Um caminho novo na tabela `arquivos` e uma função em `api/` no padrão acima (ou uma ação nova numa função que já existe). Coloque a pasta na tabela acima.
 2. Na página: `RM.perfil` para saber quem é, `RM.api` para ler e gravar, variáveis de `comum.css` para o visual.
 3. Teste em `testes/`, confira no `npm run dev` nas quatro larguras e publique por pull request (a Vercel publica a `main` sozinha).

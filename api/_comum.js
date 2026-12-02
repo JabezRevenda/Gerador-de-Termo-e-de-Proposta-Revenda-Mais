@@ -5,11 +5,69 @@
 //     ...
 //     return resposta(200, { ... });
 //   }
-// Os dados ficam no Vercel Blob privado, sempre em JSON (ler/gravar abaixo). Mapa das pastas em PADRAO.md.
-import { get, put, list, del, BlobPreconditionFailedError } from '@vercel/blob';
+// Os dados ficam no Supabase (tabela "arquivos": um JSON por caminho), lidos e gravados abaixo.
+// Mapa dos caminhos em PADRAO.md.
 
-// Um objeto só: os testes trocam get/put/list/del por falsos e vale para todas as funções
-export const blob = { get, put, list, del };
+class VersaoDiferente extends Error {
+  constructor() { super('Outra pessoa gravou antes.'); this.name = 'BlobPreconditionFailedError'; }
+}
+const semAspas = function (e) { return String(e || '').replace(/^W\//, '').replace(/"/g, ''); };
+const noCaminho = function (c) { return 'caminho=eq.' + encodeURIComponent(c); };
+
+/** Pedido à API REST do Supabase, com a chave secreta (só no servidor, variável de ambiente da Vercel). */
+async function supabase(consulta, op) {
+  const o = op || {};
+  const r = await fetch(String(process.env.SUPABASE_URL || '').replace(/\/+$/, '') + '/rest/v1/arquivos' + consulta, {
+    method: o.method || 'GET',
+    body: o.body,
+    headers: Object.assign({ apikey: process.env.SUPABASE_SECRET_KEY, 'Content-Type': 'application/json' }, o.headers)
+  });
+  if (!r.ok && r.status !== 409) throw new Error('Supabase ' + r.status + ': ' + (await r.text()).slice(0, 200));
+  return r;
+}
+
+// Um objeto só, com o mesmo jeito do Vercel Blob de antes (get/put/list/del): as funções não mudaram
+// e os testes trocam essas quatro por falsos em memória.
+export const blob = {
+  /** { statusCode: 200, stream, blob: { etag } }, 304 se a versão é a mesma de ifNoneMatch, ou null. */
+  async get(caminho, op) {
+    const igual = op && op.ifNoneMatch ? semAspas(op.ifNoneMatch) : '';
+    if (igual) {   // só a versão primeiro: sem mudança, não traz o arquivo inteiro
+      const v = await (await supabase('?select=etag&' + noCaminho(caminho))).json();
+      if (v[0] && v[0].etag === igual) return { statusCode: 304, stream: null, blob: { pathname: caminho, etag: igual } };
+    }
+    const l = await (await supabase('?select=conteudo,etag&' + noCaminho(caminho))).json();
+    if (!l[0]) return null;
+    return { statusCode: 200, stream: new Response(l[0].conteudo).body, blob: { pathname: caminho, etag: l[0].etag } };
+  },
+  /** Sem allowOverwrite: só cria. Com ifMatch: só grava se a versão ainda for essa. */
+  async put(caminho, corpo, op) {
+    const o = op || {};
+    const linha = { caminho: caminho, conteudo: String(corpo), etag: crypto.randomUUID(), atualizado: new Date().toISOString() };
+    if (o.ifMatch) {
+      const r = await supabase('?select=caminho&' + noCaminho(caminho) + '&etag=eq.' + encodeURIComponent(semAspas(o.ifMatch)), {
+        method: 'PATCH', body: JSON.stringify(linha), headers: { Prefer: 'return=representation' }
+      });
+      if (!(await r.json()).length) throw new VersaoDiferente();
+    } else {
+      const r = await supabase('', {
+        method: 'POST', body: JSON.stringify(linha),
+        headers: { Prefer: o.allowOverwrite ? 'resolution=merge-duplicates,return=minimal' : 'return=minimal' }
+      });
+      if (r.status === 409) throw new VersaoDiferente();
+    }
+    return { pathname: caminho, etag: linha.etag };
+  },
+  async list(op) {
+    const de = Number(op.cursor) || 0;
+    const prefixo = String(op.prefix || '').replace(/[\\%_*]/g, '\\$&') + '*';
+    const l = await (await supabase('?select=caminho&order=caminho&caminho=like.' + encodeURIComponent(prefixo) + '&limit=1000&offset=' + de)).json();
+    return { blobs: l.map(function (x) { return { pathname: x.caminho }; }), hasMore: l.length === 1000, cursor: String(de + 1000) };
+  },
+  async del(caminhos) {
+    for (const c of [].concat(caminhos)) await supabase('?' + noCaminho(c), { method: 'DELETE' });
+  }
+};
 
 export function resposta(status, corpo) {
   return Response.json(corpo, { status: status });
@@ -76,10 +134,10 @@ export function gravarJson(caminho, dados, op) {
 
 /** Outra pessoa gravou antes (a versão não bate)? */
 export function conflito(e) {
-  return e instanceof BlobPreconditionFailedError || (e && e.name === 'BlobPreconditionFailedError');
+  return !!e && e.name === 'BlobPreconditionFailedError';
 }
 
-/** Todos os caminhos de uma pasta do Blob. */
+/** Todos os caminhos que começam com o prefixo (uma "pasta"). */
 export async function listar(prefixo) {
   const saida = [];
   let cursor;
