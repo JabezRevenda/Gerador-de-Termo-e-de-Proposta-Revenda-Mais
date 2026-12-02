@@ -877,6 +877,10 @@ input::placeholder, textarea::placeholder { color:var(--text-dim); font-weight: 
 .aviso-txt small { display: block; font-size: 12.5px; color:var(--text-muted); }
 .aviso-item button { font-family: 'Poppins', sans-serif; font-size: 13px; font-weight: 600; color:#fff; background:var(--red); border:0; border-radius:12px; padding: 10px 16px; cursor: pointer; white-space: nowrap; }
 .reu-corpo { padding: 0 16px 16px; }
+.doc-linha { display: flex; align-items: center; gap: 12px; padding: 12px 16px; font-size: 14px; flex-wrap: wrap; }
+.doc-linha b { flex: 1; min-width: 140px; color:var(--text-heading); font-weight: 600; }
+.doc-linha small { color:var(--text-muted); font-weight: 500; }
+.doc-tipo { font-size: 11px; font-weight: 600; color:var(--info, #4f52b2); background:var(--info-bg, #eef0fb); border-radius:999px; padding: 2px 8px; }
 .reu-corpo .fb-nota { width: 72px; height: 72px; font-size: 26px; padding-top: 16px; border-radius:18px; }
 .reu-ficha { white-space: pre-wrap; font: 13px/1.6 'Poppins', sans-serif; color:var(--text); background:var(--field, #f5f6f8); border-radius:14px; padding: 12px 14px; max-height: 320px; overflow: auto; }
 @media (max-width: 700px) {
@@ -2329,6 +2333,11 @@ html, body { overflow-x: clip; }
         <div class="card-header"><span class="card-title">Reuniões</span><span class="ctl-conta" id="reuMedia"></span></div>
         <div class="reu-lista" id="reuLista"></div>
       </div>
+
+      <div class="card">
+        <div class="card-header"><span class="card-title">Propostas e termos gerados</span><span class="ctl-conta" id="docConta"></span></div>
+        <div class="reu-lista" id="docLista"></div>
+      </div>
     </div>
     <datalist id="ctlObsLista"><option value="Mensal"></option><option value="Trimestral"></option><option value="Anual"></option></datalist>
   </section>
@@ -2825,6 +2834,7 @@ async function gerarDocumento(tipo) {
       await gerarPdfViaHtml(d);
       showToast('Abrindo para impressão/PDF...', 'success');
     }
+    docGuardar('termo', d.nome, '', d);
   } catch(err) {
     console.error(err);
     showToast('Erro: '+err.message, 'error');
@@ -3804,9 +3814,11 @@ function pValidar(d) {
 async function gerarProposta(tipo) {
   const d = tipoProposta === 'avulso' ? avColetar() : pColetar();
   if (!pValidar(d)) return;
-  await exportarPapel(
+  if (await exportarPapel(
     tipoProposta === 'avulso' ? avMontarPapel(d) : pMontarPapel(d),
-    'Proposta_' + nomeArquivo(d.cliente), tipo, tipo === 'pdf' ? 'btnPropPdf' : 'btnPropPng');
+    'Proposta_' + nomeArquivo(d.cliente), tipo, tipo === 'pdf' ? 'btnPropPdf' : 'btnPropPng')) {
+    docGuardar('proposta', d.cliente, d.numero, Object.assign({ _avulso: tipoProposta === 'avulso' }, d));
+  }
 }
 
 function nomeArquivo(cliente) {
@@ -3895,6 +3907,7 @@ async function exportarPapel(html, base, tipo, btnId, dados) {
       pdf.save(base + '.pdf');
       showToast('PDF gerado.', 'success');
     }
+    return true;
   } catch (err) {
     console.error(err);
     showToast('Erro: ' + err.message, 'error');
@@ -4545,6 +4558,53 @@ function ctlRenderReunioes() {
   }).join('') : '<div class="ctl-vazio">As reuniões analisadas na aba CRM aparecem aqui, com a ficha e o feedback.</div>';
 }
 
+/* ── Propostas e termos gerados: cada um fica guardado (api/documentos.js) com os dados,
+   e o Controle lista e baixa o PDF de novo, igual ao original. ── */
+const DOC_TIPOS = { termo: 'Termo de Renovação', proposta: 'Proposta Comercial', propostaRenov: 'Proposta de Renovação', termoIa: 'Termo de Adesão IA' };
+let docs = null;
+function docEmail() { return perfil && perfil.email ? perfil.email.trim().toLowerCase() : ''; }
+function docGuardar(tipo, cliente, numero, dados) {
+  if (!docEmail()) return;   // sem perfil não tem de quem guardar
+  RM.api('documentos', { acao: 'guardar', email: docEmail(), doc: { tipo: tipo, cliente: cliente, numero: numero || '', dados: dados } })
+    .then(function (r) { docs = r.docs; docRender(); })
+    .catch(function (e) { showToast('O documento foi gerado, mas não entrou no histórico: ' + e.message, 'error'); });
+}
+function docListar() {
+  if (!docEmail()) return;
+  RM.api('documentos', { acao: 'listar', email: docEmail() })
+    .then(function (r) { docs = r.docs; docRender(); })
+    .catch(function () { document.getElementById('docLista').innerHTML = '<div class="ctl-vazio">Não consegui abrir os documentos agora.</div>'; });
+}
+function docRender() {
+  const box = document.getElementById('docLista');
+  if (!box || !docs) return;
+  document.getElementById('docConta').textContent = docs.length ? docs.length + (docs.length === 1 ? ' documento' : ' documentos') : '';
+  box.innerHTML = docs.length ? docs.map(function (x) {
+    const id = ctlAttr(x.id);
+    return '<div class="reu"><div class="doc-linha"><span class="reu-d">' + new Date(x.data).toLocaleDateString('pt-BR') + '</span>' +
+      '<b>' + esc(x.cliente) + (x.numero ? ' <small>nº ' + esc(x.numero) + '</small>' : '') + '</b>' +
+      '<span class="doc-tipo">' + esc(DOC_TIPOS[x.tipo] || x.tipo) + '</span>' +
+      '<button type="button" class="ctl-sair" id="docBaixar_' + id + '" onclick="docBaixar(\'' + id + '\')">Baixar PDF</button>' +
+      '<button type="button" class="ctl-sair" onclick="docApagar(\'' + id + '\')">Excluir</button></div></div>';
+  }).join('') : '<div class="ctl-vazio">Toda proposta e todo termo que você gerar no hub aparecem aqui, para baixar de novo quando precisar.</div>';
+}
+async function docBaixar(id) {
+  try {
+    const x = (await RM.api('documentos', { acao: 'ler', email: docEmail(), id: id })).doc, d = x.dados;
+    const btnId = 'docBaixar_' + id;
+    if (x.tipo === 'termo') await gerarPdfViaHtml(d);
+    else if (x.tipo === 'termoIa') await taGerarPdf(d, 'Termo_Adesao_IA_' + nomeArquivo(d.nome || ''));
+    else if (x.tipo === 'propostaRenov') await exportarPapel(rvMontarPapel(d), 'Proposta_Renovacao_' + nomeArquivo(d.cliente), 'pdf', btnId, Object.assign({ v: 1, tipo: 'renovacao' }, d));
+    else await exportarPapel(d._avulso ? avMontarPapel(d) : pMontarPapel(d), 'Proposta_' + nomeArquivo(d.cliente), 'pdf', btnId);
+  } catch (e) { showToast('Não consegui gerar de novo: ' + e.message, 'error'); }
+}
+function docApagar(id) {
+  if (!window.confirm('Excluir este documento do histórico?')) return;
+  RM.api('documentos', { acao: 'apagar', email: docEmail(), id: id })
+    .then(function (r) { docs = r.docs; docRender(); })
+    .catch(function (e) { showToast(e.message, 'error'); });
+}
+
 /* ── Reuniões do Teams: chegam pelo Power Automate (api/teams.js), a IA analisa no servidor
    e elas entram no histórico do vendedor marcadas como novas. Ao abrir o hub, ele é avisado. */
 let teamsUltimaVerificacao = 0;
@@ -4910,8 +4970,10 @@ function rvValidar(d) {
 async function gerarPropostaRenov(tipo) {
   const d = rvColetar();
   if (!rvValidar(d)) return;
-  await exportarPapel(rvMontarPapel(d), 'Proposta_Renovacao_' + nomeArquivo(d.cliente), tipo,
-    tipo === 'pdf' ? 'btnRvPdf' : 'btnRvPng', Object.assign({ v: 1, tipo: 'renovacao' }, d));
+  if (await exportarPapel(rvMontarPapel(d), 'Proposta_Renovacao_' + nomeArquivo(d.cliente), tipo,
+    tipo === 'pdf' ? 'btnRvPdf' : 'btnRvPng', Object.assign({ v: 1, tipo: 'renovacao' }, d))) {
+    docGuardar('propostaRenov', d.cliente, d.numero, d);
+  }
 }
 
 /* ── Inicialização ───────────────────────────────────────────────── */
@@ -5917,6 +5979,7 @@ async function gerarTermoIa(tipo) {
       await taGerarPdf(d, nomeBase);
       showToast('PDF gerado.', 'success');
     }
+    docGuardar('termoIa', d.nome, '', d);
   } catch (err) {
     console.error(err);
     showToast('Erro: ' + err.message, 'error');
@@ -6215,6 +6278,7 @@ function ctlRender() {
     '</tbody><tfoot><tr><td colspan="4">Realizado mensal</td><td id="ctlTotal"></td></tr></tfoot>';
   ctlCalcular();
   ctlRenderReunioes();
+  docListar();
 }
 
 function ctlNum(v) { const n = parseFloat(v); return isFinite(n) ? n : 0; }

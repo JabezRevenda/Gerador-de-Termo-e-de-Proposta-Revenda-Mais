@@ -43,6 +43,7 @@ Tudo o que é do time ou de uma pessoa fica no **Supabase**, na tabela `arquivos
 | Caminho | O que guarda | Função |
 |---|---|---|
 | `controle/<email>.json` | Renovações, metas e reuniões de cada vendedor | `api/controle.js` |
+| `documentos/<email>.json` | Propostas e termos que cada pessoa gerou (os dados, para gerar o mesmo PDF de novo; até 500) | `api/documentos.js` |
 | `distribuidor/estado.json` | Bases, rodízio, SDRs e histórico de distribuições | `api/distribuidor.js` |
 | `distribuidor/conversao.json` | Planilha de leads da tela Conversão | `api/distribuidor.js` |
 | `processos/conteudo.json` | Tudo o que se edita no Processos + progresso e simulados de cada pessoa (`vistos:`, `simulados:`, `res:` com o e-mail) | `api/processos.js` |
