@@ -665,7 +665,14 @@ textarea.cv-input { resize: vertical; line-height: 1.5; }
 .crm-col.is-alvo{box-shadow:inset 0 0 0 2px color-mix(in srgb,var(--red) 55%,transparent);background:color-mix(in srgb,var(--red) 6%,transparent)}
 .crm-col__fina{display:flex;flex-direction:column;align-items:center;gap:12px;padding:12px 0;color:var(--text-muted);height:100%}
 .crm-col__vertical{writing-mode:vertical-rl;font-size:13px;white-space:nowrap}
-.crm-col__topo{display:flex;flex-direction:column;align-items:center;gap:2px;padding:12px 12px 8px}
+.crm-col__topo{position:relative;display:flex;flex-direction:column;align-items:center;gap:2px;padding:12px 36px 8px}
+.crm-col__fechar{position:absolute;top:8px;right:8px;display:grid;place-items:center;width:26px;height:26px;border:0;border-radius:50%;background:transparent;color:var(--text-muted);cursor:pointer}
+.crm-col__fechar:hover{background:color-mix(in srgb,var(--text-heading) 8%,transparent);color:var(--text-heading)}
+.crm-col__fechar .icon{width:14px;height:14px}
+button.crm-col__fina{border:0;background:transparent;font:inherit;cursor:pointer;width:100%;border-radius:18px}
+button.crm-col__fina:hover{color:var(--text-heading)}
+.crm-col__abrir{width:14px;height:14px;transform:rotate(-90deg);margin-top:auto}
+.crm-col__vazio{margin:0;padding:18px 8px;text-align:center;font-size:13px;color:var(--text-dim);border:1.5px dashed color-mix(in srgb,var(--text-heading) 12%,transparent);border-radius:11px}
 .crm-col__topo small{font-size:12px;color:var(--text-muted)}
 .crm-col__nome{display:flex;align-items:center;gap:8px;font-size:14px}
 .crm-col__nome strong{font-weight:500;color:var(--text-heading)}
@@ -1486,7 +1493,7 @@ a.dash-kpi:hover{box-shadow:0 2px 4px rgba(17,24,39,.05),0 14px 36px rgba(17,24,
           <span class="selo" id="crmSelo">CRM · leads distribuídos</span>
           <h1 class="crm-titulo" id="h-crm"></h1>
         </div>
-        <p class="crm-nota">As mesmas etapas do CRM. Reunião pendente fica em Demonstração agendada, no-show vai para Reagendar e reunião que aconteceu vai para Negociação. Arraste o cartão para mudar a etapa, ou clique para abrir a ficha.</p>
+        <p class="crm-nota">Uma coluna por status. Arraste o cartão para mudar o status, clique para abrir a ficha e feche as colunas que não quiser ver (o x no topo; clique na coluna fechada para abrir de novo).</p>
       </div>
       <div class="crm-filtros">
         <div class="crm-busca"><svg class="icon"><use href="#i-search"/></svg><input class="input" id="crmBusca" type="search" placeholder="Buscar lead, ID ou telefone" aria-label="Buscar lead, ID ou telefone" maxlength="80"></div>
@@ -1506,7 +1513,7 @@ a.dash-kpi:hover{box-shadow:0 2px 4px rgba(17,24,39,.05),0 14px 36px rgba(17,24,
       <div class="card crm-lista" id="crmLista" hidden>
         <div class="table-wrap">
           <table class="table crm-tabela">
-            <thead><tr><th scope="col">Demonstração</th><th scope="col">Lead</th><th scope="col">Consultor</th><th scope="col">SDR</th><th scope="col">Canal</th><th scope="col">Reunião</th><th scope="col">Etapa</th><th scope="col"><span class="sr-only">Editar</span></th></tr></thead>
+            <thead><tr><th scope="col">Demonstração</th><th scope="col">Lead</th><th scope="col">Consultor</th><th scope="col">SDR</th><th scope="col">Canal</th><th scope="col">Reunião</th><th scope="col">Status</th><th scope="col"><span class="sr-only">Editar</span></th></tr></thead>
             <tbody id="crmCorpo"></tbody>
           </table>
         </div>
@@ -2394,7 +2401,7 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
     'Prospecção', 'Social', 'Webmotors', 'Renave', 'Instagram', 'Limbo', 'WhatsApp', 'Webinar Renave',
     'Webinar Financeiro', 'Google', 'Outros', 'Revenda Mais'];
   const MESES_NOME = ['Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho', 'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro'];
-  const STATUS_SUGERIDOS = ['SQL', 'Demonstração agendada', 'Reagendar Demonstração', 'Negociação', 'Cadastrado', 'Ganho', 'Perdido', 'Resgate - SDR', 'Limbo - SDR'];
+  const STATUS_SUGERIDOS = ['Aguardando', 'Demonstração agendada', 'Em negociação', 'Ganho', 'Perdido'];
   /* Linha do tempo de cada lead: o que mudou no status, na reunião, na demonstração e no consultor, quando e quem fez */
   const MOVIDOS = { status: 'Status', realizada: 'Reunião', demonstracao: 'Demonstração', consultor: 'Consultor' };
   const REUNIAO = { '': 'Pendente', Sim: 'Teve reunião', 'Não': 'No-show' };
@@ -4774,21 +4781,15 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
     },
   };
 
-  /* ---------- CRM: os leads distribuídos por etapa (Kanban) ou em lista ----------
-     As etapas são as do CRM. Sem etapa escolhida, o lead cai pela reunião: marcada e pendente em
-     Demonstração agendada, no-show em Reagendar, teve reunião em Negociação; sem reunião, em SQL.
-     Arrastar um cartão grava a etapa como status (fica na linha do tempo do lead). */
+  /* ---------- CRM: os leads distribuídos por status (Kanban) ou em lista ----------
+     As colunas são os status que o time usa. Arrastar um cartão muda o status (fica na linha do tempo
+     do lead). Qualquer coluna pode ser fechada e reaberta; fica lembrado neste navegador. */
   const ETAPAS = [
-    { k: 'Lead novo - Marketing', cor: '#60a5fa' },
-    { k: 'Qualificação - SDR', cor: '#38bdf8' },
-    { k: 'Lead qualificado', cor: '#2dd4bf' },
-    { k: 'SQL', cor: '#34d399' },
-    { k: 'Demonstração agendada', cor: '#facc15', tag: 'Demonstração', tagCor: '#5dbb4f', outros: ['aguardando', 'demonstracao'] },
-    { k: 'Reagendar Demonstração', cor: '#fb7a3c', tag: 'Reagendar Demo', tagCor: '#2bbf8e', outros: ['reagendar'] },
-    { k: 'Negociação', cor: '#a78bfa', tagCor: '#8e6bd9', outros: ['em negociacao'] },
-    { k: 'Cadastrado', cor: '#22c55e', sub: 'ganho (Ganho ou Cadastrado)', tagCor: '#5dbb4f', ganho: true, outros: ['ganho'] },
-    { k: 'Resgate - SDR', cor: '#f472b6' },
-    { k: 'Limbo - SDR', cor: '#a1a1aa' },
+    { k: '', nome: 'Sem status', cor: '#a1a1aa' },
+    { k: 'Aguardando', cor: '#60a5fa', tagCor: '#3b82f6' },
+    { k: 'Demonstração agendada', cor: '#facc15', tag: 'Demonstração', tagCor: '#5dbb4f', outros: ['demonstracao'] },
+    { k: 'Em negociação', cor: '#a78bfa', tag: 'Negociação', tagCor: '#8e6bd9', outros: ['negociacao'] },
+    { k: 'Ganho', cor: '#22c55e', tagCor: '#5dbb4f', ganho: true, outros: ['cadastrado'] },
     { k: 'Perdido', cor: '#ef4444', tagCor: '#e5484d', perdido: true, outros: ['perda'] },
   ];
   const CANAL_COR = { 'paid search': '#eab308', 'organic search': '#c084fc', direct: '#64748b', referral: '#22c55e', social: '#3b82f6', renave: '#0ea5e9', indicacao: '#f97316', 'e-mail': '#14b8a6', 'suporte r+': '#e11d48' };
@@ -4797,6 +4798,12 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
     vista: (() => { try { return localStorage.getItem('rm_dist_crm_vista') === 'lista' ? 'lista' : 'kanban'; } catch { return 'kanban'; } })(),
     filtro: 'todos',
     perdidos: false,
+    fechadas: (() => { try { return new Set(JSON.parse(localStorage.getItem('rm_dist_crm_fechadas') || '[]')); } catch { return new Set(); } })(),
+    alternar(k) {
+      if (Crm.fechadas.has(k)) Crm.fechadas.delete(k); else Crm.fechadas.add(k);
+      try { localStorage.setItem('rm_dist_crm_fechadas', JSON.stringify([...Crm.fechadas])); } catch { /* vale só nesta visita */ }
+      Crm.render();
+    },
 
     init() {
       const de_novo = () => Crm.render();
@@ -4810,19 +4817,16 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
       }));
     },
 
-    /** Etapa do lead: a escolhida (nomes antigos incluídos) ou, sem ela, pela reunião. */
+    /** Coluna do lead: o status dele (sem status fica em "Sem status"; status fora da lista ganha coluna própria). */
     etapa(x) {
       const st = norm(x.status || '');
-      const achada = st && ETAPAS.find((e) => norm(e.k) === st || (e.outros || []).some((o) => st === o));
-      const inicial = !achada || achada.k === 'Demonstração agendada';
-      if (inicial && x.realizada === 'Não') return 'Reagendar Demonstração';
-      if (inicial && x.realizada === 'Sim') return 'Negociação';
-      if (achada) return achada.k;
-      if (st) return x.status.trim();   // etapa que não é do CRM: ganha coluna própria
-      return x.demonstracao ? 'Demonstração agendada' : 'SQL';
+      if (!st) return '';
+      const achada = ETAPAS.find((e) => e.k && (norm(e.k) === st || (e.outros || []).includes(st)));
+      return achada ? achada.k : x.status.trim();
     },
     semDesfecho(x) { return !!x.demonstracao && !x.realizada && new Date(x.demonstracao).getTime() < Date.now(); },
     info(k) { return ETAPAS.find((e) => e.k === k) || { k, cor: '#94a3b8' }; },
+    nome(k) { return Crm.info(k).nome || k || 'Sem status'; },
     iniciais(nome) { const p = String(nome || '?').trim().split(/\s+/); return ((p[0] || '?')[0] + (p[1] ? p[1][0] : (p[0][1] || ''))).toUpperCase(); },
     avatar(nome, tam = 34) {
       let n = 0; for (const c of String(nome || '')) n = (n * 31 + c.charCodeAt(0)) >>> 0;
@@ -4889,7 +4893,7 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
     cartao(x, e) {
       const info = Crm.info(e);
       const dia = x.demonstracao ? fmtLocalDT(x.demonstracao).slice(0, 5) : (fmtDay(x.dataLead) || '').slice(0, 5);
-      const c = h('button', { type: 'button', class: 'crm-card', draggable: 'true', title: 'Clique para abrir a ficha, ou arraste para mudar a etapa', onClick: () => Historico.abrir(x) },
+      const c = h('button', { type: 'button', class: 'crm-card', draggable: 'true', title: 'Clique para abrir a ficha, ou arraste para mudar o status', onClick: () => Historico.abrir(x) },
         h('div', { class: 'crm-card__topo' },
           h('div', { class: 'crm-card__txt' },
             h('span', { class: 'crm-card__nome', text: x.lead.nome }),
@@ -4897,7 +4901,7 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
           Crm.avatar(x.consultor)),
         Crm.canal(x),
         h('div', { class: 'crm-card__tags' },
-          Crm.tag(info.tag || e, info.tagCor || info.cor),
+          e ? Crm.tag(info.tag || e, info.tagCor || info.cor) : null,
           Crm.semDesfecho(x) ? Crm.tag('Sem desfecho', '#f2711c') : null,
           x.realizada === 'Não' ? Crm.tag('No-show', '#e5484d') : null),
         h('div', { class: 'crm-card__pe' },
@@ -4912,21 +4916,25 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
       const extras = uniqueSorted(linhas.map((r) => r.e).filter((k) => !ETAPAS.some((e) => e.k === k)));
       const colunas = [...ETAPAS.filter((e) => !e.perdido || Crm.perdidos || Crm.filtro === 'perdidos'), ...extras.map((k) => ({ k, cor: '#94a3b8' }))];
       $('#crmQuadro').replaceChildren(...colunas.map((et) => {
+        const nome = et.nome || et.k;
         const doLead = linhas.filter((r) => r.e === et.k).sort((a, b) => (b.x.demonstracao || b.x.data).localeCompare(a.x.demonstracao || a.x.data));
-        const vazia = !doLead.length;
-        const col = h('section', { class: `crm-col${vazia ? ' crm-col--vazia' : ''}`, 'aria-label': `${et.k}: ${doLead.length} leads`, title: vazia ? `${et.k} · solte um cartão aqui` : null },
-          vazia
-            ? h('div', { class: 'crm-col__fina' }, h('span', { class: 'crm-ponto', style: `background:${et.cor}` }), h('span', { class: 'crm-col__n', text: '0' }), h('span', { class: 'crm-col__vertical', text: et.k }))
+        const fechada = Crm.fechadas.has(et.k);
+        const col = h('section', { class: `crm-col${fechada ? ' crm-col--vazia' : ''}`, 'aria-label': `${nome}: ${doLead.length} leads` },
+          fechada
+            ? h('button', { type: 'button', class: 'crm-col__fina', title: `Abrir ${nome}`, 'aria-label': `Abrir a coluna ${nome}`, onClick: () => Crm.alternar(et.k) },
+              h('span', { class: 'crm-ponto', style: `background:${et.cor}` }), h('span', { class: 'crm-col__n', text: fmtNum(doLead.length) }),
+              h('span', { class: 'crm-col__vertical', text: nome }), icon('seta', 'icon crm-col__abrir'))
             : h('header', { class: 'crm-col__topo' },
-              h('div', { class: 'crm-col__nome' }, h('span', { class: 'crm-ponto crm-ponto--g', style: `background:${et.cor}` }), h('strong', { text: et.k }), h('span', { class: 'crm-col__n', text: fmtNum(doLead.length) })),
-              et.sub ? h('small', { text: et.sub }) : null),
-          vazia ? null : h('div', { class: 'crm-col__lista' }, ...doLead.map((r) => Crm.cartao(r.x, r.e))));
+              h('div', { class: 'crm-col__nome' }, h('span', { class: 'crm-ponto crm-ponto--g', style: `background:${et.cor}` }), h('strong', { text: nome }), h('span', { class: 'crm-col__n', text: fmtNum(doLead.length) })),
+              h('button', { type: 'button', class: 'crm-col__fechar', title: `Fechar ${nome}`, 'aria-label': `Fechar a coluna ${nome}`, onClick: () => Crm.alternar(et.k) }, icon('x'))),
+          fechada ? null : h('div', { class: 'crm-col__lista' }, ...doLead.map((r) => Crm.cartao(r.x, r.e)),
+            doLead.length ? null : h('p', { class: 'crm-col__vazio', text: 'Arraste um cartão para cá' })));
         col.addEventListener('dragover', (ev) => { ev.preventDefault(); col.classList.add('is-alvo'); });
         col.addEventListener('dragleave', (ev) => { if (!col.contains(ev.relatedTarget)) col.classList.remove('is-alvo'); });
         col.addEventListener('drop', (ev) => {
           ev.preventDefault(); col.classList.remove('is-alvo');
           const x = Store.state.historico.find((y) => y.id === ev.dataTransfer.getData('text/plain'));
-          if (x && Crm.etapa(x) !== et.k) Historico.mudar(x.id, { status: et.k }, `“${x.lead.nome}” foi para ${et.k}.`);
+          if (x && Crm.etapa(x) !== et.k) Historico.mudar(x.id, { status: et.k }, `“${x.lead.nome}”: ${nome}.`);
         });
         return col;
       }));
@@ -4945,7 +4953,7 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
         h('td', { text: x.sdr || '—' }),
         h('td', {}, Crm.canal(x)),
         h('td', {}, reuniao(x)),
-        h('td', {}, h('span', { class: 'crm-etapa' }, h('span', { class: 'crm-ponto', style: `background:${Crm.info(e).cor}` }), e)),
+        h('td', {}, h('span', { class: 'crm-etapa' }, h('span', { class: 'crm-ponto', style: `background:${Crm.info(e).cor}` }), Crm.nome(e))),
         h('td', { class: 't-actions' }, h('button', { type: 'button', class: 'hist-editar', 'aria-label': `Editar ${x.lead.nome}`, onClick: () => Historico.edit(x) }, icon('edit'), 'Editar'))))
         : [h('tr', {}, h('td', { colspan: 8, class: 'empty', text: 'Nenhum lead com esses filtros.' }))]));
     },
