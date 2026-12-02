@@ -526,6 +526,28 @@
   @media print{aside,.topbar,.tabs{display:none}.app{display:block}.faq-a{display:block!important}}
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet"><style id="tema-hub">
+/* Decisões e diretrizes */
+.dec-lista{display:flex;flex-direction:column;gap:14px;margin-top:18px}
+.dec{background:var(--bg-card,#fff);border:1px solid var(--border,#e3e3e3);border-radius:22px;padding:22px 24px}
+.dec-topo{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:10px}
+.dec-data{font-size:12px;color:var(--text-muted,#6b7280);margin-right:4px}
+.dec-tag{display:inline-flex;align-items:center;height:22px;padding:0 9px;border-radius:999px;border:1px solid color-mix(in srgb,var(--text-heading,#111) 22%,transparent);font-size:11px;font-weight:500;color:var(--text-heading,#111)}
+.dec-tag.dec-area{background:var(--red,#E8003D);border-color:var(--red,#E8003D);color:#fff}
+.dec-t{font-size:22px;font-weight:600;letter-spacing:-.02em;line-height:1.25;margin:0 0 12px;color:var(--text-heading,#111)}
+.dec-resumo{background:var(--field,#f5f6f8);border-radius:14px;padding:12px 16px;margin-bottom:14px;font-size:14px}
+.dec-resumo b{display:block;font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--text-muted,#6b7280);margin-bottom:6px}
+.dec-resumo ul{margin:0;padding-left:18px;display:grid;gap:4px;color:var(--text-heading,#111)}
+.dec-x{font-size:15px;line-height:1.65;color:var(--text,#2b2b2e)}
+.dec-x p{margin:0 0 10px}
+.dec-x p:last-child{margin-bottom:0}
+.dec-aviso{display:flex;align-items:center;gap:14px;background:var(--bg-card,#fff);border:1px solid var(--border,#e3e3e3);border-left:4px solid var(--red,#E8003D);border-radius:18px;padding:14px 18px;margin:18px 0 4px;cursor:pointer}
+.dec-aviso:hover{border-color:var(--text-heading,#111);border-left-color:var(--red,#E8003D)}
+.dec-aviso-ic{display:grid;place-items:center;width:38px;height:38px;border-radius:50%;background:var(--red,#E8003D);color:#fff;flex:none}
+.dec-aviso-ic svg{width:19px;height:19px}
+.dec-aviso small{display:block;font-size:12px;color:var(--text-muted,#6b7280)}
+.dec-aviso b{font-size:15px;font-weight:600;color:var(--text-heading,#111)}
+.dec-aviso > div{flex:1;min-width:0}
+.dec-aviso-ver{font-size:13px;font-weight:600;color:var(--red,#E8003D);white-space:nowrap}
 /* Tema Hub Comercial: mesmas cores, fonte, cantos e sombras do hub */
 :root{--red:#E8003D;--red-soft:rgba(232,0,61,.08);--black:#111827;--g1:#f2f3f6;--g2:#eceef2;--g3:#e5e7eb;--radius:22px}
 html{scrollbar-gutter:stable}
@@ -795,7 +817,7 @@ document.addEventListener('DOMContentLoaded', function () {
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
         <input id="q" type="text" placeholder="Busque uma dúvida: decisor, no-show, motivo de perda..." autocomplete="off">
       </div>
-      <div class="top-r"><button data-rm-tema></button><button class="btn-edit" id="btnEdit" onclick="toggleEdit()">✏️ Modo edição</button><button class="btn-exp" id="btnExp" onclick="exportFile()">⬇ Baixar versão final</button><div class="version">Versão <b>v3.3</b> · 26/11/2026</div></div>
+      <div class="top-r"><div data-rm-topo></div><button class="btn-edit" id="btnEdit" onclick="toggleEdit()">✏️ Modo edição</button><button class="btn-exp" id="btnExp" onclick="exportFile()">⬇ Baixar versão final</button><div class="version">Versão <b>v3.3</b> · 26/11/2026</div></div>
     </div>
     <div class="edit-bar" id="editBar">✏️ <b>Modo edição ligado.</b> <b>Textos:</b> clique em qualquer texto com contorno tracejado e edite; salva ao clicar fora. <b>Menu:</b> arraste módulos e tópicos para reordenar; use ✎ para renomear e 🗑 para remover. <b>Prints:</b> clique num espaço de print e cole com <b>Ctrl+V</b> (ou arraste a imagem). Tudo o que você editar já vale para todo o time, sem mandar arquivo. <b>Baixar versão final</b> só gera uma cópia para guardar ou usar sem internet.</div>
     <div id="view"></div>
@@ -1662,6 +1684,36 @@ const DIR_DEF=[
  {id:'d-msft', grp:'Contatos', ic:'✉️', n:'Suporte da conta Microsoft', d:'E-mail de suporte para assuntos da nossa conta da Microsoft.', u:'mailto:suporte@teltecsolutions.com.br'},
  {id:'d-indic', grp:'Páginas', ic:'🎁', n:'Programa de Indicação', d:'Página do programa de indicação de lojas.', u:'https://revendamais.com.br/programa-de-indicacao/'},
 ];
+/* ---------- DECISÕES E DIRETRIZES: decisões e ajustes da diretoria e novas formas comerciais ---------- */
+const DEC_DEF=[
+ {id:'c-crm-0108', data:'2026-12-02', area:'CRM', tipo:'Comunicado',
+  t:'Cobrança do CRM depois da atualização de 01/08/2026',
+  x:'<p>Boa tarde, time!</p><p>Comunicado para esclarecer as cobranças do nosso CRM depois da atualização que fizemos no dia 01/08/2026.</p><p>As lojas que pagavam o CRM sem WhatsApp com valor abaixo de R$ 250,00 foram reajustadas para R$ 250,00. A dúvida era como fica a cobrança quando essas lojas migram para a opção com WhatsApp: se vale o valor atual de R$ 100,00 por usuário ou R$ 80,00 por usuário.</p><p>A TI confirmou que, para as lojas que ativaram o CRM <b>antes de 01/08/2026</b>, o valor se mantém em <b>R$ 80,00 por usuário</b>. Para as lojas que ativaram o CRM <b>a partir dessa data</b>, vale a tabela atual: <b>R$ 350,00 para 3 usuários e R$ 100,00 por usuário adicional</b>.</p><p>Qualquer dúvida, me chame no WhatsApp que eu esclareço.</p>',
+  r:['CRM sem WhatsApp abaixo de R$ 250,00: reajustado para R$ 250,00.','Ativou o CRM antes de 01/08/2026 e migrou para o com WhatsApp: R$ 80,00 por usuário.','Ativou o CRM a partir de 01/08/2026: tabela atual, R$ 350,00 para 3 usuários + R$ 100,00 por usuário adicional.']},
+];
+function getDec(){ try{ const d=JSON.parse(img('cfg:dec')||'null'); if(Array.isArray(d)) return d; }catch(e){} return JSON.parse(JSON.stringify(DEC_DEF)); }
+function saveDec(d){ USER['cfg:dec']=JSON.stringify(d); DB.put('cfg:dec',USER['cfg:dec']); rerender(); }
+function decOrdem(d){ return d.slice().sort((a,b)=>String(b.data||'').localeCompare(String(a.data||''))); }
+function decData(iso){ const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(iso||''); return m?m[3]+'/'+m[2]+'/'+m[1]:''; }
+function decAdd(){ const t=prompt('Título da decisão ou diretriz (ex.: Novo valor do Renave):'); if(!t||!t.trim()) return;
+  const area=prompt('Área (CRM, Renovação, Política Comercial, IA…):','Política Comercial')||'Geral';
+  const tipo=prompt('Tipo (Comunicado, Decisão da diretoria, Nova diretriz):','Decisão da diretoria')||'Comunicado';
+  const hoje=new Date(), iso=hoje.getFullYear()+'-'+String(hoje.getMonth()+1).padStart(2,'0')+'-'+String(hoje.getDate()).padStart(2,'0');
+  const d=getDec(); d.push({id:uid('c'), data:iso, area:area.trim(), tipo:tipo.trim(), t:t.trim(), x:'<p>Escreva aqui o comunicado.</p>', r:[]}); saveDec(d); toast('Adicionado. Escreva o texto direto no cartão ✓'); }
+function decDel(id){ const d=getDec(), x=d.find(o=>o.id===id); if(!confirm(`Remover "${strip(txt('dec.'+id+'.t',x.t))}"?`)) return; saveDec(d.filter(o=>o.id!==id)); }
+function decResumo(id){ const d=getDec(), x=d.find(o=>o.id===id); const v=prompt('Em resumo: um ponto por linha. Separe os pontos com ponto e vírgula (;)',(x.r||[]).join('; ')); if(v===null) return; x.r=v.split(';').map(y=>y.trim()).filter(Boolean); saveDec(d); }
+function decCard(x){ const E=state.edit;
+  return `<article class="dec"><div class="dec-topo"><span class="dec-data">${decData(x.data)}</span><span class="dec-tag">${esc(x.tipo||'Comunicado')}</span><span class="dec-tag dec-area">${esc(x.area||'Geral')}</span></div>
+  ${T('h2','dec.'+x.id+'.t',esc(x.t),'class="dec-t"')}
+  ${(x.r&&x.r.length)?`<div class="dec-resumo"><b>Em resumo</b><ul>${x.r.map(y=>'<li>'+esc(y)+'</li>').join('')}</ul></div>`:''}
+  ${T('div','dec.'+x.id+'.x',x.x,'class="dec-x"')}
+  ${E?`<div class="vedit"><button onclick="decResumo('${x.id}')">Editar o resumo</button><button class="row-del" title="Remover" onclick="decDel('${x.id}')">🗑</button></div>`:''}</article>`; }
+function renderDec(){ const d=decOrdem(getDec()), E=state.edit;
+  $('#view').innerHTML=`<div class="crumb"><a onclick="go('home')">Visão geral</a> / Decisões e diretrizes</div>
+  <div class="t-head"><div><div class="eyebrow">Diretoria</div>${T('h1','dec.title','Decisões e diretrizes')}${T('p','dec.lead','Decisões e ajustes da diretoria e as novas formas comerciais. O mais recente fica em cima: leia antes de negociar.','class="lead"')}</div></div>
+  <div class="dec-lista">${d.length?d.map(decCard).join(''):'<div class="empty">Nenhuma decisão registrada ainda.</div>'}</div>
+  ${E?`<button class="add-row" style="margin-top:18px" onclick="decAdd()">＋ Adicionar decisão ou diretriz</button>`:''}`; }
+
 function getD(){ try{ const d=JSON.parse(img('cfg:dir')||'null'); if(Array.isArray(d)) return d; }catch(e){} return JSON.parse(JSON.stringify(DIR_DEF)); }
 function saveD(d){ USER['cfg:dir']=JSON.stringify(d); DB.put('cfg:dir',USER['cfg:dir']); rerender(); }
 function dirAdd(){ const n=prompt('Nome do direcionamento (ex.: Formulário de upgrade):'); if(!n||!n.trim()) return; let u=prompt('Link:'); if(!u||!u.trim()) return; u=u.trim(); if(!/^(https?:|mailto:)/i.test(u)) u='https://'+u;
@@ -1892,6 +1944,7 @@ function meuSet(tipo, local, v){ const k=minhaChave(tipo); if(k){ USER[k]=JSON.s
 /* itens do topo do menu (ordenáveis) */
 const SVG=p=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${p}</svg>`;
 const ICO={
+ dec:SVG('<path d="M3 11v2a1 1 0 0 0 1 1h2l5 4V6L6 10H4a1 1 0 0 0-1 1z"/><path d="M15 9a3 3 0 0 1 0 6M18 6a7 7 0 0 1 0 12"/>'),
  home:SVG('<path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M10 21v-6h4v6"/>'),
  novo:SVG('<path d="m2 9 10-5 10 5-10 5z"/><path d="M6 11v5c0 1.5 2.7 3 6 3s6-1.5 6-3v-5"/><path d="M22 9v6"/>'),
  sim:SVG('<rect x="5" y="3" width="14" height="18" rx="2"/><path d="m9 12 2 2 4-4"/><path d="M9 7h6"/>'),
@@ -1903,12 +1956,12 @@ const ICO={
  res:SVG('<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>'),
  cfg:SVG('<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>'),
 };
-const TOP_DEF={res:'Resultados',novo:'Sou novo',sim:'Simulados',prod:'Produtos',pol:'Política Comercial',obj:'Objeções de vendas',lib:'Materiais',dir:'Direcionamentos',cfg:'Configuração geral'};
-const NAV_GROUPS=[{id:'tre',t:'Treinamento',items:['novo','sim']},{id:'ven',t:'Vendas',items:['prod','pol','obj']},{id:'apo',t:'Apoio',items:['lib','dir']},{id:'adm',t:'Administração',items:['res','cfg'],editOnly:true}];
+const TOP_DEF={dec:'Decisões e diretrizes',res:'Resultados',novo:'Sou novo',sim:'Simulados',prod:'Produtos',pol:'Política Comercial',obj:'Objeções de vendas',lib:'Materiais',dir:'Direcionamentos',cfg:'Configuração geral'};
+const NAV_GROUPS=[{id:'dirt',t:'Diretoria',items:['dec']},{id:'tre',t:'Treinamento',items:['novo','sim']},{id:'ven',t:'Vendas',items:['prod','pol','obj']},{id:'apo',t:'Apoio',items:['lib','dir']},{id:'adm',t:'Administração',items:['res','cfg'],editOnly:true}];
 function navCfg(){ let c={}; try{ c=JSON.parse(img('cfg:nav')||'{}')||{}; }catch(e){} c.grp=c.grp||{}; c.ord=c.ord||[]; return c; }
 function grpOf(v){ const c=navCfg(); if(c.grp[v]&&NAV_GROUPS.some(g=>g.id===c.grp[v])) return c.grp[v]; return (NAV_GROUPS.find(g=>g.items.includes(v))||NAV_GROUPS[0]).id; }
 function topOrder(){ const c=navCfg(), def=NAV_GROUPS.flatMap(g=>g.items); const o=c.ord.filter(v=>TOP_DEF[v]); def.forEach(v=>{ if(!o.includes(v)) o.push(v); }); return o; }
-function renderTop(){ const L=getL(), E=state.edit, cnt={res:getRes().length, sim:Object.values(SIM_DEF).reduce((a,s)=>a+s.qs.length,0), cfg:0, dir:getD().length, novo:getO().secs.reduce((a,s)=>a+s.vids.length,0), lib:L.mats.length, prod:L.prods.length, obj:L.objs.length, pol:faqsOf('politica').length};
+function renderTop(){ const L=getL(), E=state.edit, cnt={dec:getDec().length, res:getRes().length, sim:Object.values(SIM_DEF).reduce((a,s)=>a+s.qs.length,0), cfg:0, dir:getD().length, novo:getO().secs.reduce((a,s)=>a+s.vids.length,0), lib:L.mats.length, prod:L.prods.length, obj:L.objs.length, pol:faqsOf('politica').length};
   const vis=v=>NOV?(v==='novo'||NOV.inc.includes(v)):((v!=='cfg'&&v!=='res')||E), ord=topOrder();
   const grpHTML=g=>{ const its=ord.filter(v=>grpOf(v)===g.id&&vis(v)); if(!its.length) return '';
     return `<div class="nav-grp" data-grp="${g.id}">${E&&!NOV?T('div','navg.'+g.id,g.t,'class="nav-label"'):`<div class="nav-label">${esc(txt('navg.'+g.id,g.t))}</div>`}${its.map(v=>`<div class="nav-home nav-x ${state.view===v?'active':''}" data-v="${v}" data-top="${v}"${E?' draggable="true"':''} onclick="go('${v}')">${E?'<span class="grip">⋮⋮</span>':''}<span class="nav-ic">${ICO[v]}</span><span class="nav-t">${TOP_DEF[v]}</span><span class="cnt">${cnt[v]||''}</span></div>`).join('')}</div>`; };
@@ -1938,6 +1991,7 @@ function render(){
   if(v==='obj') return renderObj();
   if(v==='novo') return renderOnb();
   if(v==='dir') return renderDir();
+  if(v==='dec') return renderDec();
   if(v==='sim') return renderSim();
   if(v==='cfg') return renderCfg();
   if(v==='res') return renderRes();
@@ -2177,7 +2231,8 @@ function renderHome(){
       <div class="stat"><div class="n">${MODULES.length}</div><div class="l">módulos</div></div>
       <div class="stat"><div class="n">${topicsDone}</div><div class="l">tópicos publicados</div></div>
     </div>
-    <div class="quick">${[['novo','🎓','Sou novo','Trilha de vídeos para quem está chegando',getO().secs.reduce((a,s)=>a+s.vids.length,0)],['lib','📚','Materiais','Arquivos e artigos de apoio',getL().mats.length],['prod','📦','Produtos','Portfólio e benefícios',getL().prods.length],['obj','💬','Objeções de vendas','O que o cliente diz e como responder',getL().objs.length],['pol','📋','Política Comercial','Tabelas de preço e regras de alçada',faqsOf('politica').length],['dir','🔗','Direcionamentos','Formulários, ferramentas e links úteis',getD().length],['sim','📝','Simulados','Política, processos e fundamentos',Object.values(SIM_DEF).reduce((a,s)=>a+s.qs.length,0)]].map(([v,ic,n,d,c])=>`<div class="qk" onclick="go('${v}')"><div class="qk-ic">${ic}</div><div><b>${n}</b><span>${d}</span></div><span class="pill ${c?'ok':'wip'}">${c||'Em breve'}</span></div>`).join('')}</div>
+    ${(()=>{ const u=decOrdem(getDec())[0]; return u?`<div class="dec-aviso" onclick="go('dec')"><span class="dec-aviso-ic">${ICO.dec}</span><div><small>Diretoria · ${decData(u.data)}</small><b>${strip(txt('dec.'+u.id+'.t',u.t))}</b></div><span class="dec-aviso-ver">Ler</span></div>`:''; })()}
+    <div class="quick">${[['dec','📣','Decisões e diretrizes','Decisões da diretoria e novas formas comerciais',getDec().length],['novo','🎓','Sou novo','Trilha de vídeos para quem está chegando',getO().secs.reduce((a,s)=>a+s.vids.length,0)],['lib','📚','Materiais','Arquivos e artigos de apoio',getL().mats.length],['prod','📦','Produtos','Portfólio e benefícios',getL().prods.length],['obj','💬','Objeções de vendas','O que o cliente diz e como responder',getL().objs.length],['pol','📋','Política Comercial','Tabelas de preço e regras de alçada',faqsOf('politica').length],['dir','🔗','Direcionamentos','Formulários, ferramentas e links úteis',getD().length],['sim','📝','Simulados','Política, processos e fundamentos',Object.values(SIM_DEF).reduce((a,s)=>a+s.qs.length,0)]].map(([v,ic,n,d,c])=>`<div class="qk" onclick="go('${v}')"><div class="qk-ic">${ic}</div><div><b>${n}</b><span>${d}</span></div><span class="pill ${c?'ok':'wip'}">${c||'Em breve'}</span></div>`).join('')}</div>
     <div class="section-title">Módulos</div>
     <div class="grid">${MODULES.map(m=>{
       const c=modCount(m);
@@ -2436,8 +2491,9 @@ $('#q').addEventListener('input', e=>{
     ${res.length? faqHTML(res, f=>MN(f._m)+' · '+TN(f._t)) : '<div class="empty">Nenhuma pergunta encontrada. Tente outra palavra.</div>'}
     ${(()=>{ const ob=getL().objs.filter(o=>{ const D=OBJ_DEF[o.id]||{}; const hay=norm(strip(txt('obj.'+o.id+'.q',D.q||''))+' '+strip(txt('obj.'+o.id+'.a',D.a||''))+' '+strip(txt('obj.'+o.id+'.quote',D.quote||''))+' '+strip(txt('obj.'+o.id+'.behind',D.behind||''))+' '+objCat(o.id)); return q.split(/\s+/).every(w=>hay.includes(w)); });
        const mt=getL().mats.filter(m=>{ const hay=norm(strip(txt('mat.'+m.id+'.t',m.title))+' '+strip(txt('mat.'+m.id+'.d',''))+' '+(m.name||'')); return q.split(/\s+/).every(w=>hay.includes(w)); });
+       const dc=getDec().filter(x=>{ const hay=norm(strip(txt('dec.'+x.id+'.t',x.t))+' '+strip(txt('dec.'+x.id+'.x',x.x))+' '+(x.r||[]).join(' ')+' '+(x.area||'')+' '+(x.tipo||'')+' decisao diretriz diretoria comunicado'); return q.split(/\s+/).every(w=>hay.includes(w)); });
        const dr=getD().filter(x=>{ const hay=norm(strip(txt('dir.'+x.id+'.n',x.n))+' '+strip(txt('dir.'+x.id+'.d',x.d||''))+' '+x.grp+' formulario link direcionamento'); return q.split(/\s+/).every(w=>hay.includes(w)); });
-       return (dr.length?`<div class="section-title" style="margin-top:24px">🔗 Direcionamentos (${dr.length})</div><div class="dgrid">${dr.map(dirCard).join('')}</div>`:'')+(ob.length?`<div class="section-title" style="margin-top:24px">💬 Objeções de vendas (${ob.length})</div>${objHTML(ob,false)}`:'')+(mt.length?`<div class="section-title" style="margin-top:24px">📚 Materiais (${mt.length})</div>${matList(mt)}`:''); })()}`;
+       return (dc.length?`<div class="section-title" style="margin-top:24px">📣 Decisões e diretrizes (${dc.length})</div><div class="dec-lista">${dc.map(decCard).join('')}</div>`:'')+(dr.length?`<div class="section-title" style="margin-top:24px">🔗 Direcionamentos (${dr.length})</div><div class="dgrid">${dr.map(dirCard).join('')}</div>`:'')+(ob.length?`<div class="section-title" style="margin-top:24px">💬 Objeções de vendas (${ob.length})</div>${objHTML(ob,false)}`:'')+(mt.length?`<div class="section-title" style="margin-top:24px">📚 Materiais (${mt.length})</div>${matList(mt)}`:''); })()}`;
   if(res.length===1) document.querySelector('.faq').classList.add('open');
 });
 

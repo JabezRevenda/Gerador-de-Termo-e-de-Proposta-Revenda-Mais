@@ -84,6 +84,7 @@ svg.ic { width: 22px; height: 22px; fill:none; stroke:currentColor; stroke-width
   .faixa button { padding: 6px 10px; }
 }
 </style>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700&display=swap" rel="stylesheet"><link rel="stylesheet" href="/painel.css"/>
 </head>
 <body>
 <div id="raiz"></div>
@@ -115,15 +116,14 @@ function saudacao() {
 }
 function entrada() {
   return '<header class="topo"><img class="rm-logo" src="/logo-revenda-mais.png" alt="Revenda Mais"/>' +
-    '<button type="button" class="perfil" onclick="RM.perfil.pedir()" title="Seu perfil: o mesmo em todas as ferramentas">' + ICONES.pessoa + '<span>' + (RM.esc(RM.perfil.primeiroNome()) || 'Entrar') + '</span></button><button data-rm-tema></button></header><main class="pagina"><section class="ola">' +
+    '<div data-rm-topo></div></header><main class="pagina"><section class="ola">' +
     '<div class="ola-t">' + saudacao() + '</div><div class="ola-acoes">' + APPS.map(function (a, i) {
       return '<button type="button" class="ola-btn' + (i ? '' : ' claro') + '" onclick="ir(\'' + a.id + '\')">' + ICONES[a.id] + '<span><b>' + a.nome + '</b><small>' + a.desc + '</small></span></button>';
     }).join('') + '</div></section></main>';
 }
 function casca() {
-  return '<div class="dentro"><nav class="faixa" aria-label="Ferramentas"><button type="button" class="inicio" onclick="ir(\'inicio\')" title="Início" aria-label="Início">' + ICONES.casa + '</button><span class="sep"></span>' +
-    APPS.map(function (a) { return '<button type="button" data-app="' + a.id + '" onclick="ir(\'' + a.id + '\')">' + ICONES[a.id] + '<span class="longo">' + a.nome + '</span><span class="curto">' + a.curto + '</span></button>'; }).join('') +
-    '</nav><div class="palco"></div></div>';
+  // Sem faixa em cima: a ferramenta ocupa a tela toda; o logo dela volta para o início (comum.js)
+  return '<div class="dentro"><div class="palco"></div></div>';
 }
 
 // A entrada e as ferramentas ficam as duas na página; voltar ao início só esconde as ferramentas
@@ -132,7 +132,7 @@ function desenhar() {
   document.title = (r === 'inicio' ? 'Hub Comercial' : APPS.find(function (a) { return a.id === r; }).nome) + ' · Revenda Mais';
   if (!raiz.children.length) raiz.innerHTML = '<div id="entrada"></div><div id="ferramentas">' + casca() + '</div>';
   const entrada_ = document.getElementById('entrada');
-  if (r === 'inicio') { entrada_.innerHTML = entrada(); RM.tema.aplicar(); }   // refaz: saudação da hora e perfil atual (e o logo do tema)
+  if (r === 'inicio') { entrada_.innerHTML = entrada(); RM.topo(); RM.tema.aplicar(); }   // refaz: saudação da hora e perfil atual (e o logo do tema)
   entrada_.classList.toggle('hidden', r !== 'inicio');
   document.getElementById('ferramentas').classList.toggle('hidden', r === 'inicio');
   if (r !== 'inicio') mostrar(r);

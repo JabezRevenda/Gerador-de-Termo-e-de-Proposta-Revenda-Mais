@@ -2,10 +2,16 @@
 //   RM.perfil  quem está usando: { nome, email, fone }, o mesmo em todas as ferramentas
 //   RM.api     chama uma função do servidor: await RM.api('controle', { acao: 'ler', ... })
 //   RM.tema    modo claro/escuro (segue o computador até a pessoa escolher); botão: <button data-rm-tema></button>
+//   Canto de cima igual em todas as ferramentas (próximo da fila, tema e perfil): <div data-rm-topo></div>
 //   RM.brl, RM.esc, RM.norm, RM.slug, RM.fone   formatação
 // Cada ferramenta aberta fica no registro de acessos (/acessos), com o perfil de quem abriu.
 (function () {
   if (window.RM) return;
+
+  // Qual ferramenta é esta página (o painel.css usa para aplicar as regras de cada uma)
+  const FERRAMENTA = ({ '/': 'entrada', '/index': 'entrada', '/index.html': 'entrada' })[location.pathname] ||
+    location.pathname.replace(/^\/|\.html$/g, '');
+  document.documentElement.setAttribute('data-ferramenta', FERRAMENTA);
 
   /* ---------- Tema: aplicado já no <head>, antes de desenhar, para não piscar ---------- */
   const TEMA = 'rm_tema';
@@ -107,7 +113,9 @@
             '<div class="rm-perfil-campo"><label for="rmPfFone">Telefone / WhatsApp</label><input id="rmPfFone" type="tel" maxlength="16" autocomplete="tel" placeholder="(00) 00000-0000" value="' + esc(p.fone || '') + '"/></div>' +
             '<p class="rm-perfil-erro" role="alert"></p>' +
             '<div class="rm-perfil-acoes"><button type="submit" class="rm-perfil-salvar">' + (atual ? 'Salvar' : 'Começar') + '</button>' +
-              (atual ? '<button type="button" class="rm-perfil-cancelar">Cancelar</button>' : '') + '</div>' +
+              (atual ? '<button type="button" class="rm-perfil-cancelar">Cancelar</button>' : '') +
+              // No hub: o link que abre o hub já com este perfil em outro computador
+              (atual && typeof window.copiarLinkPerfil === 'function' ? '<button type="button" class="rm-perfil-cancelar rm-perfil-link">Copiar meu link</button>' : '') + '</div>' +
           '</form>';
         const form = caixa.querySelector('form');
         const campo = function (id) { return caixa.querySelector('#' + id); };
@@ -123,6 +131,8 @@
         document.addEventListener('keydown', tecla);
         const cancelar = caixa.querySelector('.rm-perfil-cancelar');
         if (cancelar) cancelar.addEventListener('click', function () { fechar(null); });
+        const link = caixa.querySelector('.rm-perfil-link');
+        if (link) link.addEventListener('click', function () { window.copiarLinkPerfil(); link.textContent = 'Link copiado'; });
         form.addEventListener('submit', function (e) {
           e.preventDefault();
           const nome = campo('rmPfNome').value.trim(), email = campo('rmPfEmail').value.trim();
@@ -144,13 +154,70 @@
 
   // Registro de acesso: uma vez por ferramenta a cada vez que a pessoa abre (por aba), já com o perfil.
   // Sem perfil ainda (primeiro acesso), registra assim que a pessoa se identificar.
-  const ferramenta = ({ '/': 'entrada', '/index': 'entrada', '/index.html': 'entrada' })[location.pathname] ||
-    location.pathname.replace(/^\/|\.html$/g, '');
+  const ferramenta = FERRAMENTA;
   function registrarAcesso() {
     const chave = 'rm_acesso_' + ferramenta;
     try { if (sessionStorage.getItem(chave)) return; sessionStorage.setItem(chave, '1'); } catch (e) { /* sem armazenamento: registra mesmo assim */ }
     api('acessos', { acao: 'registrar', ferramenta: ferramenta }).catch(function () { /* sem conexão: não registra */ });
   }
+  /* ---------- Canto de cima, igual em todas as ferramentas: próximo da fila, tema e perfil ---------- */
+  const ICO_FILA = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6"/><path d="M16 4.6a3.5 3.5 0 0 1 0 6.8M18 14.3c2.1.7 3.5 2.8 3.5 5.7"/></svg>';
+  const ICO_PESSOA = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg>';
+  const naEntrada = function () { try { return window.parent !== window && !!window.parent.document.getElementById('raiz'); } catch (e) { return false; } };
+  // Dentro da entrada, só a ferramenta que está na tela pergunta ao servidor
+  const aVista = function () {
+    if (document.hidden) return false;
+    try { const f = window.frameElement; return !f || (f.classList.contains('on') && f.offsetParent !== null); } catch (e) { return true; }
+  };
+  function montarTopo() {
+    const caixas = document.querySelectorAll('[data-rm-topo]:not(.rm-topo)');
+    if (!caixas.length) return;
+    caixas.forEach(function (c) {
+      c.classList.add('rm-topo');
+      c.innerHTML = '<a class="rm-chip" data-rm-fila href="/distribuidor#/distribuir?aba=fila" title="Próximo consultor do rodízio">' + ICO_FILA +
+          '<span class="rm-chip-rot">Próximo:</span><b data-rm-proximo>—</b></a>' +
+        '<button data-rm-tema></button>' +
+        '<button type="button" class="rm-chip" data-rm-perfil title="Seu perfil, o mesmo em todas as ferramentas">' + ICO_PESSOA + '<b data-rm-nome></b></button>';
+      c.querySelector('[data-rm-fila]').addEventListener('click', function (e) {
+        if (!naEntrada()) return;
+        e.preventDefault();
+        window.parent.location.hash = 'distribuidor';
+      });
+      c.querySelector('[data-rm-perfil]').addEventListener('click', function () { perfil.pedir(); });
+    });
+    tema.aplicar();
+    topoNome();
+    if (topoUltimo) document.querySelectorAll('[data-rm-proximo]').forEach(function (b) { b.textContent = topoUltimo; });
+    if (topoLigado) return;
+    topoLigado = true;
+    perfil.aoMudar(topoNome);
+    topoFila();
+    setInterval(topoFila, 60000);
+    document.addEventListener('visibilitychange', topoFila);
+    window.addEventListener('focus', topoFila);
+  }
+  let topoLigado = false, topoUltimo = '';
+  function topoNome() { document.querySelectorAll('[data-rm-nome]').forEach(function (b) { b.textContent = perfil.primeiroNome() || 'Entrar'; }); }
+  function topoFila() {
+    if (!aVista()) return;
+    api('distribuidor', { acao: 'proximo' }).then(function (r) {
+      topoUltimo = r.proximo || '—';
+      document.querySelectorAll('[data-rm-proximo]').forEach(function (b) { b.textContent = topoUltimo; });
+    }).catch(function () { /* sem conexão: fica o último */ });
+  }
+  window.RM.topo = montarTopo;
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', montarTopo); else montarTopo();
+
+  // Dentro da entrada (sem a faixa de ferramentas), clicar no logo volta para o início
+  document.addEventListener('click', function (e) {
+    if (window.parent === window || !e.target.closest || !e.target.closest('.rm-logo, .brand, .logo-card')) return;
+    try {
+      if (!window.parent.document.getElementById('raiz')) return;
+      e.preventDefault(); e.stopPropagation();
+      window.parent.location.hash = 'inicio';
+    } catch (er) { /* outro site */ }
+  }, true);
+
   // O hub escondido que a calculadora usa para gerar o PDF (aria-hidden) não conta como acesso
   let escondido = false;
   try { escondido = !!(window.frameElement && window.frameElement.getAttribute('aria-hidden') === 'true'); } catch (e) { /* outro site */ }
