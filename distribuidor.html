@@ -632,6 +632,101 @@ textarea.cv-input { resize: vertical; line-height: 1.5; }
   .mainnav__link { padding: 0 12px; }
 }
 
+/* CRM: Kanban por etapa e lista, no visual do painel de supervisão */
+.dash-ola{display:flex;flex-direction:column;align-items:flex-start;gap:16px;min-width:0}
+.selo{display:inline-flex;align-items:center;height:24px;padding:0 10px;border-radius:999px;border:1px solid color-mix(in srgb,var(--text-heading) 25%,transparent);font-size:11px;font-weight:500;color:var(--text-heading);white-space:nowrap}
+.crm-topo{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:24px 48px;align-items:end;margin:6px 0 22px}
+.crm-topo > div{display:flex;flex-direction:column;align-items:flex-start;gap:16px}
+.crm-titulo{font-size:clamp(32px,3.6vw,48px);line-height:1.06;letter-spacing:-.035em;font-weight:500;margin:0;max-width:22ch;color:var(--text-heading);text-wrap:balance}
+.crm-destaque{color:var(--red)}
+.crm-nota{font-size:14px;line-height:1.6;color:var(--text-muted);margin:0 0 6px}
+.crm-filtros{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:14px}
+.crm-filtros .input{height:36px;border-radius:999px;background:var(--bg-card);border:1px solid var(--border-input);font-size:14px;padding:0 14px;width:auto;min-width:180px}
+.crm-busca{position:relative;width:240px;max-width:100%}
+.crm-busca .icon{position:absolute;left:12px;top:50%;transform:translateY(-50%);width:16px;height:16px;color:var(--text-muted);pointer-events:none}
+.crm-busca .input{width:100%;padding-left:36px}
+.crm-toggle{display:inline-flex;align-items:center;gap:8px;height:36px;padding:0 14px;border-radius:999px;border:1px solid var(--border-input);background:var(--bg-card);color:var(--text-heading);font:inherit;font-size:14px;cursor:pointer}
+.crm-toggle__ponto{width:8px;height:8px;border-radius:50%;background:var(--text-dim)}
+.crm-toggle[aria-pressed="true"]{border-color:var(--text-heading)}
+.crm-toggle[aria-pressed="true"] .crm-toggle__ponto{background:var(--red)}
+.crm-barra{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:16px}
+.crm-chips{display:flex;flex-wrap:wrap;gap:6px}
+.crm-chip{display:inline-flex;align-items:center;gap:8px;height:36px;padding:0 16px;border-radius:999px;border:1px solid var(--border-input);background:var(--bg-card);color:var(--text-heading);font:inherit;font-size:14px;cursor:pointer}
+.crm-chip span{color:var(--text-muted)}
+.crm-chip[aria-pressed="true"]{background:var(--ink-forte);border-color:var(--ink-forte);color:var(--sobre-ink)}
+.crm-chip[aria-pressed="true"] span{color:color-mix(in srgb,var(--sobre-ink) 70%,transparent)}
+.crm-vistas{display:inline-flex;gap:4px;padding:3px;border-radius:999px;border:1px solid var(--border-input);background:var(--bg-card)}
+.crm-vista{display:inline-flex;align-items:center;gap:6px;height:30px;padding:0 14px;border-radius:999px;border:0;background:transparent;color:var(--text-muted);font:inherit;font-size:13px;font-weight:500;cursor:pointer}
+.crm-vista .icon{width:15px;height:15px}
+.crm-vista[aria-pressed="true"]{background:var(--ink-forte);color:var(--sobre-ink)}
+.crm-quadro{display:flex;gap:12px;overflow-x:auto;padding-bottom:10px;align-items:stretch;min-height:420px;scrollbar-width:thin}
+.crm-col{flex:0 0 284px;display:flex;flex-direction:column;border-radius:18px;background:color-mix(in srgb,var(--text-heading) 4.5%,transparent);transition:background .15s,box-shadow .15s;max-height:calc(100vh - 150px);min-height:420px}
+.crm-col--vazia{flex:0 0 44px}
+.crm-col.is-alvo{box-shadow:inset 0 0 0 2px color-mix(in srgb,var(--red) 55%,transparent);background:color-mix(in srgb,var(--red) 6%,transparent)}
+.crm-col__fina{display:flex;flex-direction:column;align-items:center;gap:12px;padding:12px 0;color:var(--text-muted);height:100%}
+.crm-col__vertical{writing-mode:vertical-rl;font-size:13px;white-space:nowrap}
+.crm-col__topo{display:flex;flex-direction:column;align-items:center;gap:2px;padding:12px 12px 8px}
+.crm-col__topo small{font-size:12px;color:var(--text-muted)}
+.crm-col__nome{display:flex;align-items:center;gap:8px;font-size:14px}
+.crm-col__nome strong{font-weight:500;color:var(--text-heading)}
+.crm-col__n{font-size:12px;color:var(--text-muted);font-variant-numeric:tabular-nums}
+.crm-col__nome .crm-col__n{font-size:14px}
+.crm-col__lista{display:flex;flex-direction:column;gap:8px;padding:0 10px 10px;overflow-y:auto;scrollbar-width:thin}
+.crm-ponto{width:10px;height:10px;border-radius:50%;flex-shrink:0;display:inline-block}
+.crm-ponto--g{width:12px;height:12px}
+.crm-card{display:flex;flex-direction:column;gap:6px;width:100%;text-align:left;border:1px solid color-mix(in srgb,var(--text-heading) 6%,transparent);background:var(--bg-card);border-radius:11px;padding:12px;font:inherit;color:var(--text-heading);cursor:pointer;box-shadow:0 1px 2px rgba(16,24,40,.06),0 1px 3px rgba(16,24,40,.08);transition:box-shadow .2s}
+.crm-card:hover{box-shadow:0 4px 12px rgba(16,24,40,.12)}
+.crm-card:focus-visible{outline:3px solid color-mix(in srgb,var(--red) 45%,transparent);outline-offset:1px}
+.crm-card.is-arrastando{opacity:.45}
+.crm-card__topo{display:flex;align-items:flex-start;gap:8px}
+.crm-card__txt{display:flex;flex-direction:column;gap:2px;flex:1;min-width:0}
+.crm-card__nome{font-size:13.5px;line-height:1.35;font-weight:500;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.crm-card__sub{font-size:13px;color:var(--text-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.crm-av{display:inline-flex;align-items:center;justify-content:center;border-radius:50%;color:#fff;font-weight:500;flex-shrink:0;line-height:1}
+.crm-canal{display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--text-muted);white-space:nowrap}
+.crm-card__tags{display:flex;flex-wrap:wrap;gap:4px}
+.crm-tag{display:inline-flex;align-items:center;gap:4px;height:22px;padding:0 6px;border-radius:4px;font-size:11.5px;font-weight:500;color:#fff;white-space:nowrap}
+.crm-tag .icon{width:12px;height:12px}
+.crm-card__pe{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:2px;font-size:13px}
+.crm-card__resp{color:var(--text-muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.crm-card__dia{display:inline-flex;align-items:center;gap:4px;font-weight:500;white-space:nowrap}
+.crm-card__dia .icon{width:14px;height:14px}
+.crm-lista{padding:6px 8px}
+.crm-tabela td{vertical-align:middle}
+.crm-nowrap{white-space:nowrap}
+.crm-pessoa,.crm-etapa{display:inline-flex;align-items:center;gap:8px;white-space:nowrap}
+.crm-pill{display:inline-flex;align-items:center;height:24px;padding:0 10px;border-radius:999px;border:1px solid var(--border-input);font-size:12px;white-space:nowrap;color:var(--text-muted)}
+.crm-pill--teve{background:var(--ink-forte);border-color:var(--ink-forte);color:var(--sobre-ink)}
+.crm-pill--no{border-color:#f9a8b8;color:#e5484d}
+.crm-pill--sem{border-color:#fbbf72;color:#c2410c;background:color-mix(in srgb,#f59e0b 8%,transparent)}
+@media (max-width:900px){.crm-topo{grid-template-columns:minmax(0,1fr)}.crm-filtros .input,.crm-busca{min-width:0;flex:1 1 160px}}
+@media (max-width:600px){.crm-col:not(.crm-col--vazia){flex-basis:84vw}.crm-titulo{font-size:30px}.crm-col{max-height:none}}
+/* Agenda do dia (Dashboard) */
+.agenda-dia{margin:0;padding:22px 24px}
+.dash-leads{margin:16px 0 4px}
+.agenda-dia__topo{display:flex;flex-wrap:wrap;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:10px}
+.agenda-dia__topo .card__title{margin:0}
+.agenda-dia__data{margin:4px 0 0;font-size:14px;color:var(--text-muted)}
+.agenda-dia__data::first-letter{text-transform:uppercase}
+.agenda-dia__lista{list-style:none;margin:0;padding:0}
+.agenda-dia__item{display:grid;grid-template-columns:72px minmax(0,1fr) minmax(0,180px) auto 86px;align-items:center;gap:14px;padding:12px 6px;border-top:1px solid var(--border)}
+.agenda-dia__item:first-child{border-top:0}
+.agenda-dia__hora{font-size:24px;font-weight:500;letter-spacing:-.02em;font-variant-numeric:tabular-nums;color:var(--text-heading)}
+.agenda-dia__lead{all:unset;cursor:pointer;display:flex;flex-direction:column;gap:2px;min-width:0}
+.agenda-dia__lead strong{font-weight:500;font-size:15px;color:var(--text-heading);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.agenda-dia__lead small{font-size:13px;color:var(--text-muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.agenda-dia__lead:hover strong{color:var(--red)}
+.agenda-dia__lead:focus-visible{outline:2px solid var(--red);outline-offset:3px;border-radius:6px}
+.agenda-dia__sit{display:inline-flex;gap:6px;justify-content:flex-end}
+.agenda-dia__link{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:32px;border-radius:999px;border:1px solid var(--border-input);color:var(--text-heading);font-size:13px;font-weight:500;text-decoration:none}
+.agenda-dia__link:hover{border-color:var(--text-heading)}
+.agenda-dia__link .icon{width:14px;height:14px}
+.agenda-dia__item.is-passou .agenda-dia__hora{color:var(--text-dim)}
+.agenda-dia__item.is-proxima{background:color-mix(in srgb,var(--red) 6%,transparent);border-radius:14px;border-top-color:transparent}
+.agenda-dia__item.is-proxima .agenda-dia__hora{color:var(--red)}
+.agenda-dia__item.is-proxima + .agenda-dia__item{border-top-color:transparent}
+.crm-pill--proxima{background:var(--red);border-color:var(--red);color:#fff}
+@media (max-width:760px){.agenda-dia__item{grid-template-columns:58px minmax(0,1fr) auto;gap:6px 12px}.agenda-dia__item .crm-pessoa{grid-column:2}.agenda-dia__sit{grid-column:3;grid-row:1}.agenda-dia__link{grid-column:3;grid-row:2;padding:0 12px}.agenda-dia__hora{font-size:20px;grid-row:span 2}}
 </style>
   
   
@@ -750,11 +845,7 @@ html{scrollbar-gutter:stable}
   .mainnav__mais{pointer-events:none;min-height:0!important;padding:14px 14px 4px!important;font-size:12px!important;color:var(--text-dim, #9ca3af)!important;background:none!important}
   .mainnav__mais > svg,.badge--ponto{display:none!important}
 }
-/* Histórico: Lista ou Cards */
-.hist-vistas{display:inline-flex;gap:4px;background:var(--segmento, #e8e9ed);border-radius:14px;padding:4px;margin:4px 0 14px}
-.hist-vista{display:inline-flex;align-items:center;gap:6px;border:0;background:transparent;color:var(--text-muted, #6b7280);font:600 13px 'Poppins',sans-serif;border-radius:10px;padding:8px 14px;cursor:pointer;transition:background .2s,color .2s}
-.hist-vista .icon{width:16px;height:16px}
-.hist-vista[aria-pressed="true"]{background:var(--bg-card, #fff);color:#E8003D;box-shadow:0 1px 2px rgba(17,24,39,.06)}
+/* Histórico */
 .hist-abrir{border:0;background:none;padding:0;font:inherit;font-weight:600;color:var(--text-heading, #111827);text-align:left;cursor:pointer;text-decoration:underline;text-decoration-color:#d1d5db;text-underline-offset:3px}
 .hist-obs{white-space:normal!important;font-size:.8rem;max-width:320px;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
 .mainnav__mais{position:relative}
@@ -772,17 +863,6 @@ html{scrollbar-gutter:stable}
 .hist-chip:hover{border-color:rgba(232,0,61,.4)}
 .hist-chip[aria-pressed="true"]{background:rgba(232,0,61,.08);border-color:rgba(232,0,61,.4)}
 .hist-chip[aria-pressed="true"] strong{color:#E8003D}
-.hist-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:12px}
-.hist-card{display:flex;flex-direction:column;gap:8px;text-align:left;border:1px solid var(--border, #eceef2);background:var(--bg-card, #fff);border-radius:18px;padding:16px;font:inherit;color:var(--text, #1f2937);cursor:pointer;min-width:0;transition:border-color .2s,box-shadow .2s,transform .2s}
-button.hist-card:hover{border-color:rgba(232,0,61,.35);box-shadow:0 8px 24px rgba(17,24,39,.08);transform:translateY(-1px)}
-.hist-card--pulo{cursor:default;background:var(--bg-suave, #fafbfc)}
-.hist-card__lead{font-size:15px;font-weight:700;color:var(--text-heading, #111827);line-height:1.3;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
-.hist-card__para,.hist-card__sdr{display:flex;align-items:baseline;gap:8px;font-size:13px}
-.hist-card__para span,.hist-card__sdr span{color:var(--text-dim, #9ca3af);font-size:12px;min-width:34px}
-.hist-card__para strong{color:#E8003D;font-size:14px}
-.hist-card__sdr b{font-weight:600;color:var(--text-label, #374151)}
-.hist-card__pe{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;font-size:12px;color:var(--text-dim, #9ca3af);margin-top:2px;padding-top:10px;border-top:1px solid var(--border, #f2f3f6)}
-.hist-card__pe .tag{font-size:11px}
 /* Dashboard: card "Por onde chegaram no mês" (três números num card) */
 .kpi-origens{order:2;display:flex;flex-direction:column;gap:6px;width:100%;margin-top:2px}
 .kpi-origem{display:flex;align-items:baseline;justify-content:space-between;gap:10px;font-size:13px;color:var(--text-muted, #6b7280)}
@@ -834,18 +914,6 @@ a.dash-kpi:hover{box-shadow:0 2px 4px rgba(17,24,39,.05),0 14px 36px rgba(17,24,
 .semana__ag{display:flex;align-items:flex-end;width:100%;background:#d1d5db;border-radius:10px 10px 0 0;min-height:0}
 .semana__no{display:block;width:100%;background:#E8003D}
 .semana__rot{font-size:11px;color:var(--text-dim, #9ca3af)}
-/* Kanban por status */
-.kanban{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(260px,1fr);gap:12px;overflow-x:auto;padding-bottom:8px;align-items:start}
-.kanban__col{background:var(--field, #f5f6f8);border-radius:18px;padding:10px;min-height:120px;border:2px dashed transparent;transition:border-color .15s,background .15s}
-.kanban__col.is-alvo{border-color:rgba(232,0,61,.45);background:rgba(232,0,61,.05)}
-.kanban__topo{display:flex;align-items:center;justify-content:space-between;padding:4px 6px 10px}
-.kanban__topo strong{font-size:13.5px;color:var(--text-heading, #111827)}
-.kanban__n{font-size:12px;font-weight:700;color:var(--text-muted, #6b7280);background:var(--bg-card, #fff);border-radius:999px;padding:2px 9px}
-.kanban__lista{display:flex;flex-direction:column;gap:8px;max-height:640px;overflow-y:auto}
-.kanban__lista .hist-card{padding:12px;gap:6px;cursor:grab}
-.kanban__lista .hist-card__lead{font-size:14px}
-.hist-card.is-arrastando{opacity:.45}
-.kanban__vazio{font-size:12px;color:var(--text-dim, #9ca3af);text-align:center;padding:18px 8px;border:1.5px dashed var(--border, #e5e7eb);border-radius:12px;margin:0}
 /* Reuniões e no-show */
 .reunioes{border:1px solid var(--border, #eceef2);border-radius:18px;padding:16px 16px 6px;margin:0 0 16px}
 .reunioes__topo{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:12px}
@@ -911,7 +979,8 @@ a.dash-kpi:hover{box-shadow:0 2px 4px rgba(17,24,39,.05),0 14px 36px rgba(17,24,
 :root{--c-bar:var(--bg-card,#fff);--c-bar-hover:var(--field,#f5f6f8);--c-bg:var(--bg-body,#f2f3f6);--c-surface:var(--bg-card,#fff);--c-text:var(--text,#1f2937);
   --c-text-soft:var(--text-muted,#6b7280);--c-border:var(--border,#eceef2);--c-row-head:var(--field,#f5f6f8);--c-link:var(--red,#E8003D)}
 .topbar .rm-tema{margin-left:4px}
-</style></head>
+</style><link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700&display=swap" rel="stylesheet"><link rel="stylesheet" href="/painel.css"/>
+</head>
 <body>
   <!-- Ícones (sprite SVG inline: funciona offline e sem requisições extras) -->
   <svg xmlns="http://www.w3.org/2000/svg" class="sr-only" aria-hidden="true" focusable="false">
@@ -950,6 +1019,7 @@ a.dash-kpi:hover{box-shadow:0 2px 4px rgba(17,24,39,.05),0 14px 36px rgba(17,24,
     <symbol id="i-sliders" viewBox="0 0 24 24"><path d="M4 6h10M4 12h4M12 12h8M4 18h12"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></symbol>
     <symbol id="i-grid" viewBox="0 0 24 24"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/></symbol>
     <symbol id="i-colunas" viewBox="0 0 24 24"><rect x="3.5" y="4" width="5" height="16" rx="1.5"/><rect x="10" y="4" width="5" height="11" rx="1.5"/><rect x="16.5" y="4" width="5" height="7" rx="1.5"/></symbol>
+    <symbol id="i-tag" viewBox="0 0 24 24"><path d="M12.6 2.6a2 2 0 0 0-1.4-.6H4a2 2 0 0 0-2 2v7.2a2 2 0 0 0 .6 1.4l8.7 8.7a2.4 2.4 0 0 0 3.4 0l6.6-6.6a2.4 2.4 0 0 0 0-3.4z"/><circle cx="7.5" cy="7.5" r="1.2"/></symbol>
     <symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4z"/><path d="M10 21h4"/></symbol>
   </svg>
 
@@ -969,6 +1039,7 @@ a.dash-kpi:hover{box-shadow:0 2px 4px rgba(17,24,39,.05),0 14px 36px rgba(17,24,
       <ul class="mainnav__list">
         <li><a class="mainnav__link" href="#/dashboard" data-route="dashboard"><svg class="icon"><use href="#i-home"/></svg><span>Dashboard</span></a></li>
         <li><a class="mainnav__link" href="#/distribuir" data-route="distribuir"><svg class="icon"><use href="#i-share"/></svg><span>Distribuir</span></a></li>
+        <li><a class="mainnav__link" href="#/crm" data-route="crm"><svg class="icon"><use href="#i-colunas"/></svg><span>CRM</span></a></li>
         <li><a class="mainnav__link" href="#/historico" data-route="historico"><svg class="icon"><use href="#i-clock"/></svg><span>Histórico</span></a></li>
         <li class="mainnav__grupo" id="navGrupo">
           <button type="button" class="mainnav__link mainnav__mais" id="navMais" aria-expanded="false" aria-controls="navGestao"><svg class="icon"><use href="#i-gear"/></svg><span>Gestão</span><span class="badge badge--ponto" id="qualityDot" hidden></span><svg class="icon mainnav__seta" aria-hidden="true"><use href="#i-seta"/></svg></button>
@@ -1003,7 +1074,10 @@ a.dash-kpi:hover{box-shadow:0 2px 4px rgba(17,24,39,.05),0 14px 36px rgba(17,24,
     <!-- ================= DASHBOARD ================= -->
     <section class="view" id="view-dashboard" data-view="dashboard" aria-labelledby="h-dashboard" hidden>
       <div class="view__head">
-        <h1 class="view__title" id="h-dashboard"><svg class="icon"><use href="#i-chart"/></svg>Dashboard</h1>
+        <div class="dash-ola">
+          <span class="selo" id="dashSelo">Hoje</span>
+          <h1 class="crm-titulo" id="h-dashboard">Dashboard</h1>
+        </div>
         <a class="btn btn--accent" href="#/distribuir"><svg class="icon"><use href="#i-send"/></svg>Distribuir lead</a>
       </div>
 
@@ -1041,12 +1115,24 @@ a.dash-kpi:hover{box-shadow:0 2px 4px rgba(17,24,39,.05),0 14px 36px rgba(17,24,
           <a class="btn btn--accent btn--block" href="#/distribuir?aba=fila"><svg class="icon"><use href="#i-play"/></svg>Atribuir lead</a>
         </article>
 
-        <article class="card">
-          <h2 class="card__title">Leads por consultor <small>(mês atual)</small></h2>
-          <ul class="bars" id="dashByConsultant"></ul>
+        <!-- Agenda do dia: as demonstrações em ordem de horário, para acompanhar o dia -->
+        <article class="card agenda-dia" aria-labelledby="h-agenda">
+          <div class="agenda-dia__topo">
+            <div>
+              <h2 class="card__title" id="h-agenda">Agenda do dia</h2>
+              <p class="agenda-dia__data" id="agendaData"></p>
+            </div>
+            <div class="crm-vistas" id="agendaDias" role="group" aria-label="Dia da agenda"></div>
+          </div>
+          <ol class="agenda-dia__lista" id="dashAgenda"></ol>
         </article>
 
       </div>
+
+      <article class="card dash-leads">
+        <h2 class="card__title">Leads por consultor <small>(mês atual)</small></h2>
+        <ul class="bars bars--cols" id="dashByConsultant"></ul>
+      </article>
 
       <!-- Reuniões do mês: as mesmas regras do Histórico (cada lead conta uma vez; mês pela data do lead) -->
       <section class="dash-reun" aria-labelledby="h-dash-reun">
@@ -1056,11 +1142,7 @@ a.dash-kpi:hover{box-shadow:0 2px 4px rgba(17,24,39,.05),0 14px 36px rgba(17,24,
         </div>
         <div class="dash-reun__kpis" id="dashReunKpis"></div>
         <div class="dash-reun__grade">
-          <article class="card">
-            <h2 class="card__title"><svg class="icon icon--accent"><use href="#i-calendar"/></svg>Demonstrações hoje e amanhã</h2>
-            <ul class="agenda" id="dashAgenda"></ul>
-          </article>
-          <article class="card">
+          <article class="card dash-reun__largo">
             <div class="dash-reun__cab">
               <h2 class="card__title">No mês, por pessoa</h2>
               <div class="reunioes__abas" id="dashReunAbas"></div>
@@ -1086,10 +1168,6 @@ a.dash-kpi:hover{box-shadow:0 2px 4px rgba(17,24,39,.05),0 14px 36px rgba(17,24,
           </div>
         </article>
 
-        <article class="card card--wide">
-          <h2 class="card__title">Cobertura da Rede Web por consultor</h2>
-          <ul class="bars bars--cols" id="dashCoverage"></ul>
-        </article>
       </div>
     </section>
 
@@ -1380,15 +1458,8 @@ a.dash-kpi:hover{box-shadow:0 2px 4px rgba(17,24,39,.05),0 14px 36px rgba(17,24,
             <button class="btn btn--danger-ghost" type="button" id="btnHistClear"><svg class="icon"><use href="#i-trash"/></svg>Limpar</button>
           </div>
         </div>
-        <div class="hist-vistas" role="group" aria-label="Formato do histórico">
-          <button type="button" class="hist-vista" data-vista="lista" aria-pressed="true"><svg class="icon"><use href="#i-menu"/></svg>Lista</button>
-          <button type="button" class="hist-vista" data-vista="cards" aria-pressed="false"><svg class="icon"><use href="#i-grid"/></svg>Cards</button>
-          <button type="button" class="hist-vista" data-vista="kanban" aria-pressed="false"><svg class="icon"><use href="#i-colunas"/></svg>Kanban</button>
-        </div>
         <section class="reunioes" id="histReunioes" hidden aria-label="Reuniões e no-show"></section>
         <div class="hist-chips" id="histChips" hidden></div>
-        <div class="hist-cards" id="histCards" hidden></div>
-        <div class="kanban" id="histKanban" hidden></div>
         <div class="table-wrap" id="histResumo" hidden>
           <table class="table">
             <caption class="sr-only">Leads recebidos e pulos por consultor no período filtrado</caption>
@@ -1407,6 +1478,40 @@ a.dash-kpi:hover{box-shadow:0 2px 4px rgba(17,24,39,.05),0 14px 36px rgba(17,24,
       </div>
     </section>
 
+
+    <!-- ================= CRM: Kanban por etapa e lista ================= -->
+    <section class="view" id="view-crm" data-view="crm" aria-labelledby="h-crm" hidden>
+      <div class="crm-topo">
+        <div>
+          <span class="selo" id="crmSelo">CRM · leads distribuídos</span>
+          <h1 class="crm-titulo" id="h-crm"></h1>
+        </div>
+        <p class="crm-nota">As mesmas etapas do CRM. Reunião pendente fica em Demonstração agendada, no-show vai para Reagendar e reunião que aconteceu vai para Negociação. Arraste o cartão para mudar a etapa, ou clique para abrir a ficha.</p>
+      </div>
+      <div class="crm-filtros">
+        <div class="crm-busca"><svg class="icon"><use href="#i-search"/></svg><input class="input" id="crmBusca" type="search" placeholder="Buscar lead, ID ou telefone" aria-label="Buscar lead, ID ou telefone" maxlength="80"></div>
+        <select class="input" id="crmConsultor" aria-label="Consultor"></select>
+        <select class="input" id="crmSdr" aria-label="SDR"></select>
+        <select class="input" id="crmCanal" aria-label="Canal"></select>
+        <button type="button" class="crm-toggle" id="crmPerdidos" aria-pressed="false"><span class="crm-toggle__ponto"></span>Mostrar perdidos</button>
+      </div>
+      <div class="crm-barra">
+        <div class="crm-chips" id="crmChips" role="group" aria-label="Situação"></div>
+        <div class="crm-vistas" role="group" aria-label="Formato">
+          <button type="button" class="crm-vista" data-vista="kanban" aria-pressed="true"><svg class="icon"><use href="#i-colunas"/></svg>Kanban</button>
+          <button type="button" class="crm-vista" data-vista="lista" aria-pressed="false"><svg class="icon"><use href="#i-menu"/></svg>Lista</button>
+        </div>
+      </div>
+      <div class="crm-quadro" id="crmQuadro"></div>
+      <div class="card crm-lista" id="crmLista" hidden>
+        <div class="table-wrap">
+          <table class="table crm-tabela">
+            <thead><tr><th scope="col">Demonstração</th><th scope="col">Lead</th><th scope="col">Consultor</th><th scope="col">SDR</th><th scope="col">Canal</th><th scope="col">Reunião</th><th scope="col">Etapa</th><th scope="col"><span class="sr-only">Editar</span></th></tr></thead>
+            <tbody id="crmCorpo"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
 
     <!-- ================= CONVERSÃO ================= -->
     <section class="view cv" id="view-conversao" data-view="conversao" aria-labelledby="h-conversao" hidden>
@@ -2289,7 +2394,7 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
     'Prospecção', 'Social', 'Webmotors', 'Renave', 'Instagram', 'Limbo', 'WhatsApp', 'Webinar Renave',
     'Webinar Financeiro', 'Google', 'Outros', 'Revenda Mais'];
   const MESES_NOME = ['Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho', 'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro'];
-  const STATUS_SUGERIDOS = ['Aguardando', 'Demonstração agendada', 'Em negociação', 'Ganho', 'Perdido'];
+  const STATUS_SUGERIDOS = ['SQL', 'Demonstração agendada', 'Reagendar Demonstração', 'Negociação', 'Cadastrado', 'Ganho', 'Perdido', 'Resgate - SDR', 'Limbo - SDR'];
   /* Linha do tempo de cada lead: o que mudou no status, na reunião, na demonstração e no consultor, quando e quem fez */
   const MOVIDOS = { status: 'Status', realizada: 'Reunião', demonstracao: 'Demonstração', consultor: 'Consultor' };
   const REUNIAO = { '': 'Pendente', Sim: 'Teve reunião', 'Não': 'No-show' };
@@ -2878,10 +2983,8 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
           porConsultor.set(x.consultor, (porConsultor.get(x.consultor) || 0) + 1);
         }
       }
-      const cobertura = new Map();
-      for (const r of s.redes) cobertura.set(r.responsavel, (cobertura.get(r.responsavel) || 0) + 1);
       return {
-        hoje, ontem, mes, mesAnt, monthAnt, porOrigem, pulosMes, porConsultor, cobertura,
+        hoje, ontem, mes, mesAnt, monthAnt, porOrigem, pulosMes, porConsultor,
         cidades: Domain.redeIndex.length,
         redes: new Set(s.redes.map((r) => norm(r.rede)).filter(Boolean)).size,
         ufs: new Set(s.redes.map((r) => r.uf)).size,
@@ -3362,6 +3465,16 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
       const st = Domain.stats();
       const s = Store.state;
       $('#kpiToday').textContent = fmtNum(st.hoje);
+      // Título no tom do painel: a saudação e o número que importa agora
+      {
+        const agora = new Date(), hora = agora.getHours();
+        const diaHoje = localDateKey(agora);
+        const demos = s.historico.filter((x) => x.origem !== 'pulo' && x.demonstracao && x.demonstracao.slice(0, 10) === diaHoje).length;
+        $('#dashSelo').textContent = `Hoje · ${agora.toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long' })}`;
+        $('#h-dashboard').replaceChildren(`${hora < 12 ? 'Bom dia' : hora < 18 ? 'Boa tarde' : 'Boa noite'}. `,
+          h('span', { class: 'crm-destaque', text: `${fmtNum(st.hoje)} ${st.hoje === 1 ? 'lead distribuído' : 'leads distribuídos'}` }),
+          ` hoje e ${fmtNum(demos)} ${demos === 1 ? 'demonstração' : 'demonstrações'} na agenda.`);
+      }
       $('#kpiOntem').textContent = fmtNum(st.ontem);
       // Leads no mês, com o mês passado até o mesmo dia
       $('#kpiMes').textContent = fmtNum(st.mes);
@@ -3385,7 +3498,6 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
 
       Dashboard.reunioes();
       Dashboard.bars($('#dashByConsultant'), st.porConsultor, 'Nenhum lead distribuído neste mês.');
-      Dashboard.bars($('#dashCoverage'), st.cobertura, 'Base Rede Web vazia.', 12, 'cidades');
 
       const recent = s.historico.slice(0, 6);
       const tbody = $('#dashRecent');
@@ -3433,16 +3545,33 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
         kpi('No-show', fmtNum(t.noshow), `taxa ${pct(taxaNo)} das respondidas`, 'is-no', comp(t.noshow, a.noshow, true)),
         kpi('A confirmar', fmtNum(t.aConfirmar), t.aConfirmar ? 'já passaram e ninguém marcou' : 'tudo respondido', t.aConfirmar ? 'is-alerta' : '', null, '#/historico'));
 
-      // Agenda: demonstrações de hoje e de amanhã, pela data da demonstração
+      // Agenda do dia: demonstrações de hoje (ou de amanhã) em ordem de horário; a próxima fica marcada
       const amanha = (() => { const x = new Date(); x.setDate(x.getDate() + 1); return localDateKey(x); })();
-      const agenda = hist.filter((x) => x.demonstracao && (x.demonstracao.slice(0, 10) === hoje || x.demonstracao.slice(0, 10) === amanha))
-        .sort((p, q) => p.demonstracao.localeCompare(q.demonstracao));
-      $('#dashAgenda').replaceChildren(...(agenda.length ? agenda.map((x) => h('li', {},
-        h('button', { type: 'button', class: 'agenda__item', onClick: () => Historico.abrir(x) },
-          h('span', { class: 'agenda__quando' }, h('b', { text: x.demonstracao.slice(11, 16) }), h('small', { text: x.demonstracao.slice(0, 10) === hoje ? 'hoje' : 'amanhã' })),
-          h('span', { class: 'agenda__lead' }, h('strong', { text: x.lead.nome }), h('small', { text: `${x.consultor}${x.sdr ? ' · SDR ' + x.sdr : ''}` })),
-          LeadFields.realizadaTag(x.realizada))))
-        : [h('li', { class: 'empty', text: 'Nenhuma demonstração marcada para hoje ou amanhã.' })]));
+      const diaAg = Dashboard.agendaDia === 'amanha' ? amanha : hoje;
+      const agora = Date.now();
+      const agenda = hist.filter((x) => x.demonstracao && x.demonstracao.slice(0, 10) === diaAg).sort((p, q) => p.demonstracao.localeCompare(q.demonstracao));
+      const proxima = diaAg === hoje ? agenda.find((x) => new Date(x.demonstracao).getTime() + 30 * 60e3 > agora && !x.realizada) : null;
+      const contaDia = (d) => hist.filter((x) => x.demonstracao && x.demonstracao.slice(0, 10) === d).length;
+      $('#agendaDias').replaceChildren(...[['hoje', 'Hoje', hoje], ['amanha', 'Amanhã', amanha]].map(([v, r, d]) => h('button', {
+        type: 'button', class: 'crm-vista', 'aria-pressed': String((Dashboard.agendaDia || 'hoje') === v), onClick: () => { Dashboard.agendaDia = v; Dashboard.reunioes(); } }, `${r} · ${fmtNum(contaDia(d))}`)));
+      const dataLonga = new Date(`${diaAg}T12:00:00`).toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long' });
+      const feitas = agenda.filter((x) => x.realizada).length;
+      $('#agendaData').textContent = `${dataLonga} · ${fmtNum(agenda.length)} ${agenda.length === 1 ? 'demonstração' : 'demonstrações'}${feitas ? ` · ${fmtNum(feitas)} já ${feitas === 1 ? 'respondida' : 'respondidas'}` : ''}`;
+      $('#dashAgenda').replaceChildren(...(agenda.length ? agenda.map((x) => {
+        const passou = new Date(x.demonstracao).getTime() + 30 * 60e3 < agora;
+        return h('li', { class: `agenda-dia__item${x === proxima ? ' is-proxima' : ''}${passou && diaAg === hoje ? ' is-passou' : ''}` },
+          h('span', { class: 'agenda-dia__hora', text: x.demonstracao.slice(11, 16) }),
+          h('button', { type: 'button', class: 'agenda-dia__lead', onClick: () => Historico.abrir(x) },
+            h('strong', { text: x.lead.nome }),
+            h('small', { text: [x.idLead ? `ID ${x.idLead}` : '', x.sdr ? `SDR ${x.sdr}` : '', x.canal || ''].filter(Boolean).join(' · ') })),
+          h('span', { class: 'crm-pessoa' }, Crm.avatar(x.consultor, 26), x.consultor),
+          h('span', { class: 'agenda-dia__sit' },
+            x === proxima ? h('span', { class: 'crm-pill crm-pill--proxima', text: 'Próxima' }) : null,
+            x.realizada === 'Sim' ? h('span', { class: 'crm-pill crm-pill--teve', text: 'Realizada' })
+              : x.realizada === 'Não' ? h('span', { class: 'crm-pill crm-pill--no', text: 'Não compareceu' })
+                : passou ? h('span', { class: 'crm-pill crm-pill--sem', text: 'Sem desfecho' }) : h('span', { class: 'crm-pill', text: 'Agendada' })),
+          x.linkReuniao ? h('a', { class: 'agenda-dia__link', href: x.linkReuniao, target: '_blank', rel: 'noopener', title: 'Abrir o link da reunião' }, icon('link'), 'Entrar') : h('span'));
+      }) : [h('li', { class: 'empty', text: diaAg === hoje ? 'Nenhuma demonstração marcada para hoje.' : 'Nenhuma demonstração marcada para amanhã.' })]));
 
       // Por consultor ou SDR: barra com teve, no-show e o resto (a confirmar ou futura)
       const chave = Dashboard.reunioesPor;
@@ -4286,17 +4415,11 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
   /* ---------- Histórico ---------- */
   const Historico = {
     page: 1,
-    vista: (() => { try { const v = localStorage.getItem('rm_dist_hist_vista'); return v === 'cards' || v === 'kanban' ? v : 'lista'; } catch { return 'lista'; } })(),
     reunioesPor: 'consultor',
     reunioesAberto: false,   // a tabela por consultor/SDR fica fechada até a pessoa abrir
 
     init() {
       const rerender = () => { Historico.page = 1; Historico.render(); };
-      $$('.hist-vista').forEach((b) => b.addEventListener('click', () => {
-        Historico.vista = b.dataset.vista;
-        try { localStorage.setItem('rm_dist_hist_vista', Historico.vista); } catch { /* vale só nesta visita */ }
-        Historico.render();
-      }));
       $('#histSearch').addEventListener('input', debounce(rerender, 150));
       ['#histOrigin', '#histConsult', '#histCanal', '#histSdr', '#histStatus', '#histRealizada', '#histFrom', '#histTo']
         .forEach((s) => $(s).addEventListener('change', rerender));
@@ -4401,17 +4524,10 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
         tot.set(x.consultor, t);
       }
       const resumo = Array.from(tot.entries()).sort((a, b) => b[1].leads - a[1].leads || a[0].localeCompare(b[0], 'pt-BR'));
-      const cards = Historico.vista === 'cards', kanban = Historico.vista === 'kanban';
-      $$('.hist-vista').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.vista === Historico.vista)));
-      $('#histLista').hidden = cards || kanban;
-      $('#histPager').hidden = kanban;
-      $('#histCards').hidden = !cards;
-      $('#histKanban').hidden = !kanban;
-      if (kanban) Historico.renderKanban(rows);
       Historico.renderReunioes(rows);
-      // Quem recebeu quanto aparece nas etiquetas em cima, nas duas vistas (clicar filtra pelo consultor)
+      // Quem recebeu quanto aparece nas etiquetas em cima (clicar filtra pelo consultor)
       $('#histChips').hidden = !resumo.length;
-      Historico.renderCards(slice, resumo, cards);
+      Historico.renderChips(resumo);
       $('#histResumo').hidden = true;
       $('#histResumoBody').replaceChildren(...resumo.map(([nome, t]) => h('tr', {},
         h('td', {}, h('strong', { text: nome })),
@@ -4419,65 +4535,14 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
         h('td', { class: t.pulos ? '' : 't-soft', text: fmtNum(t.pulos) }))));
     },
 
-    /** Cards: em cima, cada consultor com o número de recebidos (clicar filtra); embaixo, um card por lead. */
-    renderCards(slice, resumo, comCards = true) {
+    /** Etiquetas em cima: cada consultor com o número de recebidos (clicar filtra). */
+    renderChips(resumo) {
       const filtro = $('#histConsult').value;
       $('#histChips').replaceChildren(...resumo.map(([nome, t]) => h('button', {
         type: 'button', class: 'hist-chip', 'aria-pressed': String(filtro === nome), title: filtro === nome ? 'Mostrar todos' : `Só os leads de ${nome}`,
         onClick: () => { $('#histConsult').value = filtro === nome ? '' : nome; Historico.page = 1; Historico.render(); },
       }, h('strong', { text: nome }), h('span', { text: `${fmtNum(t.leads)} ${t.leads === 1 ? 'recebido' : 'recebidos'}` }),
         t.pulos ? h('small', { text: `${t.pulos} ${t.pulos === 1 ? 'pulo' : 'pulos'}` }) : null)));
-      if (!comCards) return;
-      $('#histCards').replaceChildren(...(slice.length ? slice.map((x) => x.origem === 'pulo'
-        ? h('div', { class: 'hist-card hist-card--pulo' },
-            h('div', { class: 'hist-card__lead', text: 'Pulou a vez' }),
-            h('div', { class: 'hist-card__para' }, h('span', { text: 'Quem foi pulado' }), h('strong', { text: x.consultor })),
-            h('div', { class: 'hist-card__pe' }, h('span', { text: fmtDateTime(x.data) }), x.obs ? h('span', { text: x.obs }) : null))
-        : Historico.card(x))
-        : [h('p', { class: 'empty', text: 'Nenhuma distribuição com esses filtros.' })]));
-    },
-
-    /** Card de um lead: o lead, para quem foi, o SDR e o pé com data, ID, origem e situação. */
-    card(x, noKanban = false) {
-      const c = h('button', { type: 'button', class: 'hist-card', title: noKanban ? 'Arraste para mudar o status, ou clique para abrir' : 'Abrir o lead', onClick: () => Historico.abrir(x) },
-        h('div', { class: 'hist-card__lead', text: x.lead.nome }),
-        h('div', { class: 'hist-card__para' }, h('span', { text: 'Para' }), h('strong', { text: x.consultor })),
-        h('div', { class: 'hist-card__sdr' }, h('span', { text: 'SDR' }), h('b', { text: x.sdr || '—' })),
-        h('div', { class: 'hist-card__pe' },
-          h('span', { text: fmtDay(x.dataLead) || fmtDateTime(x.data).slice(0, 10) }),
-          x.idLead ? h('span', { text: `ID ${x.idLead}` }) : null,
-          noKanban ? null : originTag(x.origem),
-          noKanban ? null : (x.status ? LeadFields.statusTag(x.status) : null),
-          (x.demonstracao || x.realizada) ? LeadFields.realizadaTag(x.realizada) : null));
-      if (noKanban) {
-        c.draggable = true;
-        c.addEventListener('dragstart', (e) => { e.dataTransfer.setData('text/plain', x.id); e.dataTransfer.effectAllowed = 'move'; c.classList.add('is-arrastando'); });
-        c.addEventListener('dragend', () => c.classList.remove('is-arrastando'));
-      }
-      return c;
-    },
-
-    /** Kanban por status: uma coluna por etapa; arrastar um card muda o status (e fica na linha do tempo do lead). */
-    renderKanban(rows) {
-      const leads = rows.filter((x) => x.origem !== 'pulo');
-      const extras = uniqueSorted(leads.map((x) => x.status || '').filter((v) => v && !STATUS_SUGERIDOS.includes(v)));
-      const colunas = ['', ...STATUS_SUGERIDOS, ...extras];
-      $('#histKanban').replaceChildren(...colunas.map((st) => {
-        const doStatus = leads.filter((x) => (x.status || '') === st);
-        const col = h('section', { class: `kanban__col${st ? '' : ' kanban__col--sem'}`, 'data-status': st, 'aria-label': st || 'Sem status' },
-          h('header', { class: 'kanban__topo' }, h('strong', { text: st || 'Sem status' }), h('span', { class: 'kanban__n', text: fmtNum(doStatus.length) })),
-          h('div', { class: 'kanban__lista' }, ...doStatus.map((x) => Historico.card(x, true)),
-            doStatus.length ? null : h('p', { class: 'kanban__vazio', text: 'Arraste um card para cá' })));
-        col.addEventListener('dragover', (e) => { e.preventDefault(); col.classList.add('is-alvo'); });
-        col.addEventListener('dragleave', (e) => { if (!col.contains(e.relatedTarget)) col.classList.remove('is-alvo'); });
-        col.addEventListener('drop', (e) => {
-          e.preventDefault(); col.classList.remove('is-alvo');
-          const id = e.dataTransfer.getData('text/plain');
-          const x = Store.state.historico.find((y) => y.id === id);
-          if (x && (x.status || '') !== st) Historico.mudar(id, { status: st }, `“${x.lead.nome}”: ${st || 'sem status'}.`);
-        });
-        return col;
-      }));
     },
 
     /** Muda campos de um lead (status, reunião...) e guarda na linha do tempo, com quem fez. */
@@ -4709,6 +4774,183 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
     },
   };
 
+  /* ---------- CRM: os leads distribuídos por etapa (Kanban) ou em lista ----------
+     As etapas são as do CRM. Sem etapa escolhida, o lead cai pela reunião: marcada e pendente em
+     Demonstração agendada, no-show em Reagendar, teve reunião em Negociação; sem reunião, em SQL.
+     Arrastar um cartão grava a etapa como status (fica na linha do tempo do lead). */
+  const ETAPAS = [
+    { k: 'Lead novo - Marketing', cor: '#60a5fa' },
+    { k: 'Qualificação - SDR', cor: '#38bdf8' },
+    { k: 'Lead qualificado', cor: '#2dd4bf' },
+    { k: 'SQL', cor: '#34d399' },
+    { k: 'Demonstração agendada', cor: '#facc15', tag: 'Demonstração', tagCor: '#5dbb4f', outros: ['aguardando', 'demonstracao'] },
+    { k: 'Reagendar Demonstração', cor: '#fb7a3c', tag: 'Reagendar Demo', tagCor: '#2bbf8e', outros: ['reagendar'] },
+    { k: 'Negociação', cor: '#a78bfa', tagCor: '#8e6bd9', outros: ['em negociacao'] },
+    { k: 'Cadastrado', cor: '#22c55e', sub: 'ganho (Ganho ou Cadastrado)', tagCor: '#5dbb4f', ganho: true, outros: ['ganho'] },
+    { k: 'Resgate - SDR', cor: '#f472b6' },
+    { k: 'Limbo - SDR', cor: '#a1a1aa' },
+    { k: 'Perdido', cor: '#ef4444', tagCor: '#e5484d', perdido: true, outros: ['perda'] },
+  ];
+  const CANAL_COR = { 'paid search': '#eab308', 'organic search': '#c084fc', direct: '#64748b', referral: '#22c55e', social: '#3b82f6', renave: '#0ea5e9', indicacao: '#f97316', 'e-mail': '#14b8a6', 'suporte r+': '#e11d48' };
+  const AVATAR_CORES = ['#9e7be0', '#e58bb3', '#f6a53b', '#d3a5a8', '#7ccf7e', '#5fb0e8', '#7fd8b6', '#f35d4f', '#b9a4f5'];
+  const Crm = {
+    vista: (() => { try { return localStorage.getItem('rm_dist_crm_vista') === 'lista' ? 'lista' : 'kanban'; } catch { return 'kanban'; } })(),
+    filtro: 'todos',
+    perdidos: false,
+
+    init() {
+      const de_novo = () => Crm.render();
+      $('#crmBusca').addEventListener('input', debounce(de_novo, 150));
+      ['#crmConsultor', '#crmSdr', '#crmCanal'].forEach((sel) => $(sel).addEventListener('change', de_novo));
+      $('#crmPerdidos').addEventListener('click', () => { Crm.perdidos = !Crm.perdidos; Crm.render(); });
+      $$('.crm-vista').forEach((b) => b.addEventListener('click', () => {
+        Crm.vista = b.dataset.vista;
+        try { localStorage.setItem('rm_dist_crm_vista', Crm.vista); } catch { /* vale só nesta visita */ }
+        Crm.render();
+      }));
+    },
+
+    /** Etapa do lead: a escolhida (nomes antigos incluídos) ou, sem ela, pela reunião. */
+    etapa(x) {
+      const st = norm(x.status || '');
+      const achada = st && ETAPAS.find((e) => norm(e.k) === st || (e.outros || []).some((o) => st === o));
+      const inicial = !achada || achada.k === 'Demonstração agendada';
+      if (inicial && x.realizada === 'Não') return 'Reagendar Demonstração';
+      if (inicial && x.realizada === 'Sim') return 'Negociação';
+      if (achada) return achada.k;
+      if (st) return x.status.trim();   // etapa que não é do CRM: ganha coluna própria
+      return x.demonstracao ? 'Demonstração agendada' : 'SQL';
+    },
+    semDesfecho(x) { return !!x.demonstracao && !x.realizada && new Date(x.demonstracao).getTime() < Date.now(); },
+    info(k) { return ETAPAS.find((e) => e.k === k) || { k, cor: '#94a3b8' }; },
+    iniciais(nome) { const p = String(nome || '?').trim().split(/\s+/); return ((p[0] || '?')[0] + (p[1] ? p[1][0] : (p[0][1] || ''))).toUpperCase(); },
+    avatar(nome, tam = 34) {
+      let n = 0; for (const c of String(nome || '')) n = (n * 31 + c.charCodeAt(0)) >>> 0;
+      return h('span', { class: 'crm-av', 'aria-hidden': 'true', style: `width:${tam}px;height:${tam}px;font-size:${Math.round(tam * 0.38)}px;background:${AVATAR_CORES[n % AVATAR_CORES.length]}`, text: Crm.iniciais(nome) });
+    },
+    canal(x) {
+      const c = x.canal || '';
+      return h('span', { class: 'crm-canal' }, h('span', { class: 'crm-ponto', style: `background:${CANAL_COR[norm(c)] || (c ? '#94a3b8' : '#9ca3af')}` }), c || 'Sem canal');
+    },
+    tag(texto, cor) { return h('span', { class: 'crm-tag', style: `background:${cor}` }, icon('tag'), texto); },
+
+    leads() {
+      const q = norm($('#crmBusca').value);
+      const tokens = q ? q.split(' ') : [];
+      const consultor = $('#crmConsultor').value, sdr = $('#crmSdr').value, canal = $('#crmCanal').value;
+      return Store.state.historico.filter((x) => {
+        if (x.origem === 'pulo') return false;
+        if (consultor && x.consultor !== consultor) return false;
+        if (sdr && (x.sdr || '') !== sdr) return false;
+        if (canal && (x.canal || '') !== canal) return false;
+        if (!tokens.length) return true;
+        const hay = norm(`${x.idLead || ''} ${x.lead.nome} ${x.lead.telefone} ${onlyDigits(x.lead.telefone)} ${x.lead.email} ${x.consultor} ${x.sdr || ''}`);
+        return tokens.every((t) => hay.includes(t));
+      });
+    },
+
+    filtros() {
+      const opcoes = (id, rotulo, vals) => {
+        const el = $(id), atual = el.value;
+        el.replaceChildren(h('option', { value: '', text: rotulo }), ...vals.map((v) => h('option', { value: v, text: v })));
+        el.value = vals.includes(atual) ? atual : '';
+      };
+      const hist = Store.state.historico.filter((x) => x.origem !== 'pulo');
+      opcoes('#crmConsultor', 'Todos os consultores', uniqueSorted(hist.map((x) => x.consultor)));
+      opcoes('#crmSdr', 'Todos os SDRs', uniqueSorted([...Store.state.sdrs.map((y) => y.nome), ...hist.map((x) => x.sdr || '')]));
+      opcoes('#crmCanal', 'Todos os canais', uniqueSorted(hist.map((x) => x.canal || '')));
+    },
+
+    render() {
+      Crm.filtros();
+      const todos = Crm.leads().map((x) => ({ x, e: Crm.etapa(x) }));
+      const ganho = (r) => Crm.info(r.e).ganho, perdido = (r) => Crm.info(r.e).perdido;
+      const abertos = todos.filter((r) => !ganho(r) && !perdido(r));
+      const n = { todos: todos.length, aberto: abertos.length, ganhos: todos.filter(ganho).length, perdidos: todos.filter(perdido).length };
+      const sem = abertos.filter((r) => Crm.semDesfecho(r.x)).length;
+
+      const t = $('#h-crm');
+      t.replaceChildren(h('span', { class: 'crm-destaque', text: `${fmtNum(n.aberto)} ${n.aberto === 1 ? 'lead segue' : 'leads seguem'}` }),
+        ` com os consultores. ${sem ? `${fmtNum(sem)} ${sem === 1 ? 'está' : 'estão'} com a reunião sem desfecho.` : 'Nenhuma reunião sem desfecho.'}`);
+      const chip = (k, rotulo) => h('button', { type: 'button', class: 'crm-chip', 'aria-pressed': String(Crm.filtro === k), onClick: () => { Crm.filtro = k; Crm.render(); } },
+        rotulo, h('span', { text: fmtNum(n[k]) }));
+      $('#crmChips').replaceChildren(chip('todos', 'Todos'), chip('aberto', 'Em aberto'), chip('ganhos', 'Ganhos'), chip('perdidos', 'Perdidos'));
+      $('#crmPerdidos').setAttribute('aria-pressed', String(Crm.perdidos));
+      $$('.crm-vista').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.vista === Crm.vista)));
+
+      const visiveis = todos.filter((r) => Crm.filtro === 'aberto' ? !ganho(r) && !perdido(r)
+        : Crm.filtro === 'ganhos' ? ganho(r) : Crm.filtro === 'perdidos' ? perdido(r) : (Crm.perdidos || !perdido(r)));
+      $('#crmQuadro').hidden = Crm.vista !== 'kanban';
+      $('#crmLista').hidden = Crm.vista !== 'lista';
+      if (Crm.vista === 'kanban') Crm.quadro(visiveis); else Crm.lista(visiveis);
+    },
+
+    /** Cartão do lead, no visual do painel de supervisão, com os dados do Distribuidor. */
+    cartao(x, e) {
+      const info = Crm.info(e);
+      const dia = x.demonstracao ? fmtLocalDT(x.demonstracao).slice(0, 5) : (fmtDay(x.dataLead) || '').slice(0, 5);
+      const c = h('button', { type: 'button', class: 'crm-card', draggable: 'true', title: 'Clique para abrir a ficha, ou arraste para mudar a etapa', onClick: () => Historico.abrir(x) },
+        h('div', { class: 'crm-card__topo' },
+          h('div', { class: 'crm-card__txt' },
+            h('span', { class: 'crm-card__nome', text: x.lead.nome }),
+            h('span', { class: 'crm-card__sub', text: `${x.idLead ? 'ID ' + x.idLead + ' · ' : ''}SDR ${x.sdr || '—'}` })),
+          Crm.avatar(x.consultor)),
+        Crm.canal(x),
+        h('div', { class: 'crm-card__tags' },
+          Crm.tag(info.tag || e, info.tagCor || info.cor),
+          Crm.semDesfecho(x) ? Crm.tag('Sem desfecho', '#f2711c') : null,
+          x.realizada === 'Não' ? Crm.tag('No-show', '#e5484d') : null),
+        h('div', { class: 'crm-card__pe' },
+          h('span', { class: 'crm-card__resp', text: `Resp: ${x.consultor}` }),
+          dia ? h('span', { class: 'crm-card__dia', title: x.demonstracao ? 'Data da demonstração' : 'Data do lead' }, icon('calendar'), dia) : null));
+      c.addEventListener('dragstart', (ev) => { ev.dataTransfer.setData('text/plain', x.id); ev.dataTransfer.effectAllowed = 'move'; c.classList.add('is-arrastando'); });
+      c.addEventListener('dragend', () => c.classList.remove('is-arrastando'));
+      return c;
+    },
+
+    quadro(linhas) {
+      const extras = uniqueSorted(linhas.map((r) => r.e).filter((k) => !ETAPAS.some((e) => e.k === k)));
+      const colunas = [...ETAPAS.filter((e) => !e.perdido || Crm.perdidos || Crm.filtro === 'perdidos'), ...extras.map((k) => ({ k, cor: '#94a3b8' }))];
+      $('#crmQuadro').replaceChildren(...colunas.map((et) => {
+        const doLead = linhas.filter((r) => r.e === et.k).sort((a, b) => (b.x.demonstracao || b.x.data).localeCompare(a.x.demonstracao || a.x.data));
+        const vazia = !doLead.length;
+        const col = h('section', { class: `crm-col${vazia ? ' crm-col--vazia' : ''}`, 'aria-label': `${et.k}: ${doLead.length} leads`, title: vazia ? `${et.k} · solte um cartão aqui` : null },
+          vazia
+            ? h('div', { class: 'crm-col__fina' }, h('span', { class: 'crm-ponto', style: `background:${et.cor}` }), h('span', { class: 'crm-col__n', text: '0' }), h('span', { class: 'crm-col__vertical', text: et.k }))
+            : h('header', { class: 'crm-col__topo' },
+              h('div', { class: 'crm-col__nome' }, h('span', { class: 'crm-ponto crm-ponto--g', style: `background:${et.cor}` }), h('strong', { text: et.k }), h('span', { class: 'crm-col__n', text: fmtNum(doLead.length) })),
+              et.sub ? h('small', { text: et.sub }) : null),
+          vazia ? null : h('div', { class: 'crm-col__lista' }, ...doLead.map((r) => Crm.cartao(r.x, r.e))));
+        col.addEventListener('dragover', (ev) => { ev.preventDefault(); col.classList.add('is-alvo'); });
+        col.addEventListener('dragleave', (ev) => { if (!col.contains(ev.relatedTarget)) col.classList.remove('is-alvo'); });
+        col.addEventListener('drop', (ev) => {
+          ev.preventDefault(); col.classList.remove('is-alvo');
+          const x = Store.state.historico.find((y) => y.id === ev.dataTransfer.getData('text/plain'));
+          if (x && Crm.etapa(x) !== et.k) Historico.mudar(x.id, { status: et.k }, `“${x.lead.nome}” foi para ${et.k}.`);
+        });
+        return col;
+      }));
+    },
+
+    lista(linhas) {
+      const ordem = [...linhas].sort((a, b) => (b.x.demonstracao || b.x.dataLead || b.x.data).localeCompare(a.x.demonstracao || a.x.dataLead || a.x.data));
+      const reuniao = (x) => x.realizada === 'Sim' ? h('span', { class: 'crm-pill crm-pill--teve', text: 'Realizada' })
+        : x.realizada === 'Não' ? h('span', { class: 'crm-pill crm-pill--no', text: 'Não compareceu' })
+          : Crm.semDesfecho(x) ? h('span', { class: 'crm-pill crm-pill--sem', text: 'Sem desfecho' })
+            : x.demonstracao ? h('span', { class: 'crm-pill', text: 'Agendada' }) : h('span', { class: 't-soft', text: '—' });
+      $('#crmCorpo').replaceChildren(...(ordem.length ? ordem.map(({ x, e }) => h('tr', {},
+        h('td', { class: 't-soft crm-nowrap', text: fmtLocalDT(x.demonstracao) || fmtDay(x.dataLead) || '—' }),
+        h('td', {}, h('button', { type: 'button', class: 'hist-abrir', onClick: () => Historico.abrir(x) }, x.lead.nome), x.idLead ? h('div', { class: 't-soft', text: `ID ${x.idLead}` }) : null),
+        h('td', {}, h('span', { class: 'crm-pessoa' }, Crm.avatar(x.consultor, 24), x.consultor)),
+        h('td', { text: x.sdr || '—' }),
+        h('td', {}, Crm.canal(x)),
+        h('td', {}, reuniao(x)),
+        h('td', {}, h('span', { class: 'crm-etapa' }, h('span', { class: 'crm-ponto', style: `background:${Crm.info(e).cor}` }), e)),
+        h('td', { class: 't-actions' }, h('button', { type: 'button', class: 'hist-editar', 'aria-label': `Editar ${x.lead.nome}`, onClick: () => Historico.edit(x) }, icon('edit'), 'Editar'))))
+        : [h('tr', {}, h('td', { colspan: 8, class: 'empty', text: 'Nenhum lead com esses filtros.' }))]));
+    },
+  };
+
   /* ---------- Qualidade dos dados ---------- */
   const Qualidade = {
     render() {
@@ -4872,6 +5114,7 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
     dashboard: { render: Dashboard.render, title: 'Dashboard' },
     distribuir: { render: Distribuir.render, onRoute: Distribuir.onRoute, title: 'Distribuir lead' },
     bases: { render: Bases.render, onRoute: Bases.onRoute, title: 'Bases de dados' },
+    crm: { render: () => Crm.render(), title: 'CRM' },
     historico: { render: Historico.render, title: 'Histórico' },
     conversao: { render: () => window.ConversaoView && window.ConversaoView.render(), title: 'Conversão de leads' },
     qualidade: { render: Qualidade.render, title: 'Qualidade dos dados' },
@@ -4947,6 +5190,7 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
     Distribuir.init();
     Bases.init();
     Historico.init();
+    Crm.init();
     Ajustes.init();
     Store.subscribe(Router.refresh);
     window.addEventListener('hashchange', Router.go);
