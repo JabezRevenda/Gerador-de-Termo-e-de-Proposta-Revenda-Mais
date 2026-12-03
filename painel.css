@@ -225,3 +225,14 @@ body { background: var(--bg-body) !important; color: var(--text) !important; -we
   [data-ferramenta="acessos"] .topo img, [data-ferramenta="custos"] .topo img { height: 22px; }
 }
 
+
+/* Contraste: textos sobre fundo escuro e campos no modo escuro */
+[data-ferramenta="distribuidor"] .next-card .card__title { color: rgba(255, 255, 255, 0.78) !important; }
+:root[data-tema="escuro"][data-ferramenta="processos"] .topic { color: var(--text-label) !important; }
+:root[data-tema="escuro"][data-ferramenta="processos"] .topic.wip { color: var(--text-muted) !important; }
+:root[data-tema="escuro"][data-ferramenta="processos"] .topic:hover { color: var(--text-heading) !important; }
+:root[data-tema="escuro"][data-ferramenta="processos"] .topic.active { color: var(--sobre-ink) !important; }
+:root[data-tema="escuro"][data-ferramenta="hub"] .ctl-linha input, :root[data-tema="escuro"][data-ferramenta="hub"] .ctl-linha select:not(.ctl-cor) {
+  background-color: rgba(0, 0, 0, 0.32) !important; color: var(--text-heading) !important; border-color: rgba(255, 255, 255, 0.1) !important; }
+:root[data-tema="escuro"][data-ferramenta="hub"] .ctl-linha input::placeholder { color: var(--text-dim); }
+:root[data-tema="escuro"][data-ferramenta="hub"] .ctl-linha select option { background: var(--bg-card); color: var(--text-heading); }
