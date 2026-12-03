@@ -97,6 +97,29 @@ body { background-color: var(--bg-body); }
 @media (max-width: 700px) { .rm-chip-rot { display: none; } .rm-chip { padding: 0 11px; } }
 @media (max-width: 420px) { .rm-chip[data-rm-perfil] b { display: none; } }
 
+/* Trocar de ferramenta (comum.js, <span data-rm-apps>): botão de grade e o menu com as três */
+.rm-apps { position: relative; display: inline-flex; }
+.rm-apps-btn { width: 36px; padding: 0; justify-content: center; }
+.rm-apps-btn.on { border-color: var(--text-heading); }
+.rm-apps-menu { position: absolute; top: calc(100% + 8px); right: 0; z-index: 3000; width: 340px; max-width: calc(100vw - 24px); box-sizing: border-box;
+  background: var(--bg-card); border: 1px solid var(--border); border-radius: 18px; box-shadow: 0 18px 50px rgba(0,0,0,.16); padding: 8px; font-family: var(--fonte); }
+.rm-apps-menu[hidden] { display: none; }
+.rm-apps-rot { font-size: 11px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--text-dim); padding: 8px 10px 4px; }
+.rm-apps-grade { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; padding: 6px; }
+.rm-apps-it { display: flex; flex-direction: row; align-items: center; gap: 10px; padding: 10px; border-radius: 14px; border: 1px solid var(--border);
+  background: var(--bg-card); color: var(--text-heading); font: 600 13px/1.25 var(--fonte); text-align: left; cursor: pointer; }
+.rm-apps-it:hover { border-color: var(--text-heading); }
+.rm-apps-it.on { border-color: var(--text-heading); }
+.rm-apps-ic { width: 42px; height: 42px; border-radius: 12px; display: grid; place-items: center; background: var(--field); color: var(--text-heading); flex: none; }
+.rm-apps-it.on .rm-apps-ic { background: var(--red); color: #fff; }
+.rm-apps-ic svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+.rm-apps-inicio { display: flex; align-items: center; gap: 12px; width: 100%; margin-top: 6px; padding: 10px; border: 0; border-top: 1px solid var(--border);
+  border-radius: 0 0 12px 12px; background: transparent; color: var(--text-heading); font: 14px var(--fonte); text-align: left; cursor: pointer; }
+.rm-apps-inicio:hover { background: var(--field); }
+.rm-apps-inicio b { display: block; font-weight: 600; }
+.rm-apps-inicio small { color: var(--text-muted); font-size: 12.5px; }
+@media (max-width: 600px) { .rm-apps-menu { position: fixed; top: 60px; left: 12px; right: 12px; width: auto; } .rm-apps-btn { width: 34px; } }
+
 /* Janela do perfil (comum.js): a mesma em todas as ferramentas */
 .rm-perfil { position: fixed; inset: 0; z-index: 2000; background: rgba(17,24,39,0.55); display: flex; align-items: center; justify-content: center; padding: 16px; font-family: var(--fonte); }
 .rm-perfil-card { background: var(--bg-card); border-radius: var(--raio-card); width: 100%; max-width: 440px; max-height: calc(100vh - 32px); overflow-y: auto;

@@ -174,7 +174,7 @@
     if (!caixas.length) return;
     caixas.forEach(function (c) {
       c.classList.add('rm-topo');
-      c.innerHTML = '<a class="rm-chip" data-rm-fila href="/distribuidor#/distribuir?aba=fila" title="Próximo consultor do rodízio">' + ICO_FILA +
+      c.innerHTML = '<span data-rm-apps></span><a class="rm-chip" data-rm-fila href="/distribuidor#/distribuir?aba=fila" title="Próximo consultor do rodízio">' + ICO_FILA +
           '<span class="rm-chip-rot">Próximo:</span><b data-rm-proximo>—</b></a>' +
         '<button data-rm-tema></button>' +
         '<button type="button" class="rm-chip" data-rm-perfil title="Seu perfil, o mesmo em todas as ferramentas">' + ICO_PESSOA + '<b data-rm-nome></b></button>';
@@ -185,6 +185,7 @@
       });
       c.querySelector('[data-rm-perfil]').addEventListener('click', function () { perfil.pedir(); });
     });
+    montarApps();
     tema.aplicar();
     topoNome();
     if (topoUltimo) document.querySelectorAll('[data-rm-proximo]').forEach(function (b) { b.textContent = topoUltimo; });
@@ -197,6 +198,47 @@
     window.addEventListener('focus', topoFila);
   }
   let topoLigado = false, topoUltimo = '';
+
+  /* ---------- Trocar de ferramenta: botão de grade (<span data-rm-apps></span>), igual em todas ---------- */
+  const ICO_GRADE = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="5" r="1.7"/><circle cx="12" cy="5" r="1.7"/><circle cx="19" cy="5" r="1.7"/><circle cx="5" cy="12" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="19" cy="12" r="1.7"/><circle cx="5" cy="19" r="1.7"/><circle cx="12" cy="19" r="1.7"/><circle cx="19" cy="19" r="1.7"/></svg>';
+  const APPS = [
+    { id: 'hub', nome: 'Hub Comercial', ico: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"/></svg>' },
+    { id: 'processos', nome: 'Processos Comerciais', ico: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6.25v13m0-13C10.8 5.5 9.2 5 7.5 5S4.2 5.5 3 6.25v13C4.2 18.5 5.8 18 7.5 18s3.3.5 4.5 1.25m0-13C13.2 5.5 14.8 5 16.5 5s3.3.5 4.5 1.25v13c-1.2-.75-2.8-1.25-4.5-1.25s-3.3.5-4.5 1.25"/></svg>' },
+    { id: 'distribuidor', nome: 'Distribuidor de Leads', ico: ICO_FILA },
+    { id: 'calculadora', nome: 'Calculadora', fora: true, ico: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7h8M8 11h.01M12 11h.01M16 11h.01M8 15h.01M12 15h.01M16 15h.01"/></svg>' }
+  ];
+  const ICO_CASA = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12l9-8 9 8M5 10v10h5v-6h4v6h5V10"/></svg>';
+  function irPara(id) {
+    if (id === 'calculadora') { window.open('/calculadora', '_blank', 'noopener'); return; }   // é para mostrar ao cliente: abre em outra guia
+    // Dentro da entrada, troca a ferramenta na própria entrada; fora dela, abre a entrada já na ferramenta
+    if (naEntrada()) { window.parent.location.hash = id; return; }
+    if (FERRAMENTA === 'entrada') { location.hash = id; return; }
+    location.href = '/#' + id;
+  }
+  function montarApps() {
+    document.querySelectorAll('[data-rm-apps]:not(.rm-apps)').forEach(function (c) {
+      c.classList.add('rm-apps');
+      const atual = FERRAMENTA === 'entrada' ? (location.hash.slice(1) || 'inicio') : FERRAMENTA;
+      c.innerHTML = '<button type="button" class="rm-chip rm-apps-btn" aria-haspopup="true" aria-expanded="false" title="Trocar de ferramenta" aria-label="Trocar de ferramenta">' + ICO_GRADE + '</button>' +
+        '<div class="rm-apps-menu" role="menu" hidden><div class="rm-apps-rot">Ir para</div><div class="rm-apps-grade">' +
+        APPS.map(function (a) {
+          return '<button type="button" role="menuitem" class="rm-apps-it' + (a.id === atual ? ' on' : '') + '" data-ir="' + a.id + '"' + (a.id === atual ? ' aria-current="page"' : '') + '><span class="rm-apps-ic">' + a.ico + '</span>' + a.nome + '</button>';
+        }).join('') + '</div>' +
+        '<button type="button" role="menuitem" class="rm-apps-inicio" data-ir="inicio"><span class="rm-apps-ic">' + ICO_CASA + '</span><span><b>Início</b><small>A tela de entrada</small></span></button></div>';
+      const btn = c.querySelector('.rm-apps-btn'), menu = c.querySelector('.rm-apps-menu');
+      const abrir = function (sim) { menu.hidden = !sim; btn.setAttribute('aria-expanded', String(sim)); btn.classList.toggle('on', sim); };
+      btn.addEventListener('click', function (e) { e.stopPropagation(); abrir(menu.hidden); });
+      menu.addEventListener('click', function (e) {
+        const it = e.target.closest('[data-ir]');
+        if (!it) return;
+        abrir(false);
+        if (it.dataset.ir !== atual || it.dataset.ir === 'inicio') irPara(it.dataset.ir);
+      });
+      document.addEventListener('click', function (e) { if (!c.contains(e.target)) abrir(false); });
+      document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !menu.hidden) { abrir(false); btn.focus(); } });
+    });
+  }
+  window.RM.apps = montarApps;
   function topoNome() { document.querySelectorAll('[data-rm-nome]').forEach(function (b) { b.textContent = perfil.primeiroNome() || 'Entrar'; }); }
   function topoFila() {
     if (!aVista()) return;
@@ -206,7 +248,8 @@
     }).catch(function () { /* sem conexão: fica o último */ });
   }
   window.RM.topo = montarTopo;
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', montarTopo); else montarTopo();
+  const montarTudo = function () { montarTopo(); montarApps(); };
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', montarTudo); else montarTudo();
 
   // Dentro da entrada (sem a faixa de ferramentas), clicar no logo volta para o início
   document.addEventListener('click', function (e) {
