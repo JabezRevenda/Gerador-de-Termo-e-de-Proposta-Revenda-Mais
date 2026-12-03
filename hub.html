@@ -1106,6 +1106,11 @@ input::placeholder, textarea::placeholder { color:var(--text-dim); font-weight: 
 .ctl-linha[data-st="Proposta aceita"] { background:var(--ok-bg, #e7f6ec); }
 .ctl-linha[data-st="Proposta enviada"] { background:var(--alerta-bg, #fff0e3); }
 .ctl-linha[data-st="Enviado mensagem"] { background:var(--amarelo-bg, #fff9d9); }
+.ctl-linha[data-st="Pago"] { background:var(--ok-bg, #e7f6ec); }
+.ctl-linha[data-st="Cancelada"] { background:var(--no-bg, #fde8ec); }
+.ctl-linha[data-st="Aguardando pgto"] { background:var(--info-bg, #e6f0fd); }
+.ctl-linha[data-st="Desconto web"] { background:var(--roxo-bg, #f1eafd); }
+.ctl-linha[data-st="Mensal"], .ctl-linha[data-st="Sem contato"] { background:var(--bg-hover, #eeeff2); }
 .ctl-linha[data-cor="verde"]    { background:var(--ok-bg, #e7f6ec); }
 .ctl-linha[data-cor="laranja"]  { background:var(--alerta-bg, #fff0e3); }
 .ctl-linha[data-cor="amarelo"]  { background:var(--amarelo-bg, #fff9d9); }
@@ -6175,7 +6180,8 @@ async function copiarLinkPerfil() {
    então aparece igual no computador e no celular, sem login.
    ══════════════════════════════════════════════════════════════════ */
 try { localStorage.removeItem('rm_controle'); } catch (e) { /* antigo nome + PIN deste aparelho: não serve mais */ }
-const CTL_LINK = ['', 'Enviado mensagem', 'Proposta enviada', 'Proposta aceita'];
+// As mesmas opções da planilha de renovação do time
+const CTL_LINK = ['', 'Mensal', 'Proposta aceita', 'Proposta enviada', 'Pago', 'Cancelada', 'Enviado mensagem', 'Aguardando pgto', 'Sem contato', 'Desconto web'];
 const CTL_TERMO = ['', 'Aguardando', 'Assinado'];
 // Cor da linha escolhida à mão; vazia = cor automática pelo link de pagamento
 const CTL_CORES = [['', 'Automática'], ['verde', 'Verde'], ['laranja', 'Laranja'], ['amarelo', 'Amarelo'], ['vermelho', 'Vermelho'],
@@ -6338,7 +6344,7 @@ function ctlCalcular() {
     document.getElementById('ctlTot_' + l.k).textContent = ctlPct(l.doTotal);
   });
   document.getElementById('ctlTotal').textContent = ctlPct(r.total);
-  const aceitas = m.lojas.filter(function (l) { return l.link === 'Proposta aceita'; }).length;
+  const aceitas = m.lojas.filter(function (l) { return l.link === 'Proposta aceita' || l.link === 'Pago'; }).length;   // pago já foi aceita
   document.getElementById('ctlConta').textContent = m.lojas.length
     ? m.lojas.length + (m.lojas.length === 1 ? ' loja' : ' lojas') + ' · ' + aceitas + (aceitas === 1 ? ' aceita' : ' aceitas') : '';
 }
