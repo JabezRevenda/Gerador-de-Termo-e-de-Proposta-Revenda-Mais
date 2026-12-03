@@ -711,6 +711,10 @@ button.crm-col__fina:hover{color:var(--text-heading)}
 .agenda-dia{margin:0;padding:22px 24px}
 .dash-leads{margin:16px 0 4px}
 .dash-leads--fim{margin:0}
+.rolagem-topo{overflow-x:auto;overflow-y:hidden;height:14px;margin:0 0 6px}
+.rolagem-topo > div{height:1px}
+.table-wrap--sem-barra{scrollbar-width:none}
+.table-wrap--sem-barra::-webkit-scrollbar{display:none}
 .funil{display:flex;flex-direction:column}
 .funil__linha{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:baseline;gap:6px 12px;padding:9px 0}
 .funil__linha > span:first-child{font-size:15px;color:var(--text-heading)}
@@ -1483,7 +1487,8 @@ a.dash-kpi:hover{box-shadow:0 2px 4px rgba(17,24,39,.05),0 14px 36px rgba(17,24,
           </table>
         </div>
         <p class="table-info" id="histInfo" aria-live="polite"></p>
-        <div class="table-wrap" id="histLista">
+        <div class="rolagem-topo" id="histRolagem" aria-hidden="true"><div></div></div>
+        <div class="table-wrap table-wrap--sem-barra" id="histLista">
           <table class="table">
             <thead><tr><th scope="col"><span class="sr-only">Editar</span></th><th scope="col">ID do lead</th><th scope="col">Lead</th><th scope="col">Para quem foi</th><th scope="col">SDR</th><th scope="col">Data</th><th scope="col">Canal</th><th scope="col">Status</th><th scope="col">Demonstração</th><th scope="col">Realizada</th><th scope="col">Link da reunião</th><th scope="col">Contato</th><th scope="col">Origem / Local</th><th scope="col">Distribuído em</th><th scope="col">Registrado por</th><th scope="col"><span class="sr-only">Ações</span></th></tr></thead>
             <tbody id="histBody"></tbody>
@@ -3554,12 +3559,12 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
           h('span', { class: 'funil__barra' }, h('i', { style: `width:${Math.min(100, (valor / base) * 100)}%` })),
           nota ? h('small', { text: nota }) : null);
         $('#dashFunil').replaceChildren(
-          linha('Leads recebidos', t.leads, ''),
-          linha('Viraram demonstração', t.agendadas, `${pctDe(t.agendadas, t.leads)} dos leads`),
-          linha('Compareceram', t.teve, `${pctDe(t.teve, t.agendadas)} das demonstrações`),
-          linha('Não vieram (no-show)', t.noshow, `${pctDe(t.noshow, t.teve + t.noshow)} das respondidas`, 'is-no'),
+          linha('Leads conectados', t.leads, 'leads que deram retorno ao contato do SDR'),
+          linha('Demonstrações agendadas', t.agendadas, `${pctDe(t.agendadas, t.leads)} dos leads conectados`),
+          linha('Cliente compareceu', t.teve, `${pctDe(t.teve, t.agendadas)} das demonstrações`),
+          linha('Não compareceram (no-show)', t.noshow, `${pctDe(t.noshow, t.teve + t.noshow)} das respondidas`, 'is-no'),
           linha('Fecharam (Ganho)', ganhos, `${pctDe(ganhos, t.teve)} de quem compareceu`, 'is-ganho'),
-          h('div', { class: 'funil__total' }, h('span', { text: 'Conversão do funil · leads → ganhos' }), h('b', { text: t.leads ? `${(Math.round((ganhos / t.leads) * 1000) / 10).toLocaleString('pt-BR')}%` : '—' })));
+          h('div', { class: 'funil__total' }, h('span', { text: 'Conversão do funil · leads conectados → ganhos' }), h('b', { text: t.leads ? `${(Math.round((ganhos / t.leads) * 1000) / 10).toLocaleString('pt-BR')}%` : '—' })));
       }
 
       // Agenda do dia: demonstrações de hoje (ou de amanhã) em ordem de horário; a próxima fica marcada
@@ -4532,6 +4537,7 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
       )) : [h('tr', {}, h('td', { colspan: 16, class: 'empty', text: total ? 'Nenhuma distribuição com esses filtros.' : 'Nenhuma distribuição registrada ainda.' }))]));
 
       renderPager($('#histPager'), Historico.page, pages, (p) => { Historico.page = p; Historico.render(); });
+      Historico.rolagem();
 
       // Quantos leads cada consultor recebeu (e quantas vezes foi pulado) no período filtrado
       const tot = new Map();
@@ -4550,6 +4556,20 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
         h('td', {}, h('strong', { text: nome })),
         h('td', { text: fmtNum(t.leads) }),
         h('td', { class: t.pulos ? '' : 't-soft', text: fmtNum(t.pulos) }))));
+    },
+
+    /** A tabela é larga: a barra de rolagem para o lado fica em cima dela, sincronizada com a tabela. */
+    rolagem() {
+      const topo = $('#histRolagem'), caixa = $('#histLista');
+      if (!Historico.rolagemLigada) {
+        Historico.rolagemLigada = true;
+        let mexendo = null;
+        topo.addEventListener('scroll', () => { if (mexendo !== 'caixa') { mexendo = 'topo'; caixa.scrollLeft = topo.scrollLeft; } mexendo = null; });
+        caixa.addEventListener('scroll', () => { if (mexendo !== 'topo') { mexendo = 'caixa'; topo.scrollLeft = caixa.scrollLeft; } mexendo = null; });
+        new ResizeObserver(() => Historico.rolagem()).observe(caixa);
+      }
+      topo.firstElementChild.style.width = `${caixa.scrollWidth}px`;
+      topo.hidden = caixa.scrollWidth <= caixa.clientWidth + 1;
     },
 
     /** Etiquetas em cima: cada consultor com o número de recebidos (clicar filtra). */
