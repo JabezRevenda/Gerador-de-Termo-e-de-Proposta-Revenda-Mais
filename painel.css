@@ -191,7 +191,7 @@ body { background: var(--bg-body) !important; color: var(--text) !important; -we
 @media (max-width: 999px) {
   [data-ferramenta="hub"] .side-dir [data-rm-topo] { position: fixed; top: 9px; right: 12px; z-index: 101; }
   [data-ferramenta="hub"] .side-dir [data-rm-topo] [data-rm-tema] { position: static !important; }
-  [data-ferramenta="hub"] .calc-link.cel { margin-right: 168px; }
+  [data-ferramenta="hub"] .calc-link.cel { display: none !important; }   /* a Calculadora fica na grade de ferramentas */
   [data-ferramenta="hub"] .link-perfil { display: none !important; }
   [data-ferramenta="hub"] .rm-chip[data-rm-perfil] b { display: none; }
   [data-ferramenta="hub"] .rm-chip[data-rm-fila] svg { display: none; }
@@ -224,4 +224,4 @@ body { background: var(--bg-body) !important; color: var(--text) !important; -we
   [data-ferramenta="acessos"] .topo-link, [data-ferramenta="custos"] .topo-link { padding: 8px 10px; }
   [data-ferramenta="acessos"] .topo img, [data-ferramenta="custos"] .topo img { height: 22px; }
 }
-@media (max-width: 420px) { [data-ferramenta="hub"] .logo-img { height: 20px !important; } [data-ferramenta="hub"] .calc-link.cel { margin-right: 160px; padding: 6px 10px; } }
+
