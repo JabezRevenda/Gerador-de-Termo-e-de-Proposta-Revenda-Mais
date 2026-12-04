@@ -532,7 +532,7 @@
 .tut{background:var(--bg-card,#fff);border:1px solid var(--border,#e3e3e3);border-radius:22px;overflow:hidden;cursor:pointer;display:flex;flex-direction:column;transition:transform .15s,box-shadow .15s}
 .tut:hover{transform:translateY(-2px);box-shadow:0 12px 32px rgba(17,24,39,.10)}
 .tut-capa{position:relative;aspect-ratio:16/9;background:#0c0b14 center/cover no-repeat}
-.tut-play{position:absolute;inset:0;margin:auto;width:58px;height:58px;border-radius:50%;background:rgba(232,0,61,.92);display:flex;align-items:center;justify-content:center;box-shadow:0 10px 30px rgba(232,0,61,.4)}
+.tut-play{position:absolute;top:0;bottom:0;right:11%;margin:auto 0;width:58px;height:58px;border-radius:50%;background:rgba(232,0,61,.92);display:flex;align-items:center;justify-content:center;box-shadow:0 10px 30px rgba(232,0,61,.4)}
 .tut-play svg{width:22px;height:22px;fill:#fff;margin-left:3px}
 .tut-dur{position:absolute;right:10px;bottom:10px;background:rgba(0,0,0,.75);color:#fff;font-size:12px;font-weight:600;padding:3px 8px;border-radius:8px}
 .tut-visto{position:absolute;left:10px;top:10px;background:#16a34a;color:#fff;font-size:12px;font-weight:600;padding:3px 9px;border-radius:999px}
@@ -1723,11 +1723,11 @@ function decCard(x){ const E=state.edit;
   ${E?`<div class="vedit"><button onclick="decResumo('${x.id}')">Editar o resumo</button><button class="row-del" title="Remover" onclick="decDel('${x.id}')">🗑</button></div>`:''}</article>`; }
 /* tutoriais em vídeo das ferramentas (arquivos em /midia/tutoriais) */
 const TUT_DEF=[
-  {id:'01-renovacao', f:'Hub Comercial', t:'Renovação', d:'Do termo de renovação até o e-mail pro financeiro.', dur:'__D01__'},
-  {id:'02-crm', f:'Hub Comercial', t:'CRM com IA', d:'Da reunião à ficha do lead, com feedback e a proposta já preenchida.', dur:'__D02__'},
-  {id:'03-propostas', f:'Hub Comercial', t:'Propostas', d:'Proposta comercial, CRM avulso e proposta de renovação.', dur:'__D03__'},
-  {id:'04-termo-ia', f:'Hub Comercial', t:'Termo de Adesão IA', d:'O contrato do agente de pré-vendas com IA, em poucos cliques.', dur:'__D04__'},
-  {id:'05-controle', f:'Hub Comercial', t:'Controle do mês', d:'Renovações, metas, reuniões e tudo o que você gerou no Hub.', dur:'__D05__'}
+  {id:'01-renovacao', f:'Hub Comercial', t:'Renovação', d:'Do termo de renovação até o e-mail pro financeiro.', dur:'2:51'},
+  {id:'02-crm', f:'Hub Comercial', t:'CRM com IA', d:'Da reunião à ficha do lead, com feedback e a proposta já preenchida.', dur:'1:49'},
+  {id:'03-propostas', f:'Hub Comercial', t:'Propostas', d:'Proposta comercial, CRM avulso e proposta de renovação.', dur:'3:04'},
+  {id:'04-termo-ia', f:'Hub Comercial', t:'Termo de Adesão IA', d:'O contrato do agente de pré-vendas com IA, em poucos cliques.', dur:'1:06'},
+  {id:'05-controle', f:'Hub Comercial', t:'Controle do mês', d:'Renovações, metas, reuniões e tudo o que você gerou no Hub.', dur:'1:37'}
 ];
 const TUT_DIR='/midia/tutoriais/';
 function tutCard(x){ const visto=seenGet()['tut:'+x.id];

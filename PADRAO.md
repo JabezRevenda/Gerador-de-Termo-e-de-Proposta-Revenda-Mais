@@ -8,7 +8,7 @@ Como o sistema é montado e como incluir uma funcionalidade nova sem fugir do pa
 |---|---|---|
 | `/` | `index.html` | Entrada: escolhe a ferramenta; dentro, a faixa do topo troca entre elas |
 | `/hub` | `hub.html` | Renovação, CRM, Propostas, Termo de Adesão IA e Controle |
-| `/processos` | `processos.html` | Processos Comerciais (decisões e diretrizes da diretoria, FAQ, trilha, simulados, materiais) |
+| `/processos` | `processos.html` | Processos Comerciais (decisões e diretrizes da diretoria, tutoriais em vídeo das ferramentas em `midia/tutoriais`, FAQ, trilha, simulados, materiais) |
 | `/distribuidor` | `distribuidor.html` | Distribuidor de Leads (dashboard com a agenda do dia, distribuir, CRM em Kanban e lista, histórico, bases, conversão) |
 | `/calculadora` | `calculadora.html` | Calculadora de planos para mostrar ao cliente |
 | `/custos` | `custos.html` | Quanto a IA e a transcrição gastaram |
