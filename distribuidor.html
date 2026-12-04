@@ -1267,6 +1267,11 @@ a.dash-kpi:hover{box-shadow:0 2px 4px rgba(17,24,39,.05),0 14px 36px rgba(17,24,
               <input class="input" id="leadName" name="nome" type="text" required maxlength="120" autocomplete="off" aria-describedby="err-leadName">
               <p class="field__error" id="err-leadName" role="alert"></p>
             </div>
+            <div class="field">
+              <label class="field__label" for="leadCnpj">CNPJ</label>
+              <input class="input" id="leadCnpj" name="cnpj" type="text" inputmode="numeric" maxlength="18" placeholder="00.000.000/0000-00" autocomplete="off" aria-describedby="err-leadCnpj">
+              <p class="field__error" id="err-leadCnpj" role="alert"></p>
+            </div>
             <fieldset class="fieldset">
               <legend class="fieldset__legend">Dados do lead</legend>
               <div class="field-row">
@@ -2522,6 +2527,17 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
     return `(${d.slice(0, 2)}) ${d.slice(2, 7)}-${d.slice(7)}`;
   }
   const isValidPhone = (v) => { const d = onlyDigits(v); return d.length === 10 || d.length === 11; };
+  function maskCnpj(value) {
+    const d = onlyDigits(value).slice(0, 14);
+    return d.replace(/^(\d{2})(\d)/, '$1.$2').replace(/^(\d{2})\.(\d{3})(\d)/, '$1.$2.$3').replace(/\.(\d{3})(\d)/, '.$1/$2').replace(/(\d{4})(\d)/, '$1-$2');
+  }
+  /** CNPJ com 14 dígitos e dígitos verificadores certos. */
+  function isValidCnpj(v) {
+    const d = onlyDigits(v);
+    if (d.length !== 14 || /^(\d)\1+$/.test(d)) return false;
+    const dv = (n) => { let soma = 0, peso = n - 7; for (let i = 0; i < n; i++) { soma += Number(d[i]) * peso--; if (peso < 2) peso = 9; } const r = soma % 11; return r < 2 ? 0 : 11 - r; };
+    return dv(12) === Number(d[12]) && dv(13) === Number(d[13]);
+  }
   const isValidEmail = (v) => /^[^\s@<>()]+@[^\s@<>()]+\.[a-z]{2,}$/i.test(v);
 
   /** Distância de edição (Levenshtein) para achar nomes parecidos. */
@@ -3449,9 +3465,9 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
     },
 
     /** Linha no formato da planilha (8 colunas) + colunas do distribuidor. */
-    exportHeader: () => [...CAMPOS_PLANILHA.map((c) => c.label), 'Lead / loja', 'Telefone', 'E-mail', 'Consultor', 'Origem', 'Local', 'Rede', 'Estado', 'Distribuído em', 'Observação', 'Registrado por', 'E-mail de quem registrou', 'Telefone de quem registrou'],
+    exportHeader: () => [...CAMPOS_PLANILHA.map((c) => c.label), 'Lead / loja', 'CNPJ', 'Telefone', 'E-mail', 'Consultor', 'Origem', 'Local', 'Rede', 'Estado', 'Distribuído em', 'Observação', 'Registrado por', 'E-mail de quem registrou', 'Telefone de quem registrou'],
     exportRow: (x) => [x.idLead || '', fmtDay(x.dataLead), x.canal || '', fmtLocalDT(x.demonstracao), x.realizada || '', x.sdr || '', x.status || '', x.linkReuniao || '',
-      x.lead.nome, x.lead.telefone, x.lead.email, x.consultor, ORIGENS[x.origem] || x.origem, x.local, x.rede, x.estado, fmtDateTime(x.data), x.obs, x.por || '', x.porEmail || '', x.porFone || ''],
+      x.lead.nome, x.lead.cnpj || '', x.lead.telefone, x.lead.email, x.consultor, ORIGENS[x.origem] || x.origem, x.local, x.rede, x.estado, fmtDateTime(x.data), x.obs, x.por || '', x.porEmail || '', x.porFone || ''],
   };
 
   /* ======================================================================
@@ -3672,6 +3688,7 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
       const phone = $('#leadPhone');
       phone.addEventListener('input', () => { phone.value = maskPhone(phone.value); setFieldError(phone, ''); });
       $('#leadName').addEventListener('input', (e) => setFieldError(e.target, ''));
+      $('#leadCnpj').addEventListener('input', (e) => { e.target.value = maskCnpj(e.target.value); setFieldError(e.target, ''); });
       $('#leadEmail').addEventListener('input', (e) => setFieldError(e.target, ''));
       $('#leadForm').addEventListener('submit', (e) => { e.preventDefault(); Distribuir.submit(); });
       ['#leadId', '#leadDate', '#leadCanal', '#leadDemo', '#leadRealizada', '#leadSdr', '#leadStatus', '#leadLink']
@@ -3813,13 +3830,16 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
       const nameEl = $('#leadName');
       const phoneEl = $('#leadPhone');
       const emailEl = $('#leadEmail');
+      const cnpjEl = $('#leadCnpj');
       const nome = cleanText(nameEl.value, 120);
+      const cnpj = maskCnpj(cnpjEl.value);
       const telefone = cleanText(phoneEl.value, 16);
       const email = cleanText(emailEl.value, 120).toLowerCase();
 
       let ok = setFieldError(nameEl, nome.length < 2 ? 'Informe o nome do lead (mínimo 2 caracteres).' : '');
       ok = setFieldError(phoneEl, telefone && !isValidPhone(telefone) ? 'Telefone inválido. Use DDD + número.' : '') && ok;
       ok = setFieldError(emailEl, email && !isValidEmail(email) ? 'E-mail inválido.' : '') && ok;
+      ok = setFieldError(cnpjEl, cnpj && !isValidCnpj(cnpj) ? 'CNPJ inválido. Confira os 14 números.' : '') && ok;
       const campos = LeadFields.read('lead');
       ok = !!campos && ok;
       if (!ok) { $('[aria-invalid="true"]', $('#leadForm')).focus(); return; }
@@ -3832,7 +3852,7 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
       const obs = cleanText($('#leadNote').value, 300);
       const limpar = () => {
         $('#leadForm').reset();
-        [nameEl, phoneEl, emailEl].forEach((el) => setFieldError(el, ''));
+        [nameEl, phoneEl, emailEl, cnpjEl].forEach((el) => setFieldError(el, ''));
         LeadFields.clearErrors('lead');
         Distribuir.resetLeadFields();
         nameEl.focus();
@@ -3861,7 +3881,7 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
               const novos = {};
               Object.keys(campos).forEach((k) => { if (campos[k]) novos[k] = campos[k]; });
               Linha.aplicar(item, novos, p.nome);
-              item.lead = { nome: nome || item.lead.nome, telefone: telefone || item.lead.telefone, email: email || item.lead.email };
+              item.lead = { nome: nome || item.lead.nome, telefone: telefone || item.lead.telefone, email: email || item.lead.email, cnpj: cnpj || item.lead.cnpj || '' };
               if (obs) item.obs = obs;
               item.atualizadoEm = new Date().toISOString();
               item.atualizadoPor = p.nome;
@@ -3881,7 +3901,7 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
         local: a.local,
         rede: a.rede || '',
         estado: a.estado || '',
-        lead: { nome, telefone, email },
+        lead: { nome, telefone, email, cnpj },
         obs,
         ...campos,
         ...Perfil.campos(p),
@@ -4473,7 +4493,7 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
         if (from && day < from) return false;
         if (to && day > to) return false;
         if (!tokens.length) return true;
-        const hay = norm(`${x.idLead || ''} ${x.lead.nome} ${x.lead.telefone} ${onlyDigits(x.lead.telefone)} ${x.lead.email} ${x.local} ${x.consultor} ${x.obs} ${x.por || ''} ${x.porEmail || ''} ${x.canal || ''} ${x.sdr || ''} ${x.status || ''} ${x.linkReuniao || ''}`);
+        const hay = norm(`${x.idLead || ''} ${x.lead.nome} ${x.lead.telefone} ${onlyDigits(x.lead.telefone)} ${x.lead.email} ${x.lead.cnpj || ''} ${onlyDigits(x.lead.cnpj)} ${x.local} ${x.consultor} ${x.obs} ${x.por || ''} ${x.porEmail || ''} ${x.canal || ''} ${x.sdr || ''} ${x.status || ''} ${x.linkReuniao || ''}`);
         return tokens.every((t) => hay.includes(t));
       });
     },
@@ -4528,7 +4548,7 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
         h('td', { class: 't-soft', text: fmtLocalDT(x.demonstracao) || '—' }),
         h('td', {}, x.origem === 'pulo' ? '—' : LeadFields.realizadaTag(x.realizada)),
         h('td', {}, LeadFields.link(x.linkReuniao)),
-        h('td', {}, x.lead.telefone ? h('div', { text: x.lead.telefone }) : null, x.lead.email ? h('div', { class: 't-soft', text: x.lead.email }) : null, !x.lead.telefone && !x.lead.email ? '—' : null),
+        h('td', {}, x.lead.cnpj ? h('div', { style: 'white-space:nowrap', text: x.lead.cnpj }) : null, x.lead.telefone ? h('div', { text: x.lead.telefone }) : null, x.lead.email ? h('div', { class: 't-soft', text: x.lead.email }) : null, !x.lead.cnpj && !x.lead.telefone && !x.lead.email ? '—' : null),
         h('td', {}, originTag(x.origem), x.local ? h('div', { class: 't-soft', text: x.local }) : null),
         h('td', { class: 't-soft', text: fmtDateTime(x.data) }, x.atualizadoEm ? h('div', { style: 'font-size:.75rem', text: `atualizado ${fmtDateTime(x.atualizadoEm)}` }) : null),
         h('td', {}, h('div', { text: x.por || '—' }), x.porEmail ? h('div', { class: 't-soft', text: x.porEmail }) : null, x.porFone ? h('div', { class: 't-soft', text: x.porFone }) : null),
@@ -4658,7 +4678,7 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
           item('ID do lead', x.idLead), item('Data', fmtDay(x.dataLead)), item('Canal', x.canal),
           item('Demonstração', fmtLocalDT(x.demonstracao)),
           item('Link da reunião', LeadFields.link(x.linkReuniao)),
-          item('Telefone', x.lead.telefone), item('E-mail', x.lead.email),
+          item('CNPJ', x.lead.cnpj), item('Telefone', x.lead.telefone), item('E-mail', x.lead.email),
           item('Origem', originTag(x.origem)), item('Local', x.local),
           item('Distribuído em', fmtDateTime(x.data)), item('Registrado por', [x.por, x.porEmail].filter(Boolean).join(' · ')),
           x.atualizadoEm ? item('Atualizado', `${fmtDateTime(x.atualizadoEm)}${x.atualizadoPor ? ' · ' + x.atualizadoPor : ''}`) : null,
@@ -4704,6 +4724,8 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
       const phoneEl = input('editPhone', { type: 'tel', maxlength: 16, value: x.lead.telefone });
       phoneEl.addEventListener('input', () => { phoneEl.value = maskPhone(phoneEl.value); });
       const emailEl = input('editEmail', { type: 'email', maxlength: 120, value: x.lead.email });
+      const cnpjEdEl = input('editCnpj', { type: 'text', inputmode: 'numeric', maxlength: 18, placeholder: '00.000.000/0000-00', value: x.lead.cnpj || '' });
+      cnpjEdEl.addEventListener('input', () => { cnpjEdEl.value = maskCnpj(cnpjEdEl.value); });
       const origemEl = h('select', { class: 'input', id: 'editOrigem', 'aria-describedby': 'err-editOrigem' },
         ...Object.entries(ORIGENS).map(([v, label]) => h('option', { value: v, text: label })));
       origemEl.value = ORIGENS[x.origem] ? x.origem : 'fila';
@@ -4735,6 +4757,7 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
           field('editStatus', 'Status', [input('editStatus', { type: 'text', maxlength: 40, list: 'dl-status-edit', value: x.status || '' }), h('datalist', { id: 'dl-status-edit' })]),
           field('editLink', 'Link da reunião', input('editLink', { type: 'url', maxlength: 300, placeholder: 'https://', value: x.linkReuniao || '' })),
           field('editName', 'Nome do lead / loja *', nomeEl, true),
+          field('editCnpj', 'CNPJ', cnpjEdEl),
           field('editPhone', 'Telefone', phoneEl),
           field('editEmail', 'E-mail', emailEl),
           field('editOrigem', 'Origem', origemEl),
@@ -4749,6 +4772,8 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
         let ok = setFieldError(nomeEl, nome.length < 2 ? 'Informe o nome do lead (mínimo 2 caracteres).' : '');
         ok = setFieldError(phoneEl, telefone && !isValidPhone(telefone) ? 'Telefone inválido. Use DDD + número.' : '') && ok;
         ok = setFieldError(emailEl, email && !isValidEmail(email) ? 'E-mail inválido.' : '') && ok;
+        const cnpj = maskCnpj(cnpjEdEl.value);
+        ok = setFieldError(cnpjEdEl, cnpj && !isValidCnpj(cnpj) ? 'CNPJ inválido. Confira os 14 números.' : '') && ok;
         const consultor = cleanText(consultorEl.value, 60);
         ok = setFieldError(consultorEl, consultor ? '' : 'Selecione o consultor.') && ok;
         const origem = origemEl.value;
@@ -4758,7 +4783,7 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
         Store.commit((s) => {
           const item = s.historico.find((y) => y.id === x.id);
           Linha.aplicar(item, { ...campos, consultor }, Perfil.get()?.nome);
-          item.lead = { nome, telefone, email };
+          item.lead = { nome, telefone, email, cnpj };
           item.local = local;
           if (item.origem !== origem) { item.origem = origem; item.rede = ''; item.estado = ''; }
         });
@@ -4878,7 +4903,7 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
         if (sdr && (x.sdr || '') !== sdr) return false;
         if (canal && (x.canal || '') !== canal) return false;
         if (!tokens.length) return true;
-        const hay = norm(`${x.idLead || ''} ${x.lead.nome} ${x.lead.telefone} ${onlyDigits(x.lead.telefone)} ${x.lead.email} ${x.consultor} ${x.sdr || ''}`);
+        const hay = norm(`${x.idLead || ''} ${x.lead.nome} ${x.lead.telefone} ${onlyDigits(x.lead.telefone)} ${x.lead.email} ${x.lead.cnpj || ''} ${onlyDigits(x.lead.cnpj)} ${x.consultor} ${x.sdr || ''}`);
         return tokens.every((t) => hay.includes(t));
       });
     },
