@@ -1,0 +1,29 @@
+{
+  "proposta": { "cliente": "Prado Car Multimarcas", "telefone": "(62) 99300-1122", "tipo": "software", "plano": "1.0", "veiculos": "50", "usuarios": "10",
+    "adicionais": [{ "id": "renave", "valor_mensal": 150 }], "crm_usuarios": 0, "avulso_plano": "crm", "avulso_adicionais": [], "cnpj_qtd": 0, "desconto": 0,
+    "forma_pagamento": "ambos", "modalidades": { "mensal": true, "trimestral": false, "anual": true }, "condicoes_especiais": "Implantação em até 7 dias." },
+  "lead": { "empresa": "Prado Car Multimarcas", "contato": "Juliana Prado", "cargo": "Sócia", "telefone": "(62) 99300-1122", "email": "juliana@pradocar.com.br", "cidade": "Goiânia / GO" },
+  "crm": {
+    "dor_principal": "Perde muito tempo cadastrando carro por carro nos portais de anúncio e não tem controle do financeiro da loja.",
+    "processo_atual": "Estoque numa planilha, cadastro manual em cada portal e o financeiro no caderno.",
+    "impacto": "O carro demora até três dias para aparecer nos portais e ela não sabe a margem real de cada venda.",
+    "solucao_apresentada": "Plano 1.0 com integrador de portais, gestão de estoque e financeiro, mais o Renave.",
+    "contexto_empresa": "Loja com 8 anos de mercado, cerca de 35 carros em estoque e 4 vendedores.",
+    "decisor": "Juliana Prado (sócia).",
+    "influenciador": "Marcos, gerente de vendas.",
+    "valor_agregado": "Mostrou como cadastrar pela placa e publicar em todos os portais de uma vez."
+  },
+  "proximos_passos": "Enviar a proposta hoje e retornar na quinta às 10h para fechar.",
+  "pontos_em_aberto": ["Confirmar se o sócio participa da decisão"],
+  "observacoes": "",
+  "feedback": {
+    "tipo_texto": "transcricao", "nota": 8, "ritmo": "equilibrado",
+    "resumo": "Boa reunião: você entendeu a dor do estoque e mostrou o integrador na prática. Faltou confirmar quem mais participa da decisão.",
+    "spin": { "situacao": "Loja com 35 carros e controle em planilha.", "problema": "Cadastro manual e lento nos portais.", "implicacao": "Anúncio atrasado faz o carro girar mais devagar.", "necessidade": "Estoque e portais integrados num lugar só." },
+    "gap": { "estado_atual": "Planilha, cadastro manual e financeiro no caderno.", "estado_futuro": "Estoque integrado e margem de cada venda na mão.", "impacto": "Menos tempo com carro parado e mais vendas no mês." },
+    "pontos_fortes": ["Explorou bem a dor do estoque", "Mostrou o cadastro pela placa ao vivo", "Combinou o retorno com data e hora"],
+    "pontos_melhoria": ["Confirmar todos os decisores", "Trazer números de outras lojas parecidas"],
+    "perguntas_que_faltaram": ["Quem mais participa da decisão?", "Quanto tempo por semana vocês gastam cadastrando carros?"],
+    "dica_proxima_reuniao": "Abra retomando a dor do cadastro e já mostre a proposta com o Renave incluso."
+  }
+}
