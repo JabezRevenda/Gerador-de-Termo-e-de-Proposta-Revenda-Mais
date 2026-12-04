@@ -23,7 +23,8 @@ module.exports = {
         await t.rolar('#p_recursos'); await t.zoom('#p_recursos', 1.3, 1000); await t.esperar(1500); await t.afastar();
       } },
     { fala: 'Em Investimento, você escolhe a forma de pagamento e quais modalidades mostrar: mensal, trimestral e anual. Os valores são os de tabela.',
-      acao: async function (t) { await t.rolar('#p_forma', 'topo'); await t.zoom('#blocoInvSoftware', 1.25, 1100); await t.esperar(3000); await t.afastar(); } },
+      acao: async function (t) { await t.rolar('#p_forma', 'topo'); await t.zoom('#p_forma', 1.45, 1100); await t.mover('#p_forma'); await t.esperar(900);
+        await t.mover('#blocoInvSoftware .readonly-row >> nth=0'); await t.mover('#blocoInvSoftware .readonly-row >> nth=2'); await t.esperar(1200); await t.afastar(); } },
     { fala: 'Se tiver desconto, coloca aqui, em reais. E em Condições especiais, escreve o que foi combinado com o cliente.',
       acao: async function (t) { await t.rolar('#p_desconto'); await t.zoom('#p_desconto', 1.4, 900); await t.digitar('#p_desconto', '10000'); await t.digitar('#p_condicoes', 'Primeiro mês de cortesia.', { delay: 45 }); await t.afastar(); } },
     { fala: 'Em Produtos adicionais, marca o que o cliente vai levar. Repara que CRM e IA são cobrados à parte, em boleto.',
