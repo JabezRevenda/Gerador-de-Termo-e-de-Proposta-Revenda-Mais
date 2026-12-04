@@ -1,0 +1,58 @@
+// Dados de demonstração (fictícios) no hub local: fila e histórico do Distribuidor, Controle da Ana.
+const fs = require('fs');
+const BASE = process.env.BASE || 'http://localhost:4173';
+const api = async function (f, corpo) {
+  const r = await fetch(BASE + '/api/' + f, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(corpo) });
+  return r.json();
+};
+(async function () {
+  const base = JSON.parse(fs.readFileSync(__dirname + '/estado_demo.json', 'utf8'));
+  // datas do histórico relativas a agora (o painel mostra "hoje")
+  const max = Math.max.apply(null, base.historico.map(function (x) { return Date.parse(x.data); }));
+  const desloc = Date.now() - 40 * 60 * 1000 - max;
+  const loc = function (ms) { const d = new Date(ms); return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString(); };
+  const horas = ['09:30', '10:30', '11:00', '14:00', '15:30', '16:30', '17:00'];
+  base.historico.forEach(function (x, i) {
+    const t = Date.parse(x.data) + desloc;
+    x.data = new Date(t).toISOString();
+    if (x.dataLead) x.dataLead = loc(t).slice(0, 10);
+    if (x.demonstracao) {
+      const dia = x.realizada ? loc(t).slice(0, 10) : loc(Date.now() + (i % 2) * 86400e3).slice(0, 10);
+      x.demonstracao = dia + 'T' + horas[i % horas.length];
+    }
+  });
+  const atual = await api('distribuidor', { acao: 'ler' });
+  const r = await api('distribuidor', { acao: 'salvar', estado: base, etag: atual.etag || undefined });
+  console.log('distribuidor', r);
+
+  const email = 'ana.souza@revendamais.com.br', nome = 'Ana Souza';
+  const c = await api('controle', { acao: 'ler', email: email, nome: nome });
+  const k = loc(Date.now()).slice(0, 7);
+  const meses = {};
+  meses[k] = {
+    lojas: [
+      { id: '10482', loja: 'Auto Center Exemplo', link: 'Proposta aceita', termo: 'Assinado', obs: 'Anual', cor: 'verde' },
+      { id: '11907', loja: 'Prado Car Multimarcas', link: 'Proposta enviada', termo: 'Aguardando', obs: 'Trimestral', cor: '' },
+      { id: '12350', loja: 'Nunes Motos', link: 'Enviado mensagem', termo: '', obs: 'Mensal', cor: 'amarelo' }
+    ],
+    calc: { novas: { meta: 8, real: 5 }, ia: { meta: 4, real: 2 }, renov: { meta: 10, real: 7 }, reun: { meta: 30, real: 22 } }
+  };
+  const fb = {
+    tipo_texto: 'transcricao', nota: 8, ritmo: 'equilibrado',
+    resumo: 'Boa reunião: entendeu a dor do estoque e mostrou o financeiro. Faltou fechar o próximo passo com data.',
+    spin: { situacao: 'Loja com 35 carros, controle em planilha.', problema: 'Perde tempo cadastrando nos portais.', implicacao: 'Anúncio atrasa e o carro demora a girar.', necessidade: 'Integrar estoque e portais num lugar só.' },
+    gap: { estado_atual: 'Planilha e cadastro manual.', estado_futuro: 'Estoque integrado e financeiro organizado.', impacto: 'Menos tempo parado e mais vendas no mês.' },
+    pontos_fortes: ['Explorou bem a dor do estoque', 'Mostrou o integrador na prática'],
+    pontos_melhoria: ['Confirmar quem decide', 'Fechar a data do retorno'],
+    perguntas_que_faltaram: ['Quem mais participa da decisão?'], dica_proxima_reuniao: 'Abra retomando a dor do estoque e já leve a proposta.'
+  };
+  const agora = Date.now();
+  const reunioes = [
+    { id: 'r1', data: new Date(agora - 26 * 3600e3).toISOString(), cliente: 'Prado Car Multimarcas', contato: 'Juliana Prado', tipo: 'reuniao', feedback: fb,
+      ficha: 'Dor Principal\nPerde tempo cadastrando carro por carro nos portais.\n\nProcesso Atual\nPlanilha de estoque e cadastro manual.\n\nDecisor\nJuliana Prado (sócia)' },
+    { id: 'r2', data: new Date(agora - 50 * 3600e3).toISOString(), cliente: 'Nunes Motos', contato: 'Ricardo Nunes', tipo: 'ligacao', feedback: Object.assign({}, fb, { nota: 7 }),
+      ficha: 'Dor Principal\nNão sabe a margem de cada venda.\n\nDecisor\nRicardo Nunes (dono)' }
+  ];
+  const s = await api('controle', { acao: 'salvar', email: email, nome: nome, etag: c.etag, dados: { meses: meses, reunioes: reunioes } });
+  console.log('controle', s);
+})();

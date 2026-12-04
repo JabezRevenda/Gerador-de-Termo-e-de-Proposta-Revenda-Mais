@@ -1,0 +1,555 @@
+{
+ "version": 1,
+ "redes": [
+  {
+   "id": "614194b6-41c8-44fb-827d-3e7b55f47f6c",
+   "cidade": "Belo Horizonte",
+   "uf": "MG",
+   "rede": "REDE SUDESTE",
+   "responsavel": "Felipe"
+  },
+  {
+   "id": "7951582f-ec69-4f74-bd14-4e1fc49e09d7",
+   "cidade": "Brasília",
+   "uf": "DF",
+   "rede": "REDE CENTRO OESTE E NORTE",
+   "responsavel": "Wesley"
+  },
+  {
+   "id": "55beca7b-1315-459e-9e7f-a4e3491b94b0",
+   "cidade": "Campinas",
+   "uf": "SP",
+   "rede": "REDE SÃO PAULO INTERIOR",
+   "responsavel": "Bruna"
+  },
+  {
+   "id": "fdca24de-d563-4e27-8d1c-0154245ca0c3",
+   "cidade": "Curitiba",
+   "uf": "PR",
+   "rede": "REDE SUL",
+   "responsavel": "Allan"
+  },
+  {
+   "id": "8829b576-6e1c-43bd-aa80-8a6842429c46",
+   "cidade": "Florianópolis",
+   "uf": "SC",
+   "rede": "REDE SUL",
+   "responsavel": "Gustavo"
+  },
+  {
+   "id": "d3c844c1-d671-4978-8798-0a7cddbd0470",
+   "cidade": "Goiânia",
+   "uf": "GO",
+   "rede": "REDE CENTRO OESTE E NORTE",
+   "responsavel": "Ramon"
+  },
+  {
+   "id": "0df53382-3ae9-40f7-b07a-29d40eda0cac",
+   "cidade": "Joinville",
+   "uf": "SC",
+   "rede": "REDE SUL",
+   "responsavel": "Gustavo"
+  },
+  {
+   "id": "757efcac-3eb0-45bb-91d5-6147f2f38723",
+   "cidade": "Londrina",
+   "uf": "PR",
+   "rede": "LONDRINA",
+   "responsavel": "Gelindo"
+  },
+  {
+   "id": "6d9e524e-193c-44e4-82ce-39e15b60d554",
+   "cidade": "Londrina",
+   "uf": "PR",
+   "rede": "REDE SUL",
+   "responsavel": "Gelindo"
+  },
+  {
+   "id": "ba9a5b27-0e14-401e-a72b-9882ef5709d2",
+   "cidade": "Maringá",
+   "uf": "PR",
+   "rede": "MARINGÁ",
+   "responsavel": "Bianca"
+  },
+  {
+   "id": "6458cfb7-66ac-4c79-87aa-32b61eb63c73",
+   "cidade": "Maringá",
+   "uf": "PR",
+   "rede": "REDE SÃO PAULO INTERIOR",
+   "responsavel": "Bianca"
+  },
+  {
+   "id": "63cbe369-8401-422d-86c4-091ab992950f",
+   "cidade": "Porto Alegre",
+   "uf": "RS",
+   "rede": "REDE SUL",
+   "responsavel": "Gustavo"
+  },
+  {
+   "id": "635daf76-88cb-4f4b-a098-518dc495d2c1",
+   "cidade": "Rio de Janeiro",
+   "uf": "RJ",
+   "rede": "REDE SUDESTE",
+   "responsavel": "Maria Lucia"
+  },
+  {
+   "id": "547cc9e6-4b6e-48e2-957a-b91b1c0f512b",
+   "cidade": "São Paulo",
+   "uf": "SP",
+   "rede": "REDE SAO PAULO",
+   "responsavel": "Thyago"
+  }
+ ],
+ "marketing": [
+  {
+   "id": "1f19e998-c955-49ed-b6e8-b37ea3cc5779",
+   "estado": "Paraná",
+   "cidade": "Curitiba",
+   "bairro": "Abranches",
+   "consultor": "Allan"
+  },
+  {
+   "id": "e926f928-2cb5-44da-8166-0d5655d732cf",
+   "estado": "São Paulo",
+   "cidade": "São Paulo",
+   "bairro": "Água Rosa",
+   "consultor": "Renatha"
+  },
+  {
+   "id": "0f38ffc4-52c1-44ea-91bd-0aab019ef2fb",
+   "estado": "Paraná",
+   "cidade": "Curitiba",
+   "bairro": "Água Verde",
+   "consultor": "Camila"
+  },
+  {
+   "id": "62059975-bb8c-4688-84a2-7101954c944a",
+   "estado": "Paraná",
+   "cidade": "Curitiba",
+   "bairro": "Ahú",
+   "consultor": "Allan"
+  },
+  {
+   "id": "fcd3d93f-efa4-40c2-8b4b-05bf016cc2b3",
+   "estado": "Minas Gerais",
+   "cidade": "Belo Horizonte",
+   "bairro": "Alpes",
+   "consultor": "Juliane"
+  },
+  {
+   "id": "d4d72555-70c9-4ac4-9c7a-6a488af8d1ae",
+   "estado": "Paraná",
+   "cidade": "Curitiba",
+   "bairro": "Alto Boqueirão",
+   "consultor": "Leticia"
+  },
+  {
+   "id": "42204e1f-6c90-4654-a28c-51a321a0fa5f",
+   "estado": "Paraná",
+   "cidade": "Curitiba",
+   "bairro": "Alto da Glória",
+   "consultor": "Allan"
+  },
+  {
+   "id": "5a367917-3d33-47cf-beab-4b0d1d8a910c",
+   "estado": "Paraná",
+   "cidade": "Curitiba",
+   "bairro": "Alto da rua XV",
+   "consultor": "Allan"
+  },
+  {
+   "id": "74211241-5c0c-4ac1-b4f6-6845c4837e4a",
+   "estado": "São Paulo",
+   "cidade": "São Paulo",
+   "bairro": "Alto de Pinheiros",
+   "consultor": "Thyago"
+  },
+  {
+   "id": "e43d9c21-c458-4ecd-a0b2-a862eeac1e53",
+   "estado": "Minas Gerais",
+   "cidade": "Belo Horizonte",
+   "bairro": "Alto dos Pinheiros",
+   "consultor": "Juliane"
+  },
+  {
+   "id": "b7673c79-7b16-4499-9490-03092e3fe69e",
+   "estado": "Minas Gerais",
+   "cidade": "Contagem",
+   "bairro": "Amazonas",
+   "consultor": "Felipe"
+  },
+  {
+   "id": "0f7dd035-9460-4725-bca5-10137f52cd2c",
+   "estado": "Minas Gerais",
+   "cidade": "Betim",
+   "bairro": "Angola",
+   "consultor": "Felipe"
+  }
+ ],
+ "consultores": [
+  {
+   "id": "1f1739bd-65d4-4ec0-ac30-d63c59e8ac01",
+   "nome": "Bianca",
+   "ativo": true
+  },
+  {
+   "id": "0147d433-e54d-434e-a5d4-a17359db3d29",
+   "nome": "Jabez",
+   "ativo": true
+  },
+  {
+   "id": "8cb130f4-aa30-40f7-928c-1a7c0a5cee77",
+   "nome": "Leonardo",
+   "ativo": true
+  },
+  {
+   "id": "a5cff0cc-7337-4d7f-b92a-cea05af5d5b8",
+   "nome": "Maria Lucia",
+   "ativo": true
+  },
+  {
+   "id": "2c90aad4-1eac-4aab-94a3-a4fcef3612b6",
+   "nome": "Ramon",
+   "ativo": true
+  },
+  {
+   "id": "49117d37-74ba-4f20-8099-775889f9790e",
+   "nome": "Renatha",
+   "ativo": true
+  },
+  {
+   "id": "eb9ae8ca-6ac5-4a41-b451-d5231ab900a9",
+   "nome": "Thyago",
+   "ativo": true
+  },
+  {
+   "id": "ca486dc2-19cc-4187-9156-3d8c6d0be4f4",
+   "nome": "Andrey",
+   "ativo": true
+  }
+ ],
+ "ultimoConsultor": "Andrey",
+ "historico": [
+  {
+   "id": "9f9d4fa6-eeb2-4346-8462-53fea57b9ba0",
+   "data": "2026-12-02T14:36:00.000Z",
+   "origem": "fila",
+   "consultor": "Andrey",
+   "local": "",
+   "rede": "",
+   "estado": "",
+   "lead": {
+    "nome": "Ricardo Nunes - Nunes Motos",
+    "telefone": "(19) 99212-3434",
+    "email": ""
+   },
+   "obs": "Loja com cerca de 30 carros em estoque, quer organizar estoque e financeiro.",
+   "por": "Beatriz",
+   "porEmail": "",
+   "porFone": "",
+   "idLead": "16701096",
+   "dataLead": "2026-12-02",
+   "canal": "Indicação",
+   "demonstracao": "2026-12-02T17:36",
+   "realizada": "",
+   "sdr": "Beatriz",
+   "status": "Demonstração agendada",
+   "linkReuniao": "https://teams.microsoft.com/meet/exemplo"
+  },
+  {
+   "id": "990cc180-8ab4-4a86-89e4-6fe2279fa1b1",
+   "data": "2026-12-02T12:12:00.000Z",
+   "origem": "fila",
+   "consultor": "Jabez",
+   "local": "",
+   "rede": "",
+   "estado": "",
+   "lead": {
+    "nome": "Paula Ribeiro - Ribeiro Seminovos",
+    "telefone": "(11) 98722-1144",
+    "email": ""
+   },
+   "obs": "Loja com cerca de 30 carros em estoque, quer organizar estoque e financeiro.",
+   "por": "Beatriz",
+   "porEmail": "",
+   "porFone": "",
+   "idLead": "16700137",
+   "dataLead": "2026-12-02",
+   "canal": "Paid Search",
+   "demonstracao": "2026-12-02T15:12",
+   "realizada": "",
+   "sdr": "Beatriz",
+   "status": "Demonstração agendada",
+   "linkReuniao": "https://teams.microsoft.com/meet/exemplo"
+  },
+  {
+   "id": "00599a1c-d50b-472f-8dcb-04e500e63ae0",
+   "data": "2026-12-02T07:24:00.000Z",
+   "origem": "rede",
+   "consultor": "Maria Lucia",
+   "local": "Belo Horizonte - MG",
+   "rede": "REDE SUDESTE",
+   "estado": "",
+   "lead": {
+    "nome": "Rodrigo Alves - RA Veículos",
+    "telefone": "(31) 99654-7788",
+    "email": ""
+   },
+   "obs": "Loja com cerca de 30 carros em estoque, quer organizar estoque e financeiro.",
+   "por": "Giovanna",
+   "porEmail": "",
+   "porFone": "",
+   "idLead": "16700274",
+   "dataLead": "2026-12-02",
+   "canal": "Organic Search",
+   "demonstracao": "2026-12-02T10:24",
+   "realizada": "",
+   "sdr": "Giovanna",
+   "status": "Aguardando",
+   "linkReuniao": "https://teams.microsoft.com/meet/exemplo"
+  },
+  {
+   "id": "f191b780-37c1-49ac-b9b9-71372be97a5e",
+   "data": "2026-12-02T02:36:00.000Z",
+   "origem": "rede",
+   "consultor": "Bruna",
+   "local": "Campinas - SP",
+   "rede": "REDE SÃO PAULO INTERIOR",
+   "estado": "",
+   "lead": {
+    "nome": "Patrícia Gomes - PG Automóveis",
+    "telefone": "(19) 98111-6767",
+    "email": ""
+   },
+   "obs": "Loja com cerca de 30 carros em estoque, quer organizar estoque e financeiro.",
+   "por": "Giovanna",
+   "porEmail": "",
+   "porFone": "",
+   "idLead": "16701233",
+   "dataLead": "2026-12-02",
+   "canal": "Organic Search",
+   "demonstracao": "2026-12-02T05:36",
+   "realizada": "Sim",
+   "sdr": "Giovanna",
+   "status": "Em negociação",
+   "linkReuniao": "https://teams.microsoft.com/meet/exemplo"
+  },
+  {
+   "id": "f3ca360b-c27e-4330-aafe-61a45fa5fd9b",
+   "data": "2026-12-02T00:12:00.000Z",
+   "origem": "mkt",
+   "consultor": "Allan",
+   "local": "Curitiba - PR",
+   "rede": "",
+   "estado": "Paraná",
+   "lead": {
+    "nome": "Gustavo Lima - GL Veículos",
+    "telefone": "(41) 99777-5544",
+    "email": ""
+   },
+   "obs": "Loja com cerca de 30 carros em estoque, quer organizar estoque e financeiro.",
+   "por": "IA SDR",
+   "porEmail": "",
+   "porFone": "",
+   "idLead": "16700959",
+   "dataLead": "2026-12-02",
+   "canal": "Paid Search",
+   "demonstracao": "2026-12-02T03:12",
+   "realizada": "",
+   "sdr": "IA SDR",
+   "status": "Aguardando",
+   "linkReuniao": "https://teams.microsoft.com/meet/exemplo"
+  },
+  {
+   "id": "82ac51e1-ba9e-4523-af8d-28ae2bdcbe82",
+   "data": "2026-12-01T21:48:00.000Z",
+   "origem": "fila",
+   "consultor": "Thyago",
+   "local": "",
+   "rede": "",
+   "estado": "",
+   "lead": {
+    "nome": "Juliana Prado - Prado Car",
+    "telefone": "(62) 99300-1122",
+    "email": ""
+   },
+   "obs": "Loja com cerca de 30 carros em estoque, quer organizar estoque e financeiro.",
+   "por": "Giovanna",
+   "porEmail": "",
+   "porFone": "",
+   "idLead": "16700822",
+   "dataLead": "2026-12-01",
+   "canal": "Organic Search",
+   "demonstracao": "2026-12-02T00:48",
+   "realizada": "Sim",
+   "sdr": "Giovanna",
+   "status": "Em negociação",
+   "linkReuniao": "https://teams.microsoft.com/meet/exemplo"
+  },
+  {
+   "id": "9bed7aa4-8c84-48ea-8ca7-50697ecb8ce4",
+   "data": "2026-12-01T19:24:00.000Z",
+   "origem": "pulo",
+   "consultor": "Renatha",
+   "local": "",
+   "rede": "",
+   "estado": "Em reunião com cliente",
+   "lead": {
+    "nome": "—",
+    "telefone": "",
+    "email": ""
+   },
+   "obs": "Em reunião com cliente",
+   "por": "Giovanna",
+   "porEmail": "",
+   "porFone": ""
+  },
+  {
+   "id": "2ab45901-7ef1-4110-acb1-f97b1a73ae1c",
+   "data": "2026-12-01T17:00:00.000Z",
+   "origem": "fila",
+   "consultor": "Ramon",
+   "local": "",
+   "rede": "",
+   "estado": "",
+   "lead": {
+    "nome": "Marcos Teixeira - Teixeira Auto",
+    "telefone": "(51) 98444-9090",
+    "email": ""
+   },
+   "obs": "Loja com cerca de 30 carros em estoque, quer organizar estoque e financeiro.",
+   "por": "Beatriz",
+   "porEmail": "",
+   "porFone": "",
+   "idLead": "16700548",
+   "dataLead": "2026-12-01",
+   "canal": "Paid Search",
+   "demonstracao": "2026-12-01T20:00",
+   "realizada": "Não",
+   "sdr": "Beatriz",
+   "status": "Perdido",
+   "linkReuniao": "https://teams.microsoft.com/meet/exemplo"
+  },
+  {
+   "id": "c311301e-9f05-450d-8d93-45cacf0d158a",
+   "data": "2026-12-01T14:36:00.000Z",
+   "origem": "fila",
+   "consultor": "Leonardo",
+   "local": "",
+   "rede": "",
+   "estado": "",
+   "lead": {
+    "nome": "Fernanda Costa - FC Motors",
+    "telefone": "(48) 99123-4455",
+    "email": ""
+   },
+   "obs": "Loja com cerca de 30 carros em estoque, quer organizar estoque e financeiro.",
+   "por": "IA SDR",
+   "porEmail": "",
+   "porFone": "",
+   "idLead": "16700411",
+   "dataLead": "2026-12-01",
+   "canal": "Social",
+   "demonstracao": "2026-12-01T17:36",
+   "realizada": "Sim",
+   "sdr": "IA SDR",
+   "status": "Ganho",
+   "linkReuniao": "https://teams.microsoft.com/meet/exemplo"
+  },
+  {
+   "id": "215a154f-5c48-44da-967c-a058a821c10a",
+   "data": "2026-12-01T12:12:00.000Z",
+   "origem": "fila",
+   "consultor": "Bianca",
+   "local": "",
+   "rede": "",
+   "estado": "",
+   "lead": {
+    "nome": "Carlos Mendes - Mendes Multimarcas",
+    "telefone": "(41) 99811-2233",
+    "email": ""
+   },
+   "obs": "Loja com cerca de 30 carros em estoque, quer organizar estoque e financeiro.",
+   "por": "Giovanna",
+   "porEmail": "",
+   "porFone": "",
+   "idLead": "16700000",
+   "dataLead": "2026-12-01",
+   "canal": "Organic Search",
+   "demonstracao": "2026-12-01T15:12",
+   "realizada": "Sim",
+   "sdr": "Giovanna",
+   "status": "Em negociação",
+   "linkReuniao": "https://teams.microsoft.com/meet/exemplo"
+  },
+  {
+   "id": "552bf23e-8df5-4f4d-bb09-849a90e4f541",
+   "data": "2026-11-30T17:00:00.000Z",
+   "origem": "fila",
+   "consultor": "Jabez",
+   "local": "",
+   "rede": "",
+   "estado": "",
+   "lead": {
+    "nome": "Camila Rocha - Rocha Multimarcas",
+    "telefone": "(21) 99876-1212",
+    "email": ""
+   },
+   "obs": "Loja com cerca de 30 carros em estoque, quer organizar estoque e financeiro.",
+   "por": "Beatriz",
+   "porEmail": "",
+   "porFone": "",
+   "idLead": "16701507",
+   "dataLead": "2026-11-30",
+   "canal": "Social",
+   "demonstracao": "2026-11-30T20:00",
+   "realizada": "Sim",
+   "sdr": "Beatriz",
+   "status": "Ganho",
+   "linkReuniao": "https://teams.microsoft.com/meet/exemplo"
+  },
+  {
+   "id": "a44701d4-7ae9-422f-acc5-a8d5b33cd2be",
+   "data": "2026-11-30T14:36:00.000Z",
+   "origem": "fila",
+   "consultor": "Bianca",
+   "local": "",
+   "rede": "",
+   "estado": "",
+   "lead": {
+    "nome": "André Souza - Souza Veículos",
+    "telefone": "(47) 99500-8080",
+    "email": ""
+   },
+   "obs": "Loja com cerca de 30 carros em estoque, quer organizar estoque e financeiro.",
+   "por": "Giovanna",
+   "porEmail": "",
+   "porFone": "",
+   "idLead": "16701370",
+   "dataLead": "2026-11-30",
+   "canal": "Paid Search",
+   "demonstracao": "2026-11-30T17:36",
+   "realizada": "Não",
+   "sdr": "Giovanna",
+   "status": "Perdido",
+   "linkReuniao": "https://teams.microsoft.com/meet/exemplo"
+  }
+ ],
+ "sdrs": [
+  {
+   "id": "4aff446d-2fff-4323-9bc5-374043fb7d56",
+   "nome": "Beatriz",
+   "ativo": true
+  },
+  {
+   "id": "7e287e00-d3ec-4a97-91ac-1a74ba7a6d00",
+   "nome": "Giovanna",
+   "ativo": true
+  },
+  {
+   "id": "c91a7968-a9f5-4925-a6b3-ff3ea9cb1811",
+   "nome": "IA SDR",
+   "ativo": true
+  }
+ ]
+}

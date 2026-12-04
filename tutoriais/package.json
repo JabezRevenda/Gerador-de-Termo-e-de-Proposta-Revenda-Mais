@@ -1,0 +1,6 @@
+{
+  "name": "tutoriais-hub",
+  "private": true,
+  "type": "commonjs",
+  "description": "Grava os vídeos tutoriais do Hub Comercial (ver README.md)"
+}

@@ -1,0 +1,162 @@
+<title>Narração dos tutoriais do Hub</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a script desk the team copies from, calm and exact
+   IDEA a teleprompter rundown: numbered takes, each ready to paste into ElevenLabs
+   PICTURE the rundown itself, large readable takes with their file name and length
+   COLOUR Hub palette: white ground, ink #111827, Revenda red #E8003D, black hero band
+   TYPE Poppins 800 titles + Poppins 400/500 text
+   LAYOUT laptop: video list left, takes right; phone: chips on top, takes stacked */
+:root{color-scheme:light dark;--bg:light-dark(#f2f3f6,#0f1014);--card:light-dark(#fff,#191a20);--ink:light-dark(#111827,#eef0f4);--mut:light-dark(#5b6270,#a3a8b3);--line:light-dark(#e4e6eb,#2a2c34);--field:light-dark(#f6f7f9,#202229);--red:#E8003D;--redbg:light-dark(#ffe8ee,#3a1420)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Poppins,system-ui,sans-serif;overflow-x:clip}
+.band{padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.topo{background:radial-gradient(circle at 85% 0,#ff2a5c 0,#E8003D 16%,transparent 42%),#0b0b10;color:#fff;margin-top:calc(-1*env(safe-area-inset-top,0px));padding-top:calc(env(safe-area-inset-top,0px) + 40px);padding-bottom:34px}
+.topo-in{max-width:1240px;margin:0 auto;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,420px);gap:28px;align-items:end}
+h1{font-size:clamp(32px,4.4vw,50px);line-height:1.05;letter-spacing:-.02em;font-weight:800;margin:0 0 10px}
+.topo p{margin:0;color:#d6d7de;max-width:620px}
+.passos{display:grid;gap:8px;margin:0;padding:0;list-style:none;font-size:14px;color:#e9e9ee}
+.passos li{display:grid;grid-template-columns:28px minmax(0,1fr);gap:10px;align-items:start}
+.passos b{display:grid;place-items:center;width:28px;height:28px;border-radius:9px;background:rgba(255,255,255,.12);font-size:13px}
+.ajustes{max-width:1240px;margin:18px auto 0;display:flex;flex-wrap:wrap;gap:8px;font-size:13px}
+.ajustes span{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.16);border-radius:999px;padding:6px 12px;color:#f2f2f5}
+main{max-width:1240px;margin:0 auto;display:grid;grid-template-columns:260px minmax(0,1fr);gap:24px;padding-block:28px 60px}
+nav{position:sticky;top:16px;align-self:start;display:grid;gap:6px}
+nav button{all:unset;cursor:pointer;display:grid;grid-template-columns:30px minmax(0,1fr);gap:10px;align-items:center;padding:10px 12px;border-radius:14px;color:var(--mut);font-size:14px;font-weight:500}
+nav button b{font-size:12px;color:var(--mut);font-weight:700}
+nav button:hover{background:var(--card)}
+nav button[aria-current=true]{background:var(--card);color:var(--ink);box-shadow:0 1px 2px rgba(17,24,39,.06)}
+nav button[aria-current=true] b{color:var(--red)}
+nav button:focus-visible,.btn:focus-visible,.seg button:focus-visible{outline:2px solid var(--red);outline-offset:2px}
+.cab{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;justify-content:space-between;margin-bottom:16px}
+.cab h2{font-size:clamp(24px,2.6vw,32px);line-height:1.1;letter-spacing:-.02em;margin:0;font-weight:800}
+.cab small{display:block;color:var(--mut);font-size:14px;margin-top:4px}
+.acoes{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.seg{display:inline-flex;background:var(--field);border:1px solid var(--line);border-radius:12px;padding:3px}
+.seg button{all:unset;cursor:pointer;font-size:13px;font-weight:600;padding:7px 12px;border-radius:9px;color:var(--mut)}
+.seg button[aria-pressed=true]{background:var(--card);color:var(--red);box-shadow:0 1px 2px rgba(17,24,39,.08)}
+.btn{all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600;padding:8px 14px;border-radius:11px;background:var(--red);color:#fff;white-space:nowrap}
+.btn.leve{background:var(--redbg);color:var(--red)}
+.btn.ok{background:#16a34a;color:#fff}
+.takes{display:grid;gap:12px}
+.take{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:18px 20px;display:grid;grid-template-columns:64px minmax(0,1fr) auto;gap:6px 18px;align-items:start}
+.num{font-size:30px;font-weight:800;line-height:1;color:var(--red);font-variant-numeric:tabular-nums}
+.arq{grid-column:1;font-size:12px;color:var(--mut);white-space:nowrap}
+.voz{grid-column:2;grid-row:1/span 2;font-size:17px;line-height:1.6;margin:0}
+.voz .tag{color:var(--red);font-weight:600}
+.take .btn{grid-column:3;grid-row:1}
+.seg-dur{grid-column:3;grid-row:2;font-size:12px;color:var(--mut);text-align:right;white-space:nowrap}
+.leg{grid-column:2;font-size:13px;color:var(--mut);margin:2px 0 0}
+.dicas{margin-top:22px;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:18px 20px;font-size:15px}
+.dicas h3{margin:0 0 8px;font-size:17px}
+.dicas ul{margin:0;padding-left:18px;display:grid;gap:6px}
+.nota{font-size:13px;color:var(--mut);margin:12px 0 0}
+@media(max-width:860px){.topo-in{grid-template-columns:minmax(0,1fr)}main{grid-template-columns:minmax(0,1fr)}nav{position:static;display:flex;overflow-x:auto;gap:6px;padding-bottom:4px}nav button{white-space:nowrap;grid-template-columns:auto auto;background:var(--card)}}
+@media(max-width:600px){.take{grid-template-columns:44px minmax(0,1fr);padding:16px}.num{font-size:24px}.take .btn{grid-column:1/-1;grid-row:auto;justify-self:start}.seg-dur{grid-column:2;grid-row:auto;text-align:left}.voz{grid-row:auto;font-size:16px}.arq{grid-row:auto}}
+</style>
+
+<header class="topo band">
+  <div class="topo-in">
+    <div>
+      <h1>Narração dos tutoriais do Hub</h1>
+      <p>Os 5 vídeos do Hub Comercial: Renovação, CRM, Propostas, Termo de Adesão IA e Controle. Cada cena é um áudio, já com entonação e pronúncia para o ElevenLabs: gere uma por vez e salve com o número da cena, que o vídeo encaixa a voz sozinho.</p>
+    </div>
+    <ol class="passos">
+      <li><b>1</b><span>Escolha uma voz brasileira, calma e simpática (Voice Library, filtro Portuguese) e use a mesma em todos.</span></li>
+      <li><b>2</b><span>Cole o texto de cada cena e gere. Ficou estranho? Gere de novo, sai diferente.</span></li>
+      <li><b>3</b><span>Baixe em MP3 com o número da cena (01.mp3, 02.mp3...), uma pasta por vídeo com o nome dela (ex.: 01-renovacao), e me mande.</span></li>
+    </ol>
+  </div>
+  <div class="ajustes" aria-label="Configuração sugerida">
+    <span>Modelo: Eleven v3 (com as tags entre colchetes)</span>
+    <span>Stability: Natural</span>
+    <span>Alternativa: Multilingual v2, Stability 45%, Similarity 75%, Style 20%, Speed 0,95</span>
+  </div>
+</header>
+
+<main class="band">
+  <nav id="lista" aria-label="Vídeos"></nav>
+  <section aria-live="polite">
+    <div class="cab">
+      <div><h2 id="titulo"></h2><small id="meta"></small></div>
+      <div class="acoes">
+        <div class="seg" role="group" aria-label="Modelo do ElevenLabs">
+          <button type="button" id="mV3" aria-pressed="true">Eleven v3</button>
+          <button type="button" id="mV2" aria-pressed="false">Multilingual v2</button>
+        </div>
+        <button type="button" class="btn leve" id="copiarTudo">Copiar o vídeo inteiro</button>
+      </div>
+    </div>
+    <div class="takes" id="takes"></div>
+    <div class="dicas">
+      <h3>Pronúncia e entonação</h3>
+      <ul>
+        <li>As siglas já estão escritas do jeito que se fala: cê-érre-ême (CRM), ésse-dê-érre (SDR), pê-dê-éfe (PDF), I.A., ai-dí (ID). A legenda do vídeo mostra a sigla normal.</li>
+        <li>Reticências (...) viram uma pausa curta. Use para respirar antes do que importa.</li>
+        <li>As tags entre colchetes, como [warmly] e [excited], dão o tom no Eleven v3. No Multilingual v2 elas não funcionam; por isso a versão v2 vem sem elas.</li>
+        <li>Se uma palavra em inglês sair estranha (lead, Hub, Kanban, Outlook), escreva do jeito que se fala só naquela cena: líd, rãb, câmban.</li>
+        <li>Mantenha a mesma voz e as mesmas configurações em todos os vídeos, para soar como uma pessoa só.</li>
+      </ul>
+      <p class="nota">Duração estimada: o tempo real vem do áudio. Com os MP3 na mão, o vídeo é regravado no ritmo exato da fala.</p>
+    </div>
+  </section>
+</main>
+
+<script>
+{
+  const VIDEOS = /*DADOS*/[];
+  let atual = 0, modelo = 'v3';
+  try { const h = location.hash.slice(1); const i = VIDEOS.findIndex(function (v) { return v.id === h; }); if (i >= 0) atual = i; } catch (e) {}
+  try { if (localStorage.getItem('rot_modelo') === 'v2') modelo = 'v2'; } catch (e) {}
+  const esc = function (s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
+  const comTags = function (s) { return esc(s).replace(/\[([^\]]+)\]/g, '<span class="tag">[$1]</span>'); };
+  const nav = document.getElementById('lista'), takes = document.getElementById('takes');
+  function copiar(btn, txt) {
+    const volta = btn.textContent;
+    const fim = function (ok) { btn.textContent = ok ? 'Copiado' : 'Selecione e copie'; btn.classList.toggle('ok', ok); setTimeout(function () { btn.textContent = volta; btn.classList.remove('ok'); }, 1600); };
+    try { navigator.clipboard.writeText(txt).then(function () { fim(true); }, function () { fim(false); }); } catch (e) { fim(false); }
+  }
+  function desenhar() {
+    const v = VIDEOS[atual];
+    nav.innerHTML = VIDEOS.map(function (x, i) {
+      return '<button type="button" data-i="' + i + '" aria-current="' + (i === atual) + '"><b>' + esc(x.id.slice(0, 2)) + '</b><span>' + esc(x.titulo.replace(/^.*· /, '')) + '</span></button>';
+    }).join('');
+    document.getElementById('titulo').textContent = v.titulo;
+    document.getElementById('meta').textContent = v.cenas.length + ' cenas · cerca de ' + v.min + ' min · pasta ' + v.id;
+    document.getElementById('mV3').setAttribute('aria-pressed', modelo === 'v3');
+    document.getElementById('mV2').setAttribute('aria-pressed', modelo === 'v2');
+    takes.innerHTML = v.cenas.map(function (c, i) {
+      const txt = c[modelo];
+      return '<article class="take"><div class="num">' + c.n + '</div>' +
+        '<p class="voz">' + (modelo === 'v3' ? comTags(txt) : esc(txt)) + '</p>' +
+        '<button type="button" class="btn" data-c="' + i + '">Copiar</button>' +
+        '<div class="arq">' + c.n + '.mp3</div><div class="seg-dur">~' + c.seg + ' s</div>' +
+        '<p class="leg">Legenda: ' + esc(c.leg) + '</p></article>';
+    }).join('');
+  }
+  nav.addEventListener('click', function (e) {
+    const b = e.target.closest('button[data-i]'); if (!b) return;
+    atual = Number(b.dataset.i);
+    try { history.replaceState(null, '', '#' + VIDEOS[atual].id); } catch (er) {}
+    desenhar(); window.scrollTo({ top: 0, behavior: 'smooth' });
+  });
+  takes.addEventListener('click', function (e) {
+    const b = e.target.closest('button[data-c]'); if (!b) return;
+    copiar(b, VIDEOS[atual].cenas[Number(b.dataset.c)][modelo]);
+  });
+  document.getElementById('copiarTudo').addEventListener('click', function (e) {
+    const v = VIDEOS[atual];
+    copiar(e.currentTarget, v.cenas.map(function (c) { return '[' + c.n + '.mp3]\n' + c[modelo]; }).join('\n\n'));
+  });
+  ['v3', 'v2'].forEach(function (m) {
+    document.getElementById('m' + m.toUpperCase()).addEventListener('click', function () {
+      modelo = m; try { localStorage.setItem('rot_modelo', m); } catch (e) {} desenhar();
+    });
+  });
+  window.addEventListener('hashchange', function () { const i = VIDEOS.findIndex(function (v) { return v.id === location.hash.slice(1); }); if (i >= 0) { atual = i; desenhar(); } });
+  desenhar();
+}
+</script>
