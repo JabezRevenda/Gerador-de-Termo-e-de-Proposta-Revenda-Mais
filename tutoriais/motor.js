@@ -12,7 +12,7 @@ const W = 1536, H = 864, DSF = 1.25;   // quadros de 1920x1080
 
 // Siglas: a voz lê do jeito certo; a legenda mostra normal
 const VOZ = [[/\bCRM\b/g, 'cê-érre-ême'], [/\bSDRs\b/g, 'ésse-dê-érres'], [/\bSDR\b/g, 'ésse-dê-érre'], [/\bPDF\b/g, 'pê-dê-éfe'],
-  [/\bIA\b/g, 'I.A.'], [/\bCNPJ\b/g, 'cê-ene-pê-jota'], [/\bCPF\b/g, 'cê-pê-éfe'], [/\bID\b/g, 'ai-dí'], [/\bSPIN\b/g, 'Spin']];
+  [/\bIA\b\.?/g, 'I.A.'], [/\bCNPJ\b/g, 'cê-ene-pê-jota'], [/\bCPF\b/g, 'cê-pê-éfe'], [/\bID\b/g, 'ai-dí'], [/\bSPIN\b/g, 'Spin']];
 const paraVoz = function (t) { return VOZ.reduce(function (s, r) { return s.replace(r[0], r[1]); }, t); };
 const semMarcas = function (t) { return t.replace(/\[[^\]]+\]\s*/g, '').replace(/\s*\.\.\.\s*/g, '... ').replace(/\s+/g, ' ').trim(); };
 
