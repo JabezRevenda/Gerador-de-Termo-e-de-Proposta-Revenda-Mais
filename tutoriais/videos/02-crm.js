@@ -46,7 +46,7 @@ module.exports = {
     { fala: 'E o melhor: ele mostra o que funcionou, onde dá pra melhorar... e até as perguntas que faltaram fazer. É um treino a cada reunião.',
       acao: async function (t) { await t.rolar('#cardFeedback .fb-dica'); await t.zoom('#cardFeedback .fb-dica', 1.3, 1000); await t.esperar(2500); await t.afastar(); } },
     { fala: 'E tem mais: a proposta comercial já vem preenchida com o que foi conversado. É só clicar em Abrir a proposta, revisar... e gerar.',
-      acao: async function (t) { await t.rolar('button[onclick="trocarAba(\'proposta\')"]'); await t.clicar('button[onclick="trocarAba(\'proposta\')"]', { depois: 1000 }); await t.topo(600); await t.rolar('#p_cliente'); await t.zoom('#p_cliente', 1.4, 1000); await t.esperar(1500); await t.afastar(); } },
+      acao: async function (t) { await t.rolar('#iaProposta .next-btn'); await t.clicar('#iaProposta .next-btn', { depois: 1000 }); await t.topo(600); await t.rolar('#p_cliente'); await t.zoom('#p_cliente', 1.4, 1000); await t.esperar(1500); await t.afastar(); } },
     cenaFim('Tudo isso fica guardado no seu Controle, na parte de Reuniões. No próximo vídeo: propostas!', 'Próximo vídeo: Propostas')
   ]
 };

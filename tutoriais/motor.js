@@ -26,22 +26,15 @@ function estimar(fala) {
 function duracaoAudio(f) {
   return Number(execFileSync('ffprobe', ['-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', f]).toString().trim());
 }
-/** Quebra a fala em pedaços de legenda (até ~90 caracteres, cortando em pontuação). */
-function pedacos(t) {
-  const frases = t.match(/[^.!?]+[.!?]*/g) || [t];
-  const out = [];
-  frases.forEach(function (f) {
-    f = f.trim();
-    while (f.length > 92) {
-      let i = f.lastIndexOf(', ', 90);
-      if (i < 40) i = f.lastIndexOf(' ', 90);
-      out.push(f.slice(0, i + 1).trim()); f = f.slice(i + 1).trim();
-    }
-    if (f) out.push(f);
-  });
-  return out;
+/** Palavras da legenda com o segundo em que cada uma é falada. */
+function palavrasDa(c) {
+  const json = c.audio && c.audio.replace(/\.mp3$/, '.json');
+  if (json && fs.existsSync(json)) return JSON.parse(fs.readFileSync(json, 'utf8'));
+  const ps = semMarcas(c.fala).split(/\s+/).filter(Boolean);
+  const total = ps.reduce(function (s, p) { return s + p.length + 1; }, 0);
+  let acc = 0;
+  return ps.map(function (p) { const t = 0.15 + (c.dur - 0.4) * acc / total; acc += p.length + 1; return { p: p, t: t }; });
 }
-
 async function gravar(spec) {
   const pasta = path.join(AQUI, 'saida', spec.id);
   fs.rmSync(pasta, { recursive: true, force: true });
@@ -193,6 +186,17 @@ async function gravar(spec) {
   });
 
   if (spec.inicio) await t.ir(spec.inicio);
+  // na entrada, deixa as ferramentas do vídeo carregadas antes de gravar (sem tela cinza ao entrar)
+  if (spec.inicio === '/') {
+    for (const app of spec.aquecer || ['hub']) {
+      await page.evaluate(function (a) { location.hash = '#' + a; }, app);
+      await t.dentro('/' + app);
+      await page.waitForTimeout(1200);
+    }
+    await page.evaluate(function () { location.hash = ''; });
+    await t.dentro(null);
+    await page.waitForTimeout(800);
+  }
   await cdp.send('Page.startScreencast', { format: 'jpeg', quality: 88, maxWidth: W * DSF, maxHeight: H * DSF, everyNthFrame: 1 });
   await page.waitForTimeout(300);
   const marcas = [];
@@ -200,22 +204,12 @@ async function gravar(spec) {
     const ini = Date.now() / 1000;
     marcas.push({ nn: c.nn, ini: ini, audio: c.audio, dur: c.dur, fala: c.fala });
     console.log('cena', c.nn, c.dur.toFixed(1) + 's', semMarcas(c.fala).slice(0, 60));
-    // legenda acompanha a fala, pedaço por pedaço
-    const peds = pedacos(semMarcas(c.fala));
-    const total = peds.reduce(function (s, p) { return s + p.length; }, 0);
-    let legendaViva = true;
-    const legendas = (async function () {
-      for (const p of peds) {
-        if (!legendaViva) break;
-        await ev(function (x) { window.__tut && window.__tut.legenda(x); }, p).catch(function () {});
-        await page.waitForTimeout(Math.max(900, c.dur * 1000 * p.length / total));
-      }
-    })();
+    // legenda palavra por palavra: tempos da narração (audio/<id>/NN.json) ou estimados pelo texto
+    await ev(function (p) { window.__tut && window.__tut.legendaPlano(p); }, palavrasDa(c)).catch(function () {});
     const fim = c.dur + (c.folga == null ? 0.5 : c.folga);
     if (c.acao) await c.acao(t).catch(function (e) { console.error('  ! cena ' + c.nn + ':', e.message); });
     const resta = fim - (Date.now() / 1000 - ini);
     if (resta > 0) await page.waitForTimeout(resta * 1000);
-    legendaViva = false; await legendas;
     await ev(function () { window.__tut && window.__tut.legenda(null); }).catch(function () {});
   }
   await page.waitForTimeout(400);
