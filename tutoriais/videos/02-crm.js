@@ -30,7 +30,7 @@ module.exports = {
         await t.preencher('#iaTexto', TRANSCRICAO);
         await t.esperar(1500);
       } },
-    { fala: 'Se quiser, também dá pra anexar o arquivo da transcrição, ou até a gravação da ligação, no mais. E no microfone, você fala em vez de digitar.',
+    { fala: 'Se quiser, também dá pra anexar o arquivo da transcrição, ou até a gravação da ligação, no botão de mais. E no microfone, você fala em vez de digitar.',
       acao: async function (t) {
         await t.mover('button[onclick*="iaArquivo"]'); await t.destacar('button[onclick*="iaArquivo"]', { ms: 2600, etiqueta: 'Anexar arquivo' });
         await t.mover('#iaFalarBtn'); await t.destacar('#iaFalarBtn', { ms: 2600, etiqueta: 'Falar' });
