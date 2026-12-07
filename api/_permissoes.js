@@ -1,0 +1,69 @@
+// O que cada pessoa pode abrir e fazer. A lista de permissões fica aqui e vai para as páginas pela API
+// (a tela de Usuários monta as caixas com ela). Cada usuário guarda as dele na coluna "permissoes".
+//   itens: cada um liga ou desliga sozinho
+//   nivel: escolhe um; cada nível já inclui os de baixo (Distribuir também edita e vê)
+// Permissão nova? Coloque aqui, confira no servidor com exigir(request, corpo, 'chave') e, na página, com RM.pode('chave').
+
+export const GRUPOS = [
+  { id: 'hub', nome: 'Hub Comercial', tipo: 'itens', itens: [
+    { id: 'hub.renovacao', nome: 'Renovação', desc: 'Termo de Renovação e envio ao Financeiro' },
+    { id: 'hub.crm', nome: 'CRM', desc: 'Ficha do lead com IA (reunião, ligação e Teams)' },
+    { id: 'hub.propostas', nome: 'Propostas', desc: 'Proposta Comercial e Proposta de Renovação' },
+    { id: 'hub.termoIa', nome: 'Termo de Adesão IA', desc: 'Gerador do termo de adesão da IA' },
+    { id: 'hub.controle', nome: 'Controle do mês', desc: 'Renovações, metas e reuniões da pessoa' },
+    { id: 'calculadora', nome: 'Calculadora', desc: 'Calculadora de planos para mostrar ao cliente' }
+  ] },
+  { id: 'processos', nome: 'Processos Comerciais', tipo: 'nivel', itens: [
+    { id: 'processos', nome: 'Ver', desc: 'FAQ, trilha, simulados, tutoriais e materiais' },
+    { id: 'processos.editar', nome: 'Ver e editar', desc: 'Muda textos, prints, materiais, trilha e resultados' }
+  ] },
+  { id: 'distribuidor', nome: 'Distribuidor de Leads', tipo: 'nivel', itens: [
+    { id: 'distribuidor', nome: 'Ver', desc: 'Dashboard, CRM e Histórico, sem alterar nada' },
+    { id: 'distribuidor.editar', nome: 'Atualizar leads', desc: 'Muda status, reunião, campanha e contato dos leads' },
+    { id: 'distribuidor.distribuir', nome: 'Distribuir', desc: 'Registra distribuições, pula a fila, troca o consultor e exclui registros' },
+    { id: 'distribuidor.gestao', nome: 'Gestão', desc: 'Bases, SDRs, rodízio, Conversão, Qualidade e Ajustes' }
+  ] },
+  { id: 'admin', nome: 'Administração', tipo: 'itens', itens: [
+    { id: 'acessos', nome: 'Registro de acessos', desc: 'Quem abriu cada ferramenta e o que alterou' },
+    { id: 'custos', nome: 'Custos da IA', desc: 'Quanto a IA e a transcrição gastaram' },
+    { id: 'usuarios', nome: 'Usuários e permissões', desc: 'Cria usuários, define o que cada um acessa e gera links de acesso' }
+  ] }
+];
+
+export const TODAS = [].concat.apply([], GRUPOS.map(function (g) { return g.itens.map(function (i) { return i.id; }); }));
+const HUB = ['hub.renovacao', 'hub.crm', 'hub.propostas', 'hub.termoIa', 'hub.controle'];
+
+/** Papéis: atalhos que preenchem as permissões. O administrador tem tudo, sempre (inclusive o que vier depois). */
+export const PAPEIS = [
+  { id: 'admin', nome: 'Administrador', desc: 'Tudo, inclusive usuários e permissões', permissoes: TODAS },
+  { id: 'gestor', nome: 'Gestor', desc: 'Todas as ferramentas e a gestão, sem mexer em usuários', permissoes: TODAS.filter(function (p) { return p !== 'usuarios'; }) },
+  { id: 'consultor', nome: 'Consultor', desc: 'Hub, Calculadora, Processos e os leads no Distribuidor', permissoes: HUB.concat(['calculadora', 'processos', 'distribuidor', 'distribuidor.editar']) },
+  { id: 'sdr', nome: 'SDR', desc: 'Distribui leads, Processos e Calculadora', permissoes: ['calculadora', 'processos', 'distribuidor', 'distribuidor.editar', 'distribuidor.distribuir'] },
+  { id: 'personalizado', nome: 'Personalizado', desc: 'Só o que for marcado', permissoes: [] }
+];
+export const papelDe = function (id) { return PAPEIS.find(function (p) { return p.id === id; }) || null; };
+
+/** Só chaves que existem; num grupo de nível, o nível escolhido traz os de baixo. */
+export function normalizar(lista) {
+  const tem = new Set((Array.isArray(lista) ? lista : []).filter(function (p) { return TODAS.indexOf(p) !== -1; }));
+  GRUPOS.forEach(function (g) {
+    if (g.tipo !== 'nivel') return;
+    let topo = -1;
+    g.itens.forEach(function (i, n) { if (tem.has(i.id)) topo = n; });
+    g.itens.forEach(function (i, n) { if (n <= topo) tem.add(i.id); });
+  });
+  return TODAS.filter(function (p) { return tem.has(p); });
+}
+
+/** As permissões que valem para o usuário (o administrador tem todas). */
+export function efetivas(u) {
+  if (!u) return [];
+  return u.papel === 'admin' ? TODAS.slice() : normalizar(u.permissoes);
+}
+
+/** Tem pelo menos uma das permissões? */
+export function pode(u, ...quais) {
+  const minhas = efetivas(u);
+  return quais.some(function (p) { return minhas.indexOf(p) !== -1; });
+}
+export const PERMISSOES_HUB = HUB;

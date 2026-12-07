@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Usuários · Revenda Mais</title>
+<meta name="robots" content="noindex"/>
+<link rel="stylesheet" href="/comum.css"/>
+<script src="/comum.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet"/>
+<style>
+/* Usuários e permissões (api/usuarios.js): quem entra no hub, com qual papel, o que cada um acessa e o link de acesso
+   (primeiro acesso e "esqueci a senha"). Só para quem tem a permissão "usuarios". */
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { scrollbar-gutter: stable; }
+html, body { overflow-x: clip; }
+body { font-family: var(--fonte); background: var(--bg); color: var(--text); min-height: 100vh; }
+button, select, input { font-family: inherit; }
+button { cursor: pointer; }
+.hidden { display: none !important; }
+svg.ic { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+@keyframes subir { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+
+.topo { position: sticky; top: 0; z-index: 10; height: 64px; padding: 0 28px; background: var(--bg-topo); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+  display: flex; align-items: center; gap: 16px; }
+.topo img { height: 26px; display: block; }
+.topo-t { font-size: 14px; font-weight: 500; color: var(--muted); padding-left: 16px; border-left: 1px solid var(--border); }
+.topo [data-rm-topo] { margin-left: auto; }
+
+.pagina { max-width: 1240px; margin: 0 auto; padding: 24px 28px 60px; }
+.barra { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 18px; }
+.barra h1 { font-size: 30px; font-weight: 500; color: var(--heading); letter-spacing: -0.03em; margin-right: auto; }
+.btn { display: inline-flex; align-items: center; gap: 8px; height: 40px; padding: 0 16px; border-radius: 999px; border: 1px solid var(--border); background: var(--card);
+  color: var(--heading); font-size: 14px; font-weight: 500; white-space: nowrap; }
+.btn:hover { border-color: var(--heading); }
+.btn.principal { background: var(--red); border-color: var(--red); color: #fff; }
+.btn.principal:hover { background: var(--red-dark); border-color: var(--red-dark); }
+.btn.perigo { color: var(--no, #b91c1c); }
+.btn.perigo:hover { border-color: var(--no, #b91c1c); }
+.btn:disabled { opacity: .55; cursor: default; }
+.btn.pequeno { height: 34px; padding: 0 12px; font-size: 13px; }
+
+.kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-bottom: 18px; }
+.kpi { background: var(--card); border: 1px solid var(--border); border-radius: 22px; padding: 16px 20px; animation: subir .5s var(--suave) both; }
+.kpi-l { font-size: 13px; color: var(--muted); }
+.kpi-v { font-size: 34px; font-weight: 400; letter-spacing: -0.04em; color: var(--heading); margin-top: 6px; }
+
+.card { background: var(--card); border: 1px solid var(--border); border-radius: 24px; margin-bottom: 18px; overflow: hidden; animation: subir .55s var(--suave) both; }
+.filtros { display: flex; gap: 10px; flex-wrap: wrap; padding: 16px 20px 6px; }
+.filtros input, .filtros select { height: 40px; font-size: 14px; color: var(--heading); background: var(--field); border: 1px solid transparent; border-radius: 12px; padding: 0 12px; min-width: 0; }
+.filtros input { flex: 1 1 240px; }
+.filtros input:focus, .filtros select:focus { outline: none; border-color: var(--heading); background: var(--card); }
+.tabela-wrap { position: relative; overflow-x: auto; padding: 0 8px 10px; }
+table { width: 100%; border-collapse: collapse; font-size: 14px; }
+th { text-align: left; font-size: 12px; font-weight: 500; color: var(--muted); padding: 12px; border-bottom: 1px solid var(--border); white-space: nowrap; }
+td { padding: 12px; border-bottom: 1px solid var(--border); color: var(--heading); vertical-align: middle; }
+tr:last-child td { border-bottom: 0; }
+tbody tr { cursor: pointer; }
+tbody tr:hover td { background: var(--bg-hover); }
+td.pessoa b { display: block; font-weight: 600; white-space: nowrap; }
+td.pessoa small { display: block; color: var(--muted); font-size: 12.5px; }
+td.acoes { text-align: right; white-space: nowrap; }
+td .t-soft { color: var(--muted); font-size: 13px; white-space: nowrap; }
+.chips { display: flex; flex-wrap: wrap; gap: 4px; max-width: 420px; }
+.chip { font-size: 12px; border-radius: 999px; padding: 3px 9px; background: var(--field); color: var(--text-label); white-space: nowrap; }
+.tag { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 600; border-radius: 999px; padding: 4px 10px; white-space: nowrap; }
+.tag.ok { background: var(--ok-bg, #e7f6ec); color: var(--ok, #15803d); }
+.tag.no { background: var(--no-bg, #fde8ec); color: var(--no, #b91c1c); }
+.tag.alerta { background: var(--alerta-bg, #fff4e5); color: var(--alerta, #b45309); }
+.tag.neutro { background: var(--field); color: var(--muted); }
+.papel { font-size: 12.5px; font-weight: 600; border-radius: 999px; padding: 4px 10px; background: var(--field); color: var(--heading); white-space: nowrap; }
+.papel.admin { background: var(--ink-forte); color: var(--sobre-ink); }
+.vazio { color: var(--muted); padding: 26px 12px; text-align: center; }
+.erro-msg { background: var(--no-bg, #fde8ec); color: var(--no, #b91c1c); font-size: 14px; border-radius: 14px; padding: 12px 16px; margin-bottom: 18px; }
+.nota { font-size: 12.5px; color: var(--muted); line-height: 1.6; padding: 0 4px; max-width: 900px; }
+
+/* Janela de editar / link */
+.fundo { position: fixed; inset: 0; z-index: 1500; background: rgba(10, 10, 12, .5); backdrop-filter: blur(3px); display: flex; align-items: flex-start; justify-content: center;
+  padding: 40px 16px; overflow-y: auto; }
+.janela { width: 100%; max-width: 720px; background: var(--card); border: 1px solid var(--border); border-radius: 24px; box-shadow: 0 24px 60px rgba(0,0,0,.22);
+  animation: subir .35s var(--suave) both; }
+.janela.estreita { max-width: 520px; }
+.j-topo { display: flex; align-items: flex-start; gap: 12px; padding: 24px 26px 6px; }
+.j-topo h2 { font-size: 26px; font-weight: 500; letter-spacing: -0.03em; color: var(--heading); line-height: 1.15; }
+.j-topo p { font-size: 13.5px; color: var(--muted); margin-top: 4px; line-height: 1.5; }
+.fechar { margin-left: auto; width: 36px; height: 36px; border-radius: 50%; border: 1px solid var(--border); background: var(--card); color: var(--heading); display: grid; place-items: center; flex: none; }
+.fechar:hover { border-color: var(--heading); }
+.j-corpo { padding: 16px 26px 8px; display: flex; flex-direction: column; gap: 18px; }
+.j-pe { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; padding: 16px 26px 24px; border-top: 1px solid var(--border); margin-top: 8px; }
+.j-pe .direita { margin-left: auto; display: flex; gap: 10px; }
+.linha { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.campo { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.campo label, .rotulo { font-size: 13px; font-weight: 500; color: var(--text-label); }
+.campo input, .campo select { height: 44px; font-size: 15px; color: var(--text); background: var(--bg-input); border: 1px solid var(--border-input); border-radius: 12px; padding: 0 12px; outline: none; width: 100%; }
+.campo input:focus, .campo select:focus { border-color: var(--heading); box-shadow: 0 0 0 3px color-mix(in srgb, var(--red) 22%, transparent); }
+.campo input[aria-invalid="true"] { border-color: var(--no, #b91c1c); }
+.campo small { font-size: 12px; color: var(--muted); line-height: 1.45; }
+.erro-j { font-size: 13.5px; color: var(--no, #b91c1c); background: var(--no-bg, #fde8ec); border-radius: 12px; padding: 10px 14px; }
+.aviso-j { font-size: 13px; color: var(--alerta, #b45309); background: var(--alerta-bg, #fff4e5); border-radius: 12px; padding: 10px 14px; line-height: 1.5; }
+
+.papeis { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; }
+.papeis button { text-align: left; border: 1px solid var(--border); background: var(--card); border-radius: 14px; padding: 10px 12px; color: var(--heading); display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.papeis button b { font-size: 13.5px; font-weight: 600; }
+.papeis button small { font-size: 11.5px; color: var(--muted); line-height: 1.35; }
+.papeis button:hover:not(:disabled) { border-color: var(--heading); }
+.papeis button[aria-pressed="true"] { border-color: var(--ink-forte); background: var(--ink-forte); color: var(--sobre-ink); }
+.papeis button[aria-pressed="true"] small { color: color-mix(in srgb, var(--sobre-ink) 70%, transparent); }
+.papeis button:disabled { opacity: .45; cursor: default; }
+
+.grupos { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.grupo { border: 1px solid var(--border); border-radius: 16px; padding: 14px 14px 10px; min-width: 0; }
+.grupo h3 { font-size: 14px; font-weight: 600; color: var(--heading); margin-bottom: 8px; }
+.opcao { display: flex; gap: 10px; align-items: flex-start; padding: 7px 4px; border-radius: 10px; cursor: pointer; }
+.opcao:hover { background: var(--bg-hover); }
+.opcao input { width: 17px; height: 17px; margin-top: 2px; accent-color: var(--red); flex: none; }
+.opcao b { display: block; font-size: 13.5px; font-weight: 500; color: var(--heading); }
+.opcao small { display: block; font-size: 12px; color: var(--muted); line-height: 1.4; }
+.grupos.travado .opcao { cursor: default; opacity: .6; }
+.grupos.travado .opcao:hover { background: none; }
+.chave { display: flex; align-items: center; gap: 10px; font-size: 14px; color: var(--heading); cursor: pointer; }
+.chave input { width: 18px; height: 18px; accent-color: var(--red); }
+
+.link-caixa { display: flex; gap: 8px; }
+.link-caixa input { flex: 1; min-width: 0; height: 44px; font-size: 13px; color: var(--heading); background: var(--field); border: 1px solid var(--border); border-radius: 12px; padding: 0 12px; }
+.passos { font-size: 13.5px; color: var(--text-label); line-height: 1.6; padding-left: 18px; }
+
+@media (max-width: 900px) { .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); } .papeis { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 640px) {
+  .topo { padding: 0 14px; gap: 10px; } .topo-t { display: none; }
+  .pagina { padding: 18px 14px 40px; }
+  .barra h1 { font-size: 24px; width: 100%; }
+  .linha, .grupos { grid-template-columns: minmax(0, 1fr); }
+  .papeis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .fundo { padding: 10px 8px; }
+  .j-topo, .j-corpo, .j-pe { padding-left: 16px; padding-right: 16px; }
+  .j-pe .direita { margin-left: 0; width: 100%; } .j-pe .direita .btn { flex: 1; justify-content: center; }
+  input, select { font-size: 16px !important; }
+  /* No celular, cada pessoa vira um cartão: nome em cima; papel, situação e o link embaixo */
+  .tabela-wrap { padding: 0 0 4px; }
+  table thead { display: none; }
+  table, tbody { display: block; }
+  tbody tr { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 8px 8px; padding: 14px 16px; border-bottom: 1px solid var(--border); }
+  tbody tr:last-child { border-bottom: 0; }
+  tbody td { display: block; padding: 0; border: 0; background: none !important; min-width: 0; }
+  td.pessoa { grid-column: 1 / -1; }
+  td.pessoa b { white-space: normal; }
+  td.so-largo { display: none; }
+  td.vazio { grid-column: 1 / -1; }
+}
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; } }
+</style>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700&display=swap" rel="stylesheet"><link rel="stylesheet" href="/painel.css"/>
+</head>
+<body>
+
+<header class="topo">
+  <img class="rm-logo" src="/logo-revenda-mais.png" alt="Revenda Mais"/>
+  <span class="topo-t">Usuários</span>
+  <div data-rm-topo></div>
+</header>
+
+<main class="pagina">
+  <div class="barra">
+    <h1>Usuários e permissões</h1>
+    <button type="button" class="btn principal" id="btnNovo"><svg class="ic" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Novo usuário</button>
+  </div>
+  <div class="erro-msg hidden" id="erro" role="alert"></div>
+  <div class="kpis" id="kpis"></div>
+
+  <section class="card">
+    <div class="filtros">
+      <input id="busca" type="search" placeholder="Buscar por nome ou e-mail" aria-label="Buscar"/>
+      <select id="fPapel" aria-label="Papel"></select>
+      <select id="fSituacao" aria-label="Situação">
+        <option value="">Todas as situações</option>
+        <option value="ativo">Ativos</option>
+        <option value="aguardando">Aguardando o primeiro acesso</option>
+        <option value="inativo">Desativados</option>
+      </select>
+    </div>
+    <div class="tabela-wrap">
+      <table>
+        <thead><tr><th scope="col">Pessoa</th><th scope="col">Papel</th><th scope="col" class="so-largo">Pode usar</th><th scope="col">Situação</th><th scope="col" class="so-largo">Último acesso</th><th scope="col"><span class="sr-only">Ações</span></th></tr></thead>
+        <tbody id="lista"><tr><td colspan="6" class="vazio">Carregando…</td></tr></tbody>
+      </table>
+    </div>
+  </section>
+  <p class="nota">Cada pessoa entra com o próprio e-mail e senha. Para o primeiro acesso, ou se alguém esquecer a senha, gere o <b>link de acesso</b> e mande para a pessoa: por ele ela cria a senha (vale 7 dias e só uma vez). As permissões valem na hora: a pessoa só vê as ferramentas liberadas e o servidor recusa o resto. Os dados de cada um (Controle, documentos gerados, avisos) continuam ligados ao e-mail.</p>
+</main>
+
+<script>
+let usuarios = [], catalogo = null, euId = '', souAdmin = false;
+const el = (id) => document.getElementById(id);
+const esc = RM.esc;
+const X = '<svg class="ic" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>';
+const quando = (iso) => {
+  if (!iso) return 'Nunca';
+  const d = new Date(iso), dias = Math.floor((Date.now() - d) / 864e5);
+  const h = d.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+  return dias < 1 && d.getDate() === new Date().getDate() ? 'Hoje, ' + h : dias < 2 ? 'Ontem, ' + h : d.toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit', year: '2-digit' });
+};
+const papelNome = (id) => (catalogo.papeis.find((p) => p.id === id) || {}).nome || id;
+const nomePerm = (() => { const m = {}; return (id) => { if (!Object.keys(m).length) catalogo.grupos.forEach((g) => g.itens.forEach((i) => { m[i.id] = g.tipo === 'nivel' ? g.nome.split(' ')[0] + ': ' + i.nome : i.nome; })); return m[id] || id; }; })();
+
+function situacao(u) {
+  if (!u.ativo) return ['no', 'Desativado'];
+  if (u.bloqueado) return ['alerta', 'Bloqueado (senha errada)'];
+  if (!u.temSenha) return [u.linkAte ? 'alerta' : 'neutro', u.linkAte ? 'Aguardando o 1º acesso' : 'Sem senha: gere o link'];
+  return ['ok', 'Ativo'];
+}
+/** O que a pessoa pode usar, resumido: o nível mais alto de cada grupo e os itens soltos. */
+function resumo(u) {
+  if (u.admin) return ['Tudo (administrador)'];
+  const tem = new Set(u.permissoes), saida = [];
+  catalogo.grupos.forEach((g) => {
+    if (g.tipo === 'nivel') { const topo = g.itens.filter((i) => tem.has(i.id)).pop(); if (topo) saida.push(g.nome.replace(/ (Comerciais|de Leads)$/, '') + ': ' + topo.nome); }
+    else g.itens.forEach((i) => { if (tem.has(i.id)) saida.push(i.nome); });
+  });
+  return saida.length ? saida : ['Nada liberado'];
+}
+
+async function carregar() {
+  try {
+    const r = await RM.api('usuarios', { acao: 'listar' });
+    usuarios = r.usuarios; catalogo = r.catalogo; euId = r.eu;
+    souAdmin = !!(usuarios.find((u) => u.id === euId) || {}).admin;
+    el('erro').classList.add('hidden');
+    if (!el('fPapel').options.length) {
+      el('fPapel').innerHTML = '<option value="">Todos os papéis</option>' + catalogo.papeis.map((p) => '<option value="' + p.id + '">' + esc(p.nome) + '</option>').join('');
+    }
+    desenhar();
+  } catch (e) {
+    el('erro').textContent = e.message;
+    el('erro').classList.remove('hidden');
+    el('lista').innerHTML = '<tr><td colspan="6" class="vazio">Não consegui carregar os usuários.</td></tr>';
+  }
+}
+
+function desenhar() {
+  const q = RM.norm(el('busca').value), papel = el('fPapel').value, sit = el('fSituacao').value;
+  const ativos = usuarios.filter((u) => u.ativo);
+  el('kpis').innerHTML = [
+    ['Usuários', usuarios.length], ['Ativos', ativos.length],
+    ['Aguardando o 1º acesso', ativos.filter((u) => !u.temSenha).length], ['Entraram nos últimos 7 dias', ativos.filter((u) => u.ultimoAcesso && Date.now() - new Date(u.ultimoAcesso) < 7 * 864e5).length]
+  ].map((k) => '<div class="kpi"><div class="kpi-l">' + k[0] + '</div><div class="kpi-v">' + k[1] + '</div></div>').join('');
+  const lista = usuarios.filter((u) => {
+    if (papel && u.papel !== papel) return false;
+    if (sit === 'ativo' && !u.ativo) return false;
+    if (sit === 'inativo' && u.ativo) return false;
+    if (sit === 'aguardando' && (!u.ativo || u.temSenha)) return false;
+    return !q || RM.norm(u.nome + ' ' + u.email).includes(q);
+  });
+  el('lista').innerHTML = lista.length ? lista.map((u) => {
+    const s = situacao(u), podeMexer = podeAlterar(u);
+    return '<tr data-id="' + u.id + '"><td class="pessoa"><b>' + esc(u.nome || '—') + (u.id === euId ? ' <span class="tag neutro">você</span>' : '') + '</b><small>' + esc(u.email) + '</small></td>' +
+      '<td><span class="papel' + (u.admin ? ' admin' : '') + '">' + esc(papelNome(u.papel)) + '</span></td>' +
+      '<td class="so-largo"><div class="chips">' + resumo(u).map((t) => '<span class="chip">' + esc(t) + '</span>').join('') + '</div></td>' +
+      '<td><span class="tag ' + s[0] + '">' + s[1] + '</span></td>' +
+      '<td class="so-largo"><span class="t-soft">' + quando(u.ultimoAcesso) + '</span></td>' +
+      '<td class="acoes">' + (podeMexer ? '<button type="button" class="btn pequeno" data-link="' + u.id + '">' + (u.temSenha ? 'Novo link' : 'Link de acesso') + '</button>' : '') + '</td></tr>';
+  }).join('') : '<tr><td colspan="6" class="vazio">' + (usuarios.length ? 'Ninguém com esse filtro.' : 'Nenhum usuário ainda.') + '</td></tr>';
+}
+/** Quem não é administrador não mexe em administrador (nem em quem cuida de usuários). */
+const podeAlterar = (u) => souAdmin || !(u.admin || u.permissoesSalvas.includes('usuarios')) || u.id === euId;
+
+el('lista').addEventListener('click', (e) => {
+  const b = e.target.closest('[data-link]');
+  if (b) { e.stopPropagation(); gerarLink(usuarios.find((u) => u.id === b.dataset.link)); return; }
+  const tr = e.target.closest('tr[data-id]');
+  if (tr) editar(usuarios.find((u) => u.id === tr.dataset.id));
+});
+['busca', 'fPapel', 'fSituacao'].forEach((id) => el(id).addEventListener(id === 'busca' ? 'input' : 'change', desenhar));
+el('btnNovo').addEventListener('click', () => editar(null));
+
+/* ---------- Janela ---------- */
+let fecharAtual = null;
+function abrirJanela(html, estreita) {
+  if (fecharAtual) fecharAtual();
+  const fundo = document.createElement('div');
+  fundo.className = 'fundo';
+  fundo.innerHTML = '<div class="janela' + (estreita ? ' estreita' : '') + '" role="dialog" aria-modal="true">' + html + '</div>';
+  const antes = document.activeElement;
+  const tecla = (e) => { if (e.key === 'Escape') fechar(); };
+  const fechar = () => { fundo.remove(); document.removeEventListener('keydown', tecla); fecharAtual = null; if (antes && antes.focus) antes.focus(); };
+  fundo.addEventListener('mousedown', (e) => { if (e.target === fundo) fechar(); });
+  fundo.querySelectorAll('[data-fechar]').forEach((b) => b.addEventListener('click', fechar));
+  document.addEventListener('keydown', tecla);
+  document.body.appendChild(fundo);
+  fecharAtual = fechar;
+  return { raiz: fundo, fechar };
+}
+
+function editar(u) {
+  const novo = !u, eu = u && u.id === euId, travaAcesso = !!eu;
+  const presetDe = (id) => catalogo.papeis.find((p) => p.id === id);
+  let papel = u ? u.papel : 'consultor';
+  let marcadas = new Set(u ? u.permissoesSalvas : presetDe('consultor').permissoes);
+  const html =
+    '<div class="j-topo"><div><h2>' + (novo ? 'Novo usuário' : esc(u.nome || u.email)) + '</h2><p>' +
+      (novo ? 'Depois de salvar, você recebe o link para a pessoa criar a senha.' : 'Criado ' + (u.criadoEm ? 'em ' + new Date(u.criadoEm).toLocaleDateString('pt-BR') : '') + (u.criadoPor ? ' por ' + esc(u.criadoPor) : '') + ' · último acesso: ' + quando(u.ultimoAcesso)) +
+    '</p></div><button type="button" class="fechar" data-fechar aria-label="Fechar">' + X + '</button></div>' +
+    '<form class="j-corpo" novalidate id="fUsuario">' +
+      (eu ? '<p class="aviso-j">Este é o seu usuário: você muda nome, e-mail e telefone, mas o papel, as permissões e o acesso só outro administrador muda.</p>' : '') +
+      '<div class="linha"><div class="campo"><label for="uNome">Nome</label><input id="uNome" maxlength="60" autocomplete="off" value="' + esc(u ? u.nome : '') + '" placeholder="Nome e sobrenome"/></div>' +
+      '<div class="campo"><label for="uFone">Telefone / WhatsApp</label><input id="uFone" type="tel" maxlength="16" autocomplete="off" value="' + esc(u ? u.fone : '') + '" placeholder="(00) 00000-0000"/></div></div>' +
+      '<div class="campo"><label for="uEmail">E-mail (é o login)</label><input id="uEmail" type="email" maxlength="120" autocomplete="off" value="' + esc(u ? u.email : '') + '" placeholder="nome@revendamais.com.br"/>' +
+        (novo ? '' : '<small>Trocar o e-mail muda o login. O Controle e os documentos gerados ficam guardados pelo e-mail antigo.</small>') + '</div>' +
+      '<div class="campo"><span class="rotulo">Papel</span><div class="papeis" id="uPapeis">' + catalogo.papeis.map((p) =>
+        '<button type="button" data-papel="' + p.id + '" aria-pressed="false"' + (travaAcesso || (p.id === 'admin' && !souAdmin) ? ' disabled' : '') + '><b>' + esc(p.nome) + '</b><small>' + esc(p.desc) + '</small></button>').join('') + '</div></div>' +
+      '<div class="campo"><span class="rotulo">O que pode usar</span><div class="grupos" id="uGrupos"></div></div>' +
+      (novo ? '' : '<label class="chave"><input type="checkbox" id="uAtivo"' + (u.ativo ? ' checked' : '') + (travaAcesso ? ' disabled' : '') + '/> Acesso ativo <span class="t-soft">(desmarcado, a pessoa sai na hora e não entra mais)</span></label>') +
+      '<p class="erro-j hidden" id="uErro" role="alert"></p>' +
+    '</form>' +
+    '<div class="j-pe">' + (!novo && !eu ? '<button type="button" class="btn perigo" id="uExcluir">Excluir</button>' : '') +
+      '<div class="direita"><button type="button" class="btn" data-fechar>Cancelar</button><button type="button" class="btn principal" id="uSalvar">' + (novo ? 'Criar e gerar o link' : 'Salvar') + '</button></div></div>';
+  const j = abrirJanela(html);
+  const r = j.raiz;
+  r.querySelector('#uFone').addEventListener('input', (e) => { e.target.value = RM.fone(e.target.value); });
+
+  function desenharGrupos() {
+    const admin = papel === 'admin';
+    const g = r.querySelector('#uGrupos');
+    g.classList.toggle('travado', admin || travaAcesso);
+    g.innerHTML = catalogo.grupos.map((gr) => {
+      let corpo;
+      if (gr.tipo === 'nivel') {
+        const topo = admin ? gr.itens[gr.itens.length - 1].id : (gr.itens.filter((i) => marcadas.has(i.id)).pop() || {}).id || '';
+        corpo = [{ id: '', nome: 'Sem acesso', desc: '' }].concat(gr.itens).map((i) =>
+          '<label class="opcao"><input type="radio" name="g-' + gr.id + '" value="' + i.id + '"' + (topo === i.id ? ' checked' : '') + (admin || travaAcesso ? ' disabled' : '') + '/><span><b>' + esc(i.nome) + '</b>' + (i.desc ? '<small>' + esc(i.desc) + '</small>' : '') + '</span></label>').join('');
+      } else {
+        corpo = gr.itens.map((i) => {
+          const bloqueada = i.id === 'usuarios' && !souAdmin;
+          return '<label class="opcao"><input type="checkbox" value="' + i.id + '"' + (admin || marcadas.has(i.id) ? ' checked' : '') + (admin || travaAcesso || bloqueada ? ' disabled' : '') + '/><span><b>' + esc(i.nome) + '</b><small>' + esc(i.desc) + (bloqueada ? ' (só administrador libera)' : '') + '</small></span></label>';
+        }).join('');
+      }
+      return '<div class="grupo"><h3>' + esc(gr.nome) + '</h3>' + corpo + '</div>';
+    }).join('');
+    r.querySelectorAll('[data-papel]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.papel === papel)));
+  }
+  /** As caixas marcadas viram a lista; se bater com um papel pronto, ele fica marcado, senão "Personalizado". */
+  function lerGrupos() {
+    const lista = [];
+    catalogo.grupos.forEach((gr) => {
+      if (gr.tipo === 'nivel') {
+        const v = (r.querySelector('input[name="g-' + gr.id + '"]:checked') || {}).value || '';
+        const n = gr.itens.findIndex((i) => i.id === v);
+        gr.itens.forEach((i, k) => { if (k <= n) lista.push(i.id); });
+      } else gr.itens.forEach((i) => { if (r.querySelector('#uGrupos input[value="' + i.id + '"]').checked) lista.push(i.id); });
+    });
+    return lista;
+  }
+  r.querySelector('#uGrupos').addEventListener('change', () => {
+    marcadas = new Set(lerGrupos());
+    const igual = catalogo.papeis.find((p) => p.id !== 'admin' && p.id !== 'personalizado' && p.permissoes.length === marcadas.size && p.permissoes.every((x) => marcadas.has(x)));
+    papel = igual ? igual.id : 'personalizado';
+    r.querySelectorAll('[data-papel]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.papel === papel)));
+  });
+  r.querySelector('#uPapeis').addEventListener('click', (e) => {
+    const b = e.target.closest('[data-papel]');
+    if (!b || b.disabled) return;
+    papel = b.dataset.papel;
+    if (papel !== 'personalizado' && papel !== 'admin') marcadas = new Set(presetDe(papel).permissoes);
+    desenharGrupos();
+  });
+  desenharGrupos();
+
+  const erroJ = (msg, campo) => {
+    const p = r.querySelector('#uErro');
+    p.textContent = msg || ''; p.classList.toggle('hidden', !msg);
+    r.querySelectorAll('[aria-invalid]').forEach((x) => x.removeAttribute('aria-invalid'));
+    if (campo) { campo.setAttribute('aria-invalid', 'true'); campo.focus(); }
+  };
+  r.querySelector('#uSalvar').addEventListener('click', async () => {
+    const nome = r.querySelector('#uNome').value.trim(), email = r.querySelector('#uEmail').value.trim().toLowerCase();
+    if (!/[A-Za-zÀ-ÿ]{2}/.test(nome)) return erroJ('Preencha o nome (com letras).', r.querySelector('#uNome'));
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return erroJ('Preencha um e-mail válido.', r.querySelector('#uEmail'));
+    const permissoes = papel === 'admin' ? [] : lerGrupos();
+    if (papel !== 'admin' && !permissoes.length && !confirm('Este usuário não vai poder usar nenhuma ferramenta. Salvar assim mesmo?')) return;
+    erroJ('');
+    const btn = r.querySelector('#uSalvar');
+    btn.disabled = true;
+    try {
+      const resp = await RM.api('usuarios', { acao: 'salvar', usuario: {
+        id: u ? u.id : undefined, nome, email, fone: r.querySelector('#uFone').value, papel, permissoes,
+        ativo: u ? r.querySelector('#uAtivo').checked : true } });
+      j.fechar();
+      await carregar();
+      if (eu) RM.sessao.conferir();   // o próprio nome mudou: o canto de cima acompanha
+      if (resp.codigo) mostrarLink(resp.usuario, resp.codigo, true);
+    } catch (e) { btn.disabled = false; erroJ(e.message); }
+  });
+  const exc = r.querySelector('#uExcluir');
+  if (exc) exc.addEventListener('click', async () => {
+    if (!confirm('Excluir ' + (u.nome || u.email) + '? A pessoa não entra mais. Os dados dela (Controle, documentos) continuam guardados pelo e-mail.\n\nSe for só por um tempo, prefira desmarcar "Acesso ativo".')) return;
+    try { await RM.api('usuarios', { acao: 'excluir', id: u.id }); j.fechar(); carregar(); } catch (e) { erroJ(e.message); }
+  });
+  if (!podeAlterar(u || {})) { r.querySelectorAll('input, button.principal, #uExcluir, [data-papel]').forEach((x) => { x.disabled = true; }); erroJ('Só um administrador altera este usuário.'); }
+  r.querySelector('#uNome').focus();
+}
+
+async function gerarLink(u) {
+  const txt = u.temSenha ? 'Gerar um link novo para ' + (u.nome || u.email) + ' criar outra senha? A senha atual continua valendo até a pessoa usar o link.' : '';
+  if (txt && !confirm(txt)) return;
+  try {
+    const r = await RM.api('usuarios', { acao: 'link', id: u.id });
+    await carregar();
+    mostrarLink(r.usuario, r.codigo, false);
+  } catch (e) { alert(e.message); }
+}
+
+function mostrarLink(u, codigo, criado) {
+  const link = location.origin + '/entrar#convite=' + codigo;
+  const nome = String(u.nome || '').split(' ')[0];
+  const msg = 'Olá' + (nome ? ', ' + nome : '') + '! Este é o seu link de acesso ao Hub Comercial da Revenda Mais. Abra e crie a sua senha (vale ' + catalogo.diasLink + ' dias):\n' + link + '\n\nDepois é só entrar com o seu e-mail (' + u.email + ') e a senha.';
+  const j = abrirJanela(
+    '<div class="j-topo"><div><h2>' + (criado ? 'Usuário criado' : 'Link de acesso') + '</h2><p>Mande este link para <b>' + esc(u.nome || u.email) + '</b>. Vale ' + catalogo.diasLink + ' dias e só uma vez.</p></div>' +
+      '<button type="button" class="fechar" data-fechar aria-label="Fechar">' + X + '</button></div>' +
+    '<div class="j-corpo">' +
+      '<div class="link-caixa"><input id="lLink" readonly value="' + esc(link) + '" aria-label="Link de acesso"/><button type="button" class="btn principal" id="lCopiar">Copiar</button></div>' +
+      '<ol class="passos"><li>A pessoa abre o link e cria a senha.</li><li>Depois entra com o e-mail <b>' + esc(u.email) + '</b> e a senha, em ' + esc(location.host) + '.</li><li>Esqueceu a senha? Volte aqui e gere um link novo.</li></ol>' +
+      '<p class="aviso-j">Este link não aparece de novo: copie agora. Quem tiver o link cria a senha, então mande só para a própria pessoa.</p>' +
+    '</div>' +
+    '<div class="j-pe"><div class="direita"><a class="btn" id="lZap" target="_blank" rel="noopener" href="https://wa.me/' + (String(u.fone || '').replace(/\D/g, '').length >= 10 ? '55' + String(u.fone).replace(/\D/g, '') : '') + '?text=' + encodeURIComponent(msg) + '">Mandar no WhatsApp</a>' +
+      '<button type="button" class="btn" data-fechar>Pronto</button></div></div>', true);
+  const copiar = j.raiz.querySelector('#lCopiar');
+  copiar.addEventListener('click', async () => {
+    try { await navigator.clipboard.writeText(link); } catch (e) { j.raiz.querySelector('#lLink').select(); document.execCommand('copy'); }
+    copiar.textContent = 'Copiado';
+  });
+  j.raiz.querySelector('#lLink').addEventListener('focus', (e) => e.target.select());
+}
+
+RM.sessao.pronto.then((u) => { if (u && RM.pode('usuarios')) carregar(); });
+</script>
+</body>
+</html>

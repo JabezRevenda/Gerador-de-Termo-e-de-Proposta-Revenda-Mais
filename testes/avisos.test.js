@@ -2,6 +2,9 @@
 import assert from 'node:assert/strict';
 import { blob, envio, avisar, avisosDaMudanca, mesmaPessoa } from '../api/_push.js';
 import { POST } from '../api/avisos.js';
+import { sessoes } from '../api/_sessao.js';
+import { logar } from './falsos.js';
+logar(sessoes, { papel: 'consultor', permissoes: ['distribuidor'] });
 
 const mem = new Map();
 blob.get = async function (c) { return mem.has(c) ? { statusCode: 200, stream: new Response(mem.get(c)).body } : null; };
@@ -13,6 +16,7 @@ envio.mandar = async function (sub, corpo) {
   enviados.push({ para: sub.endpoint, ...JSON.parse(corpo) });
 };
 async function chamar(corpo) {
+  if (corpo.email) logar(sessoes, { nome: corpo.nome, email: corpo.email, papel: 'consultor', permissoes: ['distribuidor'] });   // quem se inscreve é quem está logado
   const r = await POST(new Request('http://x/api/avisos', { method: 'POST', body: JSON.stringify(corpo) }));
   return { status: r.status, json: await r.json() };
 }
@@ -26,7 +30,8 @@ assert.equal((await chamar({ acao: 'inscrever', nome: 'Ramon Souza', email: 'ram
 await chamar({ acao: 'inscrever', nome: 'Ramon Souza', email: 'ramon@x.com', sub: sub('ramon-morta') });
 await chamar({ acao: 'inscrever', nome: 'Renatha Lima', email: 'renatha@x.com', sub: sub('renatha') });
 assert.equal((await chamar({ acao: 'inscrever', nome: 'X', email: 'x@x.com', sub: { endpoint: 'http://inseguro', keys: {} } })).status, 400);
-assert.equal((await chamar({ acao: 'inscrever', nome: 'X', email: 'sem-arroba', sub: sub('x') })).status, 400);
+logar(sessoes, null);
+assert.equal((await chamar({ acao: 'inscrever', sub: sub('x') })).status, 401);
 
 assert.ok(mesmaPessoa('Ramon Souza', 'Ramon')); assert.ok(mesmaPessoa('Maria Lúcia', 'Maria Lucia'));
 assert.ok(!mesmaPessoa('Ramona', 'Ramon')); assert.ok(!mesmaPessoa('Ramon', ''));

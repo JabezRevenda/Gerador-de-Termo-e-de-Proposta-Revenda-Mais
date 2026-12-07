@@ -142,3 +142,16 @@ body { background-color: var(--bg-body); }
 .rm-perfil-cancelar { font-family: var(--fonte); font-size: 12px; font-weight: 600; color: var(--text-muted); background: none; border: none; padding: 8px; cursor: pointer; }
 .rm-perfil-cancelar:hover { color: var(--text-heading); }
 @media (max-width: 480px) { .rm-perfil-card { padding: 24px 20px 20px; } .rm-perfil-titulo { font-size: 24px; } }
+
+/* Login e permissões (comum.js): o que a pessoa não pode usar some da tela; o servidor também recusa */
+.rm-sem-permissao { display: none !important; }
+.rm-perfil-senha { border: 1px solid var(--border); border-radius: 14px; padding: 0 14px; }
+.rm-perfil-senha[open] { padding-bottom: 14px; }
+.rm-perfil-senha summary { cursor: pointer; font-size: 14px; font-weight: 600; color: var(--text-heading); padding: 12px 0; list-style-position: inside; }
+.rm-perfil-senha .rm-perfil-campo { margin-top: 10px; }
+.rm-perfil-nota { font-size: 12px; color: var(--text-muted); line-height: 1.5; margin: 10px 0 0; }
+.rm-perfil-linha { display: flex; justify-content: space-between; gap: 8px; }
+.rm-perfil-sair { color: var(--red) !important; }
+.rm-perfil-salvar:disabled { opacity: .6; cursor: default; }
+.rm-bloqueio { z-index: 2500; }
+.rm-apps-vazio { font-size: 13px; color: var(--text-muted); padding: 6px 10px 10px; margin: 0; }

@@ -5,6 +5,7 @@ import { waitUntil } from '@vercel/functions';
 import { blob, resposta, deOutroSite, lerCorpo, lerJson, gravarJson, conflito, comAspas } from './_comum.js';
 import { avisar, avisosDaMudanca, proximo } from './_push.js';
 import { registrar, quemDe, mudancasDistribuidor } from './_registro.js';
+import { exigir, pode } from './_sessao.js';
 
 export { blob };   // trocado por um falso no teste (testes/distribuidor.test.js)
 export const push = { avisar: avisar, depois: waitUntil, registrar: registrar };
@@ -13,14 +14,45 @@ const CAMINHO = 'distribuidor/estado.json';
 const CONVERSAO = 'distribuidor/conversao.json';   // planilha de leads importada na tela Conversão e os ajustes dela
 const LIMITE = 4000000;   // caracteres: bases (~80 KB) + alguns milhares de distribuições
 
+const NIVEL = ['distribuidor.editar', 'distribuidor.distribuir', 'distribuidor.gestao'];
+const NOMES_NIVEL = { 'distribuidor.editar': 'atualizar leads', 'distribuidor.distribuir': 'distribuir leads', 'distribuidor.gestao': 'a gestão do Distribuidor' };
+const porId = function (l) { const m = new Map(); (l || []).forEach(function (x) { if (x && x.id) m.set(x.id, x); }); return m; };
+const igual = function (a, b) { return JSON.stringify(a) === JSON.stringify(b); };
+
+/** A permissão que a mudança pede (o estado vai inteiro, então o servidor compara com o que já está gravado):
+ *  bases, SDRs, rodízio e ajustes = gestão; lead novo, excluído, consultor ou origem trocados = distribuir;
+ *  o resto dos campos de um lead (status, reunião, campanha, contato) = atualizar. null = nada mudou. */
+export function permissaoDaMudanca(antes, depois) {
+  if (!antes) return 'distribuidor.gestao';   // criar o arquivo do zero
+  let n = -1;
+  const pede = function (p) { n = Math.max(n, NIVEL.indexOf(p)); };
+  Object.keys(Object.assign({}, antes, depois)).forEach(function (k) {
+    if (k !== 'historico' && k !== 'ultimoConsultor' && !igual(antes[k], depois[k])) pede('distribuidor.gestao');
+  });
+  if ((antes.ultimoConsultor || '') !== (depois.ultimoConsultor || '')) pede('distribuidor.distribuir');
+  const A = porId(antes.historico), D = porId(depois.historico);
+  if (A.size > 1 && !D.size) pede('distribuidor.gestao');   // apagar o histórico todo fica nos Ajustes
+  D.forEach(function (x, id) {
+    const a = A.get(id);
+    if (!a) pede('distribuidor.distribuir');
+    else if (a.consultor !== x.consultor || a.origem !== x.origem) pede('distribuidor.distribuir');
+    else if (!igual(a, x)) pede('distribuidor.editar');
+  });
+  A.forEach(function (x, id) { if (!D.has(id)) pede('distribuidor.distribuir'); });
+  return n < 0 ? null : NIVEL[n];
+}
+
 export async function POST(request) {
   const recusa = deOutroSite(request);
   if (recusa) return recusa;
   const corpo = await lerCorpo(request, LIMITE);
   if (corpo instanceof Response) return corpo;
 
-  // ponytail: sem login, como o resto do site; quem tem o endereço lê os leads. Se precisar fechar,
-  // pôr login de verdade (ex.: conta Microsoft da empresa) na frente desta rota.
+  // O próximo da fila aparece no canto de cima de todas as ferramentas: basta estar logado.
+  // Ler os leads: "distribuidor". A Conversão é da gestão. Gravar: depende do que mudou (permissaoDaMudanca).
+  const eu = await exigir(request, corpo, ...(corpo.acao === 'proximo' ? [] : /Conversao$/.test(corpo.acao || '') ? ['distribuidor.gestao'] : ['distribuidor']));
+  if (eu instanceof Response) return eu;
+
   if (corpo.acao === 'ler') {
     try {
       const r = await blob.get(CAMINHO, { access: 'private', useCache: false, ifNoneMatch: corpo.etag ? comAspas(corpo.etag) : undefined });
@@ -63,8 +95,14 @@ export async function POST(request) {
   if (!e || typeof e !== 'object' || !Array.isArray(e.historico) || !Array.isArray(e.consultores) || !Array.isArray(e.redes) || !Array.isArray(e.marketing)) {
     return resposta(400, { erro: 'Dados inválidos.' });
   }
-  // A versão de antes, para saber quem ganhou lead ou virou o próximo e avisar no navegador dessa pessoa
-  const antes = await lerJson(CAMINHO).then(function (r) { return r && r.dados; }).catch(function () { return null; });
+  // A versão de antes: para conferir a permissão e saber quem ganhou lead ou virou o próximo (aviso no navegador)
+  let antes;
+  try { antes = await lerJson(CAMINHO).then(function (r) { return r && r.dados; }); }
+  catch (err) { console.error(err); return resposta(502, { erro: 'Não consegui ler os dados agora.' }); }
+  const precisa = permissaoDaMudanca(antes, e);
+  if (precisa && !pode(eu, precisa)) {
+    return resposta(403, { erro: 'Você não tem permissão para ' + NOMES_NIVEL[precisa] + '. Fale com o administrador.', codigo: 'sem_permissao' });
+  }
   try {
     // Sem versão = arquivo novo (falha se alguém já criou); com versão = só grava se ninguém mudou antes
     const r = await gravarJson(CAMINHO, e, { etag: corpo.etag ? comAspas(corpo.etag) : undefined });

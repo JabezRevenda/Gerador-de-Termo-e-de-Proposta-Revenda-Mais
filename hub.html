@@ -1212,32 +1212,32 @@ html, body { overflow-x: clip; }
       <img class="logo-img rm-logo" id="headerLogo" alt="Revenda Mais"/>
       <span class="logo-sub" id="headerSub">Renovação</span>
     </div>
-    <a class="calc-link cel" href="/calculadora" target="_blank" rel="noopener">Calculadora</a>
+    <a class="calc-link cel" data-rm-precisa="calculadora" href="/calculadora" target="_blank" rel="noopener">Calculadora</a>
   </header>
 
     <nav class="tabs com-etapas" id="tabsPrincipais" aria-label="Seções do hub">
       <span class="tab-pill" id="tabPill" aria-hidden="true"></span>
-      <button class="tab active" id="tabGrupoRenovacao" onclick="trocarGrupo('renovacao')">
+      <button class="tab active" id="tabGrupoRenovacao" data-rm-precisa="hub.renovacao" onclick="trocarGrupo('renovacao')">
         <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
         Renovação
       </button>
-      <button class="tab" id="tabGrupoCrm" onclick="trocarGrupo('crm')">
+      <button class="tab" id="tabGrupoCrm" data-rm-precisa="hub.crm" onclick="trocarGrupo('crm')">
         <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"/></svg>
         CRM
       </button>
-      <button class="tab" id="tabGrupoPropostas" onclick="trocarGrupo('propostas')">
+      <button class="tab" id="tabGrupoPropostas" data-rm-precisa="hub.propostas" onclick="trocarGrupo('propostas')">
         <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01"/></svg>
         Propostas
       </button>
-      <button class="tab" id="tabGrupoTermoIa" onclick="trocarGrupo('termoIa')">
+      <button class="tab" id="tabGrupoTermoIa" data-rm-precisa="hub.termoIa" onclick="trocarGrupo('termoIa')">
         <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"/></svg>
         Termo de Adesão IA
       </button>
-      <button class="tab" id="tabGrupoControle" onclick="trocarGrupo('controle')">
+      <button class="tab" id="tabGrupoControle" data-rm-precisa="hub.controle" onclick="trocarGrupo('controle')">
         <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>
         Controle
       </button>
-      <a class="tab tab-calc" href="/calculadora" target="_blank" rel="noopener" title="Abre a calculadora para mostrar ao cliente, em outra guia">
+      <a class="tab tab-calc" data-rm-precisa="calculadora" href="/calculadora" target="_blank" rel="noopener" title="Abre a calculadora para mostrar ao cliente, em outra guia">
         <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><rect x="5" y="3" width="14" height="18" rx="2"/><path stroke-linecap="round" d="M8 7h8M8 11h.01M12 11h.01M16 11h.01M8 15h.01M12 15h.01M16 15h.01"/></svg>
         Calculadora
       </a>
@@ -2309,7 +2309,7 @@ html, body { overflow-x: clip; }
         <div class="next-step-l">Proposta Comercial montada</div>
         <div class="next-step-t" id="iaPropostaResumo"></div>
       </div>
-      <button type="button" class="next-btn" onclick="trocarAba('proposta')">Abrir a proposta →</button>
+      <button type="button" class="next-btn" data-rm-precisa="hub.propostas" onclick="trocarAba('proposta')">Abrir a proposta →</button>
     </div>
   </section>
 
@@ -2332,7 +2332,7 @@ html, body { overflow-x: clip; }
       <div class="ctl-barra">
         <input type="month" id="ctl_mes" aria-label="Mês"/>
         <span class="ctl-status" id="ctlStatus"></span>
-        <span class="ctl-quem"><span id="ctlQuem"></span> · <button type="button" class="ctl-sair" onclick="abrirPerfil()" title="O Controle é o do e-mail do perfil">Trocar</button></span>
+        <span class="ctl-quem"><span id="ctlQuem"></span></span>
       </div>
 
       <div class="card">
@@ -2876,13 +2876,15 @@ const ABAS = {
   crm:           { view: 'viewCrm',           grupo: 'crm' },
   controle:      { view: 'viewControle',      grupo: 'controle' }
 };
+// Cada aba do hub tem a sua permissão (Usuários): sem ela, a aba some e não abre
 const GRUPOS = {
-  renovacao: { tab: 'tabGrupoRenovacao', nav: 'renovNav',     titulo: 'Renovação' },
-  propostas: { tab: 'tabGrupoPropostas', nav: 'subPropostas', titulo: 'Gerador de Propostas' },
-  termoIa:   { tab: 'tabGrupoTermoIa',   titulo: 'Gerador de Termos' },
-  crm:       { tab: 'tabGrupoCrm',       titulo: 'CRM' },
-  controle:  { tab: 'tabGrupoControle',  titulo: 'Controle do mês' }
+  renovacao: { tab: 'tabGrupoRenovacao', nav: 'renovNav',     titulo: 'Renovação',            precisa: 'hub.renovacao' },
+  crm:       { tab: 'tabGrupoCrm',       titulo: 'CRM',                                     precisa: 'hub.crm' },
+  propostas: { tab: 'tabGrupoPropostas', nav: 'subPropostas', titulo: 'Gerador de Propostas', precisa: 'hub.propostas' },
+  termoIa:   { tab: 'tabGrupoTermoIa',   titulo: 'Gerador de Termos',                       precisa: 'hub.termoIa' },
+  controle:  { tab: 'tabGrupoControle',  titulo: 'Controle do mês',                         precisa: 'hub.controle' }
 };
+const grupoLiberado = function (g) { return RM.pode(GRUPOS[g].precisa); };
 // Ao voltar para uma aba, reabre a tela em que a pessoa estava
 const ultimaAba = { renovacao: 'termo', propostas: 'proposta', termoIa: 'termoIa', crm: 'crm', controle: 'controle' };
 
@@ -2904,6 +2906,7 @@ if (document.fonts) document.fonts.ready.then(tabPill);
 
 function trocarAba(aba) {
   const grupo = ABAS[aba].grupo;
+  if (!grupoLiberado(grupo)) return;
   ultimaAba[grupo] = aba;
   Object.keys(ABAS).forEach(function (k) {
     document.getElementById(ABAS[k].view).classList.toggle('hidden', k !== aba);
@@ -4082,12 +4085,13 @@ async function iaTranscrever(sinal, link) {
   const pedir = async function (corpo, tipo) {
     let r;
     try {
-      r = await fetch('/api/transcrever?quem=' + encodeURIComponent((perfil && perfil.nome) || ''), { method: 'POST', headers: { 'Content-Type': tipo }, body: corpo, signal: sinal });
+      r = await fetch('/api/transcrever', { method: 'POST', headers: { 'Content-Type': tipo }, body: corpo, signal: sinal });
     } catch (e) {
       if (e.name === 'AbortError') throw e;
       throw new Error('Sem conexão com a transcrição. Confira a internet e tente de novo.');
     }
     const j = await r.json().catch(function () { return {}; });
+    if (r.status === 401) RM.sessao.expirou();   // a sessão acabou: entra de novo
     if (r.status === 404) throw new Error('A transcrição ainda não foi publicada neste endereço.');
     if (!r.ok) throw new Error(j.erro || 'Não consegui transcrever (erro ' + r.status + ').');
     return j.texto || '';
@@ -4235,7 +4239,7 @@ async function iaAnalisar() {
       resp = await fetch(IA_ENDPOINT, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ instrucoes: iaInstrucoes(iaModo), schema: iaSchema(), transcricao: transcricao, aoVivo: true, tipo: iaModo, quem: (perfil && perfil.nome) || '', _quem: perfil ? { nome: perfil.nome, email: perfil.email } : null }),
+        body: JSON.stringify({ instrucoes: iaInstrucoes(iaModo), schema: iaSchema(), transcricao: transcricao, aoVivo: true, tipo: iaModo }),
         signal: iaCtl.signal
       });
     } catch (e) {
@@ -4265,6 +4269,7 @@ async function iaAnalisar() {
       if (!resultado) throw new Error('A conexão caiu antes de a IA terminar. Tente de novo.');
     } else {
       const dados = await resp.json().catch(function () { return {}; });
+      if (resp.status === 401) RM.sessao.expirou();   // a sessão acabou: entra de novo
       if (resp.status === 503 && dados.codigo === 'sem_chave') {
         throw new Error('A IA ainda não está ligada: falta configurar a chave da IA na Vercel. Enquanto isso, use Copiar pedido para o ChatGPT.');
       }
@@ -4561,7 +4566,7 @@ function reuniaoAviso(tipo) {
     salvando: 'Guardando no seu histórico…',
     ok: 'Reunião e feedback guardados no seu histórico, na aba Controle.',
     erro: 'Não consegui guardar no histórico agora. <button type="button" onclick="reuniaoGuardar(iaUltimo)">Tentar de novo</button>',
-    entrar: 'Para guardar esta reunião no seu histórico, <button type="button" onclick="abrirPerfil()">coloque seu e-mail no perfil</button> e depois <button type="button" onclick="reuniaoGuardar(iaUltimo)">guarde aqui</button>.'
+    entrar: 'Para guardar esta reunião no seu histórico, entre com o seu login e depois <button type="button" onclick="reuniaoGuardar(iaUltimo)">guarde aqui</button>.'
   }[tipo];
 }
 // A ficha foi ajustada antes de copiar: a cópia guardada acompanha
@@ -4647,6 +4652,7 @@ function docApagar(id) {
    e elas entram no histórico do vendedor marcadas como novas. Ao abrir o hub, ele é avisado. */
 let teamsUltimaVerificacao = 0;
 async function teamsVerificar() {
+  if (!RM.pode('hub.crm', 'hub.controle')) return;                    // as reuniões ficam no Controle da pessoa
   if (Date.now() - teamsUltimaVerificacao < 5 * 60 * 1000) return;   // no máximo a cada 5 min
   if (ctlTimer || ctlSalvando || reuniaoGuardando || !ctlDoPerfil()) return;      // não atrapalha quem está editando o Controle
   teamsUltimaVerificacao = Date.now();
@@ -6101,19 +6107,10 @@ function novaRenovacao(semConfirmar) {
 }
 
 /* ══════════════════════════════════════════════════════════════════
-   PERFIL — quem está usando, sem login nem banco de dados.
-   Fica salvo só neste navegador; o "link pessoal" leva o perfil para outro aparelho
-   (vai depois do #, então nem chega ao servidor).
+   PERFIL — quem entrou (login com e-mail e senha, comum.js). O nome e o telefone
+   preenchem as propostas; o e-mail é o do Controle e dos documentos gerados.
    ══════════════════════════════════════════════════════════════════ */
 let perfil = null;   // { nome, email, fone }: o mesmo de todas as ferramentas (RM.perfil, comum.js)
-function perfilDoLink() {
-  const m = location.hash.match(/perfil=([^&]+)/);
-  if (!m) return null;
-  try {
-    const p = JSON.parse(deB64Utf8(decodeURIComponent(m[1])));
-    return p && p.nome && p.email ? p : null;
-  } catch (e) { return null; }
-}
 function primeiroNome(nome) {
   return String(nome || '').trim().split(/\s+/)[0];
 }
@@ -6149,35 +6146,28 @@ RM.perfil.aoMudar(function (p) {
   if (p && p.email !== emailAntes && !document.getElementById('viewControle').classList.contains('hidden')) ctlAbrir();   // e-mail novo, Controle novo
 });
 
-async function copiarLinkPerfil() {
-  if (!perfil) { abrirPerfil(); return; }
-  const link = location.origin + location.pathname + '#perfil=' + encodeURIComponent(b64Utf8(JSON.stringify(perfil)));
-  try {
-    await navigator.clipboard.writeText(link);
-    showToast('Link copiado.', 'success');
-  } catch (e) {
-    window.prompt('Copie o seu link pessoal:', link);
-  }
-}
-
 (function perfilInit() {
-  // Veio pelo link pessoal: guarda o perfil e limpa o endereço
-  const doLink = perfilDoLink();
-  if (doLink) {
-    perfil = RM.perfil.salvar(doLink);
-    history.replaceState(null, '', location.pathname + location.search);
-  } else {
-    perfil = RM.perfil.get();
-  }
+  // O antigo "link pessoal" (#perfil=...) não vale mais: cada um entra com o próprio login
+  if (/perfil=/.test(location.hash)) history.replaceState(null, '', location.pathname + location.search);
+  perfil = RM.perfil.get();
   aplicarPerfil();
-  if (!perfil) abrirPerfil();
-  else if (doLink) showToast('Olá, ' + primeiroNome(perfil.nome) + '!', 'success');
 })();
+
+// Abre na primeira aba liberada para o usuário (e sai de uma aba que deixou de ser liberada)
+function abaInicialLiberada() {
+  RM.sessao.aplicar();   // esconde já as abas sem permissão (o fundo da aba ativa é medido com elas fora)
+  const atual = Object.keys(GRUPOS).find(function (g) { return document.getElementById(GRUPOS[g].tab).classList.contains('active'); });
+  if (atual && grupoLiberado(atual)) { tabPill(); return; }
+  const primeira = Object.keys(GRUPOS).find(grupoLiberado);
+  if (primeira) trocarGrupo(primeira);
+}
+RM.sessao.aoMudar(abaInicialLiberada);
+if (RM.sessao.usuario) abaInicialLiberada(); else RM.sessao.pronto.then(abaInicialLiberada);
 
 /* ══════════════════════════════════════════════════════════════════
    CONTROLE DO MÊS — renovações e calculadora de cada vendedor.
-   Fica num arquivo no Vercel Blob (api/controle.js), da pessoa do perfil (pelo e-mail),
-   então aparece igual no computador e no celular, sem login.
+   Fica guardado no servidor (api/controle.js), pelo e-mail de quem entrou,
+   então aparece igual no computador e no celular.
    ══════════════════════════════════════════════════════════════════ */
 try { localStorage.removeItem('rm_controle'); } catch (e) { /* antigo nome + PIN deste aparelho: não serve mais */ }
 // As mesmas opções da planilha de renovação do time
@@ -6201,6 +6191,7 @@ async function ctlApi(corpo) {
   });
   let j = {};
   try { j = await r.json(); } catch (e) { /* resposta sem JSON */ }
+  if (r.status === 401) RM.sessao.expirou();   // a sessão acabou: entra de novo
   if (!r.ok) throw Object.assign(new Error(j.erro || 'Sem conexão com o servidor.'), { status: r.status });
   return j;
 }
@@ -6219,7 +6210,7 @@ function ctlDoPerfil() {
 function ctlAbrir(deNovo) {
   const antes = ctl;
   if (!ctlDoPerfil()) {
-    document.getElementById('ctlEntrarTxt').innerHTML = 'O Controle abre pelo e-mail do seu perfil. <button type="button" class="ctl-sair" onclick="abrirPerfil()">Coloque seu e-mail no perfil</button>.';
+    document.getElementById('ctlEntrarTxt').innerHTML = 'O Controle abre com o seu login. <button type="button" class="ctl-sair" onclick="RM.sessao.expirou()">Entrar</button>';
     document.getElementById('ctlBtnEntrar').classList.add('hidden');
     document.getElementById('ctlPainel').classList.add('hidden');
     document.getElementById('ctlEntrar').classList.remove('hidden');

@@ -1,6 +1,6 @@
 // Registro de acessos e alterações (a página /acessos mostra). Um arquivo por dia, no fuso de São Paulo:
 //   logs/<AAAA-MM-DD>.json   [{ quando, nome, email, ferramenta, acao, ip, aparelho }, ...]
-// Quem é a pessoa vem do perfil que a página manda em cada pedido (RM.api junta { _quem }).
+// Quem é a pessoa vem da sessão: exigir() (api/_sessao.js) põe o usuário logado em corpo._quem.
 // Nunca derruba a ação: se não der para registrar, só fica no log da Vercel.
 import { lerJson, gravarJson, conflito, nomeDe, emailDe } from './_comum.js';
 import { ultimoDaFila, proximo } from './_push.js';
@@ -16,7 +16,7 @@ export function aparelho(ua) {
   return nav + (so ? ' · ' + so : '');
 }
 
-/** Quem está fazendo o pedido: o perfil mandado pela página (_quem), ou nome/e-mail do próprio corpo. */
+/** Quem está fazendo o pedido: o usuário logado (corpo._quem, posto por exigir), ou nome/e-mail do próprio corpo. */
 export function quemDe(corpo) {
   const q = (corpo && corpo._quem) || {};
   return { nome: nomeDe(q.nome) || nomeDe(corpo && corpo.nome) || nomeDe(corpo && corpo.quem), email: emailDe(q.email) || emailDe(corpo && corpo.email) };

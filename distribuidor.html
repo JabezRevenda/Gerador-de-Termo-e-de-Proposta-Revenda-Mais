@@ -876,6 +876,11 @@ html{scrollbar-gutter:stable}
 .hist-editar{display:inline-flex;align-items:center;gap:6px;border:0;background:rgba(232,0,61,.08);color:#E8003D;font:600 12.5px 'Poppins',sans-serif;border-radius:10px;padding:7px 11px;cursor:pointer;white-space:nowrap;transition:background .2s}
 .hist-editar:hover{background:rgba(232,0,61,.16)}
 .hist-editar .icon{width:15px;height:15px}
+/* Permissões (tela de Usuários): o que o nível da pessoa não usa some da tela; o servidor recusa o resto */
+html:not([data-rm-pode~="distribuidor.editar"]) .hist-editar,
+html:not([data-rm-pode~="distribuidor.distribuir"]) #histBody .icon-btn--danger,
+html:not([data-rm-pode~="distribuidor.gestao"]) #hint-leadSdr{display:none!important}
+html:not([data-rm-pode~="distribuidor.distribuir"]) a.next-chip{pointer-events:none}
 .hist-id{font-weight:700;color:var(--text-heading, #111827);white-space:nowrap;font-variant-numeric:tabular-nums}
 .hist-abrir:hover{color:#E8003D;text-decoration-color:currentColor}
 .hist-para{display:inline-block;font-weight:700;color:#E8003D;background:rgba(232,0,61,.08);border-radius:999px;padding:3px 10px;white-space:nowrap}
@@ -1061,10 +1066,10 @@ a.dash-kpi:hover{box-shadow:0 2px 4px rgba(17,24,39,.05),0 14px 36px rgba(17,24,
     <nav class="mainnav" id="mainNav" aria-label="Navegação principal">
       <ul class="mainnav__list">
         <li><a class="mainnav__link" href="#/dashboard" data-route="dashboard"><svg class="icon"><use href="#i-home"/></svg><span>Dashboard</span></a></li>
-        <li><a class="mainnav__link" href="#/distribuir" data-route="distribuir"><svg class="icon"><use href="#i-share"/></svg><span>Distribuir</span></a></li>
+        <li data-rm-precisa="distribuidor.distribuir"><a class="mainnav__link" href="#/distribuir" data-route="distribuir"><svg class="icon"><use href="#i-share"/></svg><span>Distribuir</span></a></li>
         <li><a class="mainnav__link" href="#/crm" data-route="crm"><svg class="icon"><use href="#i-colunas"/></svg><span>CRM</span></a></li>
         <li><a class="mainnav__link" href="#/historico" data-route="historico"><svg class="icon"><use href="#i-clock"/></svg><span>Histórico</span></a></li>
-        <li class="mainnav__grupo" id="navGrupo">
+        <li class="mainnav__grupo" id="navGrupo" data-rm-precisa="distribuidor.gestao">
           <button type="button" class="mainnav__link mainnav__mais" id="navMais" aria-expanded="false" aria-controls="navGestao"><svg class="icon"><use href="#i-gear"/></svg><span>Gestão</span><span class="badge badge--ponto" id="qualityDot" hidden></span><svg class="icon mainnav__seta" aria-hidden="true"><use href="#i-seta"/></svg></button>
           <ul class="mainnav__sub" id="navGestao">
             <li><a class="mainnav__link" href="#/bases" data-route="bases"><svg class="icon"><use href="#i-db"/></svg><span>Bases</span></a></li>
@@ -1130,7 +1135,7 @@ a.dash-kpi:hover{box-shadow:0 2px 4px rgba(17,24,39,.05),0 14px 36px rgba(17,24,
           <h2 class="card__title">Próxima reunião do rodízio</h2>
           <p class="next-card__name" id="dashNextName">—</p>
           <p class="next-card__meta">Último atendido: <strong id="dashLastName">—</strong></p>
-          <a class="btn btn--accent btn--block" href="#/distribuir?aba=fila"><svg class="icon"><use href="#i-play"/></svg>Atribuir lead</a>
+          <a class="btn btn--accent btn--block" data-rm-precisa="distribuidor.distribuir" href="#/distribuir?aba=fila"><svg class="icon"><use href="#i-play"/></svg>Atribuir lead</a>
         </article>
 
         <!-- Agenda do dia: as demonstrações em ordem de horário, para acompanhar o dia -->
@@ -1298,6 +1303,12 @@ a.dash-kpi:hover{box-shadow:0 2px 4px rgba(17,24,39,.05),0 14px 36px rgba(17,24,
                   <p class="field__error" id="err-leadSdr" role="alert"></p>
                 </div>
               </div>
+              <div class="field">
+                <label class="field__label" for="leadCampanha">Campanha do marketing</label>
+                <input class="input" id="leadCampanha" name="campanha" type="text" maxlength="80" autocomplete="off" list="dl-campanha" placeholder="Ex.: Black Friday 2026, Webinar Renave" aria-describedby="err-leadCampanha">
+                <datalist id="dl-campanha"></datalist>
+                <p class="field__error" id="err-leadCampanha" role="alert"></p>
+              </div>
               <div class="field-row">
                 <div class="field">
                   <label class="field__label" for="leadDemo">Demonstração</label>
@@ -1457,6 +1468,8 @@ a.dash-kpi:hover{box-shadow:0 2px 4px rgba(17,24,39,.05),0 14px 36px rgba(17,24,
           <select class="input" id="histConsult"></select>
           <label class="sr-only" for="histCanal">Canal</label>
           <select class="input" id="histCanal"></select>
+          <label class="sr-only" for="histCampanha">Campanha</label>
+          <select class="input" id="histCampanha"></select>
           <label class="sr-only" for="histSdr">SDR</label>
           <select class="input" id="histSdr"></select>
           <label class="sr-only" for="histStatus">Status</label>
@@ -1479,7 +1492,7 @@ a.dash-kpi:hover{box-shadow:0 2px 4px rgba(17,24,39,.05),0 14px 36px rgba(17,24,
           <div class="toolbar__actions">
             <button class="btn btn--ghost" type="button" id="btnHistXlsx"><svg class="icon"><use href="#i-download"/></svg>Excel</button>
             <button class="btn btn--ghost" type="button" id="btnHistExport"><svg class="icon"><use href="#i-download"/></svg>CSV</button>
-            <button class="btn btn--danger-ghost" type="button" id="btnHistClear"><svg class="icon"><use href="#i-trash"/></svg>Limpar</button>
+            <button class="btn btn--danger-ghost" type="button" id="btnHistClear" data-rm-precisa="distribuidor.gestao"><svg class="icon"><use href="#i-trash"/></svg>Limpar</button>
           </div>
         </div>
         <section class="reunioes" id="histReunioes" hidden aria-label="Reuniões e no-show"></section>
@@ -2659,8 +2672,9 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
       }
     },
 
-    /** Aplica uma alteração, salva e avisa a interface. */
+    /** Aplica uma alteração, salva e avisa a interface. Sem permissão para essa mudança: avisa e não aplica. */
     commit(mutator) {
+      if (!Permissao.conferir(mutator)) return false;
       mutator(Store.state);
       Store.save();
       Domain.rebuild();
@@ -2694,6 +2708,46 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
     },
   };
 
+  /* ---------- Permissões (tela de Usuários) ----------
+   * Os níveis do Distribuidor: Ver < Atualizar leads < Distribuir < Gestão (cada um inclui os de baixo).
+   * O servidor (api/distribuidor.js, permissaoDaMudanca) compara o estado novo com o gravado e recusa o
+   * que o nível não permite. Aqui é o mesmo cálculo, para avisar na hora em vez de desfazer depois. */
+  const NIVEIS = ['distribuidor.editar', 'distribuidor.distribuir', 'distribuidor.gestao'];
+  const NOMES_NIVEL = { 'distribuidor.editar': 'atualizar leads', 'distribuidor.distribuir': 'distribuir leads', 'distribuidor.gestao': 'a gestão do Distribuidor' };
+  const Permissao = {
+    pode: (p) => location.protocol === 'file:' || RM.pode(p),
+    igual: (a, b) => JSON.stringify(a) === JSON.stringify(b),
+    daMudanca(antes, depois) {
+      let n = -1;
+      const pede = (p) => { n = Math.max(n, NIVEIS.indexOf(p)); };
+      Object.keys({ ...antes, ...depois }).forEach((k) => {
+        if (k !== 'historico' && k !== 'ultimoConsultor' && !Permissao.igual(antes[k], depois[k])) pede('distribuidor.gestao');
+      });
+      if ((antes.ultimoConsultor || '') !== (depois.ultimoConsultor || '')) pede('distribuidor.distribuir');
+      const porId = (l) => new Map((l || []).map((x) => [x.id, x]));
+      const A = porId(antes.historico), D = porId(depois.historico);
+      if (A.size > 1 && !D.size) pede('distribuidor.gestao');
+      D.forEach((x, id) => {
+        const a = A.get(id);
+        if (!a || a.consultor !== x.consultor || a.origem !== x.origem) pede('distribuidor.distribuir');
+        else if (!Permissao.igual(a, x)) pede('distribuidor.editar');
+      });
+      A.forEach((x, id) => { if (!D.has(id)) pede('distribuidor.distribuir'); });
+      return n < 0 ? null : NIVEIS[n];
+    },
+    /** Testa a alteração numa cópia: se o usuário não pode fazê-la, avisa e devolve false. */
+    conferir(mutator) {
+      if (Permissao.pode('distribuidor.gestao')) return true;
+      const copia = structuredClone(Store.state);
+      mutator(copia);
+      const precisa = Permissao.daMudanca(Store.state, copia);
+      if (!precisa || Permissao.pode(precisa)) return true;
+      Toast.show(`Você não tem permissão para ${NOMES_NIVEL[precisa]}. Fale com o administrador.`, 'error');
+      Store.listeners.forEach((fn) => fn());   // desfaz na tela o que o formulário já mostrava
+      return false;
+    },
+  };
+
   /* ---------- Sincronização com o servidor (todo mundo vê a mesma fila e o mesmo histórico) ----------
    * O estado fica num arquivo só (api/distribuidor.js). Cada alteração é um "mutator": aplica na hora
    * aqui e sobe; se outra pessoa gravou antes (409), relê o do servidor, reaplica e tenta de novo.
@@ -2707,11 +2761,11 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
     online: null,
 
     async call(body) {
-      // _quem: o perfil de quem está mexendo, para o registro de acessos saber quem fez cada alteração
-      const quem = window.RM && RM.perfil.get();
-      const r = await fetch('/api/distribuidor', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ...body, _quem: quem ? { nome: quem.nome, email: quem.email } : null }) });
+      // Quem está mexendo vem do login (cookie): o servidor confere a permissão e registra nos acessos
+      const r = await fetch('/api/distribuidor', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
       const j = await r.json().catch(() => ({}));
-      if (r.status !== 200 && r.status !== 409) throw new Error(j.erro || `HTTP ${r.status}`);
+      if (r.status === 401) RM.sessao.expirou();
+      if (r.status !== 200 && r.status !== 409) throw Object.assign(new Error(j.erro || `HTTP ${r.status}`), { status: r.status });
       return { status: r.status, j };
     },
 
@@ -2719,7 +2773,7 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
     async pull(force) {
       const { j } = await Sync.call({ acao: 'ler', etag: force ? null : Sync.etag });
       if (j.igual) return;
-      if (!j.estado) { Sync.etag = null; if (!Sync.pending.length) Sync.pending.push(() => {}); return; }   // servidor vazio: sobe o deste navegador
+      if (!j.estado) { Sync.etag = null; if (!Sync.pending.length && Permissao.pode('distribuidor.gestao')) Sync.pending.push(() => {}); return; }   // servidor vazio: a gestão sobe o deste navegador
       j.estado = Store.migrate(j.estado);   // versões antigas, sem o cadastro de SDRs
       if (!Store.isValid(j.estado)) throw new Error('Dados do servidor em formato inesperado.');
       const antes = Sync.etag ? { ids: new Set(Store.state.historico.map((x) => x.id)), prox: Domain.nextConsultant()?.nome } : null;
@@ -2751,7 +2805,12 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
         Sync.setOnline(true);
       } catch (err) {
         console.warn(err);
-        Sync.setOnline(false);
+        if (err.status === 403) {
+          // O servidor recusou (permissão mudou no meio): descarta o que não subiu e volta para o que está gravado
+          Sync.pending = [];
+          Toast.show(err.message, 'error');
+          try { await Sync.pull(true); Sync.setOnline(true); } catch { Sync.setOnline(false); }
+        } else Sync.setOnline(false);
       } finally {
         Sync.busy = false;
       }
@@ -2780,7 +2839,7 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
       let migrado = false;
       try { migrado = !!localStorage.getItem(SYNC_KEY); } catch { /* ignora */ }
       const local = Store.state.historico.slice();
-      if (!migrado && local.length) {
+      if (!migrado && local.length && Permissao.pode('distribuidor.distribuir')) {
         Sync.pending.push((s) => {
           const ids = new Set(s.historico.map((x) => x.id));
           const extra = local.filter((x) => !ids.has(x.id));
@@ -2865,6 +2924,7 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
         const chamar = async (corpo) => {
           const r = await fetch('/api/avisos', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(corpo) });
           const j = await r.json().catch(() => ({}));
+          if (r.status === 401) RM.sessao.expirou();
           if (!r.ok) throw new Error(j.erro || `HTTP ${r.status}`);
           return j;
         };
@@ -2894,8 +2954,8 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
       if (p) { Header.render(); Aviso.inscrever(); Toast.show(`Tudo pronto, ${RM.perfil.primeiroNome(p)}!`); }
       return p;
     },
-    /** Perfil para registrar: o salvo ou, se não houver, pede agora. */
-    ensure: () => Promise.resolve(Perfil.get() || Perfil.edit()),
+    /** Perfil para registrar: o de quem entrou (espera a conferência com o servidor, se precisar). */
+    ensure: () => Promise.resolve(Perfil.get() || RM.perfil.garantir()),
 
     /** Os campos de "quem registrou" gravados em cada distribuição. */
     campos: (p) => ({ por: p.nome, porEmail: p.email, porFone: p.fone || '' }),
@@ -3383,6 +3443,7 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
       const fillList = (id, values) => { const dl = document.getElementById(id); if (dl) dl.replaceChildren(...values.map((v) => h('option', { value: v }))); };
       LeadFields.fillSdrSelect(document.getElementById(`${prefix}Sdr`), current.sdr);
       fillList(`dl-status${prefix === 'lead' ? '' : '-edit'}`, LeadFields.suggestions('status', STATUS_SUGERIDOS));
+      fillList(`dl-campanha${prefix === 'lead' ? '' : '-edit'}`, LeadFields.suggestions('campanha'));
     },
 
     /** SDRs ativos cadastrados em Bases, em ordem alfabética. */
@@ -3406,13 +3467,14 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
       select.value = keep && (ativos.includes(keep) || opts.some((o) => o.value === keep)) ? keep : '';
     },
 
-    /** Lê e valida os 8 campos. Retorna o objeto ou null (e marca os erros). */
+    /** Lê e valida os 8 campos da planilha e a campanha. Retorna o objeto ou null (e marca os erros). */
     read(prefix, sdrAnterior = '') {
       const el = (suffix) => document.getElementById(`${prefix}${suffix}`);
       const data = {
         idLead: cleanText(el('Id').value, 30).replace(/\s/g, ''),
         dataLead: el('Date').value,
         canal: cleanText(el('Canal').value, 40),
+        campanha: cleanText(el('Campanha').value, 80),
         demonstracao: el('Demo').value,
         realizada: el('Realizada').value,
         sdr: cleanText(el('Sdr').value, 60),
@@ -3423,6 +3485,7 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
       ok = setFieldError(el('Id'), data.idLead && !isValidLeadId(data.idLead) ? 'Use só letras, números, ponto, hífen ou #.' : '') && ok;
       ok = setFieldError(el('Date'), !isValidDay(data.dataLead) ? 'Informe a data do lead.' : '') && ok;
       ok = setFieldError(el('Canal'), data.canal && data.canal.length < 2 ? 'Canal inválido.' : '') && ok;
+      ok = setFieldError(el('Campanha'), data.campanha && data.campanha.length < 2 ? 'Campanha muito curta.' : '') && ok;
       let demoErr = '';
       if (data.demonstracao && !isValidLocalDT(data.demonstracao)) demoErr = 'Data/hora da demonstração inválida.';
       else if (data.realizada === 'Sim' && !data.demonstracao) demoErr = 'Informe quando a demonstração foi feita.';
@@ -3440,7 +3503,7 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
     },
 
     clearErrors(prefix) {
-      ['Id', 'Date', 'Canal', 'Demo', 'Realizada', 'Sdr', 'Status', 'Link'].forEach((s) => {
+      ['Id', 'Date', 'Canal', 'Campanha', 'Demo', 'Realizada', 'Sdr', 'Status', 'Link'].forEach((s) => {
         const e = document.getElementById(`${prefix}${s}`);
         if (e) setFieldError(e, '');
       });
@@ -3465,9 +3528,9 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
     },
 
     /** Linha no formato da planilha (8 colunas) + colunas do distribuidor. */
-    exportHeader: () => [...CAMPOS_PLANILHA.map((c) => c.label), 'Lead / loja', 'CNPJ', 'Telefone', 'E-mail', 'Consultor', 'Origem', 'Local', 'Rede', 'Estado', 'Distribuído em', 'Observação', 'Registrado por', 'E-mail de quem registrou', 'Telefone de quem registrou'],
+    exportHeader: () => [...CAMPOS_PLANILHA.map((c) => c.label), 'Campanha', 'Lead / loja', 'CNPJ', 'Telefone', 'E-mail', 'Consultor', 'Origem', 'Local', 'Rede', 'Estado', 'Distribuído em', 'Observação', 'Registrado por', 'E-mail de quem registrou', 'Telefone de quem registrou'],
     exportRow: (x) => [x.idLead || '', fmtDay(x.dataLead), x.canal || '', fmtLocalDT(x.demonstracao), x.realizada || '', x.sdr || '', x.status || '', x.linkReuniao || '',
-      x.lead.nome, x.lead.cnpj || '', x.lead.telefone, x.lead.email, x.consultor, ORIGENS[x.origem] || x.origem, x.local, x.rede, x.estado, fmtDateTime(x.data), x.obs, x.por || '', x.porEmail || '', x.porFone || ''],
+      x.campanha || '', x.lead.nome, x.lead.cnpj || '', x.lead.telefone, x.lead.email, x.consultor, ORIGENS[x.origem] || x.origem, x.local, x.rede, x.estado, fmtDateTime(x.data), x.obs, x.por || '', x.porEmail || '', x.porFone || ''],
   };
 
   /* ======================================================================
@@ -3691,7 +3754,7 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
       $('#leadCnpj').addEventListener('input', (e) => { e.target.value = maskCnpj(e.target.value); setFieldError(e.target, ''); });
       $('#leadEmail').addEventListener('input', (e) => setFieldError(e.target, ''));
       $('#leadForm').addEventListener('submit', (e) => { e.preventDefault(); Distribuir.submit(); });
-      ['#leadId', '#leadDate', '#leadCanal', '#leadDemo', '#leadRealizada', '#leadSdr', '#leadStatus', '#leadLink']
+      ['#leadId', '#leadDate', '#leadCanal', '#leadCampanha', '#leadDemo', '#leadRealizada', '#leadSdr', '#leadStatus', '#leadLink']
         .forEach((s) => ['input', 'change'].forEach((ev) => $(s).addEventListener(ev, (e) => setFieldError(e.target, ''))));
       $('#err-leadSdr').before(h('p', { class: 'field__hint', id: 'hint-leadSdr' }, h('a', { href: '#/bases?base=sdrs', text: 'Cadastrar SDRs' })));
       Distribuir.resetLeadFields();
@@ -4463,7 +4526,7 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
     init() {
       const rerender = () => { Historico.page = 1; Historico.render(); };
       $('#histSearch').addEventListener('input', debounce(rerender, 150));
-      ['#histOrigin', '#histConsult', '#histCanal', '#histSdr', '#histStatus', '#histRealizada', '#histFrom', '#histTo']
+      ['#histOrigin', '#histConsult', '#histCanal', '#histCampanha', '#histSdr', '#histStatus', '#histRealizada', '#histFrom', '#histTo']
         .forEach((s) => $(s).addEventListener('change', rerender));
       $('#btnHistExport').addEventListener('click', Historico.exportCSV);
       $('#btnHistXlsx').addEventListener('click', Historico.exportXLSX);
@@ -4477,6 +4540,7 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
       const from = $('#histFrom').value;
       const to = $('#histTo').value;
       const canal = $('#histCanal').value;
+      const campanha = $('#histCampanha').value;
       const sdr = $('#histSdr').value;
       const status = $('#histStatus').value;
       const realizada = $('#histRealizada').value;
@@ -4485,6 +4549,7 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
         if (origem && x.origem !== origem) return false;
         if (consultor && x.consultor !== consultor) return false;
         if (canal && (x.canal || '') !== canal) return false;
+        if (campanha && (x.campanha || '') !== campanha) return false;
         if (sdr && (x.sdr || '') !== sdr) return false;
         if (status && (x.status || '') !== status) return false;
         if (realizada && (realizada === 'pendente' ? !!x.realizada : x.realizada !== realizada)) return false;
@@ -4493,7 +4558,7 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
         if (from && day < from) return false;
         if (to && day > to) return false;
         if (!tokens.length) return true;
-        const hay = norm(`${x.idLead || ''} ${x.lead.nome} ${x.lead.telefone} ${onlyDigits(x.lead.telefone)} ${x.lead.email} ${x.lead.cnpj || ''} ${onlyDigits(x.lead.cnpj)} ${x.local} ${x.consultor} ${x.obs} ${x.por || ''} ${x.porEmail || ''} ${x.canal || ''} ${x.sdr || ''} ${x.status || ''} ${x.linkReuniao || ''}`);
+        const hay = norm(`${x.idLead || ''} ${x.lead.nome} ${x.lead.telefone} ${onlyDigits(x.lead.telefone)} ${x.lead.email} ${x.lead.cnpj || ''} ${onlyDigits(x.lead.cnpj)} ${x.local} ${x.consultor} ${x.obs} ${x.por || ''} ${x.porEmail || ''} ${x.canal || ''} ${x.campanha || ''} ${x.sdr || ''} ${x.status || ''} ${x.linkReuniao || ''}`);
         return tokens.every((t) => hay.includes(t));
       });
     },
@@ -4512,6 +4577,7 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
         el.value = vals.includes(cur) ? cur : '';
       };
       fillFilter('#histCanal', 'Todos os canais', 'canal');
+      fillFilter('#histCampanha', 'Todas as campanhas', 'campanha');
       {
         const el = $('#histSdr');
         const cur = el.value;
@@ -4543,7 +4609,7 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
         h('td', {}, h('span', { class: 'hist-para' }, x.consultor)),
         h('td', { text: x.sdr || '—' }),
         h('td', { class: 't-soft', text: fmtDay(x.dataLead) || '—' }),
-        h('td', { text: x.canal || '—' }),
+        h('td', {}, h('div', { text: x.canal || '—' }), x.campanha ? h('div', { class: 't-soft', title: 'Campanha', text: x.campanha }) : null),
         h('td', {}, LeadFields.statusTag(x.status)),
         h('td', { class: 't-soft', text: fmtLocalDT(x.demonstracao) || '—' }),
         h('td', {}, x.origem === 'pulo' ? '—' : LeadFields.realizadaTag(x.realizada)),
@@ -4675,7 +4741,7 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
           h('div', {}, h('span', { text: 'Para quem foi' }), h('strong', { text: x.consultor })),
           h('div', {}, h('span', { text: 'SDR' }), h('strong', { text: x.sdr || '—' }))),
         h('div', { class: 'ficha__grade' },
-          item('ID do lead', x.idLead), item('Data', fmtDay(x.dataLead)), item('Canal', x.canal),
+          item('ID do lead', x.idLead), item('Data', fmtDay(x.dataLead)), item('Canal', x.canal), item('Campanha', x.campanha),
           item('Demonstração', fmtLocalDT(x.demonstracao)),
           item('Link da reunião', LeadFields.link(x.linkReuniao)),
           item('CNPJ', x.lead.cnpj), item('Telefone', x.lead.telefone), item('E-mail', x.lead.email),
@@ -4704,7 +4770,7 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
       corpo.append(h('div', { class: 'ficha__linha' }, h('span', { class: 'ficha__rotulo', text: 'Histórico do lead' }),
         h('ol', {}, ...mov.map((m) => h('li', {}, h('b', { text: m.texto }), h('small', { text: `${fmtDateTime(m.em)}${m.por ? ' · ' + m.por : ''}` }))))));
       Modal.open({ title: x.lead.nome, body: corpo,
-        actions: [{ label: 'Fechar' }, { label: 'Editar', variant: 'btn--accent', icon: 'edit', onClick: () => { setTimeout(() => Historico.edit(x), 0); } }] });
+        actions: [{ label: 'Fechar' }, ...(Permissao.pode('distribuidor.editar') ? [{ label: 'Editar', variant: 'btn--accent', icon: 'edit', onClick: () => { setTimeout(() => Historico.edit(x), 0); } }] : [])] });
     },
 
     /** Edita os campos da planilha (e contato) de uma distribuição já registrada. */
@@ -4745,6 +4811,7 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
       const consultorNomes = uniqueSorted([...Domain.allConsultantNames(), ...Store.state.historico.map((y) => y.consultor), x.consultor]);
       consultorEl.replaceChildren(...consultorNomes.map((n) => h('option', { value: n, text: n })));
       consultorEl.value = x.consultor;
+      if (!Permissao.pode('distribuidor.distribuir')) { consultorEl.disabled = true; origemEl.disabled = true; }   // trocar o consultor ou a origem é distribuir
 
       const form = h('form', { id: 'histEditForm', novalidate: true },
         h('div', { class: 'form-grid' },
@@ -4752,6 +4819,7 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
           field('editDate', 'Data *', input('editDate', { type: 'date', value: x.dataLead || localDateKey(new Date(x.data)) })),
           field('editCanal', 'Canal', canal),
           field('editSdr', 'SDR', h('select', { class: 'input', id: 'editSdr', 'aria-describedby': 'err-editSdr' })),
+          field('editCampanha', 'Campanha do marketing', [input('editCampanha', { type: 'text', maxlength: 80, list: 'dl-campanha-edit', value: x.campanha || '', placeholder: 'Ex.: Black Friday 2026' }), h('datalist', { id: 'dl-campanha-edit' })], true),
           field('editDemo', 'Demonstração', input('editDemo', { type: 'datetime-local', value: x.demonstracao || '' })),
           field('editRealizada', 'Realizada', realizada),
           field('editStatus', 'Status', [input('editStatus', { type: 'text', maxlength: 40, list: 'dl-status-edit', value: x.status || '' }), h('datalist', { id: 'dl-status-edit' })]),
@@ -4903,7 +4971,7 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
         if (sdr && (x.sdr || '') !== sdr) return false;
         if (canal && (x.canal || '') !== canal) return false;
         if (!tokens.length) return true;
-        const hay = norm(`${x.idLead || ''} ${x.lead.nome} ${x.lead.telefone} ${onlyDigits(x.lead.telefone)} ${x.lead.email} ${x.lead.cnpj || ''} ${onlyDigits(x.lead.cnpj)} ${x.consultor} ${x.sdr || ''}`);
+        const hay = norm(`${x.idLead || ''} ${x.lead.nome} ${x.lead.telefone} ${onlyDigits(x.lead.telefone)} ${x.lead.email} ${x.lead.cnpj || ''} ${onlyDigits(x.lead.cnpj)} ${x.consultor} ${x.sdr || ''} ${x.campanha || ''}`);
         return tokens.every((t) => hay.includes(t));
       });
     },
@@ -4948,7 +5016,7 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
     cartao(x, e) {
       const info = Crm.info(e);
       const dia = x.demonstracao ? fmtLocalDT(x.demonstracao).slice(0, 5) : (fmtDay(x.dataLead) || '').slice(0, 5);
-      const c = h('button', { type: 'button', class: 'crm-card', draggable: 'true', title: 'Clique para abrir a ficha, ou arraste para mudar o status', onClick: () => Historico.abrir(x) },
+      const c = h('button', { type: 'button', class: 'crm-card', draggable: String(Permissao.pode('distribuidor.editar')), title: 'Clique para abrir a ficha, ou arraste para mudar o status', onClick: () => Historico.abrir(x) },
         h('div', { class: 'crm-card__topo' },
           h('div', { class: 'crm-card__txt' },
             h('span', { class: 'crm-card__nome', text: x.lead.nome }),
@@ -5175,13 +5243,13 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
 
   const VIEWS = {
     dashboard: { render: Dashboard.render, title: 'Dashboard' },
-    distribuir: { render: Distribuir.render, onRoute: Distribuir.onRoute, title: 'Distribuir lead' },
-    bases: { render: Bases.render, onRoute: Bases.onRoute, title: 'Bases de dados' },
+    distribuir: { render: Distribuir.render, onRoute: Distribuir.onRoute, title: 'Distribuir lead', precisa: 'distribuidor.distribuir' },
+    bases: { render: Bases.render, onRoute: Bases.onRoute, title: 'Bases de dados', precisa: 'distribuidor.gestao' },
     crm: { render: () => Crm.render(), title: 'CRM' },
     historico: { render: Historico.render, title: 'Histórico' },
-    conversao: { render: () => window.ConversaoView && window.ConversaoView.render(), title: 'Conversão de leads' },
-    qualidade: { render: Qualidade.render, title: 'Qualidade dos dados' },
-    ajustes: { render: Ajustes.render, title: 'Ajustes' },
+    conversao: { render: () => window.ConversaoView && window.ConversaoView.render(), title: 'Conversão de leads', precisa: 'distribuidor.gestao' },
+    qualidade: { render: Qualidade.render, title: 'Qualidade dos dados', precisa: 'distribuidor.gestao' },
+    ajustes: { render: Ajustes.render, title: 'Ajustes', precisa: 'distribuidor.gestao' },
   };
 
   const Router = {
@@ -5190,7 +5258,8 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
     parse() {
       const raw = location.hash.replace(/^#\/?/, '');
       const [path, query = ''] = raw.split('?');
-      return { name: VIEWS[path] ? path : 'dashboard', params: new URLSearchParams(query) };
+      const liberada = VIEWS[path] && (!VIEWS[path].precisa || Permissao.pode(VIEWS[path].precisa));
+      return { name: liberada ? path : 'dashboard', params: new URLSearchParams(query) };
     },
 
     go() {
@@ -5271,7 +5340,8 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
     $('#perfilChip').addEventListener('click', () => Perfil.edit());
     // Perfil alterado no Hub (outra aba ou o quadro ao lado) aparece aqui também
     window.addEventListener('storage', (e) => { if (e.key === PERFIL_KEY) Header.render(); });
-    if (!Perfil.get()) Perfil.edit();
+    // Permissões mudaram (ou a sessão foi conferida): refaz o menu e sai de uma tela que deixou de ser liberada
+    RM.sessao.aoMudar(() => { Header.render(); Router.go(); });
   }
 
   document.addEventListener('DOMContentLoaded', init);

@@ -7,6 +7,7 @@ import { analisar, traduzirErro, provedor } from './_ia.js';
 import { resposta, deOutroSite } from './_comum.js';
 import { registrarUso } from './_uso.js';
 import { registrar, quemDe } from './_registro.js';
+import { exigir } from './_sessao.js';
 
 const LIMITE_TRANSCRICAO = 400000;   // caracteres (~3 h de reunião)
 const LIMITE_INSTRUCOES = 40000;
@@ -14,14 +15,16 @@ const LIMITE_SCHEMA = 20000;
 
 
 export async function POST(request) {
+  // Só o próprio site chama esta função, e só quem tem o CRM
+  const recusa = deOutroSite(request);
+  if (recusa) return recusa;
+  const eu = await exigir(request, null, 'hub.crm');
+  if (eu instanceof Response) return eu;
+
   const qual = provedor();
   if (!qual) {
     return resposta(503, { codigo: 'sem_chave', erro: 'A IA ainda não está ligada: falta a chave (OPENAI_API_KEY ou ANTHROPIC_API_KEY) nas variáveis de ambiente da Vercel.' });
   }
-
-  // Só o próprio site chama esta função
-  const recusa = deOutroSite(request);
-  if (recusa) return recusa;
 
   let corpo;
   try { corpo = await request.json(); } catch (e) { return resposta(400, { erro: 'Pedido inválido.' }); }
@@ -32,7 +35,8 @@ export async function POST(request) {
   if (transcricao.length > LIMITE_TRANSCRICAO) return resposta(413, { erro: 'A transcrição é grande demais. Mande só a reunião (até ~3 horas).' });
   if (!instrucoes || instrucoes.length > LIMITE_INSTRUCOES) return resposta(400, { erro: 'Instruções inválidas.' });
   if (!schema || typeof schema !== 'object' || JSON.stringify(schema).length > LIMITE_SCHEMA) return resposta(400, { erro: 'Formato de resposta inválido.' });
-  const quem = typeof corpo.quem === 'string' ? corpo.quem : '';   // só para o painel saber quem gastou
+  corpo._quem = { nome: eu.nome, email: eu.email };
+  const quem = eu.nome;   // para o painel de custos saber quem gastou
   const origemUso = corpo.tipo === 'ligacao' ? 'ligacao' : 'crm';   // para o painel de custos separar reunião e ligação
   const anotar = function (r) {
     waitUntil(registrarUso(origemUso, quem, r.uso));

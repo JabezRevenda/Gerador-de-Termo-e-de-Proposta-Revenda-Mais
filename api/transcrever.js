@@ -5,6 +5,7 @@ import { waitUntil } from '@vercel/functions';
 import { resposta, deOutroSite } from './_comum.js';
 import { registrarUso } from './_uso.js';
 import { registrar } from './_registro.js';
+import { exigir } from './_sessao.js';
 
 export const deepgram = { url: 'https://api.deepgram.com/v1/listen' };   // trocado no teste (testes/transcrever.test.js)
 const PARAMETROS = '?model=nova-3&language=pt-BR&smart_format=true&utterances=true&diarize_model=latest';
@@ -30,11 +31,13 @@ export function falas(j) {
 export async function POST(request) {
   const recusa = deOutroSite(request);
   if (recusa) return recusa;
+  const eu = await exigir(request, null, 'hub.crm');
+  if (eu instanceof Response) return eu;
   const chave = process.env.DEEPGRAM_API_KEY;
   if (!chave) return resposta(503, { codigo: 'sem_chave', erro: 'A transcrição de ligações ainda não está ligada: falta a chave DEEPGRAM_API_KEY nas variáveis da Vercel.' });
 
   const tipo = (request.headers.get('content-type') || '').toLowerCase();
-  const quem = new URL(request.url).searchParams.get('quem') || '';
+  const quem = eu.nome;
   let corpo, porLink = false;
   if (tipo.includes('application/json')) {
     let url = '';
@@ -71,6 +74,6 @@ export async function POST(request) {
   }
   const duracao = Number((j.metadata || {}).duration) || 0;
   if (duracao) waitUntil(registrarUso('transcricao', quem, { modelo: 'deepgram-nova-3', entrada: duracao, saida: 0, cacheLeitura: 0, cacheEscrita: 0 }));
-  if (duracao) waitUntil(registrar(request, { nome: quem, email: '' }, 'hub', 'Transcreveu ' + Math.round(duracao / 60) + ' min de uma ligação'));
+  if (duracao) waitUntil(registrar(request, { nome: eu.nome, email: eu.email }, 'hub', 'Transcreveu ' + Math.round(duracao / 60) + ' min de uma ligação'));
   return resposta(200, { texto: falas(j), duracao: duracao });
 }

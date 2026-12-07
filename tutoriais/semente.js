@@ -1,11 +1,17 @@
 // Dados de demonstração (fictícios) no hub local: fila e histórico do Distribuidor, Controle da Ana.
 const fs = require('fs');
 const BASE = process.env.BASE || 'http://localhost:4173';
+// Entra como a Ana Souza (usuária do servidor local, testes/servidor.mjs) e usa o cookie da sessão nas chamadas
+const LOGIN = { email: process.env.TUTORIAL_EMAIL || 'ana.souza@revendamais.com.br', senha: process.env.TUTORIAL_SENHA || 'Revenda2026' };
+let cookie = '';
 const api = async function (f, corpo) {
-  const r = await fetch(BASE + '/api/' + f, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(corpo) });
+  const r = await fetch(BASE + '/api/' + f, { method: 'POST', headers: { 'Content-Type': 'application/json', cookie: cookie }, body: JSON.stringify(corpo) });
   return r.json();
 };
 (async function () {
+  const entrou = await fetch(BASE + '/api/sessao', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(Object.assign({ acao: 'entrar' }, LOGIN)) });
+  if (!entrou.ok) throw new Error('Não consegui entrar como ' + LOGIN.email + ': ' + (await entrou.json()).erro);
+  cookie = (entrou.headers.get('set-cookie') || '').split(';')[0];
   const base = JSON.parse(fs.readFileSync(__dirname + '/estado_demo.json', 'utf8'));
   // datas do histórico relativas a agora (o painel mostra "hoje")
   const max = Math.max.apply(null, base.historico.map(function (x) { return Date.parse(x.data); }));

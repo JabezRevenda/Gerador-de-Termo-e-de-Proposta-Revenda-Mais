@@ -3,6 +3,9 @@ import assert from 'node:assert/strict';
 import { blob } from '../api/_comum.js';
 import { POST } from '../api/acessos.js';
 import { registrar, mudancasDistribuidor, aparelho, diaDe } from '../api/_registro.js';
+import { sessoes } from '../api/_sessao.js';
+import { logar } from './falsos.js';
+logar(sessoes, { nome: 'Giovanna Alves', email: 'gi@x.com', papel: 'sdr', permissoes: ['distribuidor'] });
 
 const mem = new Map();
 let n = 0;
@@ -19,6 +22,8 @@ const pedido = function (corpo) {
 // Abrir uma ferramenta registra quem, onde e de qual aparelho; várias ao mesmo tempo não se perdem
 await Promise.all(['hub', 'distribuidor', 'processos'].map(function (f) { return POST(pedido({ acao: 'registrar', ferramenta: f, _quem: { nome: 'Giovanna Alves', email: 'gi@x.com' } })); }));
 assert.equal((await POST(pedido({ acao: 'registrar', ferramenta: 'qualquer' }))).status, 400);
+assert.equal((await POST(pedido({ acao: 'listar' }))).status, 403);   // ver o registro é só com a permissão "acessos"
+logar(sessoes, { nome: 'Jabez', email: 'jabez@x.com', papel: 'gestor', permissoes: ['acessos'] });
 let r = await (await POST(pedido({ acao: 'listar' }))).json();
 assert.equal(r.eventos.length, 3);
 assert.deepEqual(r.eventos.map(function (e) { return e.acao; }).sort(), ['Abriu Distribuidor de Leads', 'Abriu Hub Comercial', 'Abriu Processos Comerciais']);

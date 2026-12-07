@@ -1,9 +1,9 @@
-// Guarda o controle de cada vendedor (renovações, calculadora e histórico de reuniões) no Vercel Blob,
-// um arquivo .json por pessoa, privado. A pessoa é o e-mail do perfil do hub: sem PIN, sem senha.
-// O Blob store precisa estar conectado ao projeto na Vercel (Storage → Blob, acesso Private).
+// Guarda o controle de cada vendedor (renovações, calculadora e histórico de reuniões), um arquivo .json
+// por pessoa (controle/<email>.json). A pessoa é quem está logado: o e-mail vem da sessão, nunca do pedido.
 import { waitUntil } from '@vercel/functions';
-import { blob, resposta, deOutroSite, lerCorpo, emailDe, nomeDe, slug, mesmaVersao, lerJson, gravarJson, conflito, listar } from './_comum.js';
+import { blob, resposta, deOutroSite, lerCorpo, slug, mesmaVersao, lerJson, gravarJson, conflito, listar } from './_comum.js';
 import { registrar } from './_registro.js';
+import { exigir } from './_sessao.js';
 
 export const registro = { depois: waitUntil, registrar: registrar };   // trocado no teste
 
@@ -35,11 +35,10 @@ export async function POST(request) {
   const corpo = await lerCorpo(request, LIMITE);
   if (corpo instanceof Response) return corpo;
 
-  // ponytail: o e-mail é a chave e ninguém prova que é dono dele. Serve para dados internos do time;
-  // se precisar de mais, trocar por login de verdade (ex.: entrar com a conta Microsoft da empresa).
-  const email = emailDe(corpo.email);
-  if (!email) return resposta(400, { erro: 'Coloque seu e-mail no perfil do hub.' });
-  const nome = nomeDe(corpo.nome);
+  // O Controle é de quem está logado; o CRM também guarda nele as reuniões analisadas
+  const eu = await exigir(request, corpo, 'hub.controle', 'hub.crm');
+  if (eu instanceof Response) return eu;
+  const email = eu.email, nome = eu.nome;
   const caminho = caminhoDo(email);
 
   let atual;

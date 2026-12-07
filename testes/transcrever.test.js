@@ -2,6 +2,9 @@
 import assert from 'node:assert/strict';
 const T = await import('../api/transcrever.js');
 const U = await import('../api/_uso.js');
+const { sessoes } = await import('../api/_sessao.js');
+const { logar } = await import('./falsos.js');
+logar(sessoes, { nome: 'Marina Costa', email: 'marina@x.com', papel: 'consultor', permissoes: ['hub.crm'] });
 U.blob.get = async function () { return null; };   // o registro de acessos lê o arquivo do dia
 const gravados = [];
 U.blob.put = async function (nome) { gravados.push(nome); return {}; };

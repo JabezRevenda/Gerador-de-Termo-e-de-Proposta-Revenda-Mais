@@ -14,10 +14,11 @@ class VersaoDiferente extends Error {
 const semAspas = function (e) { return String(e || '').replace(/^W\//, '').replace(/"/g, ''); };
 const noCaminho = function (c) { return 'caminho=eq.' + encodeURIComponent(c); };
 
-/** Pedido à API REST do Supabase, com a chave secreta (só no servidor, variável de ambiente da Vercel). */
-async function supabase(consulta, op) {
+/** Pedido à API REST do Supabase numa tabela, com a chave secreta (só no servidor, variável de ambiente da Vercel).
+ *  409 (já existe / outra versão) volta para quem chamou decidir; os outros erros viram exceção. */
+export async function rest(tabela, consulta, op) {
   const o = op || {};
-  const r = await fetch(String(process.env.SUPABASE_URL || '').replace(/\/+$/, '') + '/rest/v1/arquivos' + consulta, {
+  const r = await fetch(String(process.env.SUPABASE_URL || '').replace(/\/+$/, '') + '/rest/v1/' + tabela + consulta, {
     method: o.method || 'GET',
     body: o.body,
     headers: Object.assign({ apikey: process.env.SUPABASE_SECRET_KEY, 'Content-Type': 'application/json' }, o.headers)
@@ -25,6 +26,7 @@ async function supabase(consulta, op) {
   if (!r.ok && r.status !== 409) throw new Error('Supabase ' + r.status + ': ' + (await r.text()).slice(0, 200));
   return r;
 }
+const supabase = function (consulta, op) { return rest('arquivos', consulta, op); };
 
 // Um objeto só, com o mesmo jeito do Vercel Blob de antes (get/put/list/del): as funções não mudaram
 // e os testes trocam essas quatro por falsos em memória.

@@ -830,7 +830,7 @@ document.addEventListener('DOMContentLoaded', function () {
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
         <input id="q" type="text" placeholder="Busque uma dúvida: decisor, no-show, motivo de perda..." autocomplete="off">
       </div>
-      <div class="top-r"><div data-rm-topo></div><button class="btn-edit" id="btnEdit" onclick="toggleEdit()">✏️ Modo edição</button><button class="btn-exp" id="btnExp" onclick="exportFile()">⬇ Baixar versão final</button><div class="version">Versão <b>v3.3</b> · 26/11/2026</div></div>
+      <div class="top-r"><div data-rm-topo></div><button class="btn-edit" id="btnEdit" data-rm-precisa="processos.editar" onclick="toggleEdit()">✏️ Modo edição</button><button class="btn-exp" id="btnExp" onclick="exportFile()">⬇ Baixar versão final</button><div class="version">Versão <b>v3.3</b> · 26/11/2026</div></div>
     </div>
     <div class="edit-bar" id="editBar">✏️ <b>Modo edição ligado.</b> <b>Textos:</b> clique em qualquer texto com contorno tracejado e edite; salva ao clicar fora. <b>Menu:</b> arraste módulos e tópicos para reordenar; use ✎ para renomear e 🗑 para remover. <b>Prints:</b> clique num espaço de print e cole com <b>Ctrl+V</b> (ou arraste a imagem). Tudo o que você editar já vale para todo o time, sem mandar arquivo. <b>Baixar versão final</b> só gera uma cópia para guardar ou usar sem internet.</div>
     <div id="view"></div>
@@ -2472,7 +2472,10 @@ const DB_SITE={
 const DB = NO_SITE ? DB_SITE : DB_LOCAL;
 // Prints e arquivos guardados no servidor vêm como endereço; para baixar o arquivo do site, viram "data:" de novo
 async function embutir(o){ for(const k in o){ if(typeof o[k]==='string'&&o[k].startsWith('/api/processos?')){ try{ const b=await (await fetch(o[k])).blob(); o[k]=await new Promise(r=>{ const fr=new FileReader(); fr.onload=()=>r(fr.result); fr.readAsDataURL(b); }); }catch(e){ delete o[k]; } } } return o; }
-function toggleEdit(){ state.edit=!state.edit; state.slot=null; try{localStorage.setItem('rm_processos_edicao',state.edit?'1':'0')}catch(e){} syncEditUI(); rerender(); }
+/* Editar é permissão própria (Usuários: Processos "Ver e editar"); o servidor recusa o resto */
+const podeEditar=()=>!NO_SITE||RM.pode('processos.editar');
+function semEdicaoSemPermissao(){ if(state.edit&&!podeEditar()){ state.edit=false; state.slot=null; syncEditUI(); rerender(); } }
+function toggleEdit(){ if(!state.edit&&!podeEditar()) return; state.edit=!state.edit; state.slot=null; try{localStorage.setItem('rm_processos_edicao',state.edit?'1':'0')}catch(e){} syncEditUI(); rerender(); }
 function syncEditUI(){ document.body.classList.toggle('editing',state.edit); $('#btnEdit').textContent=state.edit?'✓ Sair da edição':'✏️ Modo edição'; }
 function rerender(){ const y=window.scrollY; if($('#q').value.trim()) $('#q').dispatchEvent(new Event('input')); else render(); window.scrollTo(0,y); }
 function selSlot(k,el){ state.slot=k; document.querySelectorAll('.shot-ph.act').forEach(x=>x.classList.remove('act')); el.classList.add('act'); el.focus(); }
@@ -2533,8 +2536,9 @@ $('#q').addEventListener('input', e=>{
   if(res.length===1) document.querySelector('.faq').classList.add('open');
 });
 
-if(!window.NOVATO){ try{ const m=localStorage.getItem('rm_processos_edicao')??localStorage.getItem('faq-rm-edit'); if(m!==null) state.edit=(m==='1'); }catch(e){} } else { document.body.classList.add('novato'); }
+if(!window.NOVATO){ try{ const m=localStorage.getItem('rm_processos_edicao')??localStorage.getItem('faq-rm-edit'); if(m!==null) state.edit=(m==='1')&&podeEditar(); }catch(e){} } else { document.body.classList.add('novato'); }
 syncEditUI();
+if(NO_SITE){ RM.sessao.aoMudar(semEdicaoSemPermissao); RM.sessao.pronto.then(semEdicaoSemPermissao); }
 DB.open().then(()=>DB.all()).then(u=>{ USER=u; render(); });
 render();
 </script>

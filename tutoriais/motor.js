@@ -51,6 +51,12 @@ async function gravar(spec) {
       if (!localStorage.getItem('rm_tema')) localStorage.setItem('rm_tema', 'claro');
     } catch (e) { /* ignora */ }
   }, spec.perfil || { nome: 'Ana Souza', email: 'ana.souza@revendamais.com.br', fone: '(41) 99999-1234' });
+  // Entra como a pessoa do vídeo (usuária do servidor local): o cookie da sessão fica no contexto do navegador
+  const login = { email: process.env.TUTORIAL_EMAIL || 'ana.souza@revendamais.com.br', senha: process.env.TUTORIAL_SENHA || 'Revenda2026' };
+  const entrou = await ctx.request.post(BASE + '/api/sessao', { data: Object.assign({ acao: 'entrar' }, login) });
+  if (!entrou.ok()) throw new Error('Não consegui entrar como ' + login.email + ' (' + entrou.status() + '). O hub local está no ar (npm run dev)?');
+  const { usuario } = await entrou.json();
+  await ctx.addInitScript(function (u) { try { localStorage.setItem('rm_usuario', JSON.stringify(u)); } catch (e) { /* ignora */ } }, usuario);
   if (spec.preparar) await spec.preparar(ctx);
   const page = await ctx.newPage();
   page.on('pageerror', function (e) { console.error('[página]', e.message); });
