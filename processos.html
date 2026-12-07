@@ -697,6 +697,106 @@ button,.chip,.btn-start,.btn-sec,.mat-open,.mdl-btn,.btn-copy{border-radius:12px
    --black continua escuro de propósito: é o fundo de botões, cabeçalhos de tabela e avisos com texto branco. */
 :root{--g1:var(--field,#f5f6f8);--g2:var(--border,#eceef2);--g3:var(--border,#e5e7eb);--white:var(--bg-card,#fff);--black:#111827}
 :root[data-tema="escuro"]{--black:#0b0b0f}
+/* Abas, páginas e textos editáveis (como no Notion) */
+@media (min-width:861px){ .app{grid-template-columns:290px minmax(0,1fr)} main{min-width:0} }
+@media (max-width:1240px){ .topbar{flex-wrap:wrap} .search{flex:1 1 320px} .top-r{flex-wrap:wrap} }
+.t-head.sem-regra{grid-template-columns:minmax(0,1fr)}
+body:not(.editing) .lead:empty,body:not(.editing) .eyebrow:empty{display:none}
+.tab.oculta{opacity:.5;text-decoration:line-through}
+.tab.tab-add{color:#E8003D!important}
+.tab.tab-add:hover{background:rgba(232,0,61,.08)}
+.aba-ed{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:-4px 0 16px;font-size:12.5px;color:var(--text-muted,#6b7280)}
+.aba-ed > span{margin-right:4px}
+.aba-ed b{color:var(--text-heading,#111827)}
+.aba-ed button{font:600 12px 'Poppins',sans-serif;border:0;background:var(--bg-card,#fff);color:var(--text-heading,#111827);padding:6px 11px;cursor:pointer;box-shadow:0 1px 2px rgba(17,24,39,.06),0 4px 12px rgba(17,24,39,.05)}
+.aba-ed button:hover,.aba-ed button.perigo{color:#E8003D}
+.pg-tools{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.pg-tools .btn-sec{padding:7px 14px;font-size:12px}
+.doc{background:var(--bg-card,#fff);border-radius:22px;box-shadow:0 1px 2px rgba(17,24,39,.04),0 8px 28px rgba(17,24,39,.06);padding:26px 30px;font-size:14.5px;line-height:1.7;color:var(--text,#333);min-height:80px}
+body.editing .doc{min-height:240px}
+body.editing .doc:focus{background:var(--bg-card,#fff);outline:2px solid rgba(232,0,61,.35)}
+body.editing [data-tk][contenteditable="true"]:empty{min-height:1.2em}
+body.editing :is(span,b,small)[data-tk][contenteditable="true"]:empty{display:inline-block;min-width:4em}
+body.editing [data-tk][contenteditable="true"]:empty:not([data-ph])::before{content:'(vazio: clique para escrever)';color:var(--text-dim,#9ca3af);font-style:italic;font-weight:400;font-size:13px}
+.doc p{margin:0 0 10px}
+.doc ul{list-style:disc;padding-left:24px;margin:6px 0 12px}
+.doc ol{list-style:decimal;padding-left:26px;margin:6px 0 12px}
+.doc li{margin:3px 0}
+[data-rico] h2{font-size:20px;font-weight:700;line-height:1.3;color:var(--text-heading,#111827);margin:20px 0 8px;letter-spacing:-.01em}
+[data-rico] h3{font-size:16px;font-weight:700;line-height:1.35;color:var(--text-heading,#111827);margin:16px 0 6px}
+[data-rico] > :first-child{margin-top:0}
+[data-rico] blockquote{border-left:3px solid #E8003D;padding:2px 0 2px 14px;margin:12px 0;color:var(--text-muted,#6b7280)}
+[data-rico] hr{border:0;border-top:1px solid var(--border,#e5e7eb);margin:20px 0}
+[data-rico] img{display:block;max-width:100%;height:auto;border-radius:12px;margin:10px 0}
+[data-rico] table{border-collapse:collapse;width:100%;margin:12px 0;font-size:13.5px}
+[data-rico] th,[data-rico] td{border:1px solid var(--border,#e5e7eb);padding:8px 10px;text-align:left;vertical-align:top;min-width:60px}
+[data-rico] th{background:var(--field,#f5f6f8);font-weight:600;color:var(--text-heading,#111827)}
+.nav-add{color:#E8003D!important;font-weight:600;font-size:12.5px}
+.nav-add:hover{background:rgba(232,0,61,.08)!important}
+body.editing .nav-home:hover .nav-ed{display:inline-block}
+/* barra de formatação */
+.rt-bar{position:fixed;z-index:60;display:none;flex-wrap:wrap;gap:2px;align-items:center;max-width:calc(100vw - 16px);background:var(--bg-card,#fff);border-radius:14px;padding:5px;box-shadow:0 2px 6px rgba(17,24,39,.08),0 14px 36px rgba(17,24,39,.18)}
+.rt-bar.on{display:flex}
+.rt-bar button{font:600 12px 'Poppins',sans-serif;border:0;background:none;color:var(--text-heading,#111827);padding:6px 8px;border-radius:9px!important;cursor:pointer;white-space:nowrap;line-height:1.2}
+.rt-bar button:hover{background:var(--field,#f5f6f8)}
+.rt-bar button.on{background:rgba(232,0,61,.08);color:#E8003D}
+.rt-sep{width:1px;height:20px;background:var(--border,#e5e7eb);margin:0 3px}
+.rt-tb{display:none;align-items:center;gap:2px}
+.rt-bar.em-tabela .rt-tb{display:inline-flex}
+/* busca nas abas */
+.busca-pg{display:grid;gap:10px}
+.busca-item{background:var(--bg-card,#fff);border-radius:16px;padding:14px 18px;cursor:pointer;box-shadow:0 1px 2px rgba(17,24,39,.04),0 8px 28px rgba(17,24,39,.06)}
+.busca-item b{display:block;color:var(--text-heading,#111827);font-size:14px}
+.busca-item p{font-size:13px;color:var(--text-muted,#6b7280);margin-top:4px}
+.busca-item:hover b{color:#E8003D}
+/* editor de perguntas dos simulados e testes */
+.sim-dica{font-size:13px;color:var(--text-muted,#6b7280);margin-top:14px}
+.qe{display:grid;gap:14px;margin-top:18px}
+.onb-quiz .qe{margin-top:12px}
+.qe-top,.qe-q{background:var(--bg-card,#fff);border-radius:20px;padding:18px 20px;box-shadow:0 1px 2px rgba(17,24,39,.04),0 8px 28px rgba(17,24,39,.06)}
+.onb-quiz .qe-q,.onb-quiz .qe-bar{box-shadow:0 0 0 1px var(--border,#e5e7eb)}
+.qe-top{display:grid;grid-template-columns:minmax(0,1fr) 180px;gap:12px}
+.qe-top label{display:flex;flex-direction:column;gap:6px;font-size:12px;font-weight:600;color:var(--text-muted,#6b7280)}
+.qe-top .qe-wide{grid-column:1/-1}
+.qe input[type=text],.qe select,.qe textarea{font:inherit;font-size:14px;color:var(--text-heading,#111827);background:var(--field,#f5f6f8);border:1.5px solid transparent;border-radius:12px;padding:10px 12px;width:100%;outline:none}
+.qe input[type=text]:focus,.qe select:focus,.qe textarea:focus{border-color:#E8003D;background:var(--bg-card,#fff)}
+.qe textarea{resize:vertical;min-height:58px;line-height:1.5}
+.qe-q{display:grid;gap:8px}
+.qe-q.erro{box-shadow:0 0 0 2px #E8003D}
+.qe-h{display:flex;align-items:center;gap:10px}
+.qe-n{width:26px;height:26px;border-radius:50%;background:#E8003D;color:#fff;font-weight:700;font-size:12px;display:grid;place-items:center;flex:none}
+.qe-h b{font-size:14px;color:var(--text-heading,#111827)}
+.qe-acts{margin-left:auto;display:flex;gap:4px}
+.qe-acts button{border:0;background:var(--field,#f5f6f8);color:var(--text-heading,#111827);width:32px;height:32px;cursor:pointer;font-size:13px}
+.qe-acts button[disabled]{opacity:.35;cursor:default}
+.qe-l{font-size:12px;font-weight:600;color:var(--text-muted,#6b7280);margin-top:4px}
+.qe-o{display:flex;align-items:center;gap:8px}
+.qe-r{display:flex;align-items:center;gap:6px;cursor:pointer;flex:none}
+.qe-r input{width:18px;height:18px;accent-color:#16A34A;cursor:pointer}
+.qe-r b{width:16px;color:var(--text-muted,#6b7280);font-size:13px}
+.qe-o input[type=text]{flex:1;min-width:0}
+.qe-ok{display:none;font-size:11.5px;font-weight:700;color:#16A34A;flex:none}
+.qe-o.certa input[type=text]{border-color:#16A34A;background:var(--ok-bg,#ECFDF3)}
+.qe-o.certa .qe-ok{display:inline}
+.qe-o.certa .qe-r b{color:#16A34A}
+.qe-x{border:0;background:none;color:var(--text-dim,#9ca3af);cursor:pointer;width:30px;height:30px;flex:none}
+.qe-x:hover{color:#E8003D}
+.qe-mais{justify-self:start;border:0;background:none;color:#E8003D;font:600 12.5px 'Poppins',sans-serif;cursor:pointer;padding:4px 2px}
+.qe .add-row{margin:0}
+.qe-bar{position:sticky;bottom:12px;z-index:6;display:flex;flex-wrap:wrap;gap:8px;align-items:center;background:var(--bg-card,#fff);border-radius:18px;padding:10px 12px;box-shadow:0 2px 6px rgba(17,24,39,.08),0 14px 36px rgba(17,24,39,.14)}
+.qe-bar .btn-start{margin-top:0}
+.qe-st{margin-right:auto;font-size:12.5px;color:var(--text-muted,#6b7280)}
+.qe-st.on{color:#E8003D;font-weight:600}
+.qe-bar button[disabled]{opacity:.45;cursor:default}
+.qe-perigo{color:#E8003D!important}
+.sim-mais{color:#E8003D!important;font-size:22px;font-weight:600}
+.sim-novo{border:1.5px dashed #E9A3B1!important;box-shadow:none!important;background:transparent!important}
+.sim-del{margin-top:18px;font-size:12.5px;color:var(--text-muted,#6b7280);display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+.sim-del button{font:600 11.5px 'Poppins',sans-serif;border:0;background:var(--bg-card,#fff);color:#E8003D;padding:4px 10px;cursor:pointer;margin-left:4px}
+.sim-meta .ord{flex-direction:row}
+@media (max-width:860px){ .qe-top{grid-template-columns:minmax(0,1fr)} .doc{padding:18px 16px} .qe-top,.qe-q{padding:14px} .aba-ed{margin-top:0}
+  .rt-bar{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none} .rt-bar::-webkit-scrollbar{display:none} .rt-sep{flex:none}
+  .qe-bar{gap:6px;padding:8px} .qe-bar .btn-sec,.qe-bar .btn-start{padding:8px 11px;font-size:12px} .qe-st:not(.on){display:none} }
 </style>
 <script id="hub-hero">
 /* Junta o título da visão geral num cartão com o degradê do hub, a cada vez que a tela é desenhada */
@@ -832,7 +932,7 @@ document.addEventListener('DOMContentLoaded', function () {
       </div>
       <div class="top-r"><div data-rm-topo></div><button class="btn-edit" id="btnEdit" data-rm-precisa="processos.editar" onclick="toggleEdit()">✏️ Modo edição</button><button class="btn-exp" id="btnExp" onclick="exportFile()">⬇ Baixar versão final</button><div class="version">Versão <b>v3.3</b> · 26/11/2026</div></div>
     </div>
-    <div class="edit-bar" id="editBar">✏️ <b>Modo edição ligado.</b> <b>Textos:</b> clique em qualquer texto com contorno tracejado e edite; salva ao clicar fora. <b>Menu:</b> arraste módulos e tópicos para reordenar; use ✎ para renomear e 🗑 para remover. <b>Prints:</b> clique num espaço de print e cole com <b>Ctrl+V</b> (ou arraste a imagem). Tudo o que você editar já vale para todo o time, sem mandar arquivo. <b>Baixar versão final</b> só gera uma cópia para guardar ou usar sem internet.</div>
+    <div class="edit-bar" id="editBar">✏️ <b>Modo edição ligado.</b> <b>Textos:</b> clique em qualquer texto com contorno tracejado e edite; salva sozinho. Nos textos longos aparece a barra de formatação (títulos, listas, destaques, links, imagens e tabelas). <b>Páginas e abas:</b> “＋ Nova página” no menu, “＋ Nova aba” em cada tópico; renomeie, mova ou oculte a aba aberta. <b>Simulados:</b> clique num simulado (ou no teste de uma seção do Sou novo) para mudar as perguntas e a resposta certa. <b>Menu:</b> arraste módulos e tópicos para reordenar; use o lápis para renomear e a lixeira para remover. <b>Prints:</b> clique num espaço de print e cole com <b>Ctrl+V</b> (ou arraste a imagem). Tudo o que você editar já vale para todo o time, sem mandar arquivo. <b>Baixar versão final</b> só gera uma cópia para guardar ou usar sem internet.</div>
     <div id="view"></div>
     <input type="file" id="fileIn" accept="image/*" style="display:none">
   </main>
@@ -1545,13 +1645,16 @@ function stepsOf(tu){ const S=getS(), del=new Set(S.delStep[tu.id]||[]);
 function addModule(){ const n=prompt('Nome do novo módulo:'); if(!n||!n.trim()) return; const S=getS(); const id=uid('m'); snapshotPlace(S);
   S.cmods[id]={name:n.trim(), color:PALETTE[(Object.keys(S.cmods).length+MODULES_DEF.length)%PALETTE.length], desc:'Descrição do módulo.'}; S.order.push(id); NAV_OPEN.add(id); saveS(S); toast('Módulo criado ✓'); }
 function addTopic(mid){ const n=prompt('Nome do novo tópico:'); if(!n||!n.trim()) return; const S=getS(); const id=uid('t'); snapshotPlace(S);
-  S.ctops[id]={name:n.trim(), mod:mid}; (S.place[mid]=S.place[mid]||[]).push(id); USER['cfg:struct']=JSON.stringify(S); DB.put('cfg:struct',USER['cfg:struct']); NAV_OPEN.add(mid); go(id); toast('Tópico criado ✓'); }
+  S.ctops[id]={name:n.trim(), mod:mid}; (S.place[mid]=S.place[mid]||[]).push(id); USER['cfg:struct']=JSON.stringify(S); DB.put('cfg:struct',USER['cfg:struct']);
+  USER['cfg:abas:'+id]=JSON.stringify(ABAS_LIVRE()); DB.put('cfg:abas:'+id,USER['cfg:abas:'+id]);
+  NAV_OPEN.add(mid); go(id); toast('Tópico criado ✓'); setTimeout(()=>{ const d=document.querySelector(`[data-tk="${id}.aba.conteudo"]`); if(d) d.focus(); },80); }
 function delModule(mid){ const m=MODULES.find(x=>x.id===mid); if(!confirm(`Remover o módulo "${txt('mod.'+mid,m.name)}"${m.topics.length?` e seus ${m.topics.length} tópico(s)`:''}?\n\nVocê pode restaurar depois em "Itens removidos", no fim do menu.`)) return;
   const S=getS(); snapshotPlace(S); S.removed.push(mid); if(state.view==='mod:'+mid||m.topics.some(t=>t.id===state.view)) state.view='home'; saveS(S); }
 function delTopic(tid){ if(!confirm(`Remover o tópico "${txt('top.'+tid,ALLT[tid].name)}"?\n\nVocê pode restaurar depois em "Itens removidos", no fim do menu.`)) return;
   const S=getS(); snapshotPlace(S); S.removed.push(tid); if(state.view===tid) state.view='home'; saveS(S); }
 function restoreItem(id){ const S=getS(); S.removed=S.removed.filter(x=>x!==id); saveS(S); toast('Restaurado ✓'); }
-function startTopic(tid){ const S=getS(); if(!S.started.includes(tid)) S.started.push(tid); saveS(S); }
+function startTopic(tid){ const S=getS(); if(!S.started.includes(tid)) S.started.push(tid);
+  if(!img('cfg:abas:'+tid)){ USER['cfg:abas:'+tid]=JSON.stringify(ABAS_LIVRE()); DB.put('cfg:abas:'+tid,USER['cfg:abas:'+tid]); } state.tabAuto=true; saveS(S); }
 function addFaq(tid){ const S=getS(); const k=tid+'.faqN'+uid(''); (S.addFaq[tid]=S.addFaq[tid]||[]).push(k); saveS(S);
   setTimeout(()=>{ const el=document.querySelector(`[data-tk="${k}.q"]`); if(el){ el.closest('.faq').classList.add('open'); el.scrollIntoView({block:'center'}); el.focus(); document.execCommand('selectAll',false,null); } },60); }
 function delFaq(tid,k){ if(!confirm('Remover esta pergunta?')) return; const S=getS(); (S.delFaq[tid]=S.delFaq[tid]||[]).push(k); saveS(S); }
@@ -1614,9 +1717,9 @@ function renderNav(){
       + (E?`<div class="topic add" onclick="addTopic('${m.id}')">＋ Novo tópico</div>`:'');
     return `<div class="mod ${open?'open':''}"><div class="mod-head" data-mid="${m.id}"${dg} onclick="toggleMod('${m.id}')">${E?'<span class="grip">⋮⋮</span>':''}<span class="dot" style="background:${m.color}"></span><span class="name">${MN(m)}</span>${edBtn('mod.'+m.id)}${delBtn(`delModule('${m.id}')`)}<span class="chev">▶</span></div><div class="topics">${topics}</div></div>`;
   }).join('') + (E?`<div class="mod-add" onclick="addModule()">＋ Novo módulo</div>`:'');
-  const rem=getS().removed;
-  $('#navRemoved').innerHTML = E&&rem.length ? `<div class="nav-label">Itens removidos</div>${rem.map(id=>{ const isM=!!ALLM[id]; const nm=isM?txt('mod.'+id,ALLM[id].name):(ALLT[id]?txt('top.'+id,ALLT[id].name):id);
-      return `<div class="rem-item"><span>${isM?'Módulo':'Tópico'}: <b>${esc(nm)}</b></span><button onclick="restoreItem('${id}')">Restaurar</button></div>`; }).join('')}` : '';
+  const rem=getS().removed, PG=paginas(), remP=Object.keys(PG).filter(id=>PG[id].removida);
+  $('#navRemoved').innerHTML = E&&(rem.length||remP.length) ? `<div class="nav-label">Itens removidos</div>${rem.map(id=>{ const isM=!!ALLM[id]; const nm=isM?txt('mod.'+id,ALLM[id].name):(ALLT[id]?txt('top.'+id,ALLT[id].name):id);
+      return `<div class="rem-item"><span>${isM?'Módulo':'Tópico'}: <b>${esc(nm)}</b></span><button onclick="restoreItem('${id}')">Restaurar</button></div>`; }).join('')}${remP.map(id=>`<div class="rem-item"><span>Página: <b>${esc(PG[id].t)}</b></span><button onclick="paginaRestaurar('${id}')">Restaurar</button></div>`).join('')}` : '';
   $('#navHome').classList.toggle('active', state.view==='home');
   renderTop(); const hi=document.querySelector('#navHome .nav-ic'); if(hi&&!hi.innerHTML) hi.innerHTML=ICO.home;
 }
@@ -1658,7 +1761,7 @@ function onbAddSec(){ const n=prompt('Nome da nova seção da trilha:'); if(!n||
 function onbDelSec(id){ const o=getO(); const s=o.secs.find(x=>x.id===id); if(!confirm(`Remover a seção "${strip(txt('onbs.'+id,s.title))}" e seus ${s.vids.length} vídeo(s)?`)) return; o.secs=o.secs.filter(x=>x.id!==id); saveO(o); }
 function onbMoveSec(id,dir){ const o=getO(); moveIn(o.secs,id,dir); saveO(o); }
 const o_secs=o=>o.secs.length;
-function secDone(s,seen,G){ const q=(NOV?NOV.quiz:(state.prevNov?getNov().quiz:true))&&(ONB_Q[s.id]||[]).length; return s.vids.length>0&&s.vids.every(v=>seen[v.id])&&(!q||(G['onb:'+s.id]||{}).passed); }
+function secDone(s,seen,G){ const q=(NOV?NOV.quiz:(state.prevNov?getNov().quiz:true))&&onbQ(s.id).length; return s.vids.length>0&&s.vids.every(v=>seen[v.id])&&(!q||(G['onb:'+s.id]||{}).passed); }
 function renderOnb(){
   const o=getO(), E=state.edit, seen=seenGet(), G=qGet(), all=o.secs.flatMap(s=>s.vids), done=all.filter(v=>seen[v.id]).length, pct=all.length?Math.round(done/all.length*100):0;
   const PV=!NOV&&state.prevNov, lockOn=NOV?NOV.lock:(PV?getNov().lock:false), quizOn=NOV?NOV.quiz:(PV?getNov().quiz:true), secsDone=o.secs.filter(s=>secDone(s,seen,G)).length, allDone=o.secs.length&&secsDone===o.secs.length, nm=novName();
@@ -1670,7 +1773,7 @@ function renderOnb(){
     <div class="rule onb-prog"><div class="t"><small>Seu progresso</small><b>${secsDone} de ${o.secs.length} seções concluídas</b><div class="pbar"><span style="width:${o.secs.length?Math.round(secsDone/o.secs.length*100):0}%"></span></div><p>${done} de ${all.length} vídeos assistidos${quizOn?' · cada seção tem um teste':''}. O progresso fica salvo no seu navegador.</p></div></div></div>
     ${allDone?`<div class="cert"><div class="cert-ic">🏆</div><div><small>Certificado de conclusão</small><h2>${esc(nm||'Novo colaborador')}</h2><p>Concluiu a trilha de onboarding do sistema Revenda Mais: ${o.secs.length} seções e ${all.length} vídeos${quizOn?', com aprovação nos testes':''}.</p><p class="cert-d">${new Date().toLocaleDateString('pt-BR',{day:'2-digit',month:'long',year:'numeric'})}</p>${NOV?'<p class="cert-tip">📸 Tire um print desta tela ou envie o resultado abaixo ao seu responsável.</p>':''}${(()=>{ const o={n:nm||'Novo colaborador', s:'trilha', p:100, r:o_secs(o), t:o_secs(o), m:0, d:Date.now()}; return shareBox(o,mkCode(o)); })()}</div></div>`:''}
     ${o.secs.map((s,si)=>{ const sd=s.vids.filter(v=>seen[v.id]).length, locked=lockOn&&blocked, isDone=secDone(s,seen,G); if(lockOn&&!isDone) blocked=true;
-      const qs=ONB_Q[s.id]||[], qr=G['onb:'+s.id]||{}, vidsOk=sd===s.vids.length&&s.vids.length>0;
+      const qs=onbQ(s.id), qr=G['onb:'+s.id]||{}, vidsOk=sd===s.vids.length&&s.vids.length>0;
       return `<div class="onb-sec ${locked?'locked':''}">
       <div class="onb-sh"><span class="onb-n">${locked?'🔒':isDone?'✓':si+1}</span>${T('h3','onbs.'+s.id,s.title)}<span class="onb-c">${sd}/${s.vids.length}</span>${isDone?'<span class="pill ok">Concluída</span>':''}${E?`<span class="prod-tools">${ordBtns('onbMoveSec',s.id)}<button class="row-del" title="Remover seção" onclick="onbDelSec('${s.id}')">🗑</button></span>`:''}</div>
       ${locked?`<div class="lock-msg">🔒 Conclua a seção anterior para liberar esta.</div>`:`<div class="vgrid">${s.vids.map(v=>{ const id=ytId(v.u), sn=!!seen[v.id]; return `<div class="vcard ${sn?'seen':''}" onclick="playVid('${v.id}')">
@@ -1679,7 +1782,7 @@ function renderOnb(){
           <div class="vact"><button class="vchk ${sn?'on':''}" onclick="toggleSeen('${v.id}',event)">${sn?'✓ Assistido':'Marcar como assistido'}</button><a href="${esc(v.u)}" target="_blank" onclick="event.stopPropagation()" title="Abrir no YouTube">YouTube ↗</a></div>
           ${E?`<div class="vedit" onclick="event.stopPropagation()">${ordBtns('onbMoveVid',v.id)}<button onclick="onbEditUrl('${v.id}')">Trocar link</button><button class="row-del" title="Remover vídeo" onclick="onbDelVid('${v.id}')">🗑</button></div>`:''}</div></div>`; }).join('')}
         ${E?`<div class="vcard vadd" onclick="onbAddVid('${s.id}')"><span>＋ Adicionar vídeo</span></div>`:''}</div>
-      ${quizOn&&qs.length?`<div class="onb-quiz"><div class="oq-h"><b>📝 Teste da seção · ${qs.length} perguntas</b>${qr.passed?`<span class="pill ok">Aprovado · ${qr.best}%</span>`:''}${(!lockOn||vidsOk)?`<button class="btn-sec" onclick="state.onbQ=state.onbQ==='${s.id}'?null:'${s.id}';render()">${state.onbQ===s.id?'Fechar teste':(qr.passed?'Refazer teste':'Fazer o teste')}</button>`:'<span class="oq-lock">Assista a todos os vídeos da seção para liberar o teste.</span>'}</div>
+      ${E&&!NOV?onbQEd(s.id,qs):quizOn&&qs.length?`<div class="onb-quiz"><div class="oq-h"><b>📝 Teste da seção · ${qs.length} perguntas</b>${qr.passed?`<span class="pill ok">Aprovado · ${qr.best}%</span>`:''}${(!lockOn||vidsOk)?`<button class="btn-sec" onclick="state.onbQ=state.onbQ==='${s.id}'?null:'${s.id}';render()">${state.onbQ===s.id?'Fechar teste':(qr.passed?'Refazer teste':'Fazer o teste')}</button>`:'<span class="oq-lock">Assista a todos os vídeos da seção para liberar o teste.</span>'}</div>
         ${state.onbQ===s.id?quizHTML('onb:'+s.id):''}</div>`:''}`}</div>`; }).join('')}
     ${E?`<button class="add-row" onclick="onbAddSec()">＋ Nova seção da trilha</button>`:''}`;
 }
@@ -1839,7 +1942,7 @@ function getResp(){ return img('cfg:resp')||''; }
 function hash36(s){ let h=7; for(let i=0;i<s.length;i++) h=(h*31+s.charCodeAt(i))>>>0; return h.toString(36); }
 function mkCode(o){ const j=btoa(unescape(encodeURIComponent(JSON.stringify(o)))); return 'RM1.'+j+'.'+hash36(j); }
 function readCode(c){ const m=c.match(/^RM1\.([A-Za-z0-9+/=]+)\.([a-z0-9]+)$/); if(!m||hash36(m[1])!==m[2]) return null; try{ return JSON.parse(decodeURIComponent(escape(atob(m[1])))); }catch(e){ return null; } }
-const simName = k => k==='trilha'?'Trilha do novato':((SIM_DEF[k]||{}).t||k);
+const simName = k => k==='trilha'?'Trilha do novato':((SIMS()[k]||simCfg().defs[k]||SIM_DEF[k]||{}).t||k);
 async function needName(){ if(NO_SITE){ const p=await RM.perfil.garantir(); return p?p.nome:''; } let n=novName(); if(!n){ n=(prompt('Digite seu nome para registrar o resultado:')||'').trim(); if(n){ try{ localStorage.setItem('faq-rm-name',n); }catch(e){ window.__nm=n; } } } return n; }
 function resText(o,code){ return `Resultado · ${simName(o.s)}\nNome: ${o.n}\n${o.s==='trilha'?'Trilha concluída':'Nota: '+o.p+'% ('+o.r+' de '+o.t+')'+(o.p>=o.m?' · Aprovado':' · Abaixo do mínimo de '+o.m+'%')}\nData: ${new Date(o.d).toLocaleString('pt-BR',{dateStyle:'short',timeStyle:'short'})}\nCódigo: ${code}`; }
 function shareBox(o,code){ const t=resText(o,code), em=getResp();
@@ -1863,7 +1966,7 @@ function renderRes(){ const R=getRes().sort((a,b)=>b.d-a.d), fp=state.resP||'', 
   const avg=a=>a.length?Math.round(a.reduce((s,o)=>s+o.p,0)/a.length):0;
   const byP=people.map(n=>{ const a=R.filter(o=>o.n===n&&o.s!=='trilha'); return {n, c:a.length, m:avg(a), best:a.length?Math.max(...a.map(o=>o.p)):0, tr:R.some(o=>o.n===n&&o.s==='trilha')}; });
   const errs={}; sc.forEach(o=>(o.w||[]).forEach(i=>{ const k=o.s+'|'+i; errs[k]=(errs[k]||0)+1; })); const cnt={}; sc.forEach(o=>cnt[o.s]=(cnt[o.s]||0)+1);
-  const topErr=Object.entries(errs).map(([k,v])=>{ const [s,i]=k.split('|'); const q=((SIM_DEF[s]||{}).qs||[])[+i]; return {s, q:q?q.q:'Pergunta '+(+i+1), pct:Math.round(v/cnt[s]*100), v}; }).sort((a,b)=>b.pct-a.pct||b.v-a.v).slice(0,6);
+  const topErr=Object.entries(errs).map(([k,v])=>{ const [s,i]=k.split('|'); const q=((SIMS()[s]||{}).qs||[])[+i]; return {s, q:q?esc(q.q):'Pergunta '+(+i+1), pct:Math.round(v/cnt[s]*100), v}; }).sort((a,b)=>b.pct-a.pct||b.v-a.v).slice(0,6);
   $('#view').innerHTML=`<div class="crumb"><a onclick="go('home')">Visão geral</a> / Resultados</div>
     <div class="t-head"><div><div class="eyebrow">Administração</div><h1>Resultados dos simulados</h1><p class="lead">Cada pessoa envia o código do resultado ao terminar um simulado ou a trilha. Cole os códigos aqui para montar o histórico do time.</p></div>
     <div class="rule"><div class="t"><small>Responsável</small><b>E-mail que recebe os resultados</b><p><input class="res-mail" type="email" placeholder="seuemail@revendamais.com.br" value="${esc(getResp())}" onchange="USER['cfg:resp']=this.value.trim();DB.put('cfg:resp',USER['cfg:resp']);toast('E-mail salvo ✓')"></p></div></div></div>
@@ -1871,10 +1974,10 @@ function renderRes(){ const R=getRes().sort((a,b)=>b.d-a.d), fp=state.resP||'', 
     ${R.length?`<div class="pb-stats"><div class="pb-stat"><b>${people.length}</b><span>pessoas</span></div><div class="pb-stat"><b>${R.filter(o=>o.s!=='trilha').length}</b><span>simulados feitos</span></div><div class="pb-stat hl"><b>${avg(R.filter(o=>o.s!=='trilha'))}%</b><span>nota média do time</span></div><div class="pb-stat"><b>${R.filter(o=>o.s==='trilha').length}</b><span>trilhas concluídas</span></div></div>
     <div class="section-title" style="margin-top:24px">Por pessoa</div>
     <div class="tb"><table><thead><tr><th>Pessoa</th><th>Simulados</th><th>Média</th><th>Melhor nota</th><th>Trilha do novato</th></tr></thead><tbody>${byP.map(p=>`<tr onclick="state.resP='${esc(p.n)}';render()" style="cursor:pointer"><td>${esc(p.n)}</td><td>${p.c}</td><td class="pub">${p.c?p.m+'%':'—'}</td><td>${p.c?p.best+'%':'—'}</td><td>${p.tr?'✓ Concluída':'—'}</td></tr>`).join('')}</tbody></table></div>
-    ${topErr.length?`<div class="section-title" style="margin-top:24px">Perguntas que o time mais erra</div><div class="tb"><table><thead><tr><th>Pergunta</th><th>Simulado</th><th class="op">Erro</th></tr></thead><tbody>${topErr.map(e=>`<tr><td>${e.q}</td><td>${simName(e.s)}</td><td class="op">${e.pct}%</td></tr>`).join('')}</tbody></table></div>`:''}
+    ${topErr.length?`<div class="section-title" style="margin-top:24px">Perguntas que o time mais erra</div><div class="tb"><table><thead><tr><th>Pergunta</th><th>Simulado</th><th class="op">Erro</th></tr></thead><tbody>${topErr.map(e=>`<tr><td>${e.q}</td><td>${esc(simName(e.s))}</td><td class="op">${e.pct}%</td></tr>`).join('')}</tbody></table></div>`:''}
     <div class="section-title" style="margin-top:24px">Histórico</div>
-    <div class="chips" style="margin-top:0"><select onchange="state.resP=this.value;render()"><option value="">Todas as pessoas</option>${people.map(n=>`<option ${fp===n?'selected':''}>${esc(n)}</option>`).join('')}</select><select onchange="state.resS=this.value;render()"><option value="">Todos os simulados</option>${sims.map(s=>`<option value="${s}" ${fs===s?'selected':''}>${simName(s)}</option>`).join('')}</select></div>
-    <div class="tb"><table><thead><tr><th>Pessoa</th><th>Simulado</th><th>Nota</th><th>Status</th><th>Data</th><th class="tb-x"></th></tr></thead><tbody>${L.map(o=>`<tr><td>${esc(o.n)}</td><td>${simName(o.s)}</td><td class="pub">${o.s==='trilha'?'—':o.p+'% ('+o.r+'/'+o.t+')'}</td><td>${o.s==='trilha'?'<span class="pill ok">Concluída</span>':(o.p>=o.m?'<span class="pill ok">Aprovado</span>':'<span class="pill wip">Abaixo do mínimo</span>')}</td><td>${new Date(o.d).toLocaleString('pt-BR',{dateStyle:'short',timeStyle:'short'})}</td><td class="tb-x"><button class="row-del" onclick="resDel('${o.code}')">🗑</button></td></tr>`).join('')}</tbody></table></div>`
+    <div class="chips" style="margin-top:0"><select onchange="state.resP=this.value;render()"><option value="">Todas as pessoas</option>${people.map(n=>`<option ${fp===n?'selected':''}>${esc(n)}</option>`).join('')}</select><select onchange="state.resS=this.value;render()"><option value="">Todos os simulados</option>${sims.map(s=>`<option value="${s}" ${fs===s?'selected':''}>${esc(simName(s))}</option>`).join('')}</select></div>
+    <div class="tb"><table><thead><tr><th>Pessoa</th><th>Simulado</th><th>Nota</th><th>Status</th><th>Data</th><th class="tb-x"></th></tr></thead><tbody>${L.map(o=>`<tr><td>${esc(o.n)}</td><td>${esc(simName(o.s))}</td><td class="pub">${o.s==='trilha'?'—':o.p+'% ('+o.r+'/'+o.t+')'}</td><td>${o.s==='trilha'?'<span class="pill ok">Concluída</span>':(o.p>=o.m?'<span class="pill ok">Aprovado</span>':'<span class="pill wip">Abaixo do mínimo</span>')}</td><td>${new Date(o.d).toLocaleString('pt-BR',{dateStyle:'short',timeStyle:'short'})}</td><td class="tb-x"><button class="row-del" onclick="resDel('${o.code}')">🗑</button></td></tr>`).join('')}</tbody></table></div>`
     :`<div class="wip-box"><div class="ic">📊</div><h3>Nenhum resultado ainda</h3><p>Quando alguém terminar um simulado, ele pode copiar o resultado ou enviar por WhatsApp ou e-mail. Cole aqui para registrar.</p></div>`}`; }
 
 /* ---------- QUIZ (simulados e testes da trilha) ---------- */
@@ -1882,14 +1985,14 @@ const NOV = window.NOVATO || null;
 const QS={};
 function qGet(){ return meuGet('simulados','faq-rm-quiz'); }
 function qSet(o){ meuSet('simulados','faq-rm-quiz',o); }
-function quizData(qid){ if(qid.startsWith('sim:')) return (SIM_DEF[qid.slice(4)]||{}).qs||[]; if(qid.startsWith('onb:')) return ONB_Q[qid.slice(4)]||[]; return []; }
+function quizData(qid){ if(qid.startsWith('sim:')) return (SIMS()[qid.slice(4)]||{}).qs||[]; if(qid.startsWith('onb:')) return onbQ(qid.slice(4)); return []; }
 function passPct(){ return NOV?NOV.pass:(getNov().pass||70); }
 function quizHTML(qid){ const qs=quizData(qid), S=QS[qid]||(QS[qid]={ans:{},done:false}), n=qs.length;
   const right=qs.filter((q,i)=>S.ans[i]===q.c).length, pct=n?Math.round(right/n*100):0, pass=pct>=passPct();
-  return `<div class="qz" id="qz-${qid.replace(':','-')}">${qs.map((q,i)=>`<div class="qz-q ${S.done?(S.ans[i]===q.c?'ok':'bad'):''}"><div class="qz-t"><span>${i+1}</span>${q.q}</div>
+  return `<div class="qz" id="qz-${qid.replace(':','-')}">${qs.map((q,i)=>`<div class="qz-q ${S.done?(S.ans[i]===q.c?'ok':'bad'):''}"><div class="qz-t"><span>${i+1}</span>${esc(q.q)}</div>
     <div class="qz-o">${q.o.map((o,j)=>{ const sel=S.ans[i]===j; let cls=sel?'sel':''; if(S.done){ if(j===q.c) cls='right'; else if(sel) cls='wrong'; }
-      return `<button class="${cls}" ${S.done?'disabled':''} onclick="qPick('${qid}',${i},${j})"><b>${'ABCD'[j]}</b>${o}</button>`; }).join('')}</div>
-    ${S.done?`<div class="qz-e">${S.ans[i]===q.c?'✓ Correto.':'✕ Resposta certa: <b>'+'ABCD'[q.c]+'</b>.'} ${q.e}</div>`:''}</div>`).join('')}
+      return `<button class="${cls}" ${S.done?'disabled':''} onclick="qPick('${qid}',${i},${j})"><b>${LETRAS[j]}</b>${esc(o)}</button>`; }).join('')}</div>
+    ${S.done?`<div class="qz-e">${S.ans[i]===q.c?'✓ Correto.':'✕ Resposta certa: <b>'+LETRAS[q.c]+'</b>.'} ${esc(q.e||'')}</div>`:''}</div>`).join('')}
     <div class="qz-f">${S.done?`<div class="qz-score ${pass?'pass':'fail'}"><b>${right} de ${n}</b> · ${pct}% ${pass?'· Aprovado ✓':'· Mínimo para aprovação: '+passPct()+'%'}</div><button class="btn-sec" onclick="qReset('${qid}')">↺ Refazer</button>${S.code?shareBox(S.res,S.code):''}`
       :`<span class="qz-prog">${Object.keys(S.ans).length} de ${n} respondidas</span><button class="btn-start" onclick="qSubmit('${qid}')">Corrigir</button>`}</div></div>`; }
 function qPick(qid,i,j){ (QS[qid]||(QS[qid]={ans:{},done:false})).ans[i]=j; rerender(); }
@@ -1902,23 +2005,31 @@ async function qSubmit(qid){ const qs=quizData(qid), S=QS[qid]; const miss=qs.le
   if(pct>=passPct()) toast('Aprovado! '+pct+'% ✓'); }
 function qReset(qid){ QS[qid]={ans:{},done:false}; rerender(); }
 /* simulados */
-function simKeys(){ return Object.keys(SIM_DEF); }
-function renderSim(){ const G=qGet(), sel=state.simSel&&SIM_DEF[state.simSel]?state.simSel:null;
-  if(sel){ const s=SIM_DEF[sel], r=G['sim:'+sel]||{};
-    $('#view').innerHTML=`<div class="crumb"><a onclick="go('home')">Visão geral</a> / <a onclick="state.simSel=null;render()">Simulados</a> / ${s.t}</div>
-      <div class="t-head"><div><div class="eyebrow">Simulado</div><h1>${s.ic} ${s.t}</h1><p class="lead">${s.d} ${s.qs.length} perguntas. Responda tudo e clique em Corrigir para ver o resultado e a explicação de cada uma.</p></div>
+function simKeys(){ return Object.keys(SIMS()); }
+function renderSim(){ const G=qGet(), SM=SIMS(), E=state.edit&&!NOV, sel=state.simSel&&SM[state.simSel]?state.simSel:null;
+  if(sel){ const s=SM[sel], r=G['sim:'+sel]||{};
+    if(E){ if(!state.qEd||state.qEd.qid!=='sim:'+sel) qEdIniciar('sim:'+sel);
+      $('#view').innerHTML=`<div class="crumb"><a onclick="go('home')">Visão geral</a> / <a onclick="simVoltar()">Simulados</a> / ${esc(s.t)}</div>
+        <div class="t-head sem-regra"><div><div class="eyebrow">Editando o simulado</div><h1>${esc(s.t)}</h1><p class="lead">Mude as perguntas, as alternativas e qual delas é a certa. Clique em Salvar para valer para todo o time. Para fazer o simulado, saia do modo edição.</p></div></div>
+        ${qEdHTML()}<button class="btn-sec" style="margin-top:14px" onclick="simVoltar()">← Voltar aos simulados</button>`; return; }
+    $('#view').innerHTML=`<div class="crumb"><a onclick="go('home')">Visão geral</a> / <a onclick="simVoltar()">Simulados</a> / ${esc(s.t)}</div>
+      <div class="t-head"><div><div class="eyebrow">Simulado</div><h1>${s.ic} ${esc(s.t)}</h1><p class="lead">${esc(s.d)} ${s.qs.length} perguntas. Responda tudo e clique em Corrigir para ver o resultado e a explicação de cada uma.</p></div>
       <div class="rule"><div class="t"><small>Seu histórico</small><b>${r.best!=null?'Melhor nota: '+r.best+'%':'Ainda não feito'}</b><p>${r.last!=null?'Última: '+r.last+'% em '+r.date:'Aprovação a partir de '+passPct()+'%.'}</p></div></div></div>
       <div class="nov-name"><label>Seu nome <input type="text" value="${esc(novName())}" placeholder="Digite seu nome completo" onchange="setNovName(this.value)"></label></div>
-      <div style="margin-top:18px">${quizHTML('sim:'+sel)}</div><button class="btn-sec" style="margin-top:14px" onclick="state.simSel=null;render()">← Voltar aos simulados</button>`; return; }
+      <div style="margin-top:18px">${quizHTML('sim:'+sel)}</div><button class="btn-sec" style="margin-top:14px" onclick="simVoltar()">← Voltar aos simulados</button>`; return; }
+  const C=simCfg(), ks=simKeys().filter(k=>E||SM[k].qs.length), del=E?C.del.filter(k=>C.defs[k]||SIM_DEF[k]):[];
   $('#view').innerHTML=`<div class="crumb"><a onclick="go('home')">Visão geral</a> / Simulados</div>
     <div class="t-head"><div><div class="eyebrow">Treinamento</div>${T('h1','sim.title','Simulados')}${T('p','sim.lead','Teste o que você sabe sobre a política comercial, os processos e os fundamentos de vendas. O resultado fica salvo no seu navegador.','class="lead"')}</div></div>
-    <div class="sim-grid">${simKeys().map(k=>{ const s=SIM_DEF[k], r=G['sim:'+k]||{}; return `<div class="sim-card" onclick="state.simSel='${k}';QS['sim:${k}']=QS['sim:${k}']||{ans:{},done:false};render();window.scrollTo(0,0)">
-      <div class="sim-ic">${s.ic}</div><h3>${s.t}</h3><p>${s.d}</p><div class="sim-meta"><span>${s.qs.length} perguntas</span>${r.best!=null?`<span class="pill ${r.best>=passPct()?'ok':'wip'}">Melhor: ${r.best}%</span>`:'<span class="pill wip">Não feito</span>'}</div><span class="sim-go">Começar →</span></div>`; }).join('')}</div>`; }
+    ${E?'<p class="sim-dica">Modo edição: clique num simulado para mudar as perguntas e a resposta certa, ou crie um novo.</p>':''}
+    <div class="sim-grid">${ks.map(k=>{ const s=SM[k], r=G['sim:'+k]||{}; return `<div class="sim-card" onclick="simAbrir('${k}')">
+      <div class="sim-ic">${s.ic}</div><h3>${esc(s.t)}</h3><p>${esc(s.d)}</p><div class="sim-meta"><span>${s.qs.length} pergunta${s.qs.length===1?'':'s'}</span>${E?ordBtns('simMover',k):(r.best!=null?`<span class="pill ${r.best>=passPct()?'ok':'wip'}">Melhor: ${r.best}%</span>`:'<span class="pill wip">Não feito</span>')}</div><span class="sim-go">${E?'Editar perguntas →':'Começar →'}</span></div>`; }).join('')}
+      ${E?`<div class="sim-card sim-novo" onclick="simNovo()"><div class="sim-ic sim-mais">＋</div><h3>Novo simulado</h3><p>Crie um simulado com as suas perguntas e respostas.</p></div>`:''}</div>
+    ${del.length?`<div class="sim-del"><b>Simulados excluídos:</b>${del.map(k=>`<span>${esc((C.defs[k]||SIM_DEF[k]).t)} <button onclick="simRestaurar('${k}')">Restaurar</button></span>`).join('')}</div>`:''}`; }
 /* configuração geral + versão do novato */
 function getNov(){ let c={}; try{ c=JSON.parse(img('cfg:nov')||'{}')||{}; }catch(e){} c.inc=c.inc||['sim']; c.mods=c.mods||[]; if(c.lock==null) c.lock=true; if(c.quiz==null) c.quiz=true; c.pass=c.pass||70; return c; }
 function setNov(k,v){ const c=getNov(); c[k]=v; USER['cfg:nov']=JSON.stringify(c); DB.put('cfg:nov',USER['cfg:nov']); rerender(); }
 function togNov(list,id,on){ const c=getNov(); c[list]=c[list].filter(x=>x!==id); if(on) c[list].push(id); USER['cfg:nov']=JSON.stringify(c); DB.put('cfg:nov',USER['cfg:nov']); rerender(); }
-function renderCfg(){ const c=getNov(), tops=[['lib','📚 Materiais'],['prod','📦 Produtos'],['obj','💬 Objeções de vendas'],['dir','🔗 Direcionamentos'],['pol','📋 Política Comercial'],['sim','📝 Simulados']];
+function renderCfg(){ const c=getNov(), tops=[['lib','📚 Materiais'],['prod','📦 Produtos'],['obj','💬 Objeções de vendas'],['dir','🔗 Direcionamentos'],['pol','📋 Política Comercial'],['sim','📝 Simulados']]; Object.entries(navCfg().pages).forEach(([id,p])=>{ if(!p.removida) tops.push([id,'📄 '+esc(p.t)]); });
   $('#view').innerHTML=`<div class="crumb"><a onclick="go('home')">Visão geral</a> / Configuração geral</div>
     <div class="t-head"><div><div class="eyebrow">Administração</div><h1>Configuração geral</h1><p class="lead">Monte a versão do dash para um novo funcionário. Ela sai como um arquivo separado, só com o que você marcar aqui. O restante nem entra no arquivo.</p></div>
     <div class="rule"><div class="t"><small>Sempre incluído</small><b>🎓 Sou novo</b><p>A trilha de vídeos é a página inicial da versão do novato.</p></div></div></div>
@@ -1956,11 +2067,16 @@ async function exportNovato(){
   if(exTopics.includes('fluxo-sdr')) drop.push('flow');
   if(!inc.has('prod')) drop.push('txt:prod.'); if(!inc.has('obj')) drop.push('txt:obj.','txt:pb.'); if(!inc.has('dir')) drop.push('txt:dir.','cfg:dir');
   if(!inc.has('pol')) drop.push('txt:politica.'); if(!inc.has('pol')&&!adicIn) drop.push('txt:tb.','cfg:tbl'); drop.push('cfg:nov','cfg:res');
+  const PGS=navCfg().pages, exAbas=new Set(exTopics.map(t=>'cfg:abas:'+t)); if(!inc.has('pol')) exAbas.add('cfg:abas:politica');
+  Object.keys(PGS).forEach(id=>{ if(!inc.has(id)||PGS[id].removida){ drop.push('txt:'+id+'.'); exAbas.add('cfg:abas:'+id); } });
   const L=getL(); const keepMat=m=>inc.has('lib')&&(!m.mod||mods.has(m.mod));
   if(!inc.has('lib')) drop.push('txt:mat.');
-  for(const k in merged){ if(k==='flow'&&!drop.includes('flow')){ out[k]=merged[k]; continue; } if(k==='flow') continue; if(pre(k,drop)) continue;
+  for(const k in merged){ if(k==='flow'&&!drop.includes('flow')){ out[k]=merged[k]; continue; } if(k==='flow') continue; if(pre(k,drop)||exAbas.has(k)) continue;
     if(k.startsWith('file:')){ const m=L.mats.find(x=>x.id===k.slice(5)); if(!m||!keepMat(m)) continue; } out[k]=merged[k]; }
   const L2={...L, mats:L.mats.filter(keepMat), prods:inc.has('prod')?L.prods:[], objs:inc.has('obj')?L.objs:[], seeds:['pb1','crmw1','objpb1'], seedP:1}; out['cfg:lib']=JSON.stringify(L2);
+  if(out['cfg:sim']){ try{ const sc=JSON.parse(out['cfg:sim']); sc.defs=sc.defs||{}; if(!inc.has('pol')) delete sc.defs.pol; if(!mods.size) delete sc.defs.proc; out['cfg:sim']=JSON.stringify(sc); }catch(e){} }
+  const usadas=new Set(); for(const k in out) if(typeof out[k]==='string') (out[k].match(/data-img="img:[^"]+"/g)||[]).forEach(x=>usadas.add(x.slice(10,-1)));
+  for(const k in out) if(k.startsWith('img:')&&!usadas.has(k)) delete out[k];
   const NC={inc:[...inc], mods:[...mods], lock:!!c.lock, quiz:!!c.quiz, pass:c.pass};
   s=s.replace(/<script id="embed">[\s\S]*?<\/script>/, ()=>'<script id="embed">window.EMBED='+JSON.stringify(out)+';window.START_EDIT=false;window.NOVATO='+JSON.stringify(NC)+';<\/script>');
   s=s.replace(/<title>[^<]*<\/title>/,'<title>Trilha do Novato · Revenda Mais</title>');
@@ -1993,13 +2109,14 @@ const ICO={
 };
 const TOP_DEF={dec:'Decisões e diretrizes',tut:'Tutoriais',res:'Resultados',novo:'Sou novo',sim:'Simulados',prod:'Produtos',pol:'Política Comercial',obj:'Objeções de vendas',lib:'Materiais',dir:'Direcionamentos',cfg:'Configuração geral'};
 const NAV_GROUPS=[{id:'dirt',t:'Diretoria',items:['dec']},{id:'tre',t:'Treinamento',items:['tut','novo','sim']},{id:'ven',t:'Vendas',items:['prod','pol','obj']},{id:'apo',t:'Apoio',items:['lib','dir']},{id:'adm',t:'Administração',items:['res','cfg'],editOnly:true}];
-function navCfg(){ let c={}; try{ c=JSON.parse(img('cfg:nav')||'{}')||{}; }catch(e){} c.grp=c.grp||{}; c.ord=c.ord||[]; return c; }
+function navCfg(){ let c={}; try{ c=JSON.parse(img('cfg:nav')||'{}')||{}; }catch(e){} c.grp=c.grp||{}; c.ord=c.ord||[]; c.pages=c.pages||{}; return c; }
 function grpOf(v){ const c=navCfg(); if(c.grp[v]&&NAV_GROUPS.some(g=>g.id===c.grp[v])) return c.grp[v]; return (NAV_GROUPS.find(g=>g.items.includes(v))||NAV_GROUPS[0]).id; }
-function topOrder(){ const c=navCfg(), def=NAV_GROUPS.flatMap(g=>g.items); const o=c.ord.filter(v=>TOP_DEF[v]); def.forEach(v=>{ if(!o.includes(v)) o.push(v); }); return o; }
-function renderTop(){ const L=getL(), E=state.edit, cnt={dec:getDec().length, res:getRes().length, sim:Object.values(SIM_DEF).reduce((a,s)=>a+s.qs.length,0), cfg:0, dir:getD().length, novo:getO().secs.reduce((a,s)=>a+s.vids.length,0), lib:L.mats.length, prod:L.prods.length, obj:L.objs.length, pol:faqsOf('politica').length};
+function topOrder(){ const c=navCfg(), def=NAV_GROUPS.flatMap(g=>g.items).concat([...TOP_PG]); const o=c.ord.filter(v=>TOP_DEF[v]); def.forEach(v=>{ if(!o.includes(v)) o.push(v); }); return o; }
+function renderTop(){ syncPaginas(); const L=getL(), E=state.edit, cnt={dec:getDec().length, res:getRes().length, sim:Object.values(SIMS()).reduce((a,s)=>a+s.qs.length,0), cfg:0, dir:getD().length, novo:getO().secs.reduce((a,s)=>a+s.vids.length,0), lib:L.mats.length, prod:L.prods.length, obj:L.objs.length, pol:faqsOf('politica').length};
   const vis=v=>NOV?(v==='novo'||NOV.inc.includes(v)):((v!=='cfg'&&v!=='res')||E), ord=topOrder();
-  const grpHTML=g=>{ const its=ord.filter(v=>grpOf(v)===g.id&&vis(v)); if(!its.length) return '';
-    return `<div class="nav-grp" data-grp="${g.id}">${E&&!NOV?T('div','navg.'+g.id,g.t,'class="nav-label"'):`<div class="nav-label">${esc(txt('navg.'+g.id,g.t))}</div>`}${its.map(v=>`<div class="nav-home nav-x ${state.view===v?'active':''}" data-v="${v}" data-top="${v}"${E?' draggable="true"':''} onclick="go('${v}')">${E?'<span class="grip">⋮⋮</span>':''}<span class="nav-ic">${ICO[v]}</span><span class="nav-t">${TOP_DEF[v]}</span><span class="cnt">${cnt[v]||''}</span></div>`).join('')}</div>`; };
+  const pgEd=v=>E&&!NOV&&TOP_PG.has(v)?`<button class="nav-ed" title="Renomear página" onclick="event.stopPropagation();paginaRenomear('${v}')">✎</button><button class="nav-ed nav-del" title="Remover página" onclick="event.stopPropagation();paginaExcluir('${v}')">🗑</button>`:'';
+  const grpHTML=g=>{ const its=ord.filter(v=>grpOf(v)===g.id&&vis(v)), add=E&&!NOV&&!g.editOnly; if(!its.length&&!add) return '';
+    return `<div class="nav-grp" data-grp="${g.id}">${E&&!NOV?T('div','navg.'+g.id,g.t,'class="nav-label"'):`<div class="nav-label">${esc(txt('navg.'+g.id,g.t))}</div>`}${its.map(v=>`<div class="nav-home nav-x ${state.view===v?'active':''}" data-v="${v}" data-top="${v}"${E?' draggable="true"':''} onclick="go('${v}')">${E?'<span class="grip">⋮⋮</span>':''}<span class="nav-ic">${ICO[v]}</span><span class="nav-t">${TOP_DEF[v]}</span>${pgEd(v)}<span class="cnt">${cnt[v]||''}</span></div>`).join('')}${add?`<div class="nav-home nav-x nav-add" onclick="paginaNova('${g.id}')">＋ Nova página</div>`:''}</div>`; };
   $('#navAdm').innerHTML=E&&!NOV?NAV_GROUPS.filter(g=>g.editOnly).map(grpHTML).join(''):'';
   $('#navTop').innerHTML=NAV_GROUPS.filter(g=>!g.editOnly).map(grpHTML).join(''); }
 let TOPDRAG=null;
@@ -2013,9 +2130,10 @@ function topDrop(e){ const t=e.target.closest('[data-top]'), g=e.target.closest(
 /* soltar no fim da lista: arrastar para "Visão geral" coloca no topo */
 const NAV_OPEN=new Set();
 function toggleMod(id){ NAV_OPEN.has(id)?NAV_OPEN.delete(id):NAV_OPEN.add(id); renderNav(); }
-function go(v){ if(v==='obj'&&state.view!=='obj') state.objTab='list'; state.view=v; const cv=v==='pol'?CONTENT['politica']:CONTENT[v]; state.tab=(cv&&cv.defaultTab)||'faq'; $('#q').value=''; const f=findTopic(v); if(f) NAV_OPEN.add(f.m.id); if(v.startsWith('mod:')) NAV_OPEN.add(v.slice(4)); render(); window.scrollTo(0,0); }
+function go(v){ if(!qEdSair()) return; if(v==='obj'&&state.view!=='obj') state.objTab='list'; if(v==='sim'&&state.view!=='sim') state.simSel=null; state.view=v; const cv=v==='pol'?CONTENT['politica']:CONTENT[v]; state.tab=(cv&&cv.defaultTab)||'faq'; state.tabAuto=true; $('#q').value=''; const f=findTopic(v); if(f) NAV_OPEN.add(f.m.id); if(v.startsWith('mod:')) NAV_OPEN.add(v.slice(4)); render(); window.scrollTo(0,0); }
 
 function render(){
+  if(RT.el){ RT.el=null; rtEsconder(); }
   buildStruct();
   if(NOV){ MODULES=MODULES.filter(m=>NOV.mods.includes(m.id)); if(state.view==='home') state.view='novo'; }
   renderNav();
@@ -2032,6 +2150,7 @@ function render(){
   if(v==='cfg') return renderCfg();
   if(v==='res') return renderRes();
   if(v==='pol') return renderTopic(POL_M,POL_T,CONTENT['politica']);
+  { const PG=paginas()[v]; if(PG&&!PG.removida&&(!NOV||NOV.inc.includes(v))) return renderPage(v); }
   if(v.startsWith('mod:')){ const mm=MODULES.find(m=>'mod:'+m.id===v); if(!mm){ state.view='home'; return renderHome(); } return renderWip(mm); }
   const f=findTopic(v); if(!f){ state.view='home'; return renderHome(); }
   if(!CONTENT[v]) return renderWip(f.m, f.t);
@@ -2268,7 +2387,7 @@ function renderHome(){
       <div class="stat"><div class="n">${topicsDone}</div><div class="l">tópicos publicados</div></div>
     </div>
     ${(()=>{ const u=decOrdem(getDec())[0]; return u?`<div class="dec-aviso" onclick="go('dec')"><span class="dec-aviso-ic">${ICO.dec}</span><div><small>Diretoria · ${decData(u.data)}</small><b>${strip(txt('dec.'+u.id+'.t',u.t))}</b></div><span class="dec-aviso-ver">Ler</span></div>`:''; })()}
-    <div class="quick">${[['dec','📣','Decisões e diretrizes','Decisões da diretoria e novas formas comerciais',getDec().length],['tut','🎬','Tutoriais','Vídeos passo a passo de cada ferramenta',TUT_DEF.length],['novo','🎓','Sou novo','Trilha de vídeos para quem está chegando',getO().secs.reduce((a,s)=>a+s.vids.length,0)],['lib','📚','Materiais','Arquivos e artigos de apoio',getL().mats.length],['prod','📦','Produtos','Portfólio e benefícios',getL().prods.length],['obj','💬','Objeções de vendas','O que o cliente diz e como responder',getL().objs.length],['pol','📋','Política Comercial','Tabelas de preço e regras de alçada',faqsOf('politica').length],['dir','🔗','Direcionamentos','Formulários, ferramentas e links úteis',getD().length],['sim','📝','Simulados','Política, processos e fundamentos',Object.values(SIM_DEF).reduce((a,s)=>a+s.qs.length,0)]].map(([v,ic,n,d,c])=>`<div class="qk" onclick="go('${v}')"><div class="qk-ic">${ic}</div><div><b>${n}</b><span>${d}</span></div><span class="pill ${c?'ok':'wip'}">${c||'Em breve'}</span></div>`).join('')}</div>
+    <div class="quick">${[['dec','📣','Decisões e diretrizes','Decisões da diretoria e novas formas comerciais',getDec().length],['tut','🎬','Tutoriais','Vídeos passo a passo de cada ferramenta',TUT_DEF.length],['novo','🎓','Sou novo','Trilha de vídeos para quem está chegando',getO().secs.reduce((a,s)=>a+s.vids.length,0)],['lib','📚','Materiais','Arquivos e artigos de apoio',getL().mats.length],['prod','📦','Produtos','Portfólio e benefícios',getL().prods.length],['obj','💬','Objeções de vendas','O que o cliente diz e como responder',getL().objs.length],['pol','📋','Política Comercial','Tabelas de preço e regras de alçada',faqsOf('politica').length],['dir','🔗','Direcionamentos','Formulários, ferramentas e links úteis',getD().length],['sim','📝','Simulados','Política, processos e fundamentos',Object.values(SIMS()).reduce((a,s)=>a+s.qs.length,0)]].map(([v,ic,n,d,c])=>`<div class="qk" onclick="go('${v}')"><div class="qk-ic">${ic}</div><div><b>${n}</b><span>${d}</span></div><span class="pill ${c?'ok':'wip'}">${c||'Em breve'}</span></div>`).join('')}</div>
     <div class="section-title">Módulos</div>
     <div class="grid">${MODULES.map(m=>{
       const c=modCount(m);
@@ -2297,8 +2416,8 @@ function setFlag(k,v){ USER['hide:'+k]=v; DB.put('hide:'+k,v); rerender(); }
 /* ---------- TEXTOS EDITÁVEIS ---------- */
 const DEF={};
 function txt(k,d){ const v=img('txt:'+k); return v ? (v===' '?'':v) : d; }
-function T(tag,k,d,attrs){ DEF[k]=d; const v=txt(k,d), hasLink=/<a[\s>]/i.test(v);
-  return `<${tag} ${attrs||''} data-tk="${k}"${state.edit&&!hasLink?' contenteditable="true" spellcheck="true"':''}${hasLink?' data-link="1"':''}>${v}</${tag}>`+(state.edit&&hasLink?lkTools(k,v):'')+(state.edit&&!hasLink&&/\.(x|a)$/.test(k)?`<div class="lk-tools solo" onclick="event.stopPropagation()">${lkAddBtn(k)}</div>`:''); }
+function T(tag,k,d,attrs){ DEF[k]=d; const v=comImagens(txt(k,d)), hasLink=/<a[\s>]/i.test(v), rico=ehRico(tag,k,attrs), ed=state.edit&&(!hasLink||rico);
+  return `<${tag} ${attrs||''} data-tk="${k}"${rico?' data-rico="1"':''}${ed?' contenteditable="true" spellcheck="true"':''}${hasLink&&!ed?' data-link="1"':''}>${v}</${tag}>`+(state.edit&&hasLink&&!ed?lkTools(k,v):'')+(state.edit&&!hasLink&&!rico&&/\.(x|a)$/.test(k)?`<div class="lk-tools solo" onclick="event.stopPropagation()">${lkAddBtn(k)}</div>`:''); }
 /* ---------- LINKS: incluir / remover ---------- */
 const esc = s => String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
 function parseHTML(v){ const d=document.createElement('div'); d.innerHTML=v; return d; }
@@ -2336,12 +2455,12 @@ function lkDel(k,i){
   setTxt(k, d.innerHTML); toast('Link removido ✓');
 }
 document.addEventListener('focusout',e=>{
-  const el=e.target.closest&&e.target.closest('[data-tk]'); if(!el||!state.edit) return;
-  const k=el.dataset.tk; let v=el.innerHTML.trim(); if(v===(DEF[k]||'').trim()) v='';
-  if((img('txt:'+k)||'')===v) return;
-  USER['txt:'+k]=v; DB.put('txt:'+k,v);
-  document.querySelectorAll(`[data-tk="${k}"]`).forEach(o=>{ if(o!==el) o.innerHTML=txt(k,DEF[k]); });
-  toast('Texto salvo ✓');
+  const el=e.target.closest&&e.target.closest('[data-tk]'); if(!el||!state.edit||el.contentEditable!=='true') return;
+  clearTimeout(el._t); if(salvarCampo(el,true)||el._salvou) toast('Texto salvo ✓'); el._salvou=false;
+});
+document.addEventListener('input',e=>{
+  const el=e.target.closest&&e.target.closest('[data-tk][contenteditable="true"]'); if(!el||!state.edit) return;
+  clearTimeout(el._t); el._t=setTimeout(()=>{ if(el.isConnected&&salvarCampo(el,true)) el._salvou=true; },1500);
 });
 document.addEventListener('keydown',e=>{ const el=e.target.closest&&e.target.closest('[data-tk]'); if(el&&e.key==='Escape'){ el.blur(); } });
 function slotHTML(k, s){
@@ -2410,6 +2529,7 @@ function renderTopic(m,t,c){
   if(c.calc) tabs.push(['calc','Simulador de renovações']);
   if(c.flow) tabs.push(['flow','Fluxograma']);
   const MM=modMats(m.id); if(m.id!=='pol'&&(MM.length||state.edit)) tabs.push(['mats','Materiais'+(MM.length?' ('+MM.length+')':'')]);
+  const AB=abasPreparar(t.id,tabs), CA=abasCfg(t.id), regra=!CA.semRegra;
   let body='';
   const FQ=faqsOf(t.id);
   if(state.tab==='faq') body = (FQ.length?faqHTML(FQ):(state.edit?'':'<div class="empty">Nenhuma pergunta ainda.</div>')) + (state.edit?`<button class="add-row" onclick="addFaq('${t.id}')">＋ Adicionar pergunta</button>`:'');
@@ -2433,16 +2553,19 @@ function renderTopic(m,t,c){
   if(state.tab==='tpl') body = tplHTML(c.templates);
   if(state.tab==='tut') body = c.tutorials.map(tutHTML).join('');
   if(state.tab==='flow') body = `<div class="flow-wrap" onclick="zoom(img('flow'))"><img src="${img('flow')}" alt="Fluxograma"></div><div class="flow-hint">Clique na imagem para ampliar.</div>`;
+  if(state.tab.startsWith('x:')) body=abaDoc(t.id,state.tab.slice(2));
+  if(!AB.vis.length) body=state.edit?'':'<div class="empty">Nada publicado neste tópico ainda.</div>';
   $('#view').innerHTML = `
     <div class="crumb"><a onclick="go('home')">Visão geral</a> / ${MN(m)} / ${TN(t)}</div>
-    <div class="t-head"><div><div class="eyebrow">${c.eyebrow||MN(m)}</div>${T('h1',t.id+'.title',c.title)}${T('p',t.id+'.lead',c.lead,'class="lead"')}</div>
-    <div class="rule"><div class="q">“</div><div class="t"><small>${c.rule.small}</small>${T('b',t.id+'.rule.b',c.rule.b)}${T('p',t.id+'.rule.p',c.rule.p)}</div></div></div>
-    <div class="tabs">${tabs.map(([k,l])=>`<div class="tab ${state.tab===k?'active':''}" onclick="state.tab='${k}';render()">${l}${k==='faq'?' ('+FQ.length+')':''}</div>`).join('')}</div>
+    <div class="t-head ${regra?'':'sem-regra'}"><div>${T('div',t.id+'.eyebrow',c.eyebrow||MN(m),'class="eyebrow"')}${T('h1',t.id+'.title',c.title)}${T('p',t.id+'.lead',c.lead,'class="lead"')}</div>
+    ${regra?`<div class="rule"><div class="q">“</div><div class="t">${T('small',t.id+'.rule.small',c.rule.small)}${T('b',t.id+'.rule.b',c.rule.b)}${T('p',t.id+'.rule.p',c.rule.p)}</div></div>`:''}</div>
+    ${pgTools(t.id,regra)}
+    ${abasBarra(t.id,AB,k=>k==='faq'?' ('+FQ.length+')':'')}
     ${body}`;
   if(state.tab==='calc') calcRen();
 }
 
-function openTut(id){ for(const k in CONTENT){ const c=CONTENT[k]; if(c.tutorials&&c.tutorials.some(x=>x.id===id)){ $('#q').value=''; state.view=k; state.tab='tut'; const f=findTopic(k); NAV_OPEN.add(f.m.id); render(); setTimeout(()=>document.getElementById('tut-'+id).scrollIntoView({behavior:'smooth'}),50); return; } } }
+function openTut(id){ for(const k in CONTENT){ const c=CONTENT[k]; if(c.tutorials&&c.tutorials.some(x=>x.id===id)){ $('#q').value=''; state.view=k; state.tab='tut'; state.tabAuto=false; const f=findTopic(k); NAV_OPEN.add(f.m.id); render(); setTimeout(()=>document.getElementById('tut-'+id).scrollIntoView({behavior:'smooth'}),50); return; } } }
 /* ---------- EDIÇÃO DE PRINTS ---------- */
 const DB_LOCAL={db:null,
   open(){return new Promise(r=>{try{const q=indexedDB.open(window.NOVATO?'faq-revendamais-novato':'faq-revendamais',1);q.onupgradeneeded=()=>q.result.createObjectStore('imgs');q.onsuccess=()=>{this.db=q.result;r()};q.onerror=()=>r();}catch(e){r()}})},
@@ -2474,8 +2597,8 @@ const DB = NO_SITE ? DB_SITE : DB_LOCAL;
 async function embutir(o){ for(const k in o){ if(typeof o[k]==='string'&&o[k].startsWith('/api/processos?')){ try{ const b=await (await fetch(o[k])).blob(); o[k]=await new Promise(r=>{ const fr=new FileReader(); fr.onload=()=>r(fr.result); fr.readAsDataURL(b); }); }catch(e){ delete o[k]; } } } return o; }
 /* Editar é permissão própria (Usuários: Processos "Ver e editar"); o servidor recusa o resto */
 const podeEditar=()=>!NO_SITE||RM.pode('processos.editar');
-function semEdicaoSemPermissao(){ if(state.edit&&!podeEditar()){ state.edit=false; state.slot=null; syncEditUI(); rerender(); } }
-function toggleEdit(){ if(!state.edit&&!podeEditar()) return; state.edit=!state.edit; state.slot=null; try{localStorage.setItem('rm_processos_edicao',state.edit?'1':'0')}catch(e){} syncEditUI(); rerender(); }
+function semEdicaoSemPermissao(){ if(state.edit&&!podeEditar()){ state.edit=false; state.qEd=null; state.slot=null; syncEditUI(); rerender(); } }
+function toggleEdit(){ if(!state.edit&&!podeEditar()) return; if(state.edit&&!qEdSair()) return; state.edit=!state.edit; state.slot=null; try{localStorage.setItem('rm_processos_edicao',state.edit?'1':'0')}catch(e){} syncEditUI(); rerender(); }
 function syncEditUI(){ document.body.classList.toggle('editing',state.edit); $('#btnEdit').textContent=state.edit?'✓ Sair da edição':'✏️ Modo edição'; }
 function rerender(){ const y=window.scrollY; if($('#q').value.trim()) $('#q').dispatchEvent(new Event('input')); else render(); window.scrollTo(0,y); }
 function selSlot(k,el){ state.slot=k; document.querySelectorAll('.shot-ph.act').forEach(x=>x.classList.remove('act')); el.classList.add('act'); el.focus(); }
@@ -2483,7 +2606,11 @@ function pick(k){ state.slot=k; const f=$('#fileIn'); f.value=''; f.click(); }
 $('#fileIn').addEventListener('change',e=>{ const f=e.target.files[0]; if(f&&state.slot) setImg(state.slot,f); });
 document.addEventListener('paste',e=>{
   const ed=e.target.closest&&e.target.closest('[data-tk]');
-  if(ed&&state.edit){ e.preventDefault(); const t=(e.clipboardData||window.clipboardData).getData('text/plain'); document.execCommand('insertText',false,t); return; }
+  if(ed&&state.edit){ e.preventDefault(); const cd=e.clipboardData||window.clipboardData;
+    if(ed.hasAttribute('data-rico')){ const im=[...(cd.items||[])].find(i=>i.type.startsWith('image/'));
+      if(im&&!cd.getData('text/plain')){ const sl=getSelection(); rtInserirImagem(ed, sl.rangeCount?sl.getRangeAt(0).cloneRange():null, im.getAsFile()); return; }
+      const h=cd.getData('text/html'); if(h){ document.execCommand('insertHTML',false,limparColado(h)); return; } }
+    document.execCommand('insertText',false,cd.getData('text/plain')); return; }
   if(!state.edit||!state.slot) return;
   const it=[...(e.clipboardData||{}).items||[]].find(i=>i.type.startsWith('image/'));
   if(!it){ toast('Não encontrei imagem na área de transferência. Copie o print e tente de novo.'); return; }
@@ -2514,6 +2641,353 @@ async function exportFile(){
   a.download='FAQ_ProcessosComerciais_Revenda_Mais.html'; document.body.appendChild(a); a.click(); a.remove();
   toast('Arquivo baixado com todos os prints ✓');
 }
+/* ---------- ABAS: cada tópico e cada página monta as suas, como no Notion ---------- */
+// cfg:abas:<dono> = { ext:[{id,t}] criadas, ocultas:[aba], ordem:[aba], nomes:{aba:nome}, semRegra }
+function abasCfg(dono){ let c={}; try{ c=JSON.parse(img('cfg:abas:'+dono)||'{}')||{}; }catch(e){} c.ext=c.ext||[]; c.ocultas=c.ocultas||[]; c.ordem=c.ordem||[]; c.nomes=c.nomes||{}; return c; }
+function abasSalvar(dono,c){ USER['cfg:abas:'+dono]=JSON.stringify(c); DB.put('cfg:abas:'+dono,USER['cfg:abas:'+dono]); rerender(); }
+const ABAS_LIVRE=()=>({ext:[{id:'conteudo',t:'Conteúdo'}], ocultas:['faq','tut'], ordem:['x:conteudo'], nomes:{}, semRegra:true});
+const desesc=h=>{ const d=document.createElement('textarea'); d.innerHTML=h; return d.value; };
+let ABAS_UI={dono:'',lista:[]};
+// base: [[aba, nome]] do conteúdo. Volta a lista final e acerta a aba aberta.
+function abasPreparar(dono,base){ const c=abasCfg(dono);
+  let l=base.map(([k,n])=>({k,n,ext:false})).concat(c.ext.map(x=>({k:'x:'+x.id,n:esc(x.t),ext:true})));
+  l.forEach(a=>{ if(c.nomes[a.k]) a.n=esc(c.nomes[a.k]); a.oculta=c.ocultas.includes(a.k); });
+  if(c.ordem.length){ const pos=k=>{ const i=c.ordem.indexOf(k); return i<0?1e6:i; }; l=l.map((a,i)=>({a,i})).sort((x,y)=>(pos(x.a.k)-pos(y.a.k))||(x.i-y.i)).map(x=>x.a); }
+  const vis=l.filter(a=>state.edit||!a.oculta), at=vis.find(a=>a.k===state.tab);
+  if(!at||(at.oculta&&state.tabAuto)) state.tab=((vis.find(a=>!a.oculta)||vis[0])||{k:''}).k;
+  ABAS_UI={dono,lista:l}; return {lista:l, vis};
+}
+function abaClicar(k){ state.tab=k; state.tabAuto=false; render(); }
+function abasBarra(dono,AB,extra){ const E=state.edit, at=AB.lista.find(a=>a.k===state.tab);
+  if(!E&&AB.vis.length<2) return '';
+  return `<div class="tabs">${AB.vis.map(a=>`<div class="tab ${state.tab===a.k?'active':''} ${a.oculta?'oculta':''}" onclick="abaClicar('${a.k}')">${a.n}${extra?extra(a.k):''}</div>`).join('')}${E?`<div class="tab tab-add" onclick="abaNova('${dono}')">＋ Nova aba</div>`:''}</div>
+  ${E&&at?`<div class="aba-ed"><span>Aba <b>${at.n}</b>${at.oculta?' · oculta para quem só vê':''}</span>
+    <button onclick="abaRenomear('${dono}','${at.k}')">Renomear</button>
+    <button onclick="abaMover('${dono}','${at.k}',-1)" title="Mover para a esquerda">‹ Mover</button><button onclick="abaMover('${dono}','${at.k}',1)" title="Mover para a direita">Mover ›</button>
+    ${at.ext?`<button class="perigo" onclick="abaExcluir('${dono}','${at.k}')">Excluir aba</button>`:`<button onclick="abaOcultar('${dono}','${at.k}')">${at.oculta?'Mostrar para o time':'Ocultar do time'}</button>`}</div>`:''}`;
+}
+function abaNova(dono){ const n=prompt('Nome da nova aba:'); if(!n||!n.trim()) return; const c=abasCfg(dono), id=uid('a');
+  c.ext.push({id, t:n.trim().slice(0,60)}); c.ordem=(ABAS_UI.dono===dono?ABAS_UI.lista.map(a=>a.k):c.ordem).concat('x:'+id);
+  state.tab='x:'+id; state.tabAuto=false; abasSalvar(dono,c); toast('Aba criada ✓');
+  setTimeout(()=>{ const d=document.querySelector(`[data-tk="${dono}.aba.${id}"]`); if(d) d.focus(); },80); }
+function abaRenomear(dono,k){ const c=abasCfg(dono), a=ABAS_UI.lista.find(x=>x.k===k); if(!a) return;
+  const n=prompt('Novo nome da aba:', desesc(a.n).trim()); if(n===null) return; const v=n.trim().slice(0,60); if(!v) return;
+  const x=k.startsWith('x:')&&c.ext.find(e=>'x:'+e.id===k); if(x) x.t=v; else c.nomes[k]=v; abasSalvar(dono,c); toast('Aba renomeada ✓'); }
+function abaMover(dono,k,dir){ const c=abasCfg(dono), o=ABAS_UI.lista.map(a=>a.k), i=o.indexOf(k), j=i+dir; if(i<0||j<0||j>=o.length) return;
+  [o[i],o[j]]=[o[j],o[i]]; c.ordem=o; abasSalvar(dono,c); }
+function abaOcultar(dono,k){ const c=abasCfg(dono); c.ocultas=c.ocultas.includes(k)?c.ocultas.filter(x=>x!==k):c.ocultas.concat(k); abasSalvar(dono,c);
+  toast(c.ocultas.includes(k)?'Aba oculta: só aparece no modo edição ✓':'Aba visível para o time ✓'); }
+function abaExcluir(dono,k){ const c=abasCfg(dono), x=c.ext.find(e=>'x:'+e.id===k); if(!x) return;
+  if(!confirm(`Excluir a aba "${x.t}" e tudo o que está escrito nela?`)) return;
+  c.ext=c.ext.filter(e=>e!==x); c.ordem=c.ordem.filter(o=>o!==k); const tk='txt:'+dono+'.aba.'+x.id; if(img(tk)){ USER[tk]=''; DB.put(tk,''); }
+  state.tabAuto=true; abasSalvar(dono,c); toast('Aba excluída ✓'); }
+function abaDoc(dono,id){ const k=dono+'.aba.'+id;
+  if(!state.edit&&!txt(k,'').trim()) return '<div class="empty">Nada escrito nesta aba ainda.</div>';
+  return T('div',k,'','class="doc" data-ph="'+(state.edit?'Escreva aqui. Selecione o texto para usar a barra: títulos, listas, destaques, links, imagens e tabelas. Atalhos: # título, - lista, 1. lista numerada.':'')+'"'); }
+function regraAlternar(dono){ const c=abasCfg(dono); c.semRegra=!c.semRegra; abasSalvar(dono,c); }
+function pgTools(dono,regra){ return state.edit?`<div class="pg-tools"><button class="btn-sec" onclick="regraAlternar('${dono}')">${regra?'Ocultar o quadro de destaque':'Mostrar o quadro de destaque'}</button></div>`:''; }
+function abrirAba(dono,k){ go(dono==='politica'?'pol':dono); state.tab=k; state.tabAuto=false; render(); }
+function buscaAbas(q){ const ws=q.split(/\s+/), out=[];
+  new Set(Object.keys(IMAGES).concat(Object.keys(USER))).forEach(key=>{ const m=key.match(/^cfg:abas:(.+)$/); if(!m) return; const dono=m[1]; let nome='';
+    if(dono==='politica'){ if(NOV&&!NOV.inc.includes('pol')) return; nome='Política Comercial'; }
+    else { const f=findTopic(dono), P=paginas()[dono]; if(f) nome=desesc(TN(f.t)); else if(P&&!P.removida&&(!NOV||NOV.inc.includes(dono))) nome=P.t; else return; }
+    abasCfg(dono).ext.forEach(x=>{ const corpo=desesc(strip(txt(dono+'.aba.'+x.id,''))).replace(/\s+/g,' ').trim(), hay=norm(corpo+' '+x.t+' '+nome);
+      if(ws.every(w=>hay.includes(w))) out.push({dono, k:'x:'+x.id, nome, aba:x.t, trecho:corpo.slice(0,180)+(corpo.length>180?'…':'')}); }); });
+  return out; }
+function buscaAbasHTML(r){ return r.length?`<div class="section-title" style="margin-top:24px">Páginas e abas (${r.length})</div><div class="busca-pg">${r.map(x=>`<div class="busca-item" onclick="abrirAba('${x.dono}','${x.k}')"><b>${esc(x.nome)} · ${esc(x.aba)}</b>${x.trecho?`<p>${esc(x.trecho)}</p>`:''}</div>`).join('')}</div>`:''; }
+
+/* ---------- PÁGINAS NOVAS NO MENU (cfg:nav.pages) ---------- */
+const TOP_PG=new Set();
+const ICO_PAG=SVG('<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/>');
+function paginas(){ return navCfg().pages; }
+function syncPaginas(){ const P=paginas(); TOP_PG.forEach(id=>{ if(!P[id]||P[id].removida){ delete TOP_DEF[id]; TOP_PG.delete(id); } });
+  for(const id in P){ if(P[id].removida) continue; TOP_DEF[id]=esc(P[id].t); ICO[id]=ICO_PAG; TOP_PG.add(id); } }
+function navSalvar(c){ USER['cfg:nav']=JSON.stringify(c); DB.put('cfg:nav',USER['cfg:nav']); }
+function paginaNova(g){ const n=prompt('Nome da nova página:'); if(!n||!n.trim()) return; const c=navCfg(), id=uid('p'), o=topOrder();
+  c.pages[id]={t:n.trim().slice(0,60)}; c.grp[id]=g;
+  let at=-1; o.forEach((v,i)=>{ if(grpOf(v)===g) at=i; }); o.splice(at<0?o.length:at+1,0,id); c.ord=o;
+  navSalvar(c); USER['cfg:abas:'+id]=JSON.stringify(ABAS_LIVRE()); DB.put('cfg:abas:'+id,USER['cfg:abas:'+id]);
+  go(id); toast('Página criada ✓'); setTimeout(()=>{ const d=document.querySelector(`[data-tk="${id}.aba.conteudo"]`); if(d) d.focus(); },80); }
+function paginaRenomear(id){ const c=navCfg(), p=c.pages[id]; if(!p) return; const n=prompt('Novo nome da página:',p.t); if(!n||!n.trim()) return; p.t=n.trim().slice(0,60); navSalvar(c); rerender(); toast('Nome salvo ✓'); }
+function paginaExcluir(id){ const c=navCfg(), p=c.pages[id]; if(!p) return;
+  if(!confirm(`Remover a página "${p.t}"?\n\nVocê pode restaurar depois em "Itens removidos", no fim do menu.`)) return;
+  p.removida=true; navSalvar(c); if(state.view===id) state.view='home'; rerender(); }
+function paginaRestaurar(id){ const c=navCfg(); if(!c.pages[id]) return; delete c.pages[id].removida; navSalvar(c); rerender(); toast('Restaurado ✓'); }
+function renderPage(id){ const P=paginas()[id], g=NAV_GROUPS.find(x=>x.id===grpOf(id)), gn=g?esc(strip(txt('navg.'+g.id,g.t))):'', c=abasCfg(id), regra=!c.semRegra;
+  const AB=abasPreparar(id,[]);
+  let body=state.tab.startsWith('x:')?abaDoc(id,state.tab.slice(2)):'';
+  if(!AB.vis.length) body=state.edit?'<div class="empty">Crie a primeira aba desta página em “＋ Nova aba”.</div>':'<div class="empty">Esta página ainda não tem conteúdo.</div>';
+  $('#view').innerHTML=`<div class="crumb"><a onclick="go('home')">Visão geral</a>${gn?' / '+gn:''} / ${esc(P.t)}</div>
+    <div class="t-head ${regra?'':'sem-regra'}"><div>${T('div',id+'.eyebrow',gn,'class="eyebrow"')}${T('h1',id+'.title',esc(P.t))}${T('p',id+'.lead','','class="lead" data-ph="'+(state.edit?'Descrição da página (opcional)':'')+'"')}</div>
+    ${regra?`<div class="rule"><div class="q">“</div><div class="t">${T('small',id+'.rule.small','Destaque')}${T('b',id+'.rule.b','Escreva aqui o recado mais importante desta página.')}${T('p',id+'.rule.p','Detalhe (opcional).')}</div></div>`:''}</div>
+    ${pgTools(id,regra)}
+    ${abasBarra(id,AB)}
+    ${body}`;
+}
+/* ---------- TEXTO LONGO COM FORMATAÇÃO (barra no modo edição, como no Notion) ---------- */
+// Campo "rico": div de texto longo (respostas, abas, decisões...). Imagens ficam em chaves próprias (img:...) e o texto guarda só a referência.
+function ehRico(tag,k,attrs){ return tag==='div'&&!/class="(eyebrow|nav-label|vtitle|mdl-name|ptab-n|ptab-v|tb-title)"/.test(attrs||'')&&!/\.(n|t|v|title|name)$/.test(k); }
+function comImagens(v){ return /data-img="/.test(v)?v.replace(/<img\b([^>]*?)\sdata-img="([^"]+)"([^>]*)>/g,(m,a,k,b)=>`<img${a.replace(/\ssrc="[^"]*"/,'')} data-img="${k}" src="${esc(img(k)||'')}"${b.replace(/\ssrc="[^"]*"/,'')}>`):v; }
+function valorDoCampo(el){ if(!el.hasAttribute('data-rico')) return el.innerHTML.trim();
+  const c=el.cloneNode(true); c.querySelectorAll('img[data-img]').forEach(i=>i.removeAttribute('src'));
+  c.querySelectorAll('font,span:not([class])').forEach(s=>{ if(s.tagName==='FONT'||s.hasAttribute('style')) s.replaceWith(...s.childNodes); });
+  c.querySelectorAll('[contenteditable]').forEach(x=>x.removeAttribute('contenteditable'));
+  return c.innerHTML.trim(); }
+// Salva o texto de um campo. Vazio de propósito fica vazio (não volta o texto padrão).
+function salvarCampo(el,quieto){ const k=el.dataset.tk; if(!k) return false; let v=valorDoCampo(el); const d=(DEF[k]||'').trim();
+  if(v===d) v=''; else if(!el.textContent.trim()&&!el.querySelector('img,hr,table')) v=d?' ':'';
+  if((img('txt:'+k)||'')===v) return false;
+  USER['txt:'+k]=v; DB.put('txt:'+k,v);
+  document.querySelectorAll(`[data-tk="${k}"]`).forEach(o=>{ if(o!==el) o.innerHTML=comImagens(txt(k,DEF[k])); });
+  if(!quieto) toast('Texto salvo ✓'); return true; }
+// HTML colado de fora (Word, Google Docs, sites): só a estrutura, sem estilos nem scripts
+function limparColado(html){ const t=document.createElement('template'); t.innerHTML=html;
+  const OK={P:'p',BR:'br',B:'b',STRONG:'b',I:'i',EM:'i',U:'u',S:'s',STRIKE:'s',H1:'h2',H2:'h2',H3:'h3',H4:'h3',H5:'h3',H6:'h3',UL:'ul',OL:'ol',LI:'li',A:'a',BLOCKQUOTE:'blockquote',HR:'hr',TABLE:'table',THEAD:'thead',TBODY:'tbody',TR:'tr',TH:'th',TD:'td',DIV:'div',PRE:'pre',CODE:'code'};
+  const FORA=/^(SCRIPT|STYLE|META|LINK|TITLE|HEAD|IFRAME|OBJECT|EMBED|SVG|MATH|NOSCRIPT|TEMPLATE|FORM|INPUT|BUTTON|SELECT|TEXTAREA|IMG|PICTURE|VIDEO|AUDIO|CANVAS)$/;
+  const passa=(de,para)=>{ de.childNodes.forEach(n=>{
+    if(n.nodeType===3){ para.appendChild(document.createTextNode(n.nodeValue)); return; }
+    if(n.nodeType!==1||FORA.test(n.tagName)) return;
+    const tag=OK[n.tagName], st=n.getAttribute('style')||'';
+    if(!tag||(n.tagName==='B'&&/font-weight:\s*(normal|400)/.test(st))){ passa(n,para); return; }   // o Google Docs embrulha tudo num <b> "normal"
+    const e=document.createElement(tag);
+    if(tag==='a'){ const h=(n.getAttribute('href')||'').trim(); if(!/^(https?:|mailto:|tel:)/i.test(h)){ passa(n,para); return; } e.setAttribute('href',h); e.setAttribute('target','_blank'); e.className='lnk'; }
+    para.appendChild(e); passa(n,e); }); };
+  const out=document.createElement('div'); passa(t.content,out); return out.innerHTML; }
+const urlOk=u=>{ u=u.trim(); return /^(https?:|mailto:|tel:)/i.test(u)?u:'https://'+u; };
+function reduzirImagem(file,max){ return new Promise((ok,erro)=>{ const fr=new FileReader(); fr.onerror=erro;
+  fr.onload=()=>{ const im=new Image(); im.onerror=erro; im.onload=()=>{ const sc=Math.min(1,max/im.width), cv=document.createElement('canvas');
+    cv.width=Math.round(im.width*sc); cv.height=Math.round(im.height*sc); const cx=cv.getContext('2d'); cx.fillStyle='#fff'; cx.fillRect(0,0,cv.width,cv.height); cx.drawImage(im,0,0,cv.width,cv.height);
+    ok(cv.toDataURL('image/jpeg',0.86)); }; im.src=fr.result; }; fr.readAsDataURL(file); }); }
+async function rtInserirImagem(el,faixa,file){ if(!file||!/^image\//.test(file.type)){ toast('Escolha um arquivo de imagem.'); return; }
+  toast('Enviando a imagem…'); let v; try{ v=await reduzirImagem(file,1400); }catch(e){ toast('Não consegui ler essa imagem.'); return; }
+  const k='img:'+uid(''); let url=v;
+  try{ if(DB.salvar){ const r=await DB.salvar(k,v); url=r.valor||v; } else DB.put(k,v); }catch(e){ if(e.message!=='grande') toast('Não consegui salvar a imagem: '+e.message); return; }
+  USER[k]=url;
+  if(!el.isConnected){ el=document.querySelector(`[data-tk="${el.dataset.tk}"]`); faixa=null; } if(!el) return;
+  el.focus(); const s=getSelection(); s.removeAllRanges();
+  if(faixa&&el.contains(faixa.startContainer)) s.addRange(faixa); else { const r=document.createRange(); r.selectNodeContents(el); r.collapse(false); s.addRange(r); }
+  document.execCommand('insertHTML',false,`<img data-img="${k}" src="${esc(url)}" alt="">`);
+  salvarCampo(el,true); el._salvou=true; toast('Imagem adicionada ✓'); }
+
+const RT={el:null};
+function rtBar(){ let b=document.getElementById('rtBar'); if(b) return b;
+  b=document.createElement('div'); b.id='rtBar'; b.className='rt-bar'; b.setAttribute('role','toolbar'); b.setAttribute('aria-label','Formatação do texto');
+  const B=(a,h,t)=>`<button type="button" data-rt="${a}" title="${t}">${h}</button>`;
+  b.innerHTML=B('p','Texto','Texto normal')+B('h2','Título','Título')+B('h3','Subtítulo','Subtítulo')+'<span class="rt-sep"></span>'
+    +B('bold','<b>N</b>','Negrito (Ctrl+B)')+B('italic','<i>I</i>','Itálico (Ctrl+I)')+B('underline','<u>S</u>','Sublinhado (Ctrl+U)')+'<span class="rt-sep"></span>'
+    +B('insertUnorderedList','• Lista','Lista com marcadores')+B('insertOrderedList','1. Lista','Lista numerada')
+    +B('tip','Destaque','Caixa de destaque (clique de novo para tirar)')+B('warn','Atenção','Caixa de atenção (clique de novo para tirar)')+B('quote','Citação','Citação')+B('hr','Linha','Linha divisória')+'<span class="rt-sep"></span>'
+    +B('link','Link','Pôr ou tirar um link')+B('img','Imagem','Enviar uma imagem (ou cole um print com Ctrl+V)')+B('table','Tabela','Inserir uma tabela')
+    +`<span class="rt-tb"><span class="rt-sep"></span>${B('lin+','+ Linha','Linha abaixo')}${B('col+','+ Coluna','Coluna à direita')}${B('lin-','− Linha','Tirar esta linha')}${B('col-','− Coluna','Tirar esta coluna')}</span>`
+    +'<span class="rt-sep"></span>'+B('clear','Limpar','Tirar a formatação do trecho');
+  b.addEventListener('mousedown',e=>{ if(e.target.closest('button')) e.preventDefault(); });
+  b.addEventListener('click',e=>{ const x=e.target.closest('button[data-rt]'); if(x) rtAcao(x.dataset.rt); });
+  document.body.appendChild(b); return b; }
+function rtEsconder(){ const b=document.getElementById('rtBar'); if(b) b.classList.remove('on'); if(RT.pad){ RT.pad.style.paddingTop=''; RT.pad=null; } }
+// Nas abas (.doc) a barra fica dentro do cartão, no alto, e acompanha a rolagem; nos outros campos, logo acima do campo.
+function rtPos(){ const b=document.getElementById('rtBar'); if(!b||!b.classList.contains('on')) return;
+  if(!RT.el||!RT.el.isConnected){ RT.el=null; rtEsconder(); return; }
+  const doc=RT.el.classList.contains('doc'); let r=RT.el.getBoundingClientRect();
+  b.style.maxWidth=doc?Math.max(240,r.width-24)+'px':'';
+  const h=b.offsetHeight, w=b.offsetWidth;
+  if(doc){ const pad=(h+22)+'px'; if(RT.el.style.paddingTop!==pad){ RT.el.style.paddingTop=pad; RT.pad=RT.el; r=RT.el.getBoundingClientRect(); } }
+  let top; if(doc) top=Math.min(Math.max(8,r.top+10),r.bottom-h-10); else { top=r.top-h-8; if(top<8) top=r.bottom>h+60?8:Math.max(8,r.bottom+8); }
+  b.style.top=top+'px'; b.style.left=Math.max(8,Math.min(doc?r.left+12:r.left,innerWidth-w-8))+'px'; }
+function rtNo(){ const s=getSelection(); if(!s.rangeCount) return null; let n=s.getRangeAt(0).startContainer; if(n.nodeType===3) n=n.parentNode; return n&&n.closest?n:null; }
+function rtEstado(){ const b=document.getElementById('rtBar'); if(!b||!RT.el) return;
+  ['bold','italic','underline'].forEach(c=>{ let on=false; try{ on=document.queryCommandState(c); }catch(e){} b.querySelector(`[data-rt="${c}"]`).classList.toggle('on',on); });
+  const n=rtNo(), f=n&&RT.el.contains(n)?n.closest('p,h2,h3,blockquote,li'):null, tg=f&&RT.el.contains(f)?f.tagName:'';
+  ['p','h2','h3'].forEach(t=>b.querySelector(`[data-rt="${t}"]`).classList.toggle('on',tg===t.toUpperCase()));
+  b.querySelector('[data-rt="quote"]').classList.toggle('on',tg==='BLOCKQUOTE');
+  b.querySelector('[data-rt="insertUnorderedList"]').classList.toggle('on',tg==='LI'&&f.parentNode.tagName==='UL');
+  b.querySelector('[data-rt="insertOrderedList"]').classList.toggle('on',tg==='LI'&&f.parentNode.tagName==='OL');
+  b.classList.toggle('em-tabela',!!(n&&n.closest('td,th')&&RT.el.contains(n))); rtPos(); }
+// bloco (filho direto do campo) onde está o cursor
+function rtBloco(n){ n=n||rtNo(); if(!n||!RT.el||!RT.el.contains(n)||n===RT.el) return null; while(n.parentNode!==RT.el) n=n.parentNode; return n; }
+/* Blocos feitos à mão (o execCommand do Chrome aninha listas dentro de parágrafos) */
+const RT_FOLHA='p,h2,h3,h4,blockquote,li,pre,div:not(.box)';
+const rtInline=x=>x.nodeType===3||(x.nodeType===1&&!/^(P|H[1-6]|UL|OL|LI|BLOCKQUOTE|DIV|TABLE|HR|PRE|IMG)$/.test(x.tagName));
+const rtTam=n=>n.nodeType===3?n.nodeValue.length:n.childNodes.length;
+// a "linha" (bloco folha) de um ponto do texto; texto solto vira um <p>
+function rtFolha(no){ const el=RT.el; if(!no||!el.contains(no)) return null;
+  if(no===el){ no=el.childNodes[0]; if(!no){ el.innerHTML='<p><br></p>'; return el.firstChild; } }
+  const n=no.nodeType===3?no.parentNode:no, f=n.closest(RT_FOLHA); if(f&&f!==el&&el.contains(f)) return f;
+  let t=no; while(t.parentNode&&t.parentNode!==el&&!(t.parentNode.classList&&t.parentNode.classList.contains('box'))) t=t.parentNode;
+  if(!t.parentNode||!rtInline(t)) return null;
+  let a=t, z=t; while(a.previousSibling&&rtInline(a.previousSibling)) a=a.previousSibling; while(z.nextSibling&&rtInline(z.nextSibling)) z=z.nextSibling;
+  const p=document.createElement('p'); t.parentNode.insertBefore(p,a); for(let x=a;;){ const nx=x.nextSibling; p.appendChild(x); if(x===z) break; x=nx; } return p; }
+const rtPonto=(c,o)=>c.nodeType===1&&c.childNodes.length?c.childNodes[Math.min(o,c.childNodes.length-1)]:c;
+function rtFolhas(){ const s=getSelection(); if(!s.rangeCount||!RT.el) return []; const r=s.getRangeAt(0), g=rtGuardar();
+  const A=rtFolha(rtPonto(r.startContainer,r.startOffset)), Z=r.collapsed?A:rtFolha(rtPonto(r.endContainer,Math.max(0,r.endOffset-(r.endContainer.nodeType===1?1:0))));
+  rtVoltar(g); if(!A) return []; if(!Z||Z===A) return [A];
+  const todas=[...RT.el.querySelectorAll(RT_FOLHA)].filter(f=>!f.querySelector(RT_FOLHA)), i=todas.indexOf(A), j=todas.indexOf(Z);
+  return i>=0&&j>=i?todas.slice(i,j+1):[A,Z]; }
+function rtGuardar(){ const s=getSelection(); if(!s.rangeCount) return null; const r=s.getRangeAt(0); return {sc:r.startContainer,so:r.startOffset,ec:r.endContainer,eo:r.endOffset}; }
+function rtVoltar(g,alt){ const s=getSelection(), r=document.createRange();
+  try{ if(!g||!RT.el.contains(g.sc)||!RT.el.contains(g.ec)) throw 0; r.setStart(g.sc,Math.min(g.so,rtTam(g.sc))); r.setEnd(g.ec,Math.min(g.eo,rtTam(g.ec))); }
+  catch(e){ if(!alt) return; r.selectNodeContents(alt); r.collapse(true); }
+  s.removeAllRanges(); s.addRange(r); }
+function rtTrocar(f,tag){ const e=document.createElement(tag);
+  if(f.tagName==='LI'){ const lista=f.parentNode, resto=lista.cloneNode(false); for(let n=f.nextSibling;n;){ const x=n.nextSibling; resto.appendChild(n); n=x; }
+    while(f.firstChild) e.appendChild(f.firstChild); f.remove(); lista.after(e); if(resto.children.length) e.after(resto); if(!lista.children.length) lista.remove(); }
+  else { while(f.firstChild) e.appendChild(f.firstChild); f.replaceWith(e); }
+  if(!e.firstChild) e.innerHTML='<br>'; return e; }
+function rtBlocoTipo(tag){ const fs=rtFolhas(); if(!fs.length) return; const g=rtGuardar(), T=tag.toUpperCase(), alvo=(T!=='P'&&fs.every(f=>f.tagName===T))?'p':tag;
+  const novos=fs.map(f=>rtTrocar(f,alvo)); rtVoltar(g,novos[0]); }
+function rtListaTipo(tipo){ const fs=rtFolhas(); if(!fs.length) return; const g=rtGuardar(), T=tipo.toUpperCase();
+  if(fs.every(f=>f.tagName==='LI'&&f.parentNode.tagName===T)){ const novos=fs.map(f=>rtTrocar(f,'p')); rtVoltar(g,novos[0]); return; }
+  let primeiro=null;
+  fs.forEach(f=>{ if(f.tagName==='LI'){ const l=f.parentNode; if(l.tagName!==T){ const n=document.createElement(tipo); while(l.firstChild) n.appendChild(l.firstChild); l.replaceWith(n); } primeiro=primeiro||f; return; }
+    const li=document.createElement('li'); while(f.firstChild) li.appendChild(f.firstChild); if(!li.firstChild) li.innerHTML='<br>';
+    const ant=f.previousElementSibling; if(ant&&ant.tagName===T){ ant.appendChild(li); f.remove(); } else { const l=document.createElement(tipo); l.appendChild(li); f.replaceWith(l); }
+    const lista=li.parentNode, prox=lista.nextElementSibling; if(prox&&prox.tagName===T){ while(prox.firstChild) lista.appendChild(prox.firstChild); prox.remove(); }
+    primeiro=primeiro||li; });
+  rtVoltar(g,primeiro); }
+// tabela e linha entram como bloco depois da linha atual (ou no lugar dela, se estiver vazia)
+function rtInserirBloco(html){ const s=getSelection(), f=s.rangeCount?rtFolha(rtPonto(s.getRangeAt(0).startContainer,s.getRangeAt(0).startOffset)):null;
+  const t=document.createElement('template'); t.innerHTML=html; const nos=[...t.content.childNodes];
+  if(!f) RT.el.append(...nos); else if(f.tagName!=='LI'&&!f.textContent.trim()&&!f.querySelector('img')) f.replaceWith(...nos); else (f.tagName==='LI'?f.closest('ul,ol'):f).after(...nos);
+  const alvo=nos.map(n=>n.querySelector?(n.matches('p')?n:n.querySelector('th,td')):null).find(Boolean)||nos[nos.length-1];
+  const r=document.createRange(); r.selectNodeContents(alvo); r.collapse(true); s.removeAllRanges(); s.addRange(r); }
+function rtAcao(a){ const el=RT.el; if(!el) return; el.focus(); const ex=(c,v)=>document.execCommand(c,false,v==null?null:v);
+  if(a==='bold'||a==='italic'||a==='underline') ex(a);
+  else if(a==='p'||a==='h2'||a==='h3') rtBlocoTipo(a);
+  else if(a==='quote') rtBlocoTipo('blockquote');
+  else if(a==='insertUnorderedList') rtListaTipo('ul');
+  else if(a==='insertOrderedList') rtListaTipo('ol');
+  else if(a==='hr') rtInserirBloco('<hr><p><br></p>');
+  else if(a==='tip'||a==='warn') rtCaixa(a);
+  else if(a==='link') rtLink();
+  else if(a==='img'){ const s=getSelection(), faixa=s.rangeCount?s.getRangeAt(0).cloneRange():null, f=document.createElement('input');
+    f.type='file'; f.accept='image/*'; f.onchange=()=>{ if(f.files[0]) rtInserirImagem(el,faixa,f.files[0]); }; f.click(); return; }
+  else if(a==='table') rtInserirBloco('<table><thead><tr><th>Coluna 1</th><th>Coluna 2</th><th>Coluna 3</th></tr></thead><tbody>'+'<tr><td><br></td><td><br></td><td><br></td></tr>'.repeat(2)+'</tbody></table><p><br></p>');
+  else if(/^(lin|col)[+-]$/.test(a)) rtTabela(a);
+  else if(a==='clear'){ ex('removeFormat'); ex('unlink'); const n=rtNo(); if(n&&n.closest('h2,h3,blockquote')&&el.contains(n)) rtBlocoTipo('p'); }
+  if(el.isConnected){ salvarCampo(el,true); el._salvou=true; } rtEstado(); }
+function rtCaixa(tipo){ const s=getSelection(); if(!s.rangeCount) return; let b=rtBloco();
+  if(!b){ const f=rtFolha(rtPonto(s.getRangeAt(0).startContainer,s.getRangeAt(0).startOffset)); if(!f) return; b=rtBloco(f); if(!b) return; }
+  if(b.classList&&b.classList.contains('box')){ if(b.classList.contains(tipo)) b.replaceWith(...b.childNodes); else { b.classList.remove('tip','warn','ex'); b.classList.add(tipo); } return; }
+  const g=rtGuardar(), r=s.getRangeAt(0), fim=rtBloco(rtPonto(r.endContainer,r.endOffset))||b, box=document.createElement('div'); box.className='box '+tipo; b.before(box);
+  for(let n=b;n;){ const prox=n.nextSibling; box.appendChild(n); if(n===fim) break; n=prox; }
+  rtVoltar(g,box); }
+function rtLink(){ const s=getSelection(); if(!s.rangeCount) return; const faixa=s.getRangeAt(0).cloneRange(), n=rtNo(), a=n&&n.closest('a');
+  if(a&&RT.el.contains(a)){ const u=prompt('Endereço do link (apague para tirar o link):',a.getAttribute('href')||''); if(u===null) return;
+    if(!u.trim()) a.replaceWith(...a.childNodes); else { a.setAttribute('href',urlOk(u)); a.setAttribute('target','_blank'); a.removeAttribute('onclick'); } return; }
+  const u=prompt('Endereço do link (https://...):'); if(!u||!u.trim()) return; const url=urlOk(u);
+  RT.el.focus(); s.removeAllRanges(); s.addRange(faixa);
+  if(faixa.collapsed){ const t=(prompt('Texto que vai aparecer:',url.replace(/^https?:\/\//,''))||'').trim()||url; document.execCommand('insertHTML',false,`<a class="lnk" href="${esc(url)}" target="_blank">${esc(t)}</a>&nbsp;`); }
+  else { document.execCommand('createLink',false,url); RT.el.querySelectorAll('a[href]').forEach(x=>{ if(x.getAttribute('href')===url){ x.setAttribute('target','_blank'); x.classList.add('lnk'); } }); } }
+function rtTabela(op){ const n=rtNo(), cel=n&&n.closest('td,th'), tb=cel&&cel.closest('table'); if(!cel||!RT.el.contains(tb)) return; const tr=cel.parentNode, i=[...tr.children].indexOf(cel);
+  const nova=tag=>{ const x=document.createElement(tag); x.innerHTML='<br>'; return x; };
+  if(op==='lin+'){ const l=document.createElement('tr'); [...tr.children].forEach(()=>l.appendChild(nova('td'))); if(tr.parentNode.tagName==='THEAD') (tb.tBodies[0]||tb.createTBody()).prepend(l); else tr.after(l); }
+  if(op==='col+') [...tb.rows].forEach(r=>{ const c=r.children[i]; const x=nova(c&&c.tagName==='TH'?'th':'td'); c?c.after(x):r.appendChild(x); });
+  if(op==='lin-'){ if(tb.rows.length<=1) tb.remove(); else tr.remove(); }
+  if(op==='col-'){ if(tr.children.length<=1) tb.remove(); else [...tb.rows].forEach(r=>{ if(r.children[i]) r.children[i].remove(); }); } }
+document.addEventListener('focusin',e=>{ const el=e.target.closest&&e.target.closest('[data-rico][contenteditable="true"]'); if(!el) return;
+  if(RT.pad&&RT.pad!==el){ RT.pad.style.paddingTop=''; RT.pad=null; }
+  RT.el=el; try{ document.execCommand('defaultParagraphSeparator',false,'p'); }catch(_){}
+  if(!el.innerHTML.trim()){ el.innerHTML='<p><br></p>'; const r=document.createRange(); r.setStart(el.firstChild,0); r.collapse(true); getSelection().removeAllRanges(); getSelection().addRange(r); }
+  rtBar().classList.add('on'); rtEstado(); });
+document.addEventListener('focusout',e=>{ const el=e.target; if(el&&el.hasAttribute&&el.hasAttribute('data-rico')&&!el.textContent.trim()&&!el.querySelector('img,hr,table')) el.innerHTML='';
+  if(RT.el&&el===RT.el) setTimeout(()=>{ if(RT.el&&document.activeElement!==RT.el){ RT.el=null; rtEsconder(); } },150); });
+document.addEventListener('selectionchange',()=>{ if(RT.el&&document.activeElement===RT.el) rtEstado(); });
+addEventListener('scroll',rtPos,true); addEventListener('resize',rtPos);
+// no modo edição, clicar num link dentro do texto não abre o link (deixa editar)
+document.addEventListener('click',e=>{ if(state.edit&&e.target.closest&&e.target.closest('[contenteditable="true"] a')){ e.preventDefault(); e.stopPropagation(); } },true);
+// atalhos de digitação (# título, ## subtítulo, - lista, 1. lista numerada, > citação); Enter no fim de título/citação começa um parágrafo; Enter numa linha vazia sai da caixa de destaque
+document.addEventListener('keydown',e=>{ const el=e.target.closest&&e.target.closest('[data-rico][contenteditable="true"]'); if(!el) return; RT.el=el;
+  const s=getSelection(); if(!s.rangeCount||!s.isCollapsed) return; const r=s.getRangeAt(0);
+  if(e.key===' '&&!e.ctrlKey&&!e.metaKey&&!e.altKey){ const n=r.startContainer; if(n.nodeType!==3) return; const antes=n.nodeValue.slice(0,r.startOffset);
+    const M={'#':'h2','##':'h3','-':'ul','*':'ul','1.':'ol','>':'blockquote'}, m=M[antes]; if(!m||n.parentNode.closest('li,td,th,h2,h3,blockquote')) return;
+    let blk=n.parentNode; while(blk!==el&&!/^(P|DIV)$/.test(blk.tagName)) blk=blk.parentNode;
+    const pre=document.createRange(); pre.setStart(blk,0); pre.setEnd(n,r.startOffset); if(pre.toString()!==antes) return;
+    e.preventDefault(); n.nodeValue=n.nodeValue.slice(r.startOffset);
+    const nr=document.createRange(); if(n.nodeValue) nr.setStart(n,0); else { const pai=n.parentNode; n.remove(); if(!pai.firstChild) pai.innerHTML='<br>'; nr.setStart(pai,0); }
+    nr.collapse(true); s.removeAllRanges(); s.addRange(nr);
+    if(m==='ul'||m==='ol') rtListaTipo(m); else rtBlocoTipo(m);
+    rtEstado(); return; }
+  if(e.key==='Enter'&&!e.shiftKey){ let n=r.startContainer; if(n.nodeType===3) n=n.parentNode;
+    const q=n.closest('h2,h3,blockquote'); if(q&&el.contains(q)&&q!==el){ const fim=document.createRange(); fim.setStart(r.startContainer,r.startOffset); fim.setEnd(q,q.childNodes.length);
+      if(!fim.toString()&&!fim.cloneContents().querySelector('img')){ e.preventDefault(); const p=document.createElement('p'); p.innerHTML='<br>'; q.after(p); const pr=document.createRange(); pr.setStart(p,0); pr.collapse(true); s.removeAllRanges(); s.addRange(pr); rtEstado(); return; } }
+    const box=n.closest('.box'); if(!box||!el.contains(box)) return;
+    let p=n; while(p.parentNode!==box&&p!==box) p=p.parentNode; if(p===box||p!==box.lastElementChild||p.textContent.trim()||p.querySelector('img')||box.children.length<2) return;
+    e.preventDefault(); box.after(p); const pr=document.createRange(); pr.selectNodeContents(p); pr.collapse(true); s.removeAllRanges(); s.addRange(pr); rtEstado(); }
+});
+/* ---------- SIMULADOS E TESTES EDITÁVEIS: perguntas, alternativas e a resposta certa ---------- */
+// cfg:sim = { defs:{chave:{t,ic,d,qs}} simulado editado ou novo, ord:[chave], del:[chave] }   cfg:onbq = { seção: qs }
+function simCfg(){ let c={}; try{ c=JSON.parse(img('cfg:sim')||'{}')||{}; }catch(e){} c.defs=c.defs||{}; c.ord=c.ord||[]; c.del=c.del||[]; return c; }
+function simSalvarCfg(c){ USER['cfg:sim']=JSON.stringify(c); DB.put('cfg:sim',USER['cfg:sim']); }
+function SIMS(){ const c=simCfg(), ks=[], out={}; c.ord.concat(Object.keys(SIM_DEF),Object.keys(c.defs)).forEach(k=>{ if(!ks.includes(k)) ks.push(k); });
+  ks.forEach(k=>{ if(c.del.includes(k)) return; const s=c.defs[k]||SIM_DEF[k]; if(s&&s.qs) out[k]=s; }); return out; }
+function onbCfg(){ let c={}; try{ c=JSON.parse(img('cfg:onbq')||'{}')||{}; }catch(e){} return c; }
+function onbQ(id){ const c=onbCfg(); return Array.isArray(c[id])?c[id]:(ONB_Q[id]||[]); }
+const SIM_ICOS=[['📝','Prancheta'],['📋','Lista'],['⚙️','Engrenagem'],['🎓','Formatura'],['📚','Livros'],['🎯','Alvo'],['💬','Conversa'],['📊','Gráfico'],['💡','Ideia'],['🚀','Foguete'],['📦','Produto'],['⭐','Estrela'],['🤝','Parceria']];
+const LETRAS='ABCDEF';
+const qNova=()=>({q:'',o:['','','',''],c:0,e:''});
+// o que está sendo editado fica em state.qEd até salvar ou descartar
+function qEdIniciar(qid){ const k=qid.slice(4), sim=qid.startsWith('sim:'), b=sim?(SIMS()[k]||{t:'',ic:'📝',d:'',qs:[]}):{qs:onbQ(k)};
+  const d=JSON.parse(JSON.stringify({t:b.t||'', ic:b.ic||'📝', d:b.d||'', qs:b.qs||[]})); d.qs.forEach(q=>{ q.e=q.e||''; q.o=q.o.slice(); });
+  if(!d.qs.length) d.qs.push(qNova()); state.qEd={qid, d, sujo:false, erro:-1}; return state.qEd; }
+function qEdSair(){ if(state.qEd&&state.qEd.sujo&&!confirm('Há alterações não salvas nas perguntas. Sair sem salvar?')) return false; state.qEd=null; return true; }
+function qEdSujo(){ const E=state.qEd; if(!E) return; E.sujo=true; const st=document.querySelector('.qe-st'); if(st){ st.textContent='Alterações não salvas'; st.classList.add('on'); } const b=document.querySelector('.qe-desc'); if(b) b.disabled=false; }
+function qEdSet(c,v){ state.qEd.d[c]=v; qEdSujo(); }
+function qEdQ(i,c,v){ state.qEd.d.qs[i][c]=v; qEdSujo(); }
+function qEdO(i,j,v){ state.qEd.d.qs[i].o[j]=v; qEdSujo(); }
+function qEdCerta(i,j){ state.qEd.d.qs[i].c=j; qEdSujo(); document.querySelectorAll(`#qe-${i} .qe-o`).forEach((x,jj)=>{ x.classList.toggle('certa',jj===j); }); }
+function qEdMais(){ state.qEd.d.qs.push(qNova()); state.qEd.sujo=true; rerender(); setTimeout(()=>{ const t=document.querySelector(`#qe-${state.qEd.d.qs.length-1} textarea`); if(t){ t.scrollIntoView({block:'center'}); t.focus(); } },40); }
+function qEdTirar(i){ const q=state.qEd.d.qs[i]; if((q.q.trim()||q.o.some(x=>x.trim()))&&!confirm('Excluir a pergunta '+(i+1)+'?')) return; state.qEd.d.qs.splice(i,1); state.qEd.sujo=true; rerender(); }
+function qEdMover(i,dir){ const a=state.qEd.d.qs, j=i+dir; if(j<0||j>=a.length) return; [a[i],a[j]]=[a[j],a[i]]; state.qEd.sujo=true; rerender(); }
+function qEdMaisO(i){ const q=state.qEd.d.qs[i]; if(q.o.length>=6) return; q.o.push(''); state.qEd.sujo=true; rerender(); setTimeout(()=>{ const x=document.querySelectorAll(`#qe-${i} .qe-o input[type=text]`); if(x.length) x[x.length-1].focus(); },40); }
+function qEdTirarO(i,j){ const q=state.qEd.d.qs[i]; if(q.o.length<=2) return; q.o.splice(j,1); if(q.c===j) q.c=0; else if(q.c>j) q.c--; state.qEd.sujo=true; rerender(); }
+function qEdErro(i,msg){ state.qEd.erro=i; rerender(); toast(msg); setTimeout(()=>{ const x=document.getElementById('qe-'+i); if(x) x.scrollIntoView({block:'center',behavior:'smooth'}); },40); return false; }
+function qEdSalvar(){ const E=state.qEd, d=E.d, k=E.qid.slice(4), sim=E.qid.startsWith('sim:'), qs=[];
+  for(let i=0;i<d.qs.length;i++){ const q=d.qs[i], o=q.o.map(x=>x.trim()), alts=o.filter(x=>x);
+    if(!q.q.trim()&&!alts.length&&!q.e.trim()) continue;   // pergunta em branco: some
+    if(!q.q.trim()) return qEdErro(i,'Escreva o texto da pergunta '+(i+1)+'.');
+    if(alts.length<2) return qEdErro(i,'A pergunta '+(i+1)+' precisa de pelo menos 2 alternativas.');
+    if(!o[q.c]) return qEdErro(i,'Marque qual é a resposta certa da pergunta '+(i+1)+'.');
+    qs.push({q:q.q.trim(), o:alts, c:o.slice(0,q.c).filter(x=>x).length, e:q.e.trim()}); }
+  if(sim){ if(!d.t.trim()){ toast('Dê um nome ao simulado.'); return false; } if(!qs.length){ toast('O simulado precisa de pelo menos 1 pergunta.'); return false; }
+    const c=simCfg(); c.defs[k]={t:d.t.trim().slice(0,80), ic:d.ic||'📝', d:d.d.trim().slice(0,200), qs}; simSalvarCfg(c); }
+  else { const c=onbCfg(); c[k]=qs; USER['cfg:onbq']=JSON.stringify(c); DB.put('cfg:onbq',USER['cfg:onbq']); }
+  QS[E.qid]={ans:{},done:false}; state.qEd=null; rerender();
+  toast(sim?'Simulado salvo ✓':(qs.length?'Teste da seção salvo ✓':'Teste da seção removido ✓')); return true; }
+function qEdDescartar(){ if(!state.qEd||!state.qEd.sujo) return; if(!confirm('Descartar as alterações e voltar ao que está salvo?')) return; const q=state.qEd.qid; state.qEd=null; if(q.startsWith('sim:')) qEdIniciar(q); rerender(); }
+function qEdOriginal(){ const E=state.qEd, k=E.qid.slice(4); if(!confirm('Voltar às perguntas originais? As alterações feitas aqui serão apagadas.')) return;
+  if(E.qid.startsWith('sim:')){ const c=simCfg(); delete c.defs[k]; simSalvarCfg(c); } else { const c=onbCfg(); delete c[k]; USER['cfg:onbq']=JSON.stringify(c); DB.put('cfg:onbq',USER['cfg:onbq']); }
+  QS[E.qid]={ans:{},done:false}; state.qEd=null; if(E.qid.startsWith('sim:')) qEdIniciar(E.qid); rerender(); toast('Perguntas originais de volta ✓'); }
+function qEdAlternar(qid){ if(state.qEd&&state.qEd.qid===qid){ if(qEdSair()) rerender(); return; } if(!qEdSair()) return; qEdIniciar(qid); rerender(); }
+function qEdHTML(){ const E=state.qEd, d=E.d, sim=E.qid.startsWith('sim:'), k=E.qid.slice(4), nativo=sim?!!SIM_DEF[k]:!!ONB_Q[k], mexido=sim?!!simCfg().defs[k]:Array.isArray(onbCfg()[k]);
+  return `<div class="qe">
+    ${sim?`<div class="qe-top"><label>Nome do simulado<input type="text" value="${esc(d.t)}" maxlength="80" oninput="qEdSet('t',this.value)"></label>
+      <label>Ícone<select onchange="qEdSet('ic',this.value)">${SIM_ICOS.map(([v,n])=>`<option value="${v}" ${d.ic===v?'selected':''}>${n}</option>`).join('')}</select></label>
+      <label class="qe-wide">Descrição<input type="text" value="${esc(d.d)}" maxlength="200" placeholder="Do que trata este simulado" oninput="qEdSet('d',this.value)"></label></div>`:''}
+    ${d.qs.map((q,i)=>`<div class="qe-q ${E.erro===i?'erro':''}" id="qe-${i}"><div class="qe-h"><span class="qe-n">${i+1}</span><b>Pergunta ${i+1}</b>
+        <span class="qe-acts"><button type="button" title="Subir" onclick="qEdMover(${i},-1)" ${i?'':'disabled'}>↑</button><button type="button" title="Descer" onclick="qEdMover(${i},1)" ${i<d.qs.length-1?'':'disabled'}>↓</button><button type="button" class="row-del" title="Excluir pergunta" onclick="qEdTirar(${i})">🗑</button></span></div>
+      <textarea rows="2" placeholder="Escreva a pergunta" oninput="qEdQ(${i},'q',this.value)">${esc(q.q)}</textarea>
+      <div class="qe-l">Alternativas: marque a bolinha da resposta certa</div>
+      ${q.o.map((o,j)=>`<div class="qe-o ${q.c===j?'certa':''}"><label class="qe-r" title="Esta é a resposta certa"><input type="radio" name="qe-c-${i}" ${q.c===j?'checked':''} onchange="qEdCerta(${i},${j})"><b>${LETRAS[j]}</b></label>
+        <input type="text" value="${esc(o)}" placeholder="Alternativa ${LETRAS[j]}" oninput="qEdO(${i},${j},this.value)"><span class="qe-ok">Certa</span>${q.o.length>2?`<button type="button" class="qe-x" title="Tirar esta alternativa" onclick="qEdTirarO(${i},${j})">✕</button>`:''}</div>`).join('')}
+      ${q.o.length<6?`<button type="button" class="qe-mais" onclick="qEdMaisO(${i})">＋ Alternativa</button>`:''}
+      <div class="qe-l">Explicação (aparece depois de corrigir)</div><textarea rows="2" placeholder="Por que essa é a resposta certa?" oninput="qEdQ(${i},'e',this.value)">${esc(q.e)}</textarea></div>`).join('')}
+    <button type="button" class="add-row" onclick="qEdMais()">＋ Adicionar pergunta</button>
+    <div class="qe-bar"><span class="qe-st ${E.sujo?'on':''}">${E.sujo?'Alterações não salvas':'Nada alterado'}</span>
+      <button type="button" class="btn-sec qe-desc" onclick="qEdDescartar()" ${E.sujo?'':'disabled'}>Descartar</button>
+      ${nativo&&mexido?`<button type="button" class="btn-sec" onclick="qEdOriginal()">Voltar ao original</button>`:''}
+      ${sim?`<button type="button" class="btn-sec qe-perigo" onclick="simExcluir('${k}')">Excluir simulado</button>`:''}
+      <button type="button" class="btn-start" onclick="qEdSalvar()">Salvar</button></div></div>`; }
+function onbQEd(sid,qs){ const ab=state.qEd&&state.qEd.qid==='onb:'+sid;
+  return `<div class="onb-quiz"><div class="oq-h"><b>Teste da seção · ${qs.length?qs.length+' pergunta'+(qs.length===1?'':'s'):'sem perguntas'}</b><button class="btn-sec" onclick="qEdAlternar('onb:${sid}')">${ab?'Fechar o editor':(qs.length?'Editar perguntas':'＋ Criar teste')}</button></div>${ab?qEdHTML():''}</div>`; }
+function simNovo(){ if(!qEdSair()) return; const n=prompt('Nome do novo simulado:'); if(!n||!n.trim()) return; const c=simCfg(), k=uid('s');
+  c.ord=Object.keys(SIMS()).concat(k); c.defs[k]={t:n.trim().slice(0,80), ic:'📝', d:'', qs:[]}; simSalvarCfg(c);
+  state.simSel=k; qEdIniciar('sim:'+k); rerender(); window.scrollTo(0,0); toast('Simulado criado: agora escreva as perguntas e salve ✓'); }
+function simExcluir(k){ const s=SIMS()[k]; if(!s||!confirm(`Excluir o simulado "${s.t}"?\n\nDá para restaurar depois, no fim da lista de simulados (modo edição).`)) return;
+  const c=simCfg(); c.ord=Object.keys(SIMS()).filter(x=>x!==k); if(!c.del.includes(k)) c.del.push(k); simSalvarCfg(c); state.qEd=null; state.simSel=null; rerender(); toast('Simulado excluído ✓'); }
+function simRestaurar(k){ const c=simCfg(); c.del=c.del.filter(x=>x!==k); simSalvarCfg(c); rerender(); toast('Simulado restaurado ✓'); }
+function simMover(k,dir){ const c=simCfg(), o=Object.keys(SIMS()), i=o.indexOf(k), j=i+dir; if(i<0||j<0||j>=o.length) return; [o[i],o[j]]=[o[j],o[i]]; c.ord=o; simSalvarCfg(c); rerender(); }
+function simAbrir(k){ if(!qEdSair()) return; state.simSel=k; QS['sim:'+k]=QS['sim:'+k]||{ans:{},done:false}; render(); window.scrollTo(0,0); }
+function simVoltar(){ if(!qEdSair()) return; state.simSel=null; render(); }
+addEventListener('beforeunload',e=>{ if(state.qEd&&state.qEd.sujo){ e.preventDefault(); e.returnValue=''; } });
 /* ---------- BUSCA ---------- */
 const norm = s => s.normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
 const strip = h => h.replace(/<[^>]+>/g,' ');
@@ -2532,7 +3006,7 @@ $('#q').addEventListener('input', e=>{
        const mt=getL().mats.filter(m=>{ const hay=norm(strip(txt('mat.'+m.id+'.t',m.title))+' '+strip(txt('mat.'+m.id+'.d',''))+' '+(m.name||'')); return q.split(/\s+/).every(w=>hay.includes(w)); });
        const dc=getDec().filter(x=>{ const hay=norm(strip(txt('dec.'+x.id+'.t',x.t))+' '+strip(txt('dec.'+x.id+'.x',x.x))+' '+(x.r||[]).join(' ')+' '+(x.area||'')+' '+(x.tipo||'')+' decisao diretriz diretoria comunicado'); return q.split(/\s+/).every(w=>hay.includes(w)); });
        const dr=getD().filter(x=>{ const hay=norm(strip(txt('dir.'+x.id+'.n',x.n))+' '+strip(txt('dir.'+x.id+'.d',x.d||''))+' '+x.grp+' formulario link direcionamento'); return q.split(/\s+/).every(w=>hay.includes(w)); });
-       return (dc.length?`<div class="section-title" style="margin-top:24px">📣 Decisões e diretrizes (${dc.length})</div><div class="dec-lista">${dc.map(decCard).join('')}</div>`:'')+(dr.length?`<div class="section-title" style="margin-top:24px">🔗 Direcionamentos (${dr.length})</div><div class="dgrid">${dr.map(dirCard).join('')}</div>`:'')+(ob.length?`<div class="section-title" style="margin-top:24px">💬 Objeções de vendas (${ob.length})</div>${objHTML(ob,false)}`:'')+(mt.length?`<div class="section-title" style="margin-top:24px">📚 Materiais (${mt.length})</div>${matList(mt)}`:''); })()}`;
+       return buscaAbasHTML(buscaAbas(q))+(dc.length?`<div class="section-title" style="margin-top:24px">📣 Decisões e diretrizes (${dc.length})</div><div class="dec-lista">${dc.map(decCard).join('')}</div>`:'')+(dr.length?`<div class="section-title" style="margin-top:24px">🔗 Direcionamentos (${dr.length})</div><div class="dgrid">${dr.map(dirCard).join('')}</div>`:'')+(ob.length?`<div class="section-title" style="margin-top:24px">💬 Objeções de vendas (${ob.length})</div>${objHTML(ob,false)}`:'')+(mt.length?`<div class="section-title" style="margin-top:24px">📚 Materiais (${mt.length})</div>${matList(mt)}`:''); })()}`;
   if(res.length===1) document.querySelector('.faq').classList.add('open');
 });
 

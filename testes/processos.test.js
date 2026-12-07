@@ -42,6 +42,18 @@ assert.equal((await chamar({ acao: 'ler' })).json.itens['shot-1'], '');
 assert.equal([...mem.keys()].some(function (k) { return k.startsWith('processos/arquivos/'); }), false);
 assert.equal((await GET(new Request('http://x/api/processos?arquivo=nada'))).status, 404);
 
+// Quem edita: abas, páginas, simulados e imagens dos textos
+const sim = JSON.stringify({ defs: { pol: { t: 'Política', ic: '📋', d: '', qs: [{ q: 'Qual?', o: ['A', 'B'], c: 1, e: '' }] } }, ord: [], del: [] });
+assert.equal((await chamar({ acao: 'salvar', chave: 'cfg:sim', valor: sim })).status, 200);
+assert.equal((await chamar({ acao: 'salvar', chave: 'cfg:abas:t1', valor: '{"ext":[{"id":"a1","t":"Notas"}]}' })).status, 200);
+const foto = 'data:image/jpeg;base64,' + Buffer.alloc(60000, 3).toString('base64');
+const ri = await chamar({ acao: 'salvar', chave: 'img:x1', valor: foto });
+assert.match(ri.json.valor, /^\/api\/processos\?arquivo=img%3Ax1&v=\d+$/);   // imagem grande do texto vai para arquivo à parte
+assert.equal((await chamar({ acao: 'salvar', chave: 'txt:t1.aba.a1', valor: '<p>Oi</p><img data-img="img:x1" alt="">' })).status, 200);
+itens = (await chamar({ acao: 'ler' })).json.itens;
+assert.equal(JSON.parse(itens['cfg:sim']).defs.pol.qs[0].c, 1);
+assert.equal(itens['img:x1'], ri.json.valor);
+
 assert.equal((await chamar({ acao: 'salvar', chave: '', valor: 'x' })).status, 400);
 assert.equal((await chamar({ acao: 'apagar' })).status, 400);
 
@@ -52,6 +64,7 @@ assert.equal((await chamar({ acao: 'salvar', chave: 'vistos:ana-revendamais-com-
 assert.equal((await chamar({ acao: 'salvar', chave: 'res:abc', valor: '{"n":"Bia"}' })).status, 200);
 assert.equal((await chamar({ acao: 'salvar', chave: 'res:abc', valor: '' })).status, 403);   // apagar resultado é de quem edita
 assert.equal((await chamar({ acao: 'salvar', chave: 'txt:intro', valor: 'mudei' })).status, 403);
+for (const chave of ['cfg:sim', 'cfg:onbq', 'cfg:abas:t1', 'cfg:nav', 'img:x2']) assert.equal((await chamar({ acao: 'salvar', chave, valor: '{}' })).status, 403, chave);
 assert.equal((await chamar({ acao: 'ler' })).json.itens['txt:intro'], 'Olá, time');
 logar(sessoes, { papel: 'sdr', permissoes: ['distribuidor'] });
 assert.equal((await chamar({ acao: 'ler' })).status, 403);
