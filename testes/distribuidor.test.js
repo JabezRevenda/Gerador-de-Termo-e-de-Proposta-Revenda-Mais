@@ -1,6 +1,9 @@
 // Teste do api/distribuidor.js com um Blob falso em memória. Rodar: node testes/distribuidor.test.js
 import assert from 'node:assert/strict';
-import { POST, blob, push } from '../api/distribuidor.js';
+import { POST, blob, push, permissaoDaMudanca } from '../api/distribuidor.js';
+import { sessoes } from '../api/_sessao.js';
+import { logar } from './falsos.js';
+logar(sessoes, { nome: 'Beatriz', papel: 'gestor', permissoes: ['distribuidor.gestao'] });
 push.avisar = async function () {}; push.depois = function () {};   // os avisos têm teste próprio (testes/avisos.test.js)
 
 const mem = new Map();
@@ -52,4 +55,36 @@ assert.deepEqual((await chamar({ acao: 'lerConversao' })).json, { conversao: nul
 assert.equal((await chamar({ acao: 'salvarConversao', conversao: { data: { leads: 'x' }, cfg: {} } })).status, 400);
 assert.equal((await chamar({ acao: 'salvarConversao', conversao: { data: { leads: [{ id: '1', c: 'Ana' }], sheets: [] }, cfg: { internos: ['Ana'], min: 3 } } })).status, 200);
 assert.equal((await chamar({ acao: 'lerConversao' })).json.conversao.data.leads[0].c, 'Ana');
+
+// Permissões: o estado vai inteiro, o servidor compara com o gravado e pede o nível da mudança
+const cons = [{ id: 'c1', nome: 'Ramon', ativo: true }, { id: 'c2', nome: 'Renatha', ativo: true }];
+const lead = { id: 'h1', data: '2026-12-01T10:00:00Z', origem: 'fila', consultor: 'Ramon', lead: { nome: 'Loja A' } };
+const base = { redes: [], marketing: [], consultores: cons, sdrs: [], ultimoConsultor: 'Ramon', historico: [lead] };
+const com = function (mudar) { const c = JSON.parse(JSON.stringify(base)); mudar(c); return c; };
+assert.equal(permissaoDaMudanca(base, com(function () {})), null);
+assert.equal(permissaoDaMudanca(base, com(function (c) { c.historico[0].status = 'Ganho'; c.historico[0].campanha = 'Black Friday'; })), 'distribuidor.editar');
+assert.equal(permissaoDaMudanca(base, com(function (c) { c.historico[0].consultor = 'Renatha'; })), 'distribuidor.distribuir');
+assert.equal(permissaoDaMudanca(base, com(function (c) { c.historico.unshift({ id: 'h2', origem: 'rede', consultor: 'Ramon', lead: { nome: 'B' } }); })), 'distribuidor.distribuir');
+assert.equal(permissaoDaMudanca(base, com(function (c) { c.historico = []; })), 'distribuidor.distribuir');   // excluir o único registro
+assert.equal(permissaoDaMudanca(base, com(function (c) { c.sdrs.push({ id: 's1', nome: 'Bia', ativo: true }); })), 'distribuidor.gestao');
+assert.equal(permissaoDaMudanca(base, com(function (c) { c.consultores[1].ativo = false; c.historico[0].status = 'x'; })), 'distribuidor.gestao');
+assert.equal(permissaoDaMudanca(null, base), 'distribuidor.gestao');
+
+// Na prática: quem só vê não grava; quem atualiza muda o status, mas não distribui nem mexe nas bases
+mem.clear();
+await chamar({ acao: 'salvar', estado: base });
+let v = (await chamar({ acao: 'ler' })).json.etag;
+logar(sessoes, { nome: 'Ramon', papel: 'consultor', permissoes: ['distribuidor'] });
+assert.equal((await chamar({ acao: 'ler' })).status, 200);
+assert.equal((await chamar({ acao: 'proximo' })).json.proximo, 'Renatha');
+r = await chamar({ acao: 'salvar', etag: v, estado: com(function (c) { c.historico[0].status = 'Ganho'; }) });
+assert.equal(r.status, 403); assert.match(r.json.erro, /atualizar leads/);
+assert.equal((await chamar({ acao: 'lerConversao' })).status, 403);
+logar(sessoes, { nome: 'Ramon', papel: 'consultor', permissoes: ['distribuidor.editar'] });
+r = await chamar({ acao: 'salvar', etag: v, estado: com(function (c) { c.historico[0].status = 'Ganho'; }) });
+assert.equal(r.status, 200); v = r.json.etag;
+r = await chamar({ acao: 'salvar', etag: v, estado: com(function (c) { c.historico[0].status = 'Ganho'; c.historico.unshift({ id: 'h9', data: '2026-12-02T10:00:00Z', origem: 'fila', consultor: 'Renatha', lead: { nome: 'C' } }); c.ultimoConsultor = 'Renatha'; }) });
+assert.equal(r.status, 403); assert.match(r.json.erro, /distribuir leads/);
+logar(sessoes, null);
+assert.equal((await chamar({ acao: 'proximo' })).status, 401);
 console.log('ok: api/distribuidor');

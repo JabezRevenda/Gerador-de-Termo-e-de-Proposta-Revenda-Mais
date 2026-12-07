@@ -1,6 +1,9 @@
 // Teste do api/processos.js com um Blob falso em memória. Rodar: node testes/processos.test.js
 import assert from 'node:assert/strict';
 import { POST, GET, blob } from '../api/processos.js';
+import { sessoes } from '../api/_sessao.js';
+import { logar } from './falsos.js';
+logar(sessoes, { papel: 'gestor', permissoes: ['processos.editar'] });
 
 const mem = new Map();
 let n = 0;
@@ -41,4 +44,16 @@ assert.equal((await GET(new Request('http://x/api/processos?arquivo=nada'))).sta
 
 assert.equal((await chamar({ acao: 'salvar', chave: '', valor: 'x' })).status, 400);
 assert.equal((await chamar({ acao: 'apagar' })).status, 400);
+
+// Quem só vê: grava o próprio progresso e resultado de simulado, mais nada
+logar(sessoes, { email: 'Bia@RevendaMais.com.br'.toLowerCase(), papel: 'consultor', permissoes: ['processos'] });
+assert.equal((await chamar({ acao: 'salvar', chave: 'vistos:bia-revendamais-com-br', valor: '{"a":1}' })).status, 200);
+assert.equal((await chamar({ acao: 'salvar', chave: 'vistos:ana-revendamais-com-br', valor: '{}' })).status, 403);
+assert.equal((await chamar({ acao: 'salvar', chave: 'res:abc', valor: '{"n":"Bia"}' })).status, 200);
+assert.equal((await chamar({ acao: 'salvar', chave: 'res:abc', valor: '' })).status, 403);   // apagar resultado é de quem edita
+assert.equal((await chamar({ acao: 'salvar', chave: 'txt:intro', valor: 'mudei' })).status, 403);
+assert.equal((await chamar({ acao: 'ler' })).json.itens['txt:intro'], 'Olá, time');
+logar(sessoes, { papel: 'sdr', permissoes: ['distribuidor'] });
+assert.equal((await chamar({ acao: 'ler' })).status, 403);
+assert.equal((await GET(new Request('http://x/api/processos?arquivo=a'))).status, 403);
 console.log('ok: api/processos');

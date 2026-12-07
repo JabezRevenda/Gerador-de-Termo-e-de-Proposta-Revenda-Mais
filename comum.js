@@ -52,8 +52,11 @@
   if (midia && midia.addEventListener) midia.addEventListener('change', function () { if (tema.escolha() === 'sistema') tema.aplicar(); });
   window.addEventListener('storage', function (e) { if (e.key === TEMA) tema.aplicar(); });   // as outras ferramentas da entrada acompanham
 
-  const CHAVE = 'rm_perfil';
+  const CHAVE = 'rm_perfil';             // { nome, email, fone } de quem entrou: as ferramentas leem daqui
+  const CHAVE_USUARIO = 'rm_usuario';    // cópia do usuário e das permissões, para desenhar já (o servidor confere a cada pedido)
   const ouvintes = [];
+  const NA_TELA_DE_ENTRAR = FERRAMENTA === 'entrar';
+  const NO_ARQUIVO = location.protocol === 'file:';
 
   function esc(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
   function norm(s) { return String(s == null ? '' : s).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/\s+/g, ' ').trim(); }
@@ -66,38 +69,137 @@
     else if (v.length > 2) v = v.replace(/^(\d{2})(\d*)/, '($1) $2');
     return v;
   }
-  const emailOk = function (e) { return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e); };
 
-  /** Chama /api/<rota> com JSON. Devolve a resposta; em erro, lança Error com .status e a mensagem do servidor. */
+  /* ---------- Sessão: quem entrou e o que pode (RM.sessao, RM.pode) ----------
+   * O login é feito em /entrar (api/sessao.js) e fica num cookie que a página não lê. Ao abrir, cada ferramenta
+   * pergunta ao servidor quem é ("eu"); até a resposta, vale a cópia guardada no navegador.
+   * Permissão na página só esconde o que a pessoa não usa: quem barra de verdade é o servidor. */
+  const HUB = ['hub.renovacao', 'hub.crm', 'hub.propostas', 'hub.termoIa', 'hub.controle'];
+  const PRECISA = { hub: HUB, processos: ['processos'], distribuidor: ['distribuidor'], calculadora: ['calculadora'], custos: ['custos'], acessos: ['acessos'], usuarios: ['usuarios'] };
+  function lerCopia() {
+    try { const u = JSON.parse(localStorage.getItem(CHAVE_USUARIO) || 'null'); return u && u.email && Array.isArray(u.permissoes) ? u : null; } catch (e) { return null; }
+  }
+  let prontoOk;
+  const sessao = {
+    usuario: NA_TELA_DE_ENTRAR ? null : lerCopia(),
+    pronto: new Promise(function (ok) { prontoOk = ok; }),
+    /** Tem pelo menos uma das permissões? (o administrador tem todas) */
+    pode() {
+      const u = sessao.usuario, quais = [].slice.call(arguments);
+      return !!u && (u.admin || quais.some(function (p) { return u.permissoes.indexOf(p) !== -1; }));
+    },
+    /** Pode abrir a ferramenta (hub, processos, distribuidor, calculadora, custos, acessos, usuarios)? */
+    podeAbrir(id) { const p = PRECISA[id]; return !p || sessao.pode.apply(null, p); },
+    /** Guarda o usuário que veio do servidor e avisa quem depende dele (perfil, menu, permissões). */
+    definir(u) {
+      const antes = JSON.stringify(sessao.usuario || null);
+      sessao.usuario = u || null;
+      try {
+        if (u) { localStorage.setItem(CHAVE_USUARIO, JSON.stringify(u)); localStorage.setItem(CHAVE, JSON.stringify({ nome: u.nome, email: u.email, fone: u.fone || '' })); }
+        else { localStorage.removeItem(CHAVE_USUARIO); localStorage.removeItem(CHAVE); }
+      } catch (e) { /* sem armazenamento: vale só nesta visita */ }
+      if (JSON.stringify(sessao.usuario) !== antes) mudou();
+    },
+    aoMudar(fn) { ouvintesSessao.push(fn); },
+    /** Pergunta ao servidor quem está logado. Sessão encerrada: vai para /entrar. */
+    async conferir() {
+      try {
+        const r = await fetch('/api/sessao', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{"acao":"eu"}' });
+        if (r.status === 401) { sessao.expirou(); return null; }
+        const j = await r.json();
+        if (r.ok && j.usuario) sessao.definir(j.usuario);
+      } catch (e) { /* sem conexão: segue com a cópia */ }
+      prontoOk(sessao.usuario);
+      return sessao.usuario;
+    },
+    /** A sessão acabou (ou a pessoa foi desativada): volta para /entrar e, depois de entrar, para esta página. */
+    expirou() {
+      sessao.definir(null);
+      let alvo = window;
+      try { if (window.top.location.origin === location.origin) alvo = window.top; } catch (e) { /* outro site em volta */ }
+      const volta = alvo.location.pathname + alvo.location.search + alvo.location.hash;
+      alvo.location.href = '/entrar' + (volta && volta !== '/' ? '?volta=' + encodeURIComponent(volta) : '');
+    },
+    async sair() {
+      try { await fetch('/api/sessao', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{"acao":"sair"}' }); } catch (e) { /* sai assim mesmo */ }
+      sessao.definir(null);
+      let alvo = window;
+      try { if (window.top.location.origin === location.origin) alvo = window.top; } catch (e) { /* outro site em volta */ }
+      alvo.location.href = '/entrar';
+    },
+    aplicar: aplicarPermissoes
+  };
+  const ouvintesSessao = [];
+  if (sessao.usuario) prontoOk(sessao.usuario);
+
+  function mudou() {
+    aplicarPermissoes();
+    const p = perfil.get();
+    ouvintes.forEach(function (fn) { fn(p); });
+    ouvintesSessao.forEach(function (fn) { fn(sessao.usuario); });
+  }
+
+  /** <html data-rm-pode="..."> (para o CSS) e esconde o que tem data-rm-precisa="perm1 perm2" sem nenhuma delas. */
+  function aplicarPermissoes() {
+    const u = sessao.usuario;
+    document.documentElement.setAttribute('data-rm-pode', u ? u.permissoes.join(' ') : '');
+    document.querySelectorAll('[data-rm-precisa]').forEach(function (el) {
+      el.classList.toggle('rm-sem-permissao', !sessao.pode.apply(null, el.getAttribute('data-rm-precisa').split(/\s+/)));
+    });
+    guarda();
+  }
+
+  /** Ferramenta sem permissão: uma tela no lugar, com o caminho de volta. O servidor também recusa os dados. */
+  function guarda() {
+    if (semTela || NA_TELA_DE_ENTRAR || NO_ARQUIVO || !document.body) return;
+    const barrado = !!sessao.usuario && !sessao.podeAbrir(FERRAMENTA);
+    let caixa = document.getElementById('rmBloqueio');
+    if (!barrado) { if (caixa) caixa.remove(); return; }
+    if (caixa) return;
+    caixa = document.createElement('div');
+    caixa.id = 'rmBloqueio';
+    caixa.className = 'rm-perfil rm-bloqueio';
+    caixa.setAttribute('role', 'alertdialog');
+    caixa.setAttribute('aria-modal', 'true');
+    caixa.innerHTML = '<div class="rm-perfil-card"><div class="rm-perfil-olho">Sem acesso</div>' +
+      '<h2 class="rm-perfil-titulo">Esta ferramenta não está<br/><span>liberada para você</span></h2>' +
+      '<p class="rm-perfil-sub">Se precisar dela, peça ao administrador para liberar no seu usuário. Você entrou como <b>' + esc(sessao.usuario.email) + '</b>.</p>' +
+      '<div class="rm-perfil-acoes"><button type="button" class="rm-perfil-salvar" data-ir="inicio">Ir para o início</button>' +
+      '<button type="button" class="rm-perfil-cancelar" data-sair>Entrar com outro usuário</button></div></div>';
+    caixa.querySelector('[data-ir]').addEventListener('click', function () { irPara('inicio'); });
+    caixa.querySelector('[data-sair]').addEventListener('click', sessao.sair);
+    document.body.appendChild(caixa);
+  }
+
+  /** Chama /api/<rota> com JSON. Devolve a resposta; em erro, lança Error com .status e a mensagem do servidor.
+   *  Sessão encerrada (401): vai para /entrar. */
   async function api(rota, corpo) {
-    const p = perfil.get();   // quem está pedindo: o servidor usa no registro de acessos
-    const r = await fetch('/api/' + rota, { method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(Object.assign({}, corpo, { _quem: p ? { nome: p.nome, email: p.email } : null })) });
+    const r = await fetch('/api/' + rota, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(corpo || {}) });
     const j = await r.json().catch(function () { return {}; });
+    if (r.status === 401 && j.codigo === 'sem_sessao') sessao.expirou();
     if (!r.ok) { const e = new Error(j.erro || 'Erro ' + r.status); e.status = r.status; e.dados = j; throw e; }
     return j;
   }
 
+  /* ---------- Perfil: o de quem entrou. Nome e telefone a pessoa muda; o e-mail é o login (só o administrador muda) ---------- */
   const perfil = {
-    get() {
-      try { const p = JSON.parse(localStorage.getItem(CHAVE) || 'null'); return p && p.nome && p.email ? p : null; } catch (e) { return null; }
-    },
+    get() { const u = sessao.usuario; return u ? { nome: u.nome, email: u.email, fone: u.fone || '' } : null; },
+    /** Muda nome e telefone no servidor. Devolve na hora o perfil como ficou (o servidor confirma depois). */
     salvar(p) {
-      const limpo = { nome: String(p.nome || '').trim().replace(/\s+/g, ' ').slice(0, 60), email: String(p.email || '').trim().toLowerCase(), fone: fone(p.fone) };
-      try { localStorage.setItem(CHAVE, JSON.stringify(limpo)); } catch (e) { /* sem armazenamento: vale só nesta visita */ }
-      ouvintes.forEach(function (fn) { fn(limpo); });
-      return limpo;
+      const limpo = { nome: String(p.nome || '').trim().replace(/\s+/g, ' ').slice(0, 60), fone: fone(p.fone) };
+      api('sessao', { acao: 'perfil', nome: limpo.nome, fone: limpo.fone }).then(function (r) { sessao.definir(r.usuario); }).catch(function () { /* fica o de antes */ });
+      return Object.assign({}, perfil.get(), limpo);
     },
     primeiroNome(p) { return String(((p || perfil.get()) || {}).nome || '').split(' ')[0]; },
     /** Avisa quando o perfil muda, nesta página ou em outra aba/quadro do hub. */
     aoMudar(fn) { ouvintes.push(fn); },
-    /** O perfil salvo ou, se não houver, pede agora. */
-    garantir() { return Promise.resolve(perfil.get() || perfil.pedir()); },
-    /** Abre a janela do perfil. Resolve com o perfil salvo, ou null se cancelar. */
+    /** O perfil de quem entrou (espera a conferência com o servidor, se ainda não houver cópia). */
+    garantir() { return sessao.pronto.then(function () { return perfil.get(); }); },
+    /** Abre a janela do perfil (nome, telefone, trocar a senha e sair). Resolve com o perfil, ou null se cancelar. */
     pedir() {
       return new Promise(function (resolve) {
-        const atual = perfil.get();
-        const p = atual || {};
+        const u = sessao.usuario;
+        if (!u) { sessao.expirou(); resolve(null); return; }
         const caixa = document.createElement('div');
         caixa.className = 'rm-perfil';
         caixa.setAttribute('role', 'dialog');
@@ -105,20 +207,25 @@
         caixa.setAttribute('aria-labelledby', 'rmPerfilTitulo');
         caixa.innerHTML =
           '<form class="rm-perfil-card" novalidate>' +
-            '<div class="rm-perfil-olho">' + (atual ? 'Seu perfil' : 'Primeiro acesso') + '</div>' +
-            '<h2 class="rm-perfil-titulo" id="rmPerfilTitulo">' + (atual ? 'Editar<br/><span>perfil</span>' : 'Quem está<br/><span>usando?</span>') + '</h2>' +
-            '<p class="rm-perfil-sub">O mesmo em todas as ferramentas do Hub Comercial: aparece nas propostas, na fila de leads e nos resultados. Fica salvo neste navegador.</p>' +
-            '<div class="rm-perfil-campo"><label for="rmPfNome">Seu nome</label><input id="rmPfNome" maxlength="60" autocomplete="name" placeholder="Nome e sobrenome" value="' + esc(p.nome || '') + '"/></div>' +
-            '<div class="rm-perfil-campo"><label for="rmPfEmail">E-mail</label><input id="rmPfEmail" type="email" maxlength="120" autocomplete="email" placeholder="nome@revendamais.com.br" value="' + esc(p.email || '') + '"/></div>' +
-            '<div class="rm-perfil-campo"><label for="rmPfFone">Telefone / WhatsApp</label><input id="rmPfFone" type="tel" maxlength="16" autocomplete="tel" placeholder="(00) 00000-0000" value="' + esc(p.fone || '') + '"/></div>' +
+            '<div class="rm-perfil-olho">Seu perfil</div>' +
+            '<h2 class="rm-perfil-titulo" id="rmPerfilTitulo">Editar<br/><span>perfil</span></h2>' +
+            '<p class="rm-perfil-sub">Você entrou como <b>' + esc(u.email) + '</b>. O nome aparece nas propostas, na fila de leads e nos resultados, em todas as ferramentas.</p>' +
+            '<div class="rm-perfil-campo"><label for="rmPfNome">Seu nome</label><input id="rmPfNome" maxlength="60" autocomplete="name" placeholder="Nome e sobrenome" value="' + esc(u.nome || '') + '"/></div>' +
+            '<div class="rm-perfil-campo"><label for="rmPfFone">Telefone / WhatsApp</label><input id="rmPfFone" type="tel" maxlength="16" autocomplete="tel" placeholder="(00) 00000-0000" value="' + esc(u.fone || '') + '"/></div>' +
+            '<details class="rm-perfil-senha"><summary>Trocar a senha</summary>' +
+              '<div class="rm-perfil-campo"><label for="rmPfAtual">Senha atual</label><input id="rmPfAtual" type="password" autocomplete="current-password"/></div>' +
+              '<div class="rm-perfil-campo"><label for="rmPfNova">Senha nova</label><input id="rmPfNova" type="password" autocomplete="new-password" placeholder="8 ou mais, com letras e números"/></div>' +
+              '<div class="rm-perfil-campo"><label for="rmPfConf">Repita a senha nova</label><input id="rmPfConf" type="password" autocomplete="new-password"/></div>' +
+              '<p class="rm-perfil-nota">Ao trocar, os outros computadores e celulares saem e pedem a senha nova.</p>' +
+            '</details>' +
             '<p class="rm-perfil-erro" role="alert"></p>' +
-            '<div class="rm-perfil-acoes"><button type="submit" class="rm-perfil-salvar">' + (atual ? 'Salvar' : 'Começar') + '</button>' +
-              (atual ? '<button type="button" class="rm-perfil-cancelar">Cancelar</button>' : '') +
-              // No hub: o link que abre o hub já com este perfil em outro computador
-              (atual && typeof window.copiarLinkPerfil === 'function' ? '<button type="button" class="rm-perfil-cancelar rm-perfil-link">Copiar meu link</button>' : '') + '</div>' +
+            '<div class="rm-perfil-acoes"><button type="submit" class="rm-perfil-salvar">Salvar</button>' +
+              '<div class="rm-perfil-linha"><button type="button" class="rm-perfil-cancelar" data-cancelar>Cancelar</button>' +
+              '<button type="button" class="rm-perfil-cancelar rm-perfil-sair" data-sair>Sair do sistema</button></div></div>' +
           '</form>';
         const form = caixa.querySelector('form');
         const campo = function (id) { return caixa.querySelector('#' + id); };
+        const erroEl = caixa.querySelector('.rm-perfil-erro');
         campo('rmPfFone').addEventListener('input', function (e) { e.target.value = fone(e.target.value); });
         const antes = document.activeElement;
         const fechar = function (valor) {
@@ -127,33 +234,52 @@
           if (antes && antes.focus) antes.focus();
           resolve(valor);
         };
-        const tecla = function (e) { if (e.key === 'Escape' && atual) fechar(null); };
+        const tecla = function (e) { if (e.key === 'Escape') fechar(null); };
         document.addEventListener('keydown', tecla);
-        const cancelar = caixa.querySelector('.rm-perfil-cancelar');
-        if (cancelar) cancelar.addEventListener('click', function () { fechar(null); });
-        const link = caixa.querySelector('.rm-perfil-link');
-        if (link) link.addEventListener('click', function () { window.copiarLinkPerfil(); link.textContent = 'Link copiado'; });
-        form.addEventListener('submit', function (e) {
+        caixa.querySelector('[data-cancelar]').addEventListener('click', function () { fechar(null); });
+        caixa.querySelector('[data-sair]').addEventListener('click', function () { fechar(null); sessao.sair(); });
+        const marcar = function (id, msg) {
+          ['rmPfNome', 'rmPfAtual', 'rmPfNova', 'rmPfConf'].forEach(function (x) { campo(x).removeAttribute('aria-invalid'); });
+          erroEl.textContent = msg || '';
+          if (id) { if (id !== 'rmPfNome') caixa.querySelector('details').open = true; campo(id).setAttribute('aria-invalid', 'true'); campo(id).focus(); }
+        };
+        form.addEventListener('submit', async function (e) {
           e.preventDefault();
-          const nome = campo('rmPfNome').value.trim(), email = campo('rmPfEmail').value.trim();
-          const erro = !/[A-Za-zÀ-ÿ]{2}/.test(nome) ? ['rmPfNome', 'Preencha seu nome (com letras).'] : !emailOk(email) ? ['rmPfEmail', 'Preencha um e-mail válido.'] : null;
-          ['rmPfNome', 'rmPfEmail'].forEach(function (id) { campo(id).removeAttribute('aria-invalid'); });
-          caixa.querySelector('.rm-perfil-erro').textContent = erro ? erro[1] : '';
-          if (erro) { campo(erro[0]).setAttribute('aria-invalid', 'true'); campo(erro[0]).focus(); return; }
-          fechar(perfil.salvar({ nome: nome, email: email, fone: campo('rmPfFone').value }));
+          const nome = campo('rmPfNome').value.trim(), atual = campo('rmPfAtual').value, nova = campo('rmPfNova').value, conf = campo('rmPfConf').value;
+          if (!/[A-Za-zÀ-ÿ]{2}/.test(nome)) return marcar('rmPfNome', 'Preencha seu nome (com letras).');
+          if (atual || nova || conf) {
+            if (!atual) return marcar('rmPfAtual', 'Digite a senha atual.');
+            if (nova.length < 8) return marcar('rmPfNova', 'A senha nova precisa ter pelo menos 8 caracteres.');
+            if (nova !== conf) return marcar('rmPfConf', 'As duas senhas novas não são iguais.');
+          }
+          marcar('', '');
+          const btn = form.querySelector('[type=submit]');
+          btn.disabled = true; btn.textContent = 'Salvando…';
+          try {
+            let r = await api('sessao', { acao: 'perfil', nome: nome, fone: campo('rmPfFone').value });
+            if (nova) r = await api('sessao', { acao: 'senha', atual: atual, nova: nova });
+            sessao.definir(r.usuario);
+            fechar(perfil.get());
+          } catch (er) {
+            btn.disabled = false; btn.textContent = 'Salvar';
+            marcar(/atual/i.test(er.message) ? 'rmPfAtual' : /senha/i.test(er.message) ? 'rmPfNova' : '', er.message);
+          }
         });
         document.body.appendChild(caixa);
         campo('rmPfNome').focus();
       });
     }
   };
-  // Outra aba ou outro quadro do hub mudou o perfil
-  window.addEventListener('storage', function (e) { if (e.key === CHAVE) { const p = perfil.get(); ouvintes.forEach(function (fn) { fn(p); }); } });
+  // Outra aba ou outro quadro do hub mudou o usuário (perfil, permissões, saiu)
+  window.addEventListener('storage', function (e) {
+    if (e.key !== CHAVE_USUARIO || NA_TELA_DE_ENTRAR) return;
+    sessao.usuario = lerCopia();
+    mudou();
+  });
 
-  window.RM = { perfil: perfil, api: api, tema: tema, esc: esc, norm: norm, slug: slug, brl: brl, fone: fone };
+  window.RM = { perfil: perfil, sessao: sessao, pode: sessao.pode, api: api, tema: tema, esc: esc, norm: norm, slug: slug, brl: brl, fone: fone };
 
-  // Registro de acesso: uma vez por ferramenta a cada vez que a pessoa abre (por aba), já com o perfil.
-  // Sem perfil ainda (primeiro acesso), registra assim que a pessoa se identificar.
+  // Registro de acesso: uma vez por ferramenta a cada vez que a pessoa abre (por aba). Quem é vem do login.
   const ferramenta = FERRAMENTA;
   function registrarAcesso() {
     const chave = 'rm_acesso_' + ferramenta;
@@ -174,7 +300,7 @@
     if (!caixas.length) return;
     caixas.forEach(function (c) {
       c.classList.add('rm-topo');
-      c.innerHTML = '<span data-rm-apps></span><a class="rm-chip" data-rm-fila href="/distribuidor#/distribuir?aba=fila" title="Próximo consultor do rodízio">' + ICO_FILA +
+      c.innerHTML = '<span data-rm-apps></span><a class="rm-chip" data-rm-fila data-rm-precisa="distribuidor" href="/distribuidor#/distribuir?aba=fila" title="Próximo consultor do rodízio">' + ICO_FILA +
           '<span class="rm-chip-rot">Próximo:</span><b data-rm-proximo>—</b></a>' +
         '<button data-rm-tema></button>' +
         '<button type="button" class="rm-chip" data-rm-perfil title="Seu perfil, o mesmo em todas as ferramentas">' + ICO_PESSOA + '<b data-rm-nome></b></button>';
@@ -187,11 +313,13 @@
     });
     montarApps();
     tema.aplicar();
+    aplicarPermissoes();
     topoNome();
     if (topoUltimo) document.querySelectorAll('[data-rm-proximo]').forEach(function (b) { b.textContent = topoUltimo; });
     if (topoLigado) return;
     topoLigado = true;
     perfil.aoMudar(topoNome);
+    sessao.aoMudar(topoFila);
     topoFila();
     setInterval(topoFila, 60000);
     document.addEventListener('visibilitychange', topoFila);
@@ -207,9 +335,16 @@
     { id: 'distribuidor', nome: 'Distribuidor de Leads', ico: ICO_FILA },
     { id: 'calculadora', nome: 'Calculadora', fora: true, ico: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7h8M8 11h.01M12 11h.01M16 11h.01M8 15h.01M12 15h.01M16 15h.01"/></svg>' }
   ];
+  // Administração: aparece no menu só para quem tem a permissão; abre fora da entrada, numa página própria
+  const ADMIN = [
+    { id: 'usuarios', nome: 'Usuários e permissões', ico: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 2.9-6 6.5-6 1.4 0 2.7.4 3.7 1"/><rect x="14" y="14" width="7.5" height="6" rx="1.4"/><path d="M15.8 14v-1.5a2 2 0 0 1 4 0V14"/></svg>' },
+    { id: 'acessos', nome: 'Acessos', ico: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>' },
+    { id: 'custos', nome: 'Custos da IA', ico: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19h16M7 16V9M12 16V5M17 16v-4"/></svg>' }
+  ];
   const ICO_CASA = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12l9-8 9 8M5 10v10h5v-6h4v6h5V10"/></svg>';
   function irPara(id) {
     if (id === 'calculadora') { window.open('/calculadora', '_blank', 'noopener'); return; }   // é para mostrar ao cliente: abre em outra guia
+    if (ADMIN.some(function (a) { return a.id === id; })) { (naEntrada() ? window.parent : window).location.href = '/' + id; return; }
     // Dentro da entrada, troca a ferramenta na própria entrada; fora dela, abre a entrada já na ferramenta
     if (naEntrada()) { window.parent.location.hash = id; return; }
     if (FERRAMENTA === 'entrada') { location.hash = id; return; }
@@ -220,11 +355,9 @@
       c.classList.add('rm-apps');
       const atual = FERRAMENTA === 'entrada' ? (location.hash.slice(1) || 'inicio') : FERRAMENTA;
       c.innerHTML = '<button type="button" class="rm-chip rm-apps-btn" aria-haspopup="true" aria-expanded="false" title="Trocar de ferramenta" aria-label="Trocar de ferramenta">' + ICO_GRADE + '</button>' +
-        '<div class="rm-apps-menu" role="menu" hidden><div class="rm-apps-rot">Ir para</div><div class="rm-apps-grade">' +
-        APPS.map(function (a) {
-          return '<button type="button" role="menuitem" class="rm-apps-it' + (a.id === atual ? ' on' : '') + '" data-ir="' + a.id + '"' + (a.id === atual ? ' aria-current="page"' : '') + '><span class="rm-apps-ic">' + a.ico + '</span>' + a.nome + '</button>';
-        }).join('') + '</div>' +
+        '<div class="rm-apps-menu" role="menu" hidden><div class="rm-apps-lista"></div>' +
         '<button type="button" role="menuitem" class="rm-apps-inicio" data-ir="inicio"><span class="rm-apps-ic">' + ICO_CASA + '</span><span><b>Início</b><small>A tela de entrada</small></span></button></div>';
+      desenharApps(c, atual);
       const btn = c.querySelector('.rm-apps-btn'), menu = c.querySelector('.rm-apps-menu');
       const abrir = function (sim) { menu.hidden = !sim; btn.setAttribute('aria-expanded', String(sim)); btn.classList.toggle('on', sim); };
       btn.addEventListener('click', function (e) { e.stopPropagation(); abrir(menu.hidden); });
@@ -238,17 +371,32 @@
       document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !menu.hidden) { abrir(false); btn.focus(); } });
     });
   }
+  /** Só as ferramentas que a pessoa pode abrir (refeito quando as permissões mudam). */
+  function desenharApps(c, atual) {
+    const item = function (a) {
+      return '<button type="button" role="menuitem" class="rm-apps-it' + (a.id === atual ? ' on' : '') + '" data-ir="' + a.id + '"' + (a.id === atual ? ' aria-current="page"' : '') + '><span class="rm-apps-ic">' + a.ico + '</span>' + a.nome + '</button>';
+    };
+    const ferr = APPS.filter(function (a) { return sessao.podeAbrir(a.id); });
+    const adm = ADMIN.filter(function (a) { return sessao.podeAbrir(a.id); });
+    c.querySelector('.rm-apps-lista').innerHTML =
+      '<div class="rm-apps-rot">Ir para</div>' + (ferr.length ? '<div class="rm-apps-grade">' + ferr.map(item).join('') + '</div>' : '<p class="rm-apps-vazio">Nenhuma ferramenta liberada para o seu usuário ainda.</p>') +
+      (adm.length ? '<div class="rm-apps-rot">Administração</div><div class="rm-apps-grade">' + adm.map(item).join('') + '</div>' : '');
+  }
+  sessao.aoMudar(function () {
+    document.querySelectorAll('.rm-apps').forEach(function (c) { desenharApps(c, FERRAMENTA === 'entrada' ? (location.hash.slice(1) || 'inicio') : FERRAMENTA); });
+  });
   window.RM.apps = montarApps;
+  window.RM.irPara = irPara;
   function topoNome() { document.querySelectorAll('[data-rm-nome]').forEach(function (b) { b.textContent = perfil.primeiroNome() || 'Entrar'; }); }
   function topoFila() {
-    if (!aVista()) return;
+    if (!aVista() || !sessao.pode('distribuidor')) return;
     api('distribuidor', { acao: 'proximo' }).then(function (r) {
       topoUltimo = r.proximo || '—';
       document.querySelectorAll('[data-rm-proximo]').forEach(function (b) { b.textContent = topoUltimo; });
     }).catch(function () { /* sem conexão: fica o último */ });
   }
   window.RM.topo = montarTopo;
-  const montarTudo = function () { montarTopo(); montarApps(); };
+  const montarTudo = function () { montarTopo(); montarApps(); aplicarPermissoes(); };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', montarTudo); else montarTudo();
 
   // Dentro da entrada (sem a faixa de ferramentas), clicar no logo volta para o início
@@ -264,8 +412,11 @@
   // O hub escondido que a calculadora usa para gerar o PDF (aria-hidden) não conta como acesso
   let escondido = false;
   try { escondido = !!(window.frameElement && window.frameElement.getAttribute('aria-hidden') === 'true'); } catch (e) { /* outro site */ }
-  if (/^(entrada|hub|processos|distribuidor|calculadora|custos|acessos)$/.test(ferramenta) && location.protocol !== 'file:' && !escondido) {
-    if (perfil.get()) registrarAcesso();
-    else perfil.aoMudar(function (p) { if (p) registrarAcesso(); });
+  if (/^(entrada|hub|processos|distribuidor|calculadora|custos|acessos|usuarios)$/.test(ferramenta) && !NO_ARQUIVO && !escondido) {
+    sessao.pronto.then(function (u) { if (u && sessao.podeAbrir(ferramenta)) registrarAcesso(); });
   }
+
+  // Ao abrir: confere com o servidor quem está logado (fora da tela de entrar e da versão baixada em arquivo)
+  if (!NA_TELA_DE_ENTRAR && !NO_ARQUIVO) sessao.conferir();
+  else prontoOk(null);
 })();

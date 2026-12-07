@@ -13,6 +13,8 @@ Como o sistema é montado e como incluir uma funcionalidade nova sem fugir do pa
 | `/calculadora` | `calculadora.html` | Calculadora de planos para mostrar ao cliente |
 | `/custos` | `custos.html` | Quanto a IA e a transcrição gastaram |
 | `/acessos` | `acessos.html` | Quem abriu cada ferramenta e o que alterou (com IP e aparelho) |
+| `/usuarios` | `usuarios.html` | Usuários e permissões: cria usuários, escolhe o que cada um acessa e gera o link de acesso |
+| `/entrar` | `entrar.html` | Login (e-mail e senha) e criação de senha pelo link de acesso (`/entrar#convite=...`) |
 
 Toda página carrega, no `<head>`:
 
@@ -21,24 +23,42 @@ Toda página carrega, no `<head>`:
 <script src="/comum.js"></script>
 ```
 
-## Quem está usando: um perfil só
+## Login e permissões
 
-O perfil (`nome`, `email`, `fone`) é o mesmo em todas as ferramentas. Ele fica no navegador (`localStorage`, chave `rm_perfil`) e **só se mexe nele pelo `RM.perfil`** (`comum.js`):
+Cada pessoa entra com **e-mail e senha** (`/entrar`). Os usuários ficam na tabela `usuarios` do Supabase (`supabase/usuarios.sql`); a senha é guardada só como hash (scrypt). Quem cuida dos usuários cria a pessoa em `/usuarios` e manda o **link de acesso** (vale 7 dias e uma vez só); por ele a pessoa cria a senha. Esqueceu a senha? Gere um link novo. Cinco senhas erradas seguidas travam o e-mail por 15 minutos.
+
+- **Sessão:** cookie `rm_sessao` (HttpOnly, assinado com `SESSAO_SEGREDO`, ou com `SUPABASE_SECRET_KEY` se essa variável não existir), vale 30 dias e se renova sozinho. Trocar a senha, desativar ou excluir a pessoa derruba as sessões dela na hora (`sessao_versao`).
+- **Páginas:** o `middleware.js` (Vercel) manda para `/entrar` quem abre uma ferramenta sem login. **Página nova entra na lista `matcher` dele** (com e sem `.html`).
+- **Permissões:** a lista fica em `api/_permissoes.js` (Hub: Renovação, CRM, Propostas, Termo de Adesão IA, Controle e Calculadora; Processos: Ver ou Ver e editar; Distribuidor: Ver, Atualizar leads, Distribuir ou Gestão, cada nível com os de baixo; Administração: Acessos, Custos e Usuários). Os papéis (Administrador, Gestor, Consultor, SDR, Personalizado) só preenchem as caixas; o administrador tem tudo, inclusive o que for criado depois.
+- **No servidor**, toda função confere quem é e o que pode antes de qualquer coisa. O e-mail e o nome vêm da sessão, nunca do corpo do pedido:
 
 ```js
-RM.perfil.get()          // { nome, email, fone } ou null
-await RM.perfil.garantir() // o perfil salvo ou abre a janela e espera
+import { exigir } from './_sessao.js';
+const eu = await exigir(request, corpo, 'hub.crm', 'hub.controle');   // pelo menos uma; sem nenhuma: só estar logado
+if (eu instanceof Response) return eu;                                  // 401 sem login, 403 sem permissão
+// eu = { id, nome, email, fone, papel, permissoes, admin }; corpo._quem já é a pessoa logada (para o registro)
+```
+
+- **Na página**, `RM.pode('perm')` diz se pode; `data-rm-precisa="perm1 perm2"` esconde o elemento de quem não tem nenhuma delas; para o que é montado depois, use CSS com `html:not([data-rm-pode~="perm"])`. Abrir uma ferramenta sem permissão mostra o aviso de "não está liberada". O Distribuidor confere cada alteração antes de aplicar (`Permissao` em `distribuidor.html`, o mesmo cálculo de `permissaoDaMudanca` em `api/distribuidor.js`).
+
+O perfil (`nome`, `email`, `fone`) é o de quem entrou. Pela janela do perfil (canto de cima) a pessoa muda o nome, o telefone e a senha, e sai do sistema:
+
+```js
+RM.sessao.usuario        // { id, nome, email, fone, papel, permissoes, admin } ou null
+await RM.sessao.pronto   // espera a conferência com o servidor ao abrir
+RM.sessao.aoMudar(fn)    // permissões ou nome mudaram
+RM.perfil.get()          // { nome, email, fone } de quem entrou
 await RM.perfil.pedir()  // abre a janela do perfil (a mesma em todo o sistema)
 RM.perfil.aoMudar(fn)    // avisa quando muda aqui, em outra aba ou em outra ferramenta da entrada
 ```
 
-O **e-mail é a chave da pessoa** no servidor (Controle, avisos, progresso no Processos). O nome é o que aparece na fila e nos documentos ("Ramon Souza" casa com "Ramon" na fila).
+O **e-mail é a chave da pessoa** no servidor (Controle, documentos, avisos, progresso no Processos). O nome é o que aparece na fila e nos documentos ("Ramon Souza" casa com "Ramon" na fila). Por isso, ao criar o usuário de quem já usava o hub, use o mesmo e-mail que a pessoa tinha no perfil.
 
-Ainda não há login: quem sabe o e-mail de alguém abre os dados dessa pessoa. O próximo passo é entrar com a conta Microsoft da empresa; como tudo passa pelo `RM.perfil` e pelo `api/_comum.js`, a troca fica nesses dois lugares.
+**Primeiro administrador:** rode no SQL Editor do Supabase `supabase/usuarios.sql` e depois `supabase/primeiro-admin.sql` (com o seu e-mail e nome). Ele devolve o link de acesso: abra no site e crie a senha.
 
 ## Onde ficam os dados
 
-Tudo o que é do time ou de uma pessoa fica no **Supabase**, na tabela `arquivos` (um JSON por caminho, com `caminho`, `conteudo`, `etag` e `atualizado`; RLS ligado e sem políticas, então só a chave secreta do servidor lê e grava). O servidor precisa das variáveis `SUPABASE_URL` e `SUPABASE_SECRET_KEY` na Vercel. Saímos do Vercel Blob porque o plano gratuito dele cobra cada leitura e trava o acesso ao passar de 10 mil no mês. O navegador guarda só o perfil, preferências de tela e cópias para abrir rápido.
+Os usuários ficam na tabela `usuarios` (veja Login e permissões). Tudo o que é do time ou de uma pessoa fica no **Supabase**, na tabela `arquivos` (um JSON por caminho, com `caminho`, `conteudo`, `etag` e `atualizado`; RLS ligado e sem políticas, então só a chave secreta do servidor lê e grava). O servidor precisa das variáveis `SUPABASE_URL` e `SUPABASE_SECRET_KEY` na Vercel. Saímos do Vercel Blob porque o plano gratuito dele cobra cada leitura e trava o acesso ao passar de 10 mil no mês. O navegador guarda só o perfil, preferências de tela e cópias para abrir rápido.
 
 | Caminho | O que guarda | Função |
 |---|---|---|
@@ -54,20 +74,23 @@ Tudo o que é do time ou de uma pessoa fica no **Supabase**, na tabela `arquivos
 | `uso/<AAAA-MM>/` | Um arquivo vazio por pedido à IA, com os números no nome | `api/_uso.js` |
 | `logs/<AAAA-MM-DD>.json` | Registro de acessos e alterações do dia (fuso de São Paulo) | `api/_registro.js`, `api/acessos.js` |
 
-No navegador, as chaves começam com `rm_` (`rm_perfil`, `rm_processos_edicao`, `rm_processos_migrado`). O Distribuidor ainda guarda uma cópia da fila (`rm-distribuidor-leads:v1`) e da Conversão (`rmConv.*`) só para abrir rápido e funcionar sem conexão; o que vale é o servidor.
+No navegador, as chaves começam com `rm_` (`rm_usuario`, uma cópia de quem entrou para abrir rápido; `rm_perfil`, `rm_processos_edicao`, `rm_processos_migrado`). O que vale é o cookie da sessão. O Distribuidor ainda guarda uma cópia da fila (`rm-distribuidor-leads:v1`) e da Conversão (`rmConv.*`) só para abrir rápido e funcionar sem conexão; o que vale é o servidor.
 
 ## Funções do servidor (`api/`)
 
 Uma função por arquivo, recebendo `POST` com JSON `{ acao: '...', ... }`. Arquivos que começam com `_` são peças internas, não endereços. Toda função começa igual (`api/_comum.js`):
 
 ```js
-import { resposta, deOutroSite, lerCorpo, emailDe, lerJson, gravarJson, conflito } from './_comum.js';
+import { resposta, deOutroSite, lerCorpo, lerJson, gravarJson, conflito } from './_comum.js';
+import { exigir } from './_sessao.js';
 
 export async function POST(request) {
   const recusa = deOutroSite(request);          // só o próprio site chama
   if (recusa) return recusa;
   const corpo = await lerCorpo(request, 100000); // JSON com limite de tamanho
   if (corpo instanceof Response) return corpo;
+  const eu = await exigir(request, corpo, 'permissao.da.ferramenta');  // login e permissão
+  if (eu instanceof Response) return eu;
   if (corpo.acao === 'ler') {
     const r = await lerJson('pasta/arquivo.json'); // { dados, etag } ou null
     return resposta(200, { dados: r ? r.dados : null });
@@ -82,7 +105,7 @@ export async function POST(request) {
 
 **Registro de acessos:** toda alteração de dados entra no registro com `registrar(request, quemDe(corpo), 'ferramenta', 'O que foi feito')` (`api/_registro.js`), dentro de `waitUntil` para não atrasar a resposta. Abrir uma ferramenta já é registrado sozinho pelo `comum.js`.
 
-Na página, chame sempre por `RM.api` (ele manda junto o perfil de quem pede, `_quem`, que o registro usa):
+Na página, chame sempre por `RM.api` (o cookie da sessão vai junto; sessão encerrada manda para `/entrar`):
 
 ```js
 const r = await RM.api('processos', { acao: 'ler' });   // lança Error com a mensagem do servidor
@@ -108,13 +131,16 @@ const r = await RM.api('processos', { acao: 'ler' });   // lança Error com a me
 
 ```bash
 npm test      # todos os testes de testes/*.test.js
-npm run dev   # o hub inteiro em http://localhost:4173, com o Blob em memória
+npm run dev   # o hub inteiro em http://localhost:4173, com o Blob e os usuários em memória
 ```
 
-Função nova ganha um `testes/<nome>.test.js` trocando `blob.get/put/list/del` (o acesso ao Supabase em `api/_comum.js`) por falsos em memória (veja `testes/processos.test.js`).
+O `npm run dev` já cria usuários de teste (senha `Revenda2026`): `admin@`, `ana.souza@` (gestora), `consultor@` e `sdr@revendamais.com.br`.
+
+Função nova ganha um `testes/<nome>.test.js` trocando `blob.get/put/list/del` (o acesso ao Supabase em `api/_comum.js`) por falsos em memória e fazendo de conta que alguém entrou com `logar(sessoes, { papel, permissoes })` (`testes/falsos.js`; veja `testes/processos.test.js`).
 
 ## Incluir uma funcionalidade
 
-1. Dados do time ou da pessoa? Um caminho novo na tabela `arquivos` e uma função em `api/` no padrão acima (ou uma ação nova numa função que já existe). Coloque a pasta na tabela acima.
-2. Na página: `RM.perfil` para saber quem é, `RM.api` para ler e gravar, variáveis de `comum.css` para o visual.
-3. Teste em `testes/`, confira no `npm run dev` nas quatro larguras e publique por pull request (a Vercel publica a `main` sozinha).
+1. Dados do time ou da pessoa? Um caminho novo na tabela `arquivos` e uma função em `api/` no padrão acima (ou uma ação nova numa função que já existe), com `exigir` e a permissão certa. Coloque a pasta na tabela acima.
+2. Precisa de uma permissão nova? Acrescente em `api/_permissoes.js`; ela aparece sozinha na tela de Usuários.
+3. Na página: `RM.perfil` para saber quem é, `RM.pode` e `data-rm-precisa` para o que depende de permissão, `RM.api` para ler e gravar, variáveis de `comum.css` para o visual. Página nova também entra no `matcher` do `middleware.js`.
+4. Teste em `testes/`, confira no `npm run dev` nas quatro larguras e publique por pull request (a Vercel publica a `main` sozinha).

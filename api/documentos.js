@@ -1,8 +1,10 @@
-// Propostas e termos que cada vendedor gerou no hub, um arquivo por pessoa (documentos/<email>.json).
+// Propostas e termos que cada vendedor gerou no hub, um arquivo por pessoa (documentos/<email>.json, de quem está logado).
 // Guarda os dados do documento (não o PDF): com eles o hub monta o mesmo PDF de novo.
 import { waitUntil } from '@vercel/functions';
-import { resposta, deOutroSite, lerCorpo, emailDe, nomeDe, slug, lerJson, gravarJson, conflito } from './_comum.js';
+import { resposta, deOutroSite, lerCorpo, nomeDe, slug, lerJson, gravarJson, conflito } from './_comum.js';
 import { registrar, quemDe } from './_registro.js';
+import { exigir } from './_sessao.js';
+import { PERMISSOES_HUB } from './_permissoes.js';
 
 export const registro = { depois: waitUntil, registrar: registrar };   // trocado no teste
 
@@ -18,8 +20,9 @@ export async function POST(request) {
   if (recusa) return recusa;
   const corpo = await lerCorpo(request, LIMITE);
   if (corpo instanceof Response) return corpo;
-  const email = emailDe(corpo.email);
-  if (!email) return resposta(400, { erro: 'Coloque seu e-mail no perfil do hub.' });
+  const eu = await exigir(request, corpo, ...PERMISSOES_HUB);   // os documentos de quem está logado
+  if (eu instanceof Response) return eu;
+  const email = eu.email;
   const caminho = caminhoDo(email);
 
   try {

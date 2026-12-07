@@ -1,0 +1,118 @@
+// Usuários e permissões (página /usuarios). Só quem tem a permissão "usuarios".
+//   listar   {}                                   todos, com a situação do acesso, e o catálogo de permissões e papéis
+//   salvar   { usuario: { id?, nome, email, fone, papel, permissoes, ativo } }   cria (e devolve o link de acesso) ou altera
+//   link     { id }                               novo link de acesso: primeiro acesso ou "esqueci a senha" (vale 7 dias)
+//   excluir  { id }
+// Travas: ninguém mexe no próprio papel, nas próprias permissões nem se desativa; sempre fica um administrador ativo;
+// e só administrador cria ou altera administrador ou dá a permissão "usuarios" (senão daria para se promover).
+import { waitUntil } from '@vercel/functions';
+import { resposta, deOutroSite, lerCorpo, emailDe, nomeDe } from './_comum.js';
+import { banco, exigir, publico, novoConvite, esquecer, Duplicado, DIAS_CONVITE } from './_sessao.js';
+import { GRUPOS, PAPEIS, papelDe, normalizar } from './_permissoes.js';
+import { registrar } from './_registro.js';
+
+export const registro = { depois: waitUntil, registrar: registrar };   // trocado no teste
+
+const foneDe = function (v) { return String(v || '').replace(/[^\d()+\- ]/g, '').slice(0, 20); };
+
+/** O usuário para a lista: o público e a situação do acesso. */
+function naLista(u) {
+  const agora = Date.now();
+  return Object.assign(publico(u), {
+    ativo: !!u.ativo,
+    permissoesSalvas: normalizar(u.permissoes),
+    temSenha: !!u.senha_hash,
+    linkAte: u.convite_expira && Date.parse(u.convite_expira) > agora ? u.convite_expira : null,
+    bloqueado: !!(u.bloqueado_ate && Date.parse(u.bloqueado_ate) > agora),
+    ultimoAcesso: u.ultimo_acesso || null,
+    criadoEm: u.criado_em || null,
+    criadoPor: u.criado_por || ''
+  });
+}
+const nomePapel = function (id) { const p = papelDe(id); return p ? p.nome : id; };
+
+export async function POST(request) {
+  const recusa = deOutroSite(request);
+  if (recusa) return recusa;
+  const corpo = await lerCorpo(request, 20000);
+  if (corpo instanceof Response) return corpo;
+  const eu = await exigir(request, corpo, 'usuarios');
+  if (eu instanceof Response) return eu;
+  const souAdmin = eu.papel === 'admin';
+  const anotar = function (txt) { registro.depois(registro.registrar(request, { nome: eu.nome, email: eu.email }, 'usuarios', txt)); };
+
+  try {
+    if (corpo.acao === 'listar') {
+      const lista = await banco.listar();
+      return resposta(200, { usuarios: lista.map(naLista), catalogo: { grupos: GRUPOS, papeis: PAPEIS, diasLink: DIAS_CONVITE }, eu: eu.id });
+    }
+
+    if (corpo.acao === 'salvar') {
+      const d = corpo.usuario || {};
+      const email = emailDe(d.email), nome = nomeDe(d.nome);
+      if (!/[A-Za-zÀ-ÿ]{2}/.test(nome)) return resposta(400, { erro: 'Preencha o nome (com letras).' });
+      if (!email) return resposta(400, { erro: 'Preencha um e-mail válido.' });
+      const papel = papelDe(d.papel) ? d.papel : 'personalizado';
+      const permissoes = papel === 'admin' ? [] : normalizar(d.permissoes);
+      const ativo = d.ativo !== false;
+      const darAdmin = papel === 'admin' || permissoes.indexOf('usuarios') !== -1;
+
+      if (!d.id) {
+        if (darAdmin && !souAdmin) return resposta(403, { erro: 'Só um administrador pode criar outro administrador ou dar a permissão de usuários.' });
+        const convite = novoConvite();
+        const novo = await banco.criar(Object.assign({
+          email: email, nome: nome, fone: foneDe(d.fone), papel: papel, permissoes: permissoes, ativo: ativo, criado_por: eu.nome
+        }, convite.campos));
+        anotar('Criou o usuário ' + nome + ' (' + email + '), ' + nomePapel(papel));
+        return resposta(200, { usuario: naLista(novo), codigo: convite.codigo });
+      }
+
+      const antes = await banco.porId(d.id);
+      if (!antes) return resposta(404, { erro: 'Usuário não encontrado.' });
+      const eraAdmin = antes.papel === 'admin' || normalizar(antes.permissoes).indexOf('usuarios') !== -1;
+      if ((eraAdmin || darAdmin) && !souAdmin) return resposta(403, { erro: 'Só um administrador pode alterar um administrador ou a permissão de usuários.' });
+      const mudouAcesso = antes.papel !== papel || JSON.stringify(normalizar(antes.permissoes)) !== JSON.stringify(permissoes) || !!antes.ativo !== ativo;
+      if (antes.id === eu.id && mudouAcesso) return resposta(400, { erro: 'Você não pode mudar o seu próprio papel, permissões ou acesso. Peça a outro administrador.' });
+      if (antes.papel === 'admin' && antes.ativo && (papel !== 'admin' || !ativo) && await banco.contarAdmins() <= 1) {
+        return resposta(400, { erro: 'Este é o único administrador ativo. Crie outro antes de tirar o acesso dele.' });
+      }
+      const campos = { email: email, nome: nome, fone: foneDe(d.fone), papel: papel, permissoes: permissoes, ativo: ativo };
+      if (!ativo && antes.ativo) campos.sessao_versao = (Number(antes.sessao_versao) || 1) + 1;   // desativado sai na hora de todos os aparelhos
+      const novo = await banco.mudar(antes.id, campos);
+      esquecer(antes.id);
+      const o = [];
+      if (antes.email !== email) o.push('e-mail de ' + antes.email + ' para ' + email);
+      if (antes.nome !== nome) o.push('nome de ' + antes.nome + ' para ' + nome);
+      if (antes.papel !== papel) o.push('papel de ' + nomePapel(antes.papel) + ' para ' + nomePapel(papel));
+      else if (JSON.stringify(normalizar(antes.permissoes)) !== JSON.stringify(permissoes)) o.push('permissões');
+      if (!!antes.ativo !== ativo) o.push(ativo ? 'reativou' : 'desativou');
+      if (o.length) anotar('Alterou o usuário ' + nome + ': ' + o.join(', '));
+      return resposta(200, { usuario: naLista(novo) });
+    }
+
+    if (corpo.acao === 'link' || corpo.acao === 'excluir') {
+      const alvo = await banco.porId(corpo.id);
+      if (!alvo) return resposta(404, { erro: 'Usuário não encontrado.' });
+      const ehAdmin = alvo.papel === 'admin' || normalizar(alvo.permissoes).indexOf('usuarios') !== -1;
+      if (ehAdmin && !souAdmin && alvo.id !== eu.id) return resposta(403, { erro: 'Só um administrador pode mexer no acesso de um administrador.' });
+      if (corpo.acao === 'link') {
+        const convite = novoConvite();
+        const novo = await banco.mudar(alvo.id, Object.assign({ falhas: 0, bloqueado_ate: null }, convite.campos));
+        anotar('Gerou um link de acesso para ' + alvo.nome);
+        return resposta(200, { usuario: naLista(novo), codigo: convite.codigo });
+      }
+      if (alvo.id === eu.id) return resposta(400, { erro: 'Você não pode excluir o seu próprio usuário.' });
+      if (alvo.papel === 'admin' && alvo.ativo && await banco.contarAdmins() <= 1) return resposta(400, { erro: 'Este é o único administrador ativo.' });
+      await banco.apagar(alvo.id);
+      esquecer(alvo.id);
+      anotar('Excluiu o usuário ' + alvo.nome + ' (' + alvo.email + ')');
+      return resposta(200, { ok: true });
+    }
+
+    return resposta(400, { erro: 'Ação inválida.' });
+  } catch (e) {
+    if (e instanceof Duplicado) return resposta(409, { erro: 'Já existe um usuário com esse e-mail.' });
+    console.error(e);
+    return resposta(502, { erro: 'Não consegui salvar agora. Tente de novo.' });
+  }
+}

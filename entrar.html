@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Entrar · Hub Comercial · Revenda Mais</title>
+<meta name="robots" content="noindex"/>
+<link rel="stylesheet" href="/comum.css"/>
+<script src="/comum.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet"/>
+<style>
+/* Entrar no Hub Comercial: e-mail e senha, ou o link de acesso que o administrador manda (primeiro acesso e "esqueci a senha"). */
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { min-height: 100%; overflow-x: clip; }
+body { font-family: var(--fonte); background: var(--bg); color: var(--heading); min-height: 100vh; display: flex; flex-direction: column; }
+button { font-family: inherit; cursor: pointer; }
+.hidden { display: none !important; }
+@keyframes subir { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+
+.topo { height: 68px; flex: none; display: flex; align-items: center; padding: 0 28px; }
+.topo img { height: 28px; display: block; }
+.topo [data-rm-tema] { margin-left: auto; }
+
+.palco { flex: 1; display: flex; align-items: center; justify-content: center; padding: 16px 20px 56px; }
+.caixa { width: 100%; max-width: 920px; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); background: var(--card); border: 1px solid var(--border);
+  border-radius: 28px; overflow: hidden; box-shadow: var(--shadow); animation: subir 0.55s var(--suave) both; }
+
+.lado { position: relative; overflow: hidden; isolation: isolate; background: var(--ink); color: #fff; padding: 36px 34px; display: flex; flex-direction: column; gap: 22px; }
+.lado::before { content: ''; position: absolute; z-index: -1; border-radius: 50%; filter: blur(8px); width: 520px; height: 380px; right: -200px; top: -190px; transform: rotate(-18deg);
+  background: radial-gradient(closest-side, #ff2d5e, #E8003D 45%, rgba(176,0,46,0.65) 70%, rgba(176,0,46,0) 100%); }
+.lado-olho { display: inline-flex; align-self: flex-start; height: 26px; align-items: center; padding: 0 12px; border-radius: 999px; background: rgba(255,255,255,.12); font-size: 12px; font-weight: 600; letter-spacing: .02em; }
+.lado h1 { font-size: 34px; font-weight: 600; letter-spacing: -0.03em; line-height: 1.08; }
+.lado p { font-size: 14px; line-height: 1.6; color: rgba(255,255,255,.72); max-width: 34ch; }
+.lado ul { list-style: none; display: grid; gap: 10px; margin-top: auto; }
+.lado li { display: flex; align-items: center; gap: 12px; font-size: 13.5px; color: rgba(255,255,255,.86); }
+.lado li span { width: 34px; height: 34px; border-radius: 10px; background: rgba(255,255,255,.1); display: grid; place-items: center; flex: none; }
+.lado svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+
+.form { padding: 40px 38px 34px; display: flex; flex-direction: column; gap: 16px; }
+.form h2 { font-size: 26px; font-weight: 600; letter-spacing: -0.02em; line-height: 1.15; }
+.form h2 span { color: var(--red); }
+.sub { font-size: 14px; color: var(--muted); line-height: 1.55; margin-top: -6px; }
+.campo { display: flex; flex-direction: column; gap: 7px; }
+.campo label { font-size: 13px; font-weight: 500; color: var(--text-label); }
+.campo input { font: 500 15px var(--fonte); color: var(--text); background: var(--bg-input, var(--field)); border: 1px solid var(--border-input, var(--border)); border-radius: 12px;
+  height: 46px; padding: 0 14px; outline: none; width: 100%; transition: border-color .15s, box-shadow .15s; }
+.campo input:focus { border-color: var(--text-heading); box-shadow: 0 0 0 3px color-mix(in srgb, var(--red) 22%, transparent); }
+.campo input[aria-invalid="true"] { border-color: var(--no, #b91c1c); }
+.campo input[readonly] { color: var(--muted); }
+.senha { position: relative; }
+.senha input { padding-right: 52px; }
+.olho { position: absolute; right: 6px; top: 50%; transform: translateY(-50%); width: 38px; height: 34px; border: 0; border-radius: 9px; background: none; color: var(--muted); display: grid; place-items: center; }
+.olho:hover { color: var(--heading); background: var(--bg-hover, var(--field)); }
+.olho svg { width: 19px; height: 19px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+.dica { font-size: 12.5px; color: var(--muted); }
+.erro { font-size: 13.5px; line-height: 1.5; color: var(--no, #b91c1c); background: var(--no-bg, #fde8ec); border-radius: 12px; padding: 10px 14px; }
+.botao { height: 48px; border: 0; border-radius: 999px; background: var(--red); color: #fff; font-size: 15px; font-weight: 600; margin-top: 4px; transition: background .2s; }
+.botao:hover { background: var(--red-dark); }
+.botao:disabled { opacity: .6; cursor: default; }
+.rodape { font-size: 13px; color: var(--muted); line-height: 1.55; border-top: 1px solid var(--border); padding-top: 14px; margin-top: 4px; }
+.rodape a { color: var(--red); font-weight: 600; text-decoration: none; }
+
+@media (max-width: 760px) {
+  .topo { height: 60px; padding: 0 16px; } .topo img { height: 24px; }
+  .palco { align-items: flex-start; padding: 4px 14px 32px; }
+  .caixa { grid-template-columns: minmax(0, 1fr); border-radius: 24px; }
+  .lado { padding: 26px 22px; gap: 12px; }
+  .lado h1 { font-size: 26px; }
+  .lado ul { display: none; }
+  .form { padding: 26px 22px 24px; }
+  .campo input { font-size: 16px; }
+}
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; } }
+</style>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700&display=swap" rel="stylesheet"><link rel="stylesheet" href="/painel.css"/>
+</head>
+<body>
+<header class="topo">
+  <img class="rm-logo" src="/logo-revenda-mais.png" alt="Revenda Mais"/>
+  <button data-rm-tema></button>
+</header>
+
+<main class="palco">
+  <div class="caixa">
+    <section class="lado" aria-hidden="true">
+      <span class="lado-olho">Hub Comercial</span>
+      <h1>Tudo do comercial<br/>num lugar só</h1>
+      <p>Cada pessoa entra com o próprio e-mail e senha e vê as ferramentas liberadas para ela.</p>
+      <ul>
+        <li><span><svg viewBox="0 0 24 24"><path d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"/></svg></span>Propostas, termos, CRM e Controle</li>
+        <li><span><svg viewBox="0 0 24 24"><path d="M12 6.25v13m0-13C10.8 5.5 9.2 5 7.5 5S4.2 5.5 3 6.25v13C4.2 18.5 5.8 18 7.5 18s3.3.5 4.5 1.25m0-13C13.2 5.5 14.8 5 16.5 5s3.3.5 4.5 1.25v13c-1.2-.75-2.8-1.25-4.5-1.25s-3.3.5-4.5 1.25"/></svg></span>Processos comerciais e treinamento</li>
+        <li><span><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6"/><path d="M16 4.6a3.5 3.5 0 0 1 0 6.8M18 14.3c2.1.7 3.5 2.8 3.5 5.7"/></svg></span>Distribuidor de leads</li>
+      </ul>
+    </section>
+
+    <!-- Entrar com e-mail e senha -->
+    <form class="form" id="fEntrar" novalidate>
+      <h2>Entrar no <span>Hub</span></h2>
+      <p class="sub">Use o seu e-mail da empresa e a sua senha.</p>
+      <div class="campo"><label for="email">E-mail</label><input id="email" type="email" autocomplete="username" maxlength="120" placeholder="nome@revendamais.com.br" required/></div>
+      <div class="campo"><label for="senha">Senha</label>
+        <div class="senha"><input id="senha" type="password" autocomplete="current-password" maxlength="200" required/><button type="button" class="olho" data-olho="senha" aria-label="Mostrar a senha"></button></div>
+      </div>
+      <p class="erro hidden" id="erroEntrar" role="alert"></p>
+      <button type="submit" class="botao" id="btnEntrar">Entrar</button>
+      <p class="rodape">Primeiro acesso ou esqueceu a senha? Peça ao administrador do hub um <b>link de acesso</b>: por ele você cria a sua senha.</p>
+    </form>
+
+    <!-- Criar a senha pelo link de acesso -->
+    <form class="form hidden" id="fCriar" novalidate>
+      <h2 id="criarTitulo">Crie a sua <span>senha</span></h2>
+      <p class="sub" id="criarSub"></p>
+      <div class="campo"><label for="cEmail">E-mail (é o seu login)</label><input id="cEmail" type="email" autocomplete="username" readonly/></div>
+      <div class="campo"><label for="cSenha">Senha nova</label>
+        <div class="senha"><input id="cSenha" type="password" autocomplete="new-password" maxlength="200" required/><button type="button" class="olho" data-olho="cSenha" aria-label="Mostrar a senha"></button></div>
+        <span class="dica">8 ou mais caracteres, com letras e números.</span>
+      </div>
+      <div class="campo"><label for="cConf">Repita a senha</label><input id="cConf" type="password" autocomplete="new-password" maxlength="200" required/></div>
+      <p class="erro hidden" id="erroCriar" role="alert"></p>
+      <button type="submit" class="botao" id="btnCriar">Criar senha e entrar</button>
+      <p class="rodape"><a href="/entrar">Já tenho senha</a></p>
+    </form>
+
+    <!-- Link que não vale mais -->
+    <div class="form hidden" id="fVencido">
+      <h2>Link de acesso <span>vencido</span></h2>
+      <p class="sub" id="vencidoTxt">Este link não vale mais: ele já foi usado ou passou do prazo de 7 dias. Peça um novo ao administrador do hub.</p>
+      <p class="rodape"><a href="/entrar">Entrar com e-mail e senha</a></p>
+    </div>
+  </div>
+</main>
+
+<script>
+const $ = (id) => document.getElementById(id);
+const OLHO = '<svg viewBox="0 0 24 24"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>';
+const OLHO_X = '<svg viewBox="0 0 24 24"><path d="M3 3l18 18M10.6 5.1A10.6 10.6 0 0 1 12 5c6.4 0 10 7 10 7a17 17 0 0 1-3.2 4.1M6.6 6.6A16.6 16.6 0 0 0 2 12s3.6 7 10 7a10 10 0 0 0 5.4-1.6M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg>';
+
+/** Para onde ir depois de entrar: a página pedida (só deste site) ou o início. */
+function volta() {
+  const v = new URLSearchParams(location.search).get('volta') || '/';
+  return /^\/(?!\/)/.test(v) && !/^\/entrar/.test(v) ? v : '/';
+}
+async function pedir(corpo) {
+  const r = await fetch('/api/sessao', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(corpo) });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) { const e = new Error(j.erro || 'Sem conexão. Tente de novo.'); e.status = r.status; throw e; }
+  return j;
+}
+function entrou(usuario) {
+  RM.sessao.definir(usuario);   // a cópia que as ferramentas usam para desenhar já
+  location.replace(volta());
+}
+function erro(id, msg, campo) {
+  $(id).textContent = msg || '';
+  $(id).classList.toggle('hidden', !msg);
+  document.querySelectorAll('[aria-invalid]').forEach((el) => el.removeAttribute('aria-invalid'));
+  if (campo) { campo.setAttribute('aria-invalid', 'true'); campo.focus(); }
+}
+function ocupado(btn, sim, txt) { btn.disabled = sim; if (txt) btn.textContent = txt; }
+function mostrar(id) { ['fEntrar', 'fCriar', 'fVencido'].forEach((f) => $(f).classList.toggle('hidden', f !== id)); }
+
+document.querySelectorAll('[data-olho]').forEach((b) => {
+  b.innerHTML = OLHO;
+  b.addEventListener('click', () => {
+    const i = $(b.dataset.olho), ver = i.type === 'password';
+    i.type = ver ? 'text' : 'password';
+    b.innerHTML = ver ? OLHO_X : OLHO;
+    b.setAttribute('aria-label', ver ? 'Esconder a senha' : 'Mostrar a senha');
+  });
+});
+
+$('fEntrar').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const email = $('email').value.trim(), senha = $('senha').value;
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return erro('erroEntrar', 'Preencha um e-mail válido.', $('email'));
+  if (!senha) return erro('erroEntrar', 'Digite a sua senha.', $('senha'));
+  erro('erroEntrar', '');
+  ocupado($('btnEntrar'), true, 'Entrando…');
+  try { entrou((await pedir({ acao: 'entrar', email, senha })).usuario); }
+  catch (er) {
+    ocupado($('btnEntrar'), false, 'Entrar');
+    erro('erroEntrar', er.message, er.status === 401 ? $('senha') : null);
+    if (er.status === 401) $('senha').select();
+  }
+});
+
+let codigo = '';
+$('fCriar').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const senha = $('cSenha').value, conf = $('cConf').value;
+  if (senha.length < 8) return erro('erroCriar', 'A senha precisa ter pelo menos 8 caracteres.', $('cSenha'));
+  if (!/[A-Za-zÀ-ÿ]/.test(senha) || !/\d/.test(senha)) return erro('erroCriar', 'Use letras e números na senha.', $('cSenha'));
+  if (senha !== conf) return erro('erroCriar', 'As duas senhas não são iguais.', $('cConf'));
+  erro('erroCriar', '');
+  ocupado($('btnCriar'), true, 'Criando…');
+  try {
+    const r = await pedir({ acao: 'criarSenha', codigo, senha });
+    history.replaceState(null, '', location.pathname + location.search);   // o código não fica no endereço
+    entrou(r.usuario);
+  } catch (er) {
+    ocupado($('btnCriar'), false, 'Criar senha e entrar');
+    if (er.status === 410) { mostrar('fVencido'); return; }
+    erro('erroCriar', er.message, $('cSenha'));
+  }
+});
+
+(async function iniciar() {
+  const m = location.hash.match(/convite=([0-9a-f]{64})/);
+  if (m) {
+    codigo = m[1];
+    mostrar('fCriar');
+    try {
+      const c = await pedir({ acao: 'convite', codigo });
+      $('cEmail').value = c.email;
+      const nome = String(c.nome || '').split(' ')[0];
+      $('criarTitulo').innerHTML = c.primeiro ? 'Bem-vindo' + (nome ? ', <span>' + RM.esc(nome) + '</span>' : ' ao <span>Hub</span>') : 'Crie uma <span>senha nova</span>';
+      $('criarSub').textContent = c.primeiro ? 'Crie a sua senha para entrar no Hub Comercial. Depois é só usar o seu e-mail e esta senha.' : 'Este link troca a sua senha. Os outros computadores e celulares vão pedir a senha nova.';
+      $('cSenha').focus();
+    } catch (er) {
+      if (er.status === 410 || er.status === 403) { $('vencidoTxt').textContent = er.message; mostrar('fVencido'); }
+      else erro('erroCriar', er.message);
+    }
+    return;
+  }
+  // Já está logado neste navegador? Segue direto
+  try { const r = await pedir({ acao: 'eu' }); entrou(r.usuario); return; } catch (er) { /* não está: mostra o formulário */ }
+  RM.sessao.definir(null);
+  const lembrado = (() => { try { return (JSON.parse(localStorage.getItem('rm_ultimo_email') || 'null') || ''); } catch (e) { return ''; } })();
+  if (lembrado) $('email').value = lembrado;
+  (lembrado ? $('senha') : $('email')).focus();
+})();
+$('fEntrar').addEventListener('submit', () => { try { localStorage.setItem('rm_ultimo_email', JSON.stringify($('email').value.trim().toLowerCase())); } catch (e) { /* ignora */ } });
+</script>
+</body>
+</html>

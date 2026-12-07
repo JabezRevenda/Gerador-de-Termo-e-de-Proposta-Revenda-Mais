@@ -7,6 +7,7 @@
 import { waitUntil } from '@vercel/functions';
 import { blob, resposta, deOutroSite, lerCorpo, lerJson, gravarJson, conflito, slug } from './_comum.js';
 import { registrar, quemDe } from './_registro.js';
+import { exigir, pode } from './_sessao.js';
 
 export const registro = { depois: waitUntil, registrar: registrar };   // trocado no teste
 
@@ -25,6 +26,16 @@ function oQueMudou(chave, valor) {
 
 export { blob };   // trocado por um falso no teste (testes/processos.test.js)
 
+/** Quem pode gravar a chave: o progresso e os simulados de cada um são da própria pessoa (a chave tem o
+ *  e-mail dela) e um resultado novo de simulado qualquer um registra; o resto é conteúdo do time. */
+export function semPermissao(eu, chave, valor) {
+  if (pode(eu, 'processos.editar')) return '';
+  const m = chave.match(/^(vistos|simulados):(.+)$/);
+  if (m) return m[2] === slug(eu.email) ? '' : 'Esse progresso é de outra pessoa.';
+  if (/^res:/.test(chave) && valor) return '';
+  return 'Você pode ver o Processos, mas não editar. Fale com o administrador.';
+}
+
 const CONTEUDO = 'processos/conteudo.json';
 const LIMITE = 4400000;      // a Vercel aceita até 4,5 MB por pedido
 const GRANDE = 50000;        // acima disso, "data:..." vira arquivo à parte (a leitura do conteúdo continua leve)
@@ -35,7 +46,9 @@ export async function POST(request) {
   if (recusa) return recusa;
   const corpo = await lerCorpo(request, LIMITE);
   if (corpo instanceof Response) return corpo;
-  // ponytail: sem login, como o resto do site; quem tem o endereço edita. Login vem depois (ver PADRAO.md).
+  // Ler e guardar o próprio progresso: permissão "processos". Mudar o conteúdo do time: "processos.editar".
+  const eu = await exigir(request, corpo, 'processos');
+  if (eu instanceof Response) return eu;
   try {
     if (corpo.acao === 'ler') {
       const c = (await lerJson(CONTEUDO)) || { dados: { itens: {}, arquivos: {} } };
@@ -49,6 +62,8 @@ export async function POST(request) {
     const chave = typeof corpo.chave === 'string' ? corpo.chave : '';
     const valor = typeof corpo.valor === 'string' ? corpo.valor : null;
     if (!chave || chave.length > 200 || valor === null) return resposta(400, { erro: 'Pedido inválido.' });
+    const recusa = semPermissao(eu, chave, valor);
+    if (recusa) return resposta(403, { erro: recusa });
     const arquivo = valor.length > GRANDE && valor.startsWith('data:');
     if (arquivo) await gravarJson(caminhoArquivo(chave), { valor: valor }, { sobrescrever: true });
 
@@ -81,6 +96,8 @@ export async function POST(request) {
 
 // Print ou arquivo guardado à parte: /api/processos?arquivo=<chave>
 export async function GET(request) {
+  const eu = await exigir(request, null, 'processos');
+  if (eu instanceof Response) return new Response(eu.status === 401 ? 'Entre no hub de novo.' : 'Sem permissão.', { status: eu.status });
   const chave = new URL(request.url).searchParams.get('arquivo') || '';
   try {
     const a = chave && await lerJson(caminhoArquivo(chave));

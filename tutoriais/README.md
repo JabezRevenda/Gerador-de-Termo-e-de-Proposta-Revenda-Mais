@@ -34,8 +34,8 @@ node narrar.js <voice_id> '^0[1-5]-'
 for v in 01-renovacao 02-crm 03-propostas 04-termo-ia 05-controle; do node motor.js videos/$v.js; done
 ```
 
-1. `npm run dev` sobe o hub local em `http://localhost:4173`.
-2. `semente.js` carrega os dados fictícios (fila e histórico do Distribuidor, Controle da Ana Souza). Rode de novo antes de cada leva de gravações.
+1. `npm run dev` sobe o hub local em `http://localhost:4173`, com os usuários de teste (senha `Revenda2026`). A Ana Souza (gestora) é a pessoa dos vídeos.
+2. `semente.js` entra como a Ana e carrega os dados fictícios (fila e histórico do Distribuidor, Controle da Ana Souza). Rode de novo antes de cada leva de gravações. O `motor.js` também entra como ela antes de gravar (outra pessoa: `TUTORIAL_EMAIL` e `TUTORIAL_SENHA`).
 3. Narração: grave no ElevenLabs um MP3 por vídeo (um parágrafo por cena, texto de `node gerar-roteiro.js`), transcreva com tempo por palavra (ElevenLabs Scribe, `words.json`) e rode `node dividir.js <vídeo.mp3> videos/<vídeo>.js <words.json> [início]`: ele corta `audio/<vídeo>/NN.mp3` e grava o tempo de cada palavra da legenda em `NN.json`. Ou, cena a cena pela API, `narrar.js` gera no ElevenLabs um MP3 por cena em `audio/<vídeo>/NN.mp3` (modelo Eleven v3, com as tags de tom). Precisa da chave da API do ElevenLabs em `ELEVENLABS_API_KEY`, ou salva no formulário seguro do ambiente para o host `api.elevenlabs.io` com o cabeçalho `xi-api-key`. Cena que já tem áudio é pulada.
 4. `motor.js` grava cada vídeo. Com o áudio da cena, a cena dura o tempo da fala e a voz entra no vídeo; sem áudio, o tempo é estimado e o vídeo sai mudo, com legenda.
 

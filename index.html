@@ -41,7 +41,12 @@ svg.ic { width: 22px; height: 22px; fill:none; stroke:currentColor; stroke-width
   background:radial-gradient(closest-side, #ff2d5e, #E8003D 45%, rgba(176,0,46,0.65) 70%, rgba(176,0,46,0) 100%);
 }
 .ola-t { font-size: 30px; font-weight: 700; letter-spacing: -0.02em; line-height: 1.15; }
-.ola-acoes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.ola-acoes { display: grid; grid-template-columns: repeat(var(--n, 3), minmax(0, 1fr)); gap: 10px; }
+.ola-vazio { font-size: 14px; line-height: 1.6; color: rgba(255,255,255,0.78); max-width: 560px; }
+.ola-adm { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: -10px; }
+.ola-adm span { font-size: 12px; color: rgba(255,255,255,0.6); margin-right: 2px; }
+.ola-adm a { font-size: 12.5px; font-weight: 500; color: #fff; text-decoration: none; border-radius: 999px; padding: 6px 12px; background: rgba(255,255,255,0.08); transition: background 0.25s var(--suave); }
+.ola-adm a:hover { background: rgba(255,255,255,0.16); }
 .ola-btn {
   text-align: left; display: flex; flex-direction: column; align-items: flex-start; justify-content: space-between; gap: 18px;
   min-height: 112px; padding: 16px 18px; border-radius:20px; border:none;
@@ -101,12 +106,16 @@ const APPS = [
   { id: 'processos', nome: 'Processos Comerciais', curto: 'Processos', desc: 'FAQ, treinamento e política', src: '/processos' },
   { id: 'distribuidor', nome: 'Distribuidor de Leads', curto: 'Leads', desc: 'Rodízio, bases e conversão', src: '/distribuidor' }
 ];
+const ADMIN = [
+  { id: 'usuarios', nome: 'Usuários e permissões' },
+  { id: 'acessos', nome: 'Registro de acessos' },
+  { id: 'custos', nome: 'Custos da IA' }
+];
 const quadros = {};   // ferramentas já abertas continuam carregadas
 
-// Link pessoal antigo do hub (#perfil=...) segue para o hub, que importa o perfil
-if (/^#perfil=/.test(location.hash)) location.replace('/hub' + location.hash);
-
-function rota() { const h = location.hash.slice(1); return APPS.some(function (a) { return a.id === h; }) ? h : 'inicio'; }
+// Só as ferramentas que o usuário pode abrir (permissões em Usuários; o servidor confere de novo)
+const liberadas = function () { return APPS.filter(function (a) { return RM.sessao.podeAbrir(a.id); }); };
+function rota() { const h = location.hash.slice(1); return liberadas().some(function (a) { return a.id === h; }) ? h : 'inicio'; }
 function ir(id) { if (location.hash.slice(1) !== id) location.hash = id; else desenhar(); }
 
 function saudacao() {
@@ -115,11 +124,14 @@ function saudacao() {
   return (h < 12 ? 'Bom dia' : h < 18 ? 'Boa tarde' : 'Boa noite') + (nome ? ', ' + nome : '');
 }
 function entrada() {
+  const apps = liberadas(), adm = ADMIN.filter(function (a) { return RM.sessao.podeAbrir(a.id); });
   return '<header class="topo"><img class="rm-logo" src="/logo-revenda-mais.png" alt="Revenda Mais"/>' +
     '<div data-rm-topo></div></header><main class="pagina"><section class="ola">' +
-    '<div class="ola-t">' + saudacao() + '</div><div class="ola-acoes">' + APPS.map(function (a, i) {
+    '<div class="ola-t">' + saudacao() + '</div>' + (apps.length ? '<div class="ola-acoes" style="--n:' + apps.length + '">' + apps.map(function (a, i) {
       return '<button type="button" class="ola-btn' + (i ? '' : ' claro') + '" onclick="ir(\'' + a.id + '\')">' + ICONES[a.id] + '<span><b>' + a.nome + '</b><small>' + a.desc + '</small></span></button>';
-    }).join('') + '</div></section></main>';
+    }).join('') + '</div>' : '<p class="ola-vazio">Nenhuma ferramenta foi liberada para o seu usuário ainda. Peça a quem cuida dos usuários para liberar o que você vai usar.</p>') +
+    (adm.length ? '<nav class="ola-adm" aria-label="Administração"><span>Administração</span>' + adm.map(function (a) { return '<a href="/' + a.id + '">' + a.nome + '</a>'; }).join('') + '</nav>' : '') +
+    '</section></main>';
 }
 function casca() {
   // Sem faixa em cima: a ferramenta ocupa a tela toda; o logo dela volta para o início (comum.js)
@@ -150,10 +162,11 @@ function mostrar(id) {
 }
 
 window.addEventListener('hashchange', desenhar);
-// O perfil é um só para o hub, o Processos e o Distribuidor: pede aqui na entrada, uma vez
+// Quem entrou vem do login (comum.js confere com o servidor ao abrir). Mudou o nome ou as permissões: refaz.
 RM.perfil.aoMudar(function () { if (rota() === 'inicio') desenhar(); });
-desenhar();
-if (!RM.perfil.get()) RM.perfil.pedir();
+RM.sessao.aoMudar(function () { if (location.hash.slice(1) && rota() === 'inicio') history.replaceState(null, '', '/'); desenhar(); });
+if (RM.sessao.usuario) desenhar();
+else RM.sessao.pronto.then(desenhar);
 </script>
 </body>
 </html>
