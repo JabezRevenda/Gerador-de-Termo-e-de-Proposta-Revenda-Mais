@@ -76,7 +76,12 @@ await chamar({ acao: 'salvar', estado: base });
 let v = (await chamar({ acao: 'ler' })).json.etag;
 logar(sessoes, { nome: 'Ramon', papel: 'consultor', permissoes: ['distribuidor'] });
 assert.equal((await chamar({ acao: 'ler' })).status, 200);
+assert.equal((await chamar({ acao: 'proximo' })).status, 403);   // ver o próximo da fila é permissão à parte
+logar(sessoes, { nome: 'Ramon', papel: 'consultor', permissoes: ['distribuidor', 'distribuidor.proximo'] });
 assert.equal((await chamar({ acao: 'proximo' })).json.proximo, 'Renatha');
+logar(sessoes, { nome: 'Gi', papel: 'sdr', permissoes: ['distribuidor.distribuir'] });   // quem distribui já vê
+assert.equal((await chamar({ acao: 'proximo' })).json.proximo, 'Renatha');
+logar(sessoes, { nome: 'Ramon', papel: 'consultor', permissoes: ['distribuidor'] });
 r = await chamar({ acao: 'salvar', etag: v, estado: com(function (c) { c.historico[0].status = 'Ganho'; }) });
 assert.equal(r.status, 403); assert.match(r.json.erro, /atualizar leads/);
 assert.equal((await chamar({ acao: 'lerConversao' })).status, 403);

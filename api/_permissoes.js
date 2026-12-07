@@ -2,6 +2,7 @@
 // (a tela de Usuários monta as caixas com ela). Cada usuário guarda as dele na coluna "permissoes".
 //   itens: cada um liga ou desliga sozinho
 //   nivel: escolhe um; cada nível já inclui os de baixo (Distribuir também edita e vê)
+//   extras (num grupo de nível): caixas soltas, que ligam e desligam sem mudar o nível
 // Permissão nova? Coloque aqui, confira no servidor com exigir(request, corpo, 'chave') e, na página, com RM.pode('chave').
 
 export const GRUPOS = [
@@ -22,6 +23,8 @@ export const GRUPOS = [
     { id: 'distribuidor.editar', nome: 'Atualizar leads', desc: 'Muda status, reunião, campanha e contato dos leads' },
     { id: 'distribuidor.distribuir', nome: 'Distribuir', desc: 'Registra distribuições, pula a fila, troca o consultor e exclui registros' },
     { id: 'distribuidor.gestao', nome: 'Gestão', desc: 'Bases, SDRs, rodízio, Conversão, Qualidade e Ajustes' }
+  ], extras: [
+    { id: 'distribuidor.proximo', nome: 'Ver o próximo da fila', desc: 'Mostra no alto das ferramentas quem é o próximo do rodízio e avisa a pessoa quando ela for a próxima', inclusoEm: 'distribuidor.distribuir' }
   ] },
   { id: 'admin', nome: 'Administração', tipo: 'itens', itens: [
     { id: 'acessos', nome: 'Registro de acessos', desc: 'Quem abriu cada ferramenta e o que alterou' },
@@ -30,7 +33,9 @@ export const GRUPOS = [
   ] }
 ];
 
-export const TODAS = [].concat.apply([], GRUPOS.map(function (g) { return g.itens.map(function (i) { return i.id; }); }));
+export const TODAS = [].concat.apply([], GRUPOS.map(function (g) { return g.itens.concat(g.extras || []).map(function (i) { return i.id; }); }));
+// Quem distribui usa a fila: já vê o próximo, mesmo sem a caixa marcada
+export const VER_PROXIMO = ['distribuidor.proximo', 'distribuidor.distribuir'];
 const HUB = ['hub.renovacao', 'hub.crm', 'hub.propostas', 'hub.termoIa', 'hub.controle'];
 
 /** Papéis: atalhos que preenchem as permissões. O administrador tem tudo, sempre (inclusive o que vier depois). */

@@ -618,7 +618,11 @@ function textoWhats() {
 function copiarWhats() {
   const t = textoWhats();
   (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(function () { aviso('Copiado. É só colar no WhatsApp.'); },
-    function () { window.prompt('Copie o texto:', t); });
+    function () {
+      RM.janela.pedir({ titulo: 'Copie o texto', icone: 'copia', ok: 'Pronto', so: true,
+        texto: 'O navegador não deixou copiar sozinho. O texto já está marcado: aperte Ctrl+C (no celular, segure e toque em Copiar).',
+        campos: [{ k: 't', valor: t, tipo: 'textarea', linhas: 9, somenteLer: true, max: 20000 }] });
+    });
 }
 
 // Leva a escolha para a Proposta Comercial do hub (outra aba, só o vendedor vê)

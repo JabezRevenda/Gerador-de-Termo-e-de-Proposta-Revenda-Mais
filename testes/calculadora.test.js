@@ -14,9 +14,9 @@ const conta = function (muda) { const s = c.INICIAL(); muda(s); return c.calcula
 let r = conta(function () {});                                         // Plano 1.0
 assert.equal(r.mensal, 800); assert.equal(r.anual, 750); assert.equal(r.adesao, 1000);
 r = conta(function (s) { s.add = { nf: true, renave: true, cnpj: true }; s.cnpjQtd = 2; });
-assert.equal(r.mensal, 1430); assert.equal(r.anual, 1330);               // NF anual 350
+assert.equal(r.mensal, 1530); assert.equal(r.anual, 1430);               // NF anual 350, CNPJ R$ 150 cada
 r = conta(function (s) { s.add = { nf: true, renave: true, cnpj: true }; s.cnpjQtd = 2; s.desc = 10; s.descTipo = '%'; });
-assert.equal(r.mensal, 1350); assert.equal(r.anual, 1250);               // 10% de R$ 800 = R$ 80, só no plano
+assert.equal(r.mensal, 1450); assert.equal(r.anual, 1350);               // 10% de R$ 800 = R$ 80, só no plano
 r = conta(function (s) { s.crmOn = true; s.crmUsuarios = 5; s.iaOn = true; s.franquias = 2; });
 assert.equal(r.mensal, 800); assert.equal(r.aParte.map(function (a) { return a.valor; }).join(), '700,1992');
 assert.equal(r.setup, 0); assert.equal(r.setupBonificado, true);       // CRM com o Software Gerencial: setup bonificado

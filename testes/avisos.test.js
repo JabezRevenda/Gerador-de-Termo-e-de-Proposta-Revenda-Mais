@@ -1,6 +1,6 @@
 // Teste do aviso com o site fechado (api/_push.js e api/avisos.js), com Blob e envio falsos. Rodar: node testes/avisos.test.js
 import assert from 'node:assert/strict';
-import { blob, envio, avisar, avisosDaMudanca, mesmaPessoa } from '../api/_push.js';
+import { blob, envio, quem, avisar, avisosDaMudanca, mesmaPessoa } from '../api/_push.js';
 import { POST } from '../api/avisos.js';
 import { sessoes } from '../api/_sessao.js';
 import { logar } from './falsos.js';
@@ -46,8 +46,14 @@ assert.equal(av[0].corpo, 'Loja Prime (passado por Giovanna)');
 // Pulo não é lead
 assert.equal(avisosDaMudanca(antes, Object.assign({}, antes, { historico: [{ id: 'p', origem: 'pulo', consultor: 'Ramon' }] })).filter(function (a) { return a.titulo === 'Lead novo para você'; }).length, 0);
 
+// "Você é o próximo" só vai para quem pode ver o próximo da fila; lead novo vai sempre
+const podem = new Set(['renatha@x.com']);
+quem.pode = async function (email, perms) { assert.deepEqual(perms, ['distribuidor.proximo', 'distribuidor.distribuir']); return podem.has(email); };
 await avisar(av, 'https://site');
 assert.deepEqual(enviados.map(function (e) { return e.para.split('/').pop() + ': ' + e.titulo; }), ['ramon-pc: Lead novo para você', 'renatha: Você é o próximo da fila']);
+podem.clear(); enviados.length = 0;
+await avisar(av, 'https://site');
+assert.deepEqual(enviados.map(function (e) { return e.para.split('/').pop() + ': ' + e.titulo; }), ['ramon-pc: Lead novo para você']);
 // A inscrição que o navegador desativou (410) sai da lista
 assert.equal(JSON.parse(mem.get('avisos/ramon-x-com.json')).subs.length, 1);
 // A fila anda pelo histórico (a mesma regra da página): o registro mais novo da fila ou de pulo manda

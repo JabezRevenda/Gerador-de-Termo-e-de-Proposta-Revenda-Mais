@@ -6,6 +6,7 @@ import { blob, resposta, deOutroSite, lerCorpo, lerJson, gravarJson, conflito, c
 import { avisar, avisosDaMudanca, proximo } from './_push.js';
 import { registrar, quemDe, mudancasDistribuidor } from './_registro.js';
 import { exigir, pode } from './_sessao.js';
+import { VER_PROXIMO } from './_permissoes.js';
 
 export { blob };   // trocado por um falso no teste (testes/distribuidor.test.js)
 export const push = { avisar: avisar, depois: waitUntil, registrar: registrar };
@@ -48,9 +49,9 @@ export async function POST(request) {
   const corpo = await lerCorpo(request, LIMITE);
   if (corpo instanceof Response) return corpo;
 
-  // O próximo da fila aparece no canto de cima de todas as ferramentas: basta estar logado.
+  // O próximo da fila aparece no canto de cima de todas as ferramentas, para quem pode ver (VER_PROXIMO).
   // Ler os leads: "distribuidor". A Conversão é da gestão. Gravar: depende do que mudou (permissaoDaMudanca).
-  const eu = await exigir(request, corpo, ...(corpo.acao === 'proximo' ? [] : /Conversao$/.test(corpo.acao || '') ? ['distribuidor.gestao'] : ['distribuidor']));
+  const eu = await exigir(request, corpo, ...(corpo.acao === 'proximo' ? VER_PROXIMO : /Conversao$/.test(corpo.acao || '') ? ['distribuidor.gestao'] : ['distribuidor']));
   if (eu instanceof Response) return eu;
 
   if (corpo.acao === 'ler') {

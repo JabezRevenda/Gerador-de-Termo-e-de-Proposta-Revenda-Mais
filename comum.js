@@ -3,6 +3,7 @@
 //   RM.api     chama uma função do servidor: await RM.api('controle', { acao: 'ler', ... })
 //   RM.tema    modo claro/escuro (segue o computador até a pessoa escolher); botão: <button data-rm-tema></button>
 //   Canto de cima igual em todas as ferramentas (próximo da fila, tema e perfil): <div data-rm-topo></div>
+//   RM.janela  janela do site no lugar de confirm/prompt/alert: await RM.janela.confirmar({ titulo, texto })
 //   RM.brl, RM.esc, RM.norm, RM.slug, RM.fone   formatação
 // Cada ferramenta aberta fica no registro de acessos (/acessos), com o perfil de quem abriu.
 (function () {
@@ -277,7 +278,120 @@
     mudou();
   });
 
-  window.RM = { perfil: perfil, sessao: sessao, pode: sessao.pode, api: api, tema: tema, esc: esc, norm: norm, slug: slug, brl: brl, fone: fone };
+  // Janela do site (no lugar das caixas do navegador: confirm, prompt e alert). Mesmo desenho em todas as ferramentas.
+  //   await RM.janela.confirmar({ titulo, texto, ok, perigo })  → true/false   (perigo: botão vermelho, foco no Cancelar)
+  //   await RM.janela.texto({ titulo, rotulo, valor, ok })       → texto ou null
+  //   await RM.janela.pedir({ titulo, texto, icone, campos: [{ k, rotulo, valor, tipo: 'texto'|'textarea', placeholder, ajuda, obrigatorio, opcional, max }], ok, validar })
+  //         → { k: valor } ou null;  validar(v) devolve '' ou { erro, campo }
+  //   await RM.janela.aviso({ titulo, texto })                    → só um botão
+  //   texto aceita HTML: passe nomes e mensagens por RM.esc.
+  const JANELA_IC = {
+    mais: '<path d="M12 5v14M5 12h14"/>',
+    lapis: '<path d="M17 3a2.85 2.85 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/><path d="m15 5 4 4"/>',
+    lixo: '<path d="M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M10 11v6M14 11v6"/>',
+    link: '<path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>',
+    alerta: '<path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4M12 17h.01"/>',
+    pessoa: '<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/>',
+    volta: '<path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/>',
+    copia: '<rect width="14" height="14" x="8" y="8" rx="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/>',
+    nuvem: '<path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/><path d="M12 13v-3M12 16h.01"/>'
+  };
+  const janela = {
+    atual: null,
+    campo: function (c, i) {
+      const id = 'rmDlgC' + i, v = c.valor == null ? '' : String(c.valor), ph = c.placeholder ? ' placeholder="' + esc(c.placeholder) + '"' : '';
+      const ctl = c.tipo === 'textarea'
+        ? '<textarea id="' + id + '" name="' + c.k + '" rows="' + (c.linhas || 4) + '"' + ph + ' maxlength="' + (c.max || 4000) + '"' + (c.somenteLer ? ' readonly' : '') + '>' + esc(v) + '</textarea>'
+        : '<input id="' + id + '" name="' + c.k + '" type="text" value="' + esc(v) + '"' + ph + ' maxlength="' + (c.max || 400) + '" autocomplete="off"/>';
+      return '<div class="rm-dlg-campo" data-k="' + c.k + '">' +
+        (c.rotulo ? '<label class="rm-dlg-rot" for="' + id + '">' + esc(c.rotulo) + (c.opcional ? ' <i>(opcional)</i>' : '') + '</label>' : '') +
+        ctl + (c.ajuda ? '<small class="rm-dlg-aj">' + c.ajuda + '</small>' : '') + '</div>';
+    },
+    pedir: function (o) {
+      if (janela.atual) janela.atual(null);
+      return new Promise(function (resolve) {
+        const campos = o.campos || [], volta = document.activeElement, fundo = document.createElement('div');
+        fundo.className = 'rm-dlg-fundo';
+        fundo.innerHTML = '<form class="rm-dlg' + (o.perigo ? ' perigo' : '') + '" role="dialog" aria-modal="true" aria-labelledby="rmDlgT"' + (o.texto ? ' aria-describedby="rmDlgX"' : '') + ' novalidate>' +
+          '<div class="rm-dlg-cab">' +
+            (o.icone ? '<span class="rm-dlg-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + (JANELA_IC[o.icone] || '') + '</svg></span>' : '') +
+            '<div class="rm-dlg-tit"><h2 id="rmDlgT">' + esc(o.titulo) + '</h2>' + (o.texto ? '<p class="rm-dlg-txt" id="rmDlgX">' + o.texto + '</p>' : '') + '</div>' +
+            '<button type="button" class="rm-dlg-x" aria-label="Fechar" title="Fechar (Esc)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button>' +
+          '</div>' +
+          (campos.length ? '<div class="rm-dlg-campos">' + campos.map(janela.campo).join('') + '</div>' : '') +
+          '<p class="rm-dlg-erro" role="alert" hidden></p>' +
+          '<div class="rm-dlg-bts">' +
+            (o.so ? '' : '<button type="button" class="rm-dlg-bt rm-dlg-nao">' + esc(o.cancelar || 'Cancelar') + '</button>') +
+            '<button type="submit" class="rm-dlg-bt rm-dlg-sim">' + esc(o.ok || 'OK') + '</button>' +
+          '</div></form>';
+        document.body.appendChild(fundo);
+        const f = fundo.firstElementChild, erroEl = f.querySelector('.rm-dlg-erro');
+        const valores = function () { const v = {}; campos.forEach(function (c) { v[c.k] = f.elements[c.k].value.trim(); }); return v; };
+        const erro = function (msg, k) {
+          erroEl.textContent = msg || ''; erroEl.hidden = !msg;
+          f.querySelectorAll('[aria-invalid]').forEach(function (x) { x.removeAttribute('aria-invalid'); });
+          const el = k && f.elements[k];
+          if (el && el.focus) { el.setAttribute('aria-invalid', 'true'); el.focus(); }
+          f.classList.remove('treme'); void f.offsetWidth; if (msg) f.classList.add('treme');
+        };
+        const tecla = function (e) {
+          if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); fim(null); return; }
+          if (e.key === 'Enter' && (e.ctrlKey || e.metaKey) && e.target.tagName === 'TEXTAREA') { e.preventDefault(); f.requestSubmit(); return; }
+          if (e.key === 'Tab') {
+            const it = Array.prototype.filter.call(f.querySelectorAll('input, textarea, button'), function (x) { return !x.disabled && x.offsetParent !== null; });
+            if (!it.length) return;
+            const a = it[0], z = it[it.length - 1];
+            if (!f.contains(document.activeElement)) { e.preventDefault(); a.focus(); }
+            else if (e.shiftKey && document.activeElement === a) { e.preventDefault(); z.focus(); }
+            else if (!e.shiftKey && document.activeElement === z) { e.preventDefault(); a.focus(); }
+          }
+        };
+        const fim = function (r) {
+          if (janela.atual !== fim) return;
+          janela.atual = null;
+          document.removeEventListener('keydown', tecla, true);
+          fundo.classList.add('saindo');
+          setTimeout(function () { fundo.remove(); }, 180);
+          if (volta && volta.focus && volta !== document.body && document.contains(volta)) { try { volta.focus({ preventScroll: true }); } catch (e) { /* sem foco de volta */ } }
+          resolve(r);
+        };
+        janela.atual = fim;
+        document.addEventListener('keydown', tecla, true);
+        f.addEventListener('submit', function (e) {
+          e.preventDefault();
+          const v = valores();
+          for (let i = 0; i < campos.length; i++) { const c = campos[i]; if (c.obrigatorio && !v[c.k]) return erro(c.vazio || 'Preencha o campo "' + c.rotulo + '".', c.k); }
+          const e2 = o.validar && o.validar(v);
+          if (e2) return erro(e2.erro || e2, e2.campo);
+          fim(campos.length ? v : true);
+        });
+        f.querySelector('.rm-dlg-x').addEventListener('click', function () { fim(null); });
+        const nao = f.querySelector('.rm-dlg-nao');
+        if (nao) nao.addEventListener('click', function () { fim(null); });
+        let baixou = null;
+        fundo.addEventListener('mousedown', function (e) { baixou = e.target; });
+        fundo.addEventListener('click', function (e) { if (e.target === fundo && baixou === fundo) fim(null); });
+        f.addEventListener('input', function () { erro(''); });
+        requestAnimationFrame(function () {
+          const p = f.querySelector('.rm-dlg-campos input, .rm-dlg-campos textarea');
+          if (p) { p.focus(); if (p.value && p.select) p.select(); return; }
+          ((o.perigo && nao) || f.querySelector('.rm-dlg-sim')).focus();
+        });
+      });
+    },
+    texto: function (o) {
+      return janela.pedir(Object.assign({ icone: 'mais', ok: 'Criar' }, o, { campos: [{ k: 'v', rotulo: o.rotulo || '', valor: o.valor, placeholder: o.placeholder, ajuda: o.ajuda, obrigatorio: true, max: o.max || 80 }] }))
+        .then(function (r) { return r ? r.v : null; });
+    },
+    confirmar: function (o) {
+      const perigo = o.perigo !== false;
+      return janela.pedir(Object.assign({ icone: perigo ? 'lixo' : 'alerta', ok: perigo ? 'Remover' : 'Continuar' }, o, { perigo: perigo }))
+        .then(function (r) { return !!r; });
+    },
+    aviso: function (o) { return janela.pedir(Object.assign({ icone: 'alerta', ok: 'Entendi', so: true }, o)); }
+  };
+
+  window.RM = { perfil: perfil, sessao: sessao, pode: sessao.pode, api: api, tema: tema, janela: janela, esc: esc, norm: norm, slug: slug, brl: brl, fone: fone };
 
   // Registro de acesso: uma vez por ferramenta a cada vez que a pessoa abre (por aba). Quem é vem do login.
   const ferramenta = FERRAMENTA;
@@ -300,7 +414,7 @@
     if (!caixas.length) return;
     caixas.forEach(function (c) {
       c.classList.add('rm-topo');
-      c.innerHTML = '<span data-rm-apps></span><a class="rm-chip" data-rm-fila data-rm-precisa="distribuidor" href="/distribuidor#/distribuir?aba=fila" title="Próximo consultor do rodízio">' + ICO_FILA +
+      c.innerHTML = '<span data-rm-apps></span><a class="rm-chip" data-rm-fila data-rm-precisa="distribuidor.proximo distribuidor.distribuir" href="/distribuidor#/distribuir?aba=fila" title="Próximo consultor do rodízio">' + ICO_FILA +
           '<span class="rm-chip-rot">Próximo:</span><b data-rm-proximo>—</b></a>' +
         '<button data-rm-tema></button>' +
         '<button type="button" class="rm-chip" data-rm-perfil title="Seu perfil, o mesmo em todas as ferramentas">' + ICO_PESSOA + '<b data-rm-nome></b></button>';
@@ -353,7 +467,7 @@
   function montarApps() {
     document.querySelectorAll('[data-rm-apps]:not(.rm-apps)').forEach(function (c) {
       c.classList.add('rm-apps');
-      const atual = FERRAMENTA === 'entrada' ? (location.hash.slice(1) || 'inicio') : FERRAMENTA;
+      const atual = FERRAMENTA === 'entrada' ? (location.hash.slice(1).split('/')[0] || 'inicio') : FERRAMENTA;
       c.innerHTML = '<button type="button" class="rm-chip rm-apps-btn" aria-haspopup="true" aria-expanded="false" title="Trocar de ferramenta" aria-label="Trocar de ferramenta">' + ICO_GRADE + '</button>' +
         '<div class="rm-apps-menu" role="menu" hidden><div class="rm-apps-lista"></div>' +
         '<button type="button" role="menuitem" class="rm-apps-inicio" data-ir="inicio"><span class="rm-apps-ic">' + ICO_CASA + '</span><span><b>Início</b><small>A tela de entrada</small></span></button></div>';
@@ -383,13 +497,13 @@
       (adm.length ? '<div class="rm-apps-rot">Administração</div><div class="rm-apps-grade">' + adm.map(item).join('') + '</div>' : '');
   }
   sessao.aoMudar(function () {
-    document.querySelectorAll('.rm-apps').forEach(function (c) { desenharApps(c, FERRAMENTA === 'entrada' ? (location.hash.slice(1) || 'inicio') : FERRAMENTA); });
+    document.querySelectorAll('.rm-apps').forEach(function (c) { desenharApps(c, FERRAMENTA === 'entrada' ? (location.hash.slice(1).split('/')[0] || 'inicio') : FERRAMENTA); });
   });
   window.RM.apps = montarApps;
   window.RM.irPara = irPara;
   function topoNome() { document.querySelectorAll('[data-rm-nome]').forEach(function (b) { b.textContent = perfil.primeiroNome() || 'Entrar'; }); }
   function topoFila() {
-    if (!aVista() || !sessao.pode('distribuidor')) return;
+    if (!aVista() || !sessao.pode('distribuidor.proximo', 'distribuidor.distribuir')) return;   // ver o próximo é permissão à parte (quem distribui já vê)
     api('distribuidor', { acao: 'proximo' }).then(function (r) {
       topoUltimo = r.proximo || '—';
       document.querySelectorAll('[data-rm-proximo]').forEach(function (b) { b.textContent = topoUltimo; });

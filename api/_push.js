@@ -3,9 +3,18 @@
 // As chaves (VAPID) são criadas sozinhas no primeiro uso e ficam no Blob privado: nada para configurar na Vercel.
 import webpush from 'web-push';
 import { blob, lerJson, gravarJson, listar, slug, norm } from './_comum.js';
+import { banco, pode } from './_sessao.js';
+import { VER_PROXIMO } from './_permissoes.js';
 
 export { blob, norm };   // blob: trocado por um falso no teste (testes/avisos.test.js)
 export const envio = { mandar: (sub, corpo, op) => webpush.sendNotification(sub, corpo, op) };
+// Aviso que pede permissão (ex.: "Você é o próximo da fila"): confere a pessoa no cadastro. Trocado no teste.
+export const quem = {
+  async pode(email, permissoes) {
+    const u = email ? await banco.porEmail(email) : null;
+    return !!u && u.ativo !== false && pode(u, ...permissoes);
+  }
+};
 
 const CHAVES = 'avisos/_chaves.json';
 
@@ -55,6 +64,7 @@ export async function avisar(avisos, site) {
   for (const a of avisos) {
     for (const x of pessoas) {
       if (!mesmaPessoa(x.p.nome, a.consultor)) continue;
+      if (a.precisa && !(await quem.pode(x.p.email, a.precisa).catch(function (e) { console.error(e); return false; }))) continue;
       const mortas = [];
       for (const s of x.p.subs) {
         try { await envio.mandar(s, JSON.stringify({ titulo: a.titulo, corpo: a.corpo, tag: a.tag }), op); }
@@ -104,6 +114,6 @@ export function avisosDaMudanca(antes, depois) {
       tag: 'rm-lead-' + x.id });
   }
   const p0 = antes ? proximo(antes) : null, p1 = proximo(depois);
-  if (antes && p1 && p1 !== p0) avisos.push({ consultor: p1, titulo: 'Você é o próximo da fila', corpo: 'A próxima reunião do rodízio é sua.', tag: 'rm-proximo' });
+  if (antes && p1 && p1 !== p0) avisos.push({ consultor: p1, titulo: 'Você é o próximo da fila', corpo: 'A próxima reunião do rodízio é sua.', tag: 'rm-proximo', precisa: VER_PROXIMO });
   return avisos;
 }

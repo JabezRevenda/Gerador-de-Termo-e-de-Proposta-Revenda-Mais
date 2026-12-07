@@ -1782,7 +1782,7 @@ html, body { overflow-x: clip; }
             <input type="checkbox" id="av_ck_cnpj" onchange="onAvAddonChange()"/>
             <div class="addon-main">
               <div class="addon-nome">CNPJ Adicional</div>
-              <div class="addon-desc" id="av_cnpj_addon_desc">Emissão e recebimento de notas em CNPJs distintos — R$ 100,00 por CNPJ/mês</div>
+              <div class="addon-desc" id="av_cnpj_addon_desc">Emissão e recebimento de notas em CNPJs distintos — R$ 150,00 por CNPJ/mês</div>
               <div class="crm-nested">
                 CNPJs: <input id="av_cnpj_qtd" class="mini-num" type="number" min="1" value="1" onchange="onAvCnpjQtdChange()" oninput="onAvCnpjQtdChange()"/>
                 <span>Valor aberto. Edite à direita para negociar ou apague para voltar à tabela.</span>
@@ -2939,7 +2939,7 @@ function trocarAba(aba) {
 // ── Tipo de Proposta: Software Gerencial (acima) ou CRM/Nota Fiscal/IA avulso ──
 let tipoProposta = 'software'; // 'software' | 'avulso'
 
-// CNPJ adicional: a tabela é qtd x R$ 100, mas o campo de valor fica aberto —
+// CNPJ adicional: a tabela é qtd x R$ 150, mas o campo de valor fica aberto —
 // vale sempre o que estiver digitado. Trocar a quantidade reescreve pela tabela
 // (ver onAvCnpjQtdChange) e campo vazio cai de volta na tabela.
 function avCnpjCalc() {
@@ -3268,12 +3268,18 @@ function pToggleAddon(id) {
   if (on) document.getElementById('vl_' + id).focus();
   pRender();
 }
-function pAddCustom() {
-  const nome = prompt('Nome do módulo:');
-  if (!nome || !nome.trim()) return;
-  const descricao = prompt('Descrição curta (opcional):') || '';
+async function pAddCustom() {
+  const r = await RM.janela.pedir({
+    titulo: 'Adicionar outro módulo', icone: 'mais', ok: 'Adicionar',
+    texto: 'Entra na proposta junto com os módulos da lista. O valor você preenche depois, na linha dele.',
+    campos: [
+      { k: 'nome', rotulo: 'Nome do módulo', placeholder: 'Ex.: Integração com o site da loja', obrigatorio: true, max: 60 },
+      { k: 'desc', rotulo: 'Descrição curta', opcional: true, placeholder: 'Uma frase sobre o que ele faz', max: 140 }
+    ]
+  });
+  if (!r) return;
   customSeq++;
-  addonsCustom.push({ id: 'cst' + customSeq, nome: nome.trim(), desc: descricao.trim() });
+  addonsCustom.push({ id: 'cst' + customSeq, nome: r.nome, desc: r.desc });
   pRenderAddons();
   pRender();
 }
@@ -4575,8 +4581,10 @@ function reuniaoAtualizarFicha() {
   const it = (ctl.dados.reunioes || []).find(function (x) { return x.id === reuniaoAtual; });
   if (it && it.ficha !== crmTexto()) { it.ficha = crmTexto(); ctlAgendar(); }
 }
-function reuniaoExcluir(id) {
-  if (!ctl || !ctl.dados || !window.confirm('Excluir esta reunião do histórico?')) return;
+async function reuniaoExcluir(id) {
+  if (!ctl || !ctl.dados) return;
+  if (!await RM.janela.confirmar({ titulo: 'Excluir esta reunião?', texto: 'Ela sai do histórico do Controle. A ficha e as anotações dela não voltam.', ok: 'Excluir' })) return;
+  if (!ctl || !ctl.dados) return;
   ctl.dados.reunioes = (ctl.dados.reunioes || []).filter(function (x) { return x.id !== id; });
   ctlRenderReunioes();
   ctlAgendar();
@@ -4641,8 +4649,8 @@ async function docBaixar(id) {
     else await exportarPapel(d._avulso ? avMontarPapel(d) : pMontarPapel(d), 'Proposta_' + nomeArquivo(d.cliente), 'pdf', btnId);
   } catch (e) { showToast('Não consegui gerar de novo: ' + e.message, 'error'); }
 }
-function docApagar(id) {
-  if (!window.confirm('Excluir este documento do histórico?')) return;
+async function docApagar(id) {
+  if (!await RM.janela.confirmar({ titulo: 'Excluir este documento?', texto: 'Ele sai do seu histórico de documentos. O arquivo que você já baixou ou enviou não muda.', ok: 'Excluir' })) return;
   RM.api('documentos', { acao: 'apagar', email: docEmail(), id: id })
     .then(function (r) { docs = r.docs; docRender(); })
     .catch(function (e) { showToast(e.message, 'error'); });
@@ -6076,11 +6084,12 @@ function restaurarCampos(el) {
   });
 }
 
-function novaRenovacao(semConfirmar) {
+async function novaRenovacao(semConfirmar) {
   const v = function (id) { return document.getElementById(id).value.trim(); };
   const temDados = v('nomeEmpresarial') || v('cnpj') || v('valorPlano') || v('fin_idLoja') || v('fin_loja') || finArquivo;
-  if (temDados && !semConfirmar &&
-      !window.confirm('Começar uma nova renovação? O que foi preenchido no termo e no envio ao financeiro será apagado.')) return;
+  if (temDados && !semConfirmar && !await RM.janela.confirmar({
+    titulo: 'Começar uma nova renovação?', icone: 'volta', ok: 'Começar do zero',
+    texto: 'O que foi preenchido no termo e no envio ao financeiro será apagado.' })) return;
 
   // Etapa 1 — Termo de Renovação
   restaurarCampos(document.getElementById('viewTermo'));
@@ -6153,9 +6162,18 @@ RM.perfil.aoMudar(function (p) {
   aplicarPerfil();
 })();
 
+// Link direto para uma tela (/hub?aba=termo ou /#hub/termo na entrada): abre nela, se o usuário puder
+function abrirAba(aba) {
+  if (!ABAS[aba] || !grupoLiberado(ABAS[aba].grupo)) return false;
+  trocarAba(aba); return true;
+}
+window.abrirAba = abrirAba;
+let abaPedida = new URLSearchParams(location.search).get('aba');
+if (abaPedida) history.replaceState(null, '', location.pathname + location.hash);
 // Abre na primeira aba liberada para o usuário (e sai de uma aba que deixou de ser liberada)
 function abaInicialLiberada() {
   RM.sessao.aplicar();   // esconde já as abas sem permissão (o fundo da aba ativa é medido com elas fora)
+  if (abaPedida) { const a = abaPedida; abaPedida = null; if (abrirAba(a)) return; }
   const atual = Object.keys(GRUPOS).find(function (g) { return document.getElementById(GRUPOS[g].tab).classList.contains('active'); });
   if (atual && grupoLiberado(atual)) { tabPill(); return; }
   const primeira = Object.keys(GRUPOS).find(grupoLiberado);
@@ -6348,10 +6366,15 @@ function ctlAddLoja() {
   ids[ids.length - 1].focus();
 }
 
-function ctlDelLoja(i) {
+async function ctlDelLoja(i) {
   const l = ctlMes().lojas[i];
-  if ((l.loja || l.id) && !window.confirm('Remover ' + (l.loja || 'a loja ' + l.id) + ' deste mês?')) return;
-  ctlMes().lojas.splice(i, 1);
+  if (!l) return;
+  if ((l.loja || l.id) && !await RM.janela.confirmar({
+    titulo: 'Remover esta loja do mês?', ok: 'Remover',
+    texto: '<b>' + RM.esc(l.loja || 'Loja ' + l.id) + '</b> sai da lista deste mês. Os outros meses não mudam.' })) return;
+  const j = ctlMes().lojas.indexOf(l);
+  if (j < 0) return;
+  ctlMes().lojas.splice(j, 1);
   ctlRender();
   ctlAgendar();
 }
@@ -6388,7 +6411,8 @@ async function ctlSalvar(quieto) {
     if (e.status === 409 && quieto === true) return 'conflito';
     if (e.status === 409) {
       ctlDeNovo = false;
-      window.alert('Estes dados foram alterados em outro aparelho (ou chegou uma reunião do Teams). Vou abrir a versão mais recente; confira e refaça a última alteração.');
+      RM.janela.aviso({ titulo: 'Estes dados mudaram em outro lugar', icone: 'nuvem',
+        texto: 'Foram alterados em outro aparelho (ou chegou uma reunião do Teams). Abri a versão mais recente: confira e refaça a última alteração.' });
       ctlSalvando = false;
       ctl.dados = null;
       return ctlCarregar(false);
