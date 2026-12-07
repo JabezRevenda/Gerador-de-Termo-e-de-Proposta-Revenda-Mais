@@ -387,7 +387,9 @@ function editar(u) {
     if (!/[A-Za-zÀ-ÿ]{2}/.test(nome)) return erroJ('Preencha o nome (com letras).', r.querySelector('#uNome'));
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return erroJ('Preencha um e-mail válido.', r.querySelector('#uEmail'));
     const permissoes = papel === 'admin' ? [] : lerGrupos();
-    if (papel !== 'admin' && !permissoes.length && !confirm('Este usuário não vai poder usar nenhuma ferramenta. Salvar assim mesmo?')) return;
+    if (papel !== 'admin' && !permissoes.length && !await RM.janela.confirmar({
+      titulo: 'Salvar sem nenhuma ferramenta?', perigo: false, ok: 'Salvar assim mesmo', cancelar: 'Voltar e marcar',
+      texto: '<b>' + RM.esc(nome) + '</b> vai conseguir entrar, mas não vai ver nenhuma ferramenta até você marcar pelo menos uma.' })) return;
     erroJ('');
     const btn = r.querySelector('#uSalvar');
     btn.disabled = true;
@@ -403,7 +405,9 @@ function editar(u) {
   });
   const exc = r.querySelector('#uExcluir');
   if (exc) exc.addEventListener('click', async () => {
-    if (!confirm('Excluir ' + (u.nome || u.email) + '? A pessoa não entra mais. Os dados dela (Controle, documentos) continuam guardados pelo e-mail.\n\nSe for só por um tempo, prefira desmarcar "Acesso ativo".')) return;
+    if (!await RM.janela.confirmar({
+      titulo: 'Excluir este usuário?', icone: 'pessoa', ok: 'Excluir',
+      texto: '<b>' + RM.esc(u.nome || u.email) + '</b> não entra mais. Os dados da pessoa (Controle, documentos) continuam guardados pelo e-mail.<br><br>Se for só por um tempo, prefira desmarcar <b>Acesso ativo</b>.' })) return;
     try { await RM.api('usuarios', { acao: 'excluir', id: u.id }); j.fechar(); carregar(); } catch (e) { erroJ(e.message); }
   });
   if (!podeAlterar(u || {})) { r.querySelectorAll('input, button.principal, #uExcluir, [data-papel]').forEach((x) => { x.disabled = true; }); erroJ('Só um administrador altera este usuário.'); }
@@ -411,13 +415,14 @@ function editar(u) {
 }
 
 async function gerarLink(u) {
-  const txt = u.temSenha ? 'Gerar um link novo para ' + (u.nome || u.email) + ' criar outra senha? A senha atual continua valendo até a pessoa usar o link.' : '';
-  if (txt && !confirm(txt)) return;
+  if (u.temSenha && !await RM.janela.confirmar({
+    titulo: 'Gerar um link novo?', icone: 'link', perigo: false, ok: 'Gerar link',
+    texto: 'Com ele <b>' + RM.esc(u.nome || u.email) + '</b> cria outra senha. A senha atual continua valendo até a pessoa usar o link.' })) return;
   try {
     const r = await RM.api('usuarios', { acao: 'link', id: u.id });
     await carregar();
     mostrarLink(r.usuario, r.codigo, false);
-  } catch (e) { alert(e.message); }
+  } catch (e) { RM.janela.aviso({ titulo: 'Não deu para gerar o link', texto: RM.esc(e.message) }); }
 }
 
 function mostrarLink(u, codigo, criado) {

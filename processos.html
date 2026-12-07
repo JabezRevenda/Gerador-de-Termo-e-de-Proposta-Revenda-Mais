@@ -797,6 +797,73 @@ body.editing .nav-home:hover .nav-ed{display:inline-block}
 @media (max-width:860px){ .qe-top{grid-template-columns:minmax(0,1fr)} .doc{padding:18px 16px} .qe-top,.qe-q{padding:14px} .aba-ed{margin-top:0}
   .rt-bar{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none} .rt-bar::-webkit-scrollbar{display:none} .rt-sep{flex:none}
   .qe-bar{gap:6px;padding:8px} .qe-bar .btn-sec,.qe-bar .btn-start{padding:8px 11px;font-size:12px} .qe-st:not(.on){display:none} }
+
+/* Janelas do site (Dlg): no lugar das caixas do navegador */
+.dlg-fundo{position:fixed;inset:0;z-index:300;display:grid;place-items:center;padding:20px;background:rgba(12,12,16,.42);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);animation:dlgFundo .18s ease}
+.dlg-fundo.saindo{opacity:0;transition:opacity .16s ease}
+.dlg-fundo.saindo .dlg{transform:translateY(6px) scale(.98);transition:transform .16s ease}
+.dlg{width:min(480px,100%);max-height:calc(100vh - 40px);overflow:auto;background:var(--bg-card,#fff);color:var(--text-heading,#111827);border-radius:22px;padding:24px 24px 20px;box-shadow:0 30px 90px rgba(0,0,0,.28),0 0 0 1px var(--border,#eceef2);animation:dlgEntra .22s cubic-bezier(.2,.9,.3,1.2);font-family:inherit}
+.dlg.treme{animation:dlgTreme .3s ease}
+.dlg-cab{display:flex;align-items:flex-start;gap:14px}
+.dlg-ic{flex:none;width:42px;height:42px;border-radius:14px;display:grid;place-items:center;background:color-mix(in srgb,var(--red) 12%,transparent);color:var(--red)}
+.dlg-ic svg{width:20px;height:20px}
+.dlg.perigo .dlg-ic{background:color-mix(in srgb,#dc2626 13%,transparent);color:#dc2626}
+.dlg-tit{flex:1;min-width:0;padding-top:1px}
+.dlg h2{font-size:18px;font-weight:700;line-height:1.3;letter-spacing:-.01em;color:var(--text-heading,#111827)}
+.dlg-txt{font-size:13.5px;line-height:1.55;color:var(--muted,#6b7280);margin-top:5px;overflow-wrap:anywhere}
+.dlg-txt b{color:var(--text-heading,#111827);font-weight:600}
+.dlg-x{flex:none;width:34px;height:34px;margin:-6px -8px 0 0;display:grid;place-items:center;border:0;background:none;color:var(--muted,#6b7280);cursor:pointer;border-radius:10px!important}
+.dlg-x:hover{background:var(--bg-hover,#f3f4f6);color:var(--text-heading,#111827)}
+.dlg-x svg{width:18px;height:18px}
+.dlg-campos{display:grid;gap:16px;margin-top:20px}
+.dlg-rot{display:block;font-size:12.5px;font-weight:600;color:var(--text-heading,#111827);margin-bottom:7px}
+.dlg-rot i{font-style:normal;font-weight:500;color:var(--muted,#6b7280)}
+.dlg-campo input:not([type=radio]),.dlg-campo textarea{width:100%;height:46px;padding:0 14px;border:1px solid var(--border-input,var(--g3));border-radius:12px;background:var(--bg-input,var(--bg-card,#fff));color:var(--text-heading,#111827);font:inherit;font-size:14px;outline:none;transition:border-color .15s,box-shadow .15s}
+.dlg-campo textarea{height:auto;min-height:120px;padding:12px 14px;line-height:1.55;resize:vertical}
+.dlg-campo input::placeholder,.dlg-campo textarea::placeholder{color:var(--muted,#9ca3af);opacity:.8}
+.dlg-campo input:not([type=radio]):focus,.dlg-campo textarea:focus{border-color:var(--red);box-shadow:0 0 0 4px color-mix(in srgb,var(--red) 14%,transparent)}
+.dlg-campo [aria-invalid="true"]{border-color:#dc2626!important;box-shadow:0 0 0 4px rgba(220,38,38,.12)!important}
+.dlg-aj{display:block;font-size:12px;line-height:1.45;color:var(--muted,#6b7280);margin-top:7px}
+.dlg-sug{display:flex;flex-wrap:wrap;gap:6px;margin-top:9px}
+.dlg-sug button{font:inherit;font-size:12px;font-weight:500;height:30px;padding:0 12px;border:1px solid var(--border,#eceef2);background:var(--bg-card,#fff);color:var(--text-heading,#111827);cursor:pointer;border-radius:999px!important;transition:background .15s,border-color .15s,color .15s}
+.dlg-sug button:hover{background:var(--bg-hover,#f3f4f6)}
+.dlg-sug button.on{border-color:var(--red);color:var(--red);background:color-mix(in srgb,var(--red) 8%,transparent)}
+.dlg-ops{display:flex;flex-wrap:wrap;gap:8px}
+.dlg-op{position:relative;cursor:pointer}
+.dlg-op input{position:absolute;opacity:0;pointer-events:none}
+.dlg-op span{display:inline-flex;align-items:center;height:38px;padding:0 15px;border:1px solid var(--border-input,var(--g3));border-radius:999px;font-size:13px;font-weight:500;color:var(--text-heading,#111827);transition:background .15s,border-color .15s,color .15s}
+.dlg-op:hover span{background:var(--bg-hover,#f3f4f6)}
+.dlg-op input:checked+span{border-color:var(--red);background:color-mix(in srgb,var(--red) 9%,transparent);color:var(--red);font-weight:600}
+.dlg-op input:focus-visible+span{box-shadow:0 0 0 4px color-mix(in srgb,var(--red) 18%,transparent)}
+.dlg-previa:empty{display:none}
+.dlg-previa{margin-top:10px}
+.dlg-previa img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:14px;background:var(--g2)}
+.dlg-previa .dlg-ok{display:flex;align-items:center;gap:8px;font-size:12.5px;color:#15803d;font-weight:500;margin-top:8px}
+.dlg-erro{margin-top:16px;font-size:13px;line-height:1.45;color:#b91c1c;background:rgba(220,38,38,.08);border-radius:12px;padding:10px 13px}
+.dlg-bts{display:flex;align-items:center;justify-content:flex-end;gap:10px;margin-top:24px}
+.dlg-bt{font:inherit;font-size:13.5px;font-weight:600;height:44px;padding:0 20px;cursor:pointer;border:1px solid transparent;transition:background .15s,filter .15s,box-shadow .15s,transform .1s}
+.dlg-bt:active{transform:translateY(1px)}
+.dlg-nao{background:transparent;border-color:var(--border,#eceef2);color:var(--text-heading,#111827)}
+.dlg-nao:hover{background:var(--bg-hover,#f3f4f6)}
+.dlg-sim{background:#E8003D;color:#fff;box-shadow:0 8px 20px rgba(232,0,61,.25)}
+.dlg-sim:hover{filter:brightness(.94)}
+.dlg.perigo .dlg-sim{background:#dc2626;box-shadow:0 8px 20px rgba(220,38,38,.25)}
+.dlg-extra{margin-right:auto;background:none;color:var(--muted,#6b7280);padding:0 8px}
+.dlg-extra:hover{color:#dc2626}
+.dlg-bt:focus-visible,.dlg-x:focus-visible,.dlg-sug button:focus-visible{outline:none;box-shadow:0 0 0 4px color-mix(in srgb,var(--red) 22%,transparent)}
+@keyframes dlgFundo{from{opacity:0}}
+@keyframes dlgEntra{from{opacity:0;transform:translateY(10px) scale(.97)}}
+@keyframes dlgTreme{20%,60%{transform:translateX(-5px)}40%,80%{transform:translateX(5px)}}
+@media (max-width:600px){
+  .dlg-fundo{place-items:end stretch;padding:0}
+  .dlg{width:100%;max-height:92vh;border-radius:24px 24px 0 0;padding:22px 18px calc(18px + env(safe-area-inset-bottom));animation:dlgSobe .26s cubic-bezier(.2,.9,.3,1)}
+  .dlg-fundo.saindo .dlg{transform:translateY(30px)}
+  .dlg-bts{flex-direction:column-reverse;align-items:stretch}
+  .dlg-bt{width:100%;height:48px}
+  .dlg-extra{margin:0}
+  @keyframes dlgSobe{from{transform:translateY(100%)}}
+}
+@media (prefers-reduced-motion:reduce){ .dlg,.dlg-fundo,.dlg.treme{animation:none!important} }
 </style>
 <script id="hub-hero">
 /* Junta o título da visão geral num cartão com o degradê do hub, a cada vez que a tela é desenhada */
@@ -1642,25 +1709,25 @@ function faqsOf(tid){ const c=CONTENT[tid]; if(!c) return []; const S=getS(), de
 function stepsOf(tu){ const S=getS(), del=new Set(S.delStep[tu.id]||[]);
   const list=tu.steps.filter(s=>!del.has(s._k)); (S.addStep[tu.id]||[]).forEach(k=>{ if(!del.has(k)) list.push({_k:k, t:'Novo passo', d:'Descreva o que fazer neste passo.', ph:'Print deste passo'}); }); return list; }
 /* ações */
-function addModule(){ const n=prompt('Nome do novo módulo:'); if(!n||!n.trim()) return; const S=getS(); const id=uid('m'); snapshotPlace(S);
+async function addModule(){ const n=await Dlg.texto({titulo:'Novo módulo', icone:'pasta', texto:'Aparece no menu, com os tópicos dentro dele.', rotulo:'Nome do módulo', placeholder:'Ex.: Pós-venda', ok:'Criar módulo'}); if(!n) return; const S=getS(); const id=uid('m'); snapshotPlace(S);
   S.cmods[id]={name:n.trim(), color:PALETTE[(Object.keys(S.cmods).length+MODULES_DEF.length)%PALETTE.length], desc:'Descrição do módulo.'}; S.order.push(id); NAV_OPEN.add(id); saveS(S); toast('Módulo criado ✓'); }
-function addTopic(mid){ const n=prompt('Nome do novo tópico:'); if(!n||!n.trim()) return; const S=getS(); const id=uid('t'); snapshotPlace(S);
+async function addTopic(mid){ const mm=MODULES.find(x=>x.id===mid); const n=await Dlg.texto({titulo:'Novo tópico', icone:'doc', texto:mm?'Dentro de '+dlgNome(txt('mod.'+mid,mm.name))+'. Ele já abre com uma aba para você escrever.':'', rotulo:'Nome do tópico', placeholder:'Ex.: Como tratar um cancelamento', ok:'Criar tópico'}); if(!n) return; const S=getS(); const id=uid('t'); snapshotPlace(S);
   S.ctops[id]={name:n.trim(), mod:mid}; (S.place[mid]=S.place[mid]||[]).push(id); USER['cfg:struct']=JSON.stringify(S); DB.put('cfg:struct',USER['cfg:struct']);
   USER['cfg:abas:'+id]=JSON.stringify(ABAS_LIVRE()); DB.put('cfg:abas:'+id,USER['cfg:abas:'+id]);
   NAV_OPEN.add(mid); go(id); toast('Tópico criado ✓'); setTimeout(()=>{ const d=document.querySelector(`[data-tk="${id}.aba.conteudo"]`); if(d) d.focus(); },80); }
-function delModule(mid){ const m=MODULES.find(x=>x.id===mid); if(!confirm(`Remover o módulo "${txt('mod.'+mid,m.name)}"${m.topics.length?` e seus ${m.topics.length} tópico(s)`:''}?\n\nVocê pode restaurar depois em "Itens removidos", no fim do menu.`)) return;
+async function delModule(mid){ const m=MODULES.find(x=>x.id===mid); if(!(await Dlg.confirmar({titulo:'Remover o módulo?', texto:`${dlgNome(txt('mod.'+mid,m.name))}${m.topics.length?` e ${m.topics.length===1?'o tópico dele saem':'os '+m.topics.length+' tópicos dele saem'}`:' sai'} do menu. ${DLG_RESTAURA}`, ok:'Remover módulo'}))) return;
   const S=getS(); snapshotPlace(S); S.removed.push(mid); if(state.view==='mod:'+mid||m.topics.some(t=>t.id===state.view)) state.view='home'; saveS(S); }
-function delTopic(tid){ if(!confirm(`Remover o tópico "${txt('top.'+tid,ALLT[tid].name)}"?\n\nVocê pode restaurar depois em "Itens removidos", no fim do menu.`)) return;
+async function delTopic(tid){ if(!(await Dlg.confirmar({titulo:'Remover o tópico?', texto:`${dlgNome(txt('top.'+tid,ALLT[tid].name))} sai do menu. ${DLG_RESTAURA}`, ok:'Remover tópico'}))) return;
   const S=getS(); snapshotPlace(S); S.removed.push(tid); if(state.view===tid) state.view='home'; saveS(S); }
 function restoreItem(id){ const S=getS(); S.removed=S.removed.filter(x=>x!==id); saveS(S); toast('Restaurado ✓'); }
 function startTopic(tid){ const S=getS(); if(!S.started.includes(tid)) S.started.push(tid);
   if(!img('cfg:abas:'+tid)){ USER['cfg:abas:'+tid]=JSON.stringify(ABAS_LIVRE()); DB.put('cfg:abas:'+tid,USER['cfg:abas:'+tid]); } state.tabAuto=true; saveS(S); }
 function addFaq(tid){ const S=getS(); const k=tid+'.faqN'+uid(''); (S.addFaq[tid]=S.addFaq[tid]||[]).push(k); saveS(S);
   setTimeout(()=>{ const el=document.querySelector(`[data-tk="${k}.q"]`); if(el){ el.closest('.faq').classList.add('open'); el.scrollIntoView({block:'center'}); el.focus(); document.execCommand('selectAll',false,null); } },60); }
-function delFaq(tid,k){ if(!confirm('Remover esta pergunta?')) return; const S=getS(); (S.delFaq[tid]=S.delFaq[tid]||[]).push(k); saveS(S); }
+async function delFaq(tid,k){ if(!(await Dlg.confirmar({titulo:'Remover esta pergunta?', texto:dlgNome(txt(k+'.q',DEF[k+'.q']||''))+' e a resposta saem deste tópico.', ok:'Remover pergunta'}))) return; const S=getS(); (S.delFaq[tid]=S.delFaq[tid]||[]).push(k); saveS(S); }
 function addStep(tuid){ const S=getS(); const k=tuid+'-n'+uid(''); (S.addStep[tuid]=S.addStep[tuid]||[]).push(k); saveS(S);
   setTimeout(()=>{ const el=document.querySelector(`[data-tk="${k}.t"]`); if(el){ el.scrollIntoView({block:'center'}); el.focus(); document.execCommand('selectAll',false,null); } },60); }
-function delStep(tuid,k){ if(!confirm('Remover este passo?')) return; const S=getS(); (S.delStep[tuid]=S.delStep[tuid]||[]).push(k); saveS(S); }
+async function delStep(tuid,k){ if(!(await Dlg.confirmar({titulo:'Remover este passo?', texto:dlgNome(txt(k+'.t',DEF[k+'.t']||''))+' sai do passo a passo, com o print dele.', ok:'Remover passo'}))) return; const S=getS(); (S.delStep[tuid]=S.delStep[tuid]||[]).push(k); saveS(S); }
 /* arrastar e soltar no menu */
 let DRAG=null;
 function navDragStart(e){ const t=e.target.closest('[data-tid]'), m=e.target.closest('.mod-head[data-mid]');
@@ -1752,13 +1819,16 @@ function playVid(id){ if(location.protocol==='file:'){ const o2=getO(); let v2=n
 function closeVid(){ $('#vbox').classList.remove('on'); $('#vbox').innerHTML=''; }
 document.addEventListener('keydown',e=>{ if(e.key==='Escape'&&$('#vbox')&&$('#vbox').classList.contains('on')) closeVid(); });
 /* edição */
-function onbAddVid(sid){ const u=prompt('Link do vídeo no YouTube:'); if(!u||!u.trim()) return; if(!ytId(u)){ alert('Não reconheci esse link do YouTube.'); return; }
-  const t=prompt('Título do vídeo:','')||'Novo vídeo'; const o=getO(); const s=o.secs.find(x=>x.id===sid); s.vids.push({id:uid('v'), t:t.trim(), u:u.trim()}); saveO(o); toast('Vídeo adicionado ✓'); }
-function onbEditUrl(id){ const o=getO(); let v; o.secs.forEach(s=>s.vids.forEach(x=>{ if(x.id===id) v=x; })); const u=prompt('Novo link do vídeo no YouTube:',v.u); if(!u||!u.trim()) return; if(!ytId(u)){ alert('Não reconheci esse link do YouTube.'); return; } v.u=u.trim(); saveO(o); toast('Link atualizado ✓'); }
-function onbDelVid(id){ if(!confirm('Remover este vídeo da trilha?')) return; const o=getO(); o.secs.forEach(s=>s.vids=s.vids.filter(x=>x.id!==id)); saveO(o); }
+async function onbAddVid(sid){ const r=await Dlg.pedir({titulo:'Adicionar vídeo à trilha', icone:'video', texto:'Cole o link do vídeo no YouTube. A capa aparece aqui para você conferir.', ok:'Adicionar vídeo',
+    campos:[{k:'u', rotulo:'Link do vídeo', tipo:'url', placeholder:'https://www.youtube.com/watch?v=...', obrigatorio:true, previa:u=>{ const id=ytId(u); return id?`<img src="https://i.ytimg.com/vi/${id}/mqdefault.jpg" alt="" onerror="this.remove()"><div class="dlg-ok">Vídeo encontrado</div>`:''; }},{k:'t', rotulo:'Título', placeholder:'Ex.: Como apresentar o CRM', opcional:true, max:120}],
+    validar:v=>ytId(v.u)?null:{erro:'Não reconheci esse link do YouTube. Abra o vídeo, copie o endereço e cole aqui.', campo:'u'}}); if(!r) return;
+  const u=r.u, t=r.t||'Novo vídeo'; const o=getO(); const s=o.secs.find(x=>x.id===sid); s.vids.push({id:uid('v'), t:t.trim(), u:u.trim()}); saveO(o); toast('Vídeo adicionado ✓'); }
+async function onbEditUrl(id){ const o=getO(); let v; o.secs.forEach(s=>s.vids.forEach(x=>{ if(x.id===id) v=x; })); const r=await Dlg.pedir({titulo:'Trocar o vídeo', icone:'video', ok:'Salvar', campos:[{k:'u', rotulo:'Link do vídeo no YouTube', tipo:'url', valor:v.u, obrigatorio:true, previa:u=>{ const id=ytId(u); return id?`<img src="https://i.ytimg.com/vi/${id}/mqdefault.jpg" alt="" onerror="this.remove()"><div class="dlg-ok">Vídeo encontrado</div>`:''; }}],
+    validar:x=>ytId(x.u)?null:{erro:'Não reconheci esse link do YouTube. Abra o vídeo, copie o endereço e cole aqui.', campo:'u'}}); if(!r) return; v.u=r.u; saveO(o); toast('Link atualizado ✓'); }
+async function onbDelVid(id){ let vv; getO().secs.forEach(s=>s.vids.forEach(x=>{ if(x.id===id) vv=x; })); if(!(await Dlg.confirmar({titulo:'Remover este vídeo?', texto:vv?dlgNome(txt('onb.'+id,vv.t))+' sai da trilha do novato.':'O vídeo sai da trilha do novato.', ok:'Remover vídeo'}))) return; const o=getO(); o.secs.forEach(s=>s.vids=s.vids.filter(x=>x.id!==id)); saveO(o); }
 function onbMoveVid(id,dir){ const o=getO(); o.secs.forEach(s=>moveIn(s.vids,id,dir)); saveO(o); }
-function onbAddSec(){ const n=prompt('Nome da nova seção da trilha:'); if(!n||!n.trim()) return; const o=getO(); o.secs.push({id:uid('s'), title:n.trim(), vids:[]}); saveO(o); }
-function onbDelSec(id){ const o=getO(); const s=o.secs.find(x=>x.id===id); if(!confirm(`Remover a seção "${strip(txt('onbs.'+id,s.title))}" e seus ${s.vids.length} vídeo(s)?`)) return; o.secs=o.secs.filter(x=>x.id!==id); saveO(o); }
+async function onbAddSec(){ const n=await Dlg.texto({titulo:'Nova seção da trilha', icone:'pasta', rotulo:'Nome da seção', placeholder:'Ex.: Semana 2: CRM e WhatsApp', ok:'Criar seção'}); if(!n) return; const o=getO(); o.secs.push({id:uid('s'), title:n.trim(), vids:[]}); saveO(o); }
+async function onbDelSec(id){ const o=getO(); const s=o.secs.find(x=>x.id===id); if(!(await Dlg.confirmar({titulo:'Remover a seção?', texto:`${dlgNome(txt('onbs.'+id,s.title))}${s.vids.length?` e ${s.vids.length===1?'o vídeo dela saem':'os '+s.vids.length+' vídeos dela saem'}`:' sai'} da trilha.`, ok:'Remover seção'}))) return; o.secs=o.secs.filter(x=>x.id!==id); saveO(o); }
 function onbMoveSec(id,dir){ const o=getO(); moveIn(o.secs,id,dir); saveO(o); }
 const o_secs=o=>o.secs.length;
 function secDone(s,seen,G){ const q=(NOV?NOV.quiz:(state.prevNov?getNov().quiz:true))&&onbQ(s.id).length; return s.vids.length>0&&s.vids.every(v=>seen[v.id])&&(!q||(G['onb:'+s.id]||{}).passed); }
@@ -1811,13 +1881,18 @@ function getDec(){ try{ const d=JSON.parse(img('cfg:dec')||'null'); if(Array.isA
 function saveDec(d){ USER['cfg:dec']=JSON.stringify(d); DB.put('cfg:dec',USER['cfg:dec']); rerender(); }
 function decOrdem(d){ return d.slice().sort((a,b)=>String(b.data||'').localeCompare(String(a.data||''))); }
 function decData(iso){ const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(iso||''); return m?m[3]+'/'+m[2]+'/'+m[1]:''; }
-function decAdd(){ const t=prompt('Título da decisão ou diretriz (ex.: Novo valor do Renave):'); if(!t||!t.trim()) return;
-  const area=prompt('Área (CRM, Renovação, Política Comercial, IA…):','Política Comercial')||'Geral';
-  const tipo=prompt('Tipo (Comunicado, Decisão da diretoria, Nova diretriz):','Decisão da diretoria')||'Comunicado';
-  const hoje=new Date(), iso=hoje.getFullYear()+'-'+String(hoje.getMonth()+1).padStart(2,'0')+'-'+String(hoje.getDate()).padStart(2,'0');
+async function decAdd(){ const hoje=new Date(), hj=hoje.getFullYear()+'-'+String(hoje.getMonth()+1).padStart(2,'0')+'-'+String(hoje.getDate()).padStart(2,'0');
+  const areas=[...new Set(['Política Comercial','CRM','Renovação','IA','Nota Fiscal','Sites'].concat(getDec().map(x=>x.area).filter(Boolean)))].slice(0,9);
+  const r=await Dlg.pedir({titulo:'Nova decisão ou diretriz', icone:'doc', texto:'Entra no topo da lista e no aviso da Visão geral. O texto você escreve direto no cartão.', ok:'Criar',
+    campos:[{k:'t', rotulo:'Título', placeholder:'Ex.: Novo valor do Renave', obrigatorio:true, max:140},
+      {k:'tipo', rotulo:'Tipo', tipo:'opcoes', opcoes:['Comunicado','Decisão da diretoria','Nova diretriz'], valor:'Decisão da diretoria'},
+      {k:'area', rotulo:'Área', valor:'Política Comercial', sugestoes:areas, max:60},
+      {k:'data', rotulo:'Data', tipo:'data', valor:hj}]}); if(!r) return;
+  const t=r.t, tipo=r.tipo||'Comunicado', area=r.area||'Geral', iso=/^\d{4}-\d{2}-\d{2}$/.test(r.data)?r.data:hj;
   const d=getDec(); d.push({id:uid('c'), data:iso, area:area.trim(), tipo:tipo.trim(), t:t.trim(), x:'<p>Escreva aqui o comunicado.</p>', r:[]}); saveDec(d); toast('Adicionado. Escreva o texto direto no cartão ✓'); }
-function decDel(id){ const d=getDec(), x=d.find(o=>o.id===id); if(!confirm(`Remover "${strip(txt('dec.'+id+'.t',x.t))}"?`)) return; saveDec(d.filter(o=>o.id!==id)); }
-function decResumo(id){ const d=getDec(), x=d.find(o=>o.id===id); const v=prompt('Em resumo: um ponto por linha. Separe os pontos com ponto e vírgula (;)',(x.r||[]).join('; ')); if(v===null) return; x.r=v.split(';').map(y=>y.trim()).filter(Boolean); saveDec(d); }
+async function decDel(id){ const d=getDec(), x=d.find(o=>o.id===id); if(!(await Dlg.confirmar({titulo:'Remover esta decisão?', texto:`${dlgNome(txt('dec.'+id+'.t',x.t))} sai da lista de decisões e diretrizes.`, ok:'Remover'}))) return; saveDec(d.filter(o=>o.id!==id)); }
+async function decResumo(id){ const d=getDec(), x=d.find(o=>o.id===id); const r=await Dlg.pedir({titulo:'Em resumo', icone:'check', texto:'Os pontos principais, para quem só passa o olho.', ok:'Salvar resumo',
+    campos:[{k:'v', tipo:'textarea', linhas:6, valor:(x.r||[]).join('\n'), placeholder:'Um ponto por linha', ajuda:'Um ponto por linha. Deixe vazio para tirar o resumo.'}]}); if(!r) return; x.r=r.v.split(/\n|;/).map(y=>y.replace(/^[-•*]\s*/,'').trim()).filter(Boolean); saveDec(d); toast('Resumo salvo ✓'); }
 function decCard(x){ const E=state.edit;
   return `<article class="dec"><div class="dec-topo"><span class="dec-data">${decData(x.data)}</span><span class="dec-tag">${esc(x.tipo||'Comunicado')}</span><span class="dec-tag dec-area">${esc(x.area||'Geral')}</span></div>
   ${T('h2','dec.'+x.id+'.t',esc(x.t),'class="dec-t"')}
@@ -1853,10 +1928,15 @@ function renderDec(){ const d=decOrdem(getDec()), E=state.edit;
 
 function getD(){ try{ const d=JSON.parse(img('cfg:dir')||'null'); if(Array.isArray(d)) return d; }catch(e){} return JSON.parse(JSON.stringify(DIR_DEF)); }
 function saveD(d){ USER['cfg:dir']=JSON.stringify(d); DB.put('cfg:dir',USER['cfg:dir']); rerender(); }
-function dirAdd(){ const n=prompt('Nome do direcionamento (ex.: Formulário de upgrade):'); if(!n||!n.trim()) return; let u=prompt('Link:'); if(!u||!u.trim()) return; u=u.trim(); if(!/^(https?:|mailto:)/i.test(u)) u='https://'+u;
-  const g=prompt('Grupo (Formulários, Ferramentas, Agendamentos, Páginas…):','Formulários')||'Formulários'; const d=getD(); d.push({id:uid('d'), grp:g.trim(), ic:'🔗', n:n.trim(), d:'', u}); saveD(d); toast('Direcionamento adicionado ✓'); }
-function dirUrl(id){ const d=getD(), x=d.find(o=>o.id===id); let u=prompt('Novo link:',x.u); if(!u||!u.trim()) return; u=u.trim(); if(!/^(https?:|mailto:)/i.test(u)) u='https://'+u; x.u=u; saveD(d); toast('Link atualizado ✓'); }
-function dirDel(id){ const d=getD(), x=d.find(o=>o.id===id); if(!confirm(`Remover "${strip(txt('dir.'+id+'.n',x.n))}"?`)) return; saveD(d.filter(o=>o.id!==id)); }
+async function dirAdd(){ const grs=[...new Set(['Formulários','Ferramentas','Agendamentos','Páginas','Contatos'].concat(getD().map(x=>x.grp).filter(Boolean)))];
+  const r=await Dlg.pedir({titulo:'Novo direcionamento', icone:'link', texto:'Um atalho para um formulário, ferramenta, página ou contato.', ok:'Adicionar',
+    campos:[{k:'n', rotulo:'Nome', placeholder:'Ex.: Formulário de upgrade', obrigatorio:true, max:80},
+      {k:'u', rotulo:'Link', tipo:'url', placeholder:'https://... ou mailto:...', obrigatorio:true},
+      {k:'g', rotulo:'Grupo', valor:'Formulários', sugestoes:grs, max:40},
+      {k:'d', rotulo:'Para que serve', placeholder:'Ex.: Para pedir upgrade de plano da loja', opcional:true, max:200}]}); if(!r) return;
+  const d=getD(); d.push({id:uid('d'), grp:r.g||'Formulários', ic:'🔗', n:r.n, d:r.d, u:r.u}); saveD(d); toast('Direcionamento adicionado ✓'); }
+async function dirUrl(id){ const d=getD(), x=d.find(o=>o.id===id); const r=await Dlg.pedir({titulo:'Trocar o link', icone:'link', texto:dlgNome(txt('dir.'+id+'.n',x.n)), ok:'Salvar', campos:[{k:'u', rotulo:'Link', tipo:'url', valor:x.u, obrigatorio:true}]}); if(!r) return; x.u=r.u; saveD(d); toast('Link atualizado ✓'); }
+async function dirDel(id){ const d=getD(), x=d.find(o=>o.id===id); if(!(await Dlg.confirmar({titulo:'Remover este direcionamento?', texto:`${dlgNome(txt('dir.'+id+'.n',x.n))} sai da lista.`, ok:'Remover'}))) return; saveD(d.filter(o=>o.id!==id)); }
 function dirMove(id,dir){ const d=getD(); moveIn(d,id,dir,'grp'); saveD(d); }
 function dirCard(x){ const E=state.edit; return `<div class="dcard"><div class="dic">${x.ic||'🔗'}</div><div class="db">${T('div','dir.'+x.id+'.n',esc(x.n),'class="dn"')}${T('div','dir.'+x.id+'.d',esc(x.d||''),'class="dd" data-ph="'+(E?'Quando usar (opcional)':'')+'"')}<div class="du">${esc(x.u.replace(/^https?:\/\//,'').slice(0,58))}${x.u.length>66?'…':''}</div>
   ${E?`<div class="vedit">${ordBtns('dirMove',x.id)}<button onclick="dirUrl('${x.id}')">Trocar link</button><button class="row-del" title="Remover" onclick="dirDel('${x.id}')">🗑</button></div>`:''}</div>
@@ -1943,7 +2023,7 @@ function hash36(s){ let h=7; for(let i=0;i<s.length;i++) h=(h*31+s.charCodeAt(i)
 function mkCode(o){ const j=btoa(unescape(encodeURIComponent(JSON.stringify(o)))); return 'RM1.'+j+'.'+hash36(j); }
 function readCode(c){ const m=c.match(/^RM1\.([A-Za-z0-9+/=]+)\.([a-z0-9]+)$/); if(!m||hash36(m[1])!==m[2]) return null; try{ return JSON.parse(decodeURIComponent(escape(atob(m[1])))); }catch(e){ return null; } }
 const simName = k => k==='trilha'?'Trilha do novato':((SIMS()[k]||simCfg().defs[k]||SIM_DEF[k]||{}).t||k);
-async function needName(){ if(NO_SITE){ const p=await RM.perfil.garantir(); return p?p.nome:''; } let n=novName(); if(!n){ n=(prompt('Digite seu nome para registrar o resultado:')||'').trim(); if(n){ try{ localStorage.setItem('faq-rm-name',n); }catch(e){ window.__nm=n; } } } return n; }
+async function needName(){ if(NO_SITE){ const p=await RM.perfil.garantir(); return p?p.nome:''; } let n=novName(); if(!n){ n=(await Dlg.texto({titulo:'Qual é o seu nome?', icone:'pessoa', texto:'Ele vai junto com o resultado, para a liderança acompanhar.', rotulo:'Seu nome', placeholder:'Nome e sobrenome', ok:'Continuar'})||'').trim(); if(n){ try{ localStorage.setItem('faq-rm-name',n); }catch(e){ window.__nm=n; } } } return n; }
 function resText(o,code){ return `Resultado · ${simName(o.s)}\nNome: ${o.n}\n${o.s==='trilha'?'Trilha concluída':'Nota: '+o.p+'% ('+o.r+' de '+o.t+')'+(o.p>=o.m?' · Aprovado':' · Abaixo do mínimo de '+o.m+'%')}\nData: ${new Date(o.d).toLocaleString('pt-BR',{dateStyle:'short',timeStyle:'short'})}\nCódigo: ${code}`; }
 function shareBox(o,code){ const t=resText(o,code), em=getResp();
   if(NO_SITE) return `<div class="share"><div><b>Resultado registrado</b><p>Já aparece no painel de resultados do responsável. Não precisa enviar nada.</p></div></div>`;
@@ -1958,7 +2038,7 @@ function saveRes(r){ const manual=r.filter(o=>!o._k); USER['cfg:res']=JSON.strin
 function resImport(){ const t=$('#resIn').value, codes=[...new Set(t.match(/RM1\.[A-Za-z0-9+/=]+\.[a-z0-9]+/g)||[])]; if(!codes.length){ toast('Nenhum código encontrado.'); return; }
   const R=getRes(); let ok=0, bad=0, dup=0; codes.forEach(c=>{ const o=readCode(c); if(!o){ bad++; return; } if(R.some(x=>x.code===c)){ dup++; return; } R.push({...o, code:c}); ok++; });
   saveRes(R); toast(`${ok} resultado(s) importado(s)${dup?' · '+dup+' repetido(s)':''}${bad?' · '+bad+' inválido(s)':''}`); }
-function resDel(c){ if(!confirm('Remover este resultado do painel?')) return; saveRes(getRes().filter(x=>x.code!==c)); }
+async function resDel(c){ if(!(await Dlg.confirmar({titulo:'Remover este resultado?', texto:'Ele sai do painel de resultados.', ok:'Remover'}))) return; saveRes(getRes().filter(x=>x.code!==c)); }
 function resCSV(){ const R=getRes(); const rows=[['Nome','Simulado','Nota (%)','Acertos','Total','Status','Data']].concat(R.map(o=>[o.n,simName(o.s),o.p,o.r,o.t,o.s==='trilha'?'Concluída':(o.p>=o.m?'Aprovado':'Abaixo do mínimo'),new Date(o.d).toLocaleString('pt-BR')]));
   const csv='﻿'+rows.map(r=>r.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(';')).join('\n'); const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'})); a.download='Resultados_Simulados_Revenda_Mais.csv'; a.click(); }
 function renderRes(){ const R=getRes().sort((a,b)=>b.d-a.d), fp=state.resP||'', fs=state.resS||''; const people=[...new Set(R.map(o=>o.n))].sort(), sims=[...new Set(R.map(o=>o.s))];
@@ -1996,7 +2076,7 @@ function quizHTML(qid){ const qs=quizData(qid), S=QS[qid]||(QS[qid]={ans:{},done
     <div class="qz-f">${S.done?`<div class="qz-score ${pass?'pass':'fail'}"><b>${right} de ${n}</b> · ${pct}% ${pass?'· Aprovado ✓':'· Mínimo para aprovação: '+passPct()+'%'}</div><button class="btn-sec" onclick="qReset('${qid}')">↺ Refazer</button>${S.code?shareBox(S.res,S.code):''}`
       :`<span class="qz-prog">${Object.keys(S.ans).length} de ${n} respondidas</span><button class="btn-start" onclick="qSubmit('${qid}')">Corrigir</button>`}</div></div>`; }
 function qPick(qid,i,j){ (QS[qid]||(QS[qid]={ans:{},done:false})).ans[i]=j; rerender(); }
-async function qSubmit(qid){ const qs=quizData(qid), S=QS[qid]; const miss=qs.length-Object.keys(S.ans).length; if(miss&&!confirm(`Faltam ${miss} pergunta(s). Corrigir mesmo assim?`)) return;
+async function qSubmit(qid){ const qs=quizData(qid), S=QS[qid]; const miss=qs.length-Object.keys(S.ans).length; if(miss&&!(await Dlg.confirmar({titulo:miss===1?'Falta 1 pergunta':'Faltam '+miss+' perguntas', texto:'As que ficaram sem resposta contam como erradas. Quer corrigir assim mesmo?', ok:'Corrigir assim', cancelar:'Voltar e responder', perigo:false}))) return;
   let who=''; if(qid.startsWith('sim:')){ who=await needName(); }
   S.done=true; const right=qs.filter((q,i)=>S.ans[i]===q.c).length, pct=Math.round(right/qs.length*100); const G=qGet(), r=G[qid]||{};
   if(qid.startsWith('sim:')&&who){ const o={n:who, s:qid.slice(4), p:pct, r:right, t:qs.length, m:passPct(), d:Date.now(), w:qs.map((q,i)=>S.ans[i]===q.c?-1:i).filter(i=>i>=0)}; S.res=o; S.code=mkCode(o);
@@ -2130,7 +2210,7 @@ function topDrop(e){ const t=e.target.closest('[data-top]'), g=e.target.closest(
 /* soltar no fim da lista: arrastar para "Visão geral" coloca no topo */
 const NAV_OPEN=new Set();
 function toggleMod(id){ NAV_OPEN.has(id)?NAV_OPEN.delete(id):NAV_OPEN.add(id); renderNav(); }
-function go(v){ if(!qEdSair()) return; if(v==='obj'&&state.view!=='obj') state.objTab='list'; if(v==='sim'&&state.view!=='sim') state.simSel=null; state.view=v; const cv=v==='pol'?CONTENT['politica']:CONTENT[v]; state.tab=(cv&&cv.defaultTab)||'faq'; state.tabAuto=true; $('#q').value=''; const f=findTopic(v); if(f) NAV_OPEN.add(f.m.id); if(v.startsWith('mod:')) NAV_OPEN.add(v.slice(4)); render(); window.scrollTo(0,0); }
+function go(v){ if(!qEdSair(()=>go(v))) return; if(v==='obj'&&state.view!=='obj') state.objTab='list'; if(v==='sim'&&state.view!=='sim') state.simSel=null; state.view=v; const cv=v==='pol'?CONTENT['politica']:CONTENT[v]; state.tab=(cv&&cv.defaultTab)||'faq'; state.tabAuto=true; $('#q').value=''; const f=findTopic(v); if(f) NAV_OPEN.add(f.m.id); if(v.startsWith('mod:')) NAV_OPEN.add(v.slice(4)); render(); window.scrollTo(0,0); }
 
 function render(){
   if(RT.el){ RT.el=null; rtEsconder(); }
@@ -2281,15 +2361,17 @@ function ordBtns(fn,id){ return state.edit?`<span class="ord"><button title="Sub
 
 /* materiais */
 function matUpload(mod){ const inp=document.createElement('input'); inp.type='file'; inp.multiple=true;
-  inp.onchange=()=>{ const files=[...inp.files]; if(!files.length) return; const L=getL(); let pend=files.length;
-    files.forEach(f=>{ if(f.size>25*1048576 && !confirm(`"${f.name}" tem ${fmtSize(f.size)}. Arquivos grandes deixam o dash pesado para enviar ao time. Incluir mesmo assim?`)){ if(--pend===0) saveL(L); return; }
-      const fr=new FileReader(); fr.onload=()=>{ const id=uid('f'); USER['file:'+id]=fr.result; DB.put('file:'+id,fr.result);
-        L.mats.push({id, kind:'file', name:f.name, size:f.size, mod:mod||'', title:f.name.replace(/\.[^.]+$/,'')}); if(--pend===0){ saveL(L); toast(files.length>1?files.length+' arquivos adicionados ✓':'Arquivo adicionado ✓'); } };
-      fr.readAsDataURL(f); }); };
+  inp.onchange=async()=>{ const files=[...inp.files]; if(!files.length) return; let n=0; const novos=[];
+    for(const f of files){
+      if(f.size>25*1048576 && !(await Dlg.confirmar({titulo:'Arquivo grande', icone:'alerta', perigo:false, texto:`${dlgNome(f.name)} tem ${fmtSize(f.size)}. Arquivos grandes deixam o Processos pesado para o time abrir.`, ok:'Incluir mesmo assim', cancelar:'Pular este'}))) continue;
+      const dado=await new Promise(ok=>{ const fr=new FileReader(); fr.onload=()=>ok(fr.result); fr.onerror=()=>ok(null); fr.readAsDataURL(f); }); if(!dado) continue;
+      const id=uid('f'); USER['file:'+id]=dado; DB.put('file:'+id,dado); novos.push({id, kind:'file', name:f.name, size:f.size, mod:mod||'', title:f.name.replace(/\.[^.]+$/,'')}); n++; }
+    if(n){ const L=getL(); L.mats.push(...novos); saveL(L); toast(n>1?n+' arquivos adicionados ✓':'Arquivo adicionado ✓'); } };
   inp.click(); }
-function matLink(mod){ const u=prompt('Endereço do material (https://...):'); if(!u||!u.trim()) return; let url=u.trim(); if(!/^(https?:|mailto:)/i.test(url)) url='https://'+url;
-  const t=prompt('Título do material:', '')||url.replace(/^https?:\/\//,''); const L=getL(); L.mats.push({id:uid('l'), kind:'link', url, mod:mod||'', title:t.trim()}); saveL(L); toast('Link adicionado ✓'); }
-function matDel(id){ const L=getL(); const m=L.mats.find(x=>x.id===id); if(!m||!confirm(`Remover o material "${txt('mat.'+id+'.t',m.title)}"?`)) return; L.mats=L.mats.filter(x=>x.id!==id); if(m.kind==='file'){ USER['file:'+id]=''; DB.put('file:'+id,''); } saveL(L); }
+async function matLink(mod){ const r=await Dlg.pedir({titulo:'Adicionar link', icone:'link', texto:'Uma planilha, apresentação, pasta ou página que o time precisa ter à mão.', ok:'Adicionar',
+    campos:[{k:'u', rotulo:'Endereço', tipo:'url', placeholder:'https://...', obrigatorio:true},{k:'t', rotulo:'Título', placeholder:'Ex.: Planilha de metas', opcional:true, max:120}]}); if(!r) return;
+  const url=r.u, t=r.t||url.replace(/^https?:\/\//,''); const L=getL(); L.mats.push({id:uid('l'), kind:'link', url, mod:mod||'', title:t.trim()}); saveL(L); toast('Link adicionado ✓'); }
+async function matDel(id){ const m=getL().mats.find(x=>x.id===id); if(!m||!(await Dlg.confirmar({titulo:'Remover este material?', texto:`${dlgNome(txt('mat.'+id+'.t',m.title))} sai da biblioteca.`, ok:'Remover material'}))) return; const L=getL(); L.mats=L.mats.filter(x=>x.id!==id); if(m.kind==='file'){ USER['file:'+id]=''; DB.put('file:'+id,''); } saveL(L); }
 function matMod(id,mod){ const L=getL(); const i=L.mats.findIndex(x=>x.id===id); const [m]=L.mats.splice(i,1); m.mod=mod; L.mats.push(m); saveL(L); toast('Material movido ✓'); }
 function matMove(id,dir){ const L=getL(); moveIn(L.mats,id,dir,'mod'); saveL(L); }
 function matOpen(id){ const L=getL(), m=L.mats.find(x=>x.id===id); if(!m) return; if(m.kind==='link'){ window.open(m.url,'_blank'); return; }
@@ -2319,7 +2401,7 @@ function renderLib(){
 
 /* produtos */
 function prodAdd(){ const L=getL(); const id=uid('p'); L.prods.push({id}); saveL(L); setTimeout(()=>{ const el=document.querySelector(`[data-tk="prod.${id}.name"]`); if(el){ el.scrollIntoView({block:'center'}); el.focus(); document.execCommand('selectAll',false,null); } },60); }
-function prodDel(id){ if(!confirm(`Remover o produto "${strip(txt('prod.'+id+'.name',(PROD_DEF[id]||{}).name||'Novo produto')).trim()}"?`)) return; const L=getL(); L.prods=L.prods.filter(x=>x.id!==id); saveL(L); }
+async function prodDel(id){ if(!(await Dlg.confirmar({titulo:'Remover este produto?', texto:`${dlgNome(txt('prod.'+id+'.name',(PROD_DEF[id]||{}).name||'Novo produto'))} sai do catálogo de produtos.`, ok:'Remover produto'}))) return; const L=getL(); L.prods=L.prods.filter(x=>x.id!==id); saveL(L); }
 function prodMove(id,dir){ const L=getL(); moveIn(L.prods,id,dir); saveL(L); }
 function renderProd(){
   const L=getL(), E=state.edit;
@@ -2339,7 +2421,7 @@ function renderProd(){
 
 /* objeções */
 function objAdd(){ const L=getL(); const id=uid('o'); L.objs.push({id}); saveL(L); setTimeout(()=>{ const el=document.querySelector(`[data-tk="obj.${id}.q"]`); if(el){ el.closest('.faq').classList.add('open'); el.scrollIntoView({block:'center'}); el.focus(); document.execCommand('selectAll',false,null); } },60); }
-function objDel(id){ if(!confirm('Remover esta objeção?')) return; const L=getL(); L.objs=L.objs.filter(x=>x.id!==id); saveL(L); }
+async function objDel(id){ if(!(await Dlg.confirmar({titulo:'Remover esta objeção?', texto:'Ela sai da lista de objeções, com a resposta.', ok:'Remover'}))) return; const L=getL(); L.objs=L.objs.filter(x=>x.id!==id); saveL(L); }
 function objMove(id,dir){ const L=getL(); moveIn(L.objs,id,dir); saveL(L); }
 const objCat = id => strip(txt('obj.'+id+'.cat',(OBJ_DEF[id]||{}).cat||'Geral')).trim()||'Geral';
 function objHTML(list,showNum){
@@ -2445,9 +2527,9 @@ function lkAdd(k,text,url){
   const add = k.endsWith('.a') ? `<p>${a}</p>` : `<div class="lk-line">${a}</div>`;
   setTxt(k, cur+add); toast('Link adicionado ✓');
 }
-function lkDel(k,i){
+async function lkDel(k,i){
   const d=parseHTML(txt(k,DEF[k]||'')); const a=d.querySelectorAll('a')[i]; if(!a) return;
-  if(!confirm('Remover o link "'+a.textContent.replace(/^[↗→]\s*/,'').trim()+'"?')) return;
+  if(!(await Dlg.confirmar({titulo:'Remover este link?', texto:dlgNome(a.textContent.replace(/^[↗→]\s*/,'')), ok:'Remover link'}))) return;
   const par=a.parentElement;
   const alone = par!==d && par.textContent.trim()===a.textContent.trim();
   if(k.endsWith('.a') && !alone){ a.replaceWith(document.createTextNode(a.textContent)); }  // link no meio da frase: mantém o texto
@@ -2510,7 +2592,7 @@ function saveTB(t){ USER['cfg:tbl']=JSON.stringify(t); DB.put('cfg:tbl',USER['cf
 function tbRows(tb){ const G=getTB(), del=new Set((G.del[tb.id]||[]).map(String));
   const rows=tb.rows.map((r,ri)=>({rk:String(ri), cells:r})).filter(o=>!del.has(o.rk));
   (G.add[tb.id]||[]).forEach(rk=>{ if(!del.has(rk)) rows.push({rk, cells:tb.cols.map((c,i)=>i===0?'Novo item':'R$ 0,00')}); }); return rows; }
-function tbDel(tbid,rk,btn){ const row=btn.closest('tr'); const name=row?row.cells[0].innerText.trim():''; if(!confirm(`Excluir a linha "${name}"?`)) return;
+async function tbDel(tbid,rk,btn){ const row=btn.closest('tr'); const name=row?row.cells[0].innerText.trim():''; if(!(await Dlg.confirmar({titulo:'Excluir esta linha?', texto:(name?dlgNome(name)+' sai da tabela.':'A linha sai da tabela.'), ok:'Excluir linha'}))) return;
   const G=getTB(); (G.del[tbid]=G.del[tbid]||[]).push(String(rk)); saveTB(G); toast('Linha excluída ✓'); }
 function tbAdd(tbid){ const G=getTB(); const rk='n'+uid(''); (G.add[tbid]=G.add[tbid]||[]).push(rk); saveTB(G);
   setTimeout(()=>{ const el=document.querySelector(`[data-tk="tb.${tbid}.r${rk}.c0"]`); if(el){ el.scrollIntoView({block:'center'}); el.focus(); document.execCommand('selectAll',false,null); } },60); }
@@ -2598,7 +2680,7 @@ async function embutir(o){ for(const k in o){ if(typeof o[k]==='string'&&o[k].st
 /* Editar é permissão própria (Usuários: Processos "Ver e editar"); o servidor recusa o resto */
 const podeEditar=()=>!NO_SITE||RM.pode('processos.editar');
 function semEdicaoSemPermissao(){ if(state.edit&&!podeEditar()){ state.edit=false; state.qEd=null; state.slot=null; syncEditUI(); rerender(); } }
-function toggleEdit(){ if(!state.edit&&!podeEditar()) return; if(state.edit&&!qEdSair()) return; state.edit=!state.edit; state.slot=null; try{localStorage.setItem('rm_processos_edicao',state.edit?'1':'0')}catch(e){} syncEditUI(); rerender(); }
+function toggleEdit(){ if(!state.edit&&!podeEditar()) return; if(state.edit&&!qEdSair(toggleEdit)) return; state.edit=!state.edit; state.slot=null; try{localStorage.setItem('rm_processos_edicao',state.edit?'1':'0')}catch(e){} syncEditUI(); rerender(); }
 function syncEditUI(){ document.body.classList.toggle('editing',state.edit); $('#btnEdit').textContent=state.edit?'✓ Sair da edição':'✏️ Modo edição'; }
 function rerender(){ const y=window.scrollY; if($('#q').value.trim()) $('#q').dispatchEvent(new Event('input')); else render(); window.scrollTo(0,y); }
 function selSlot(k,el){ state.slot=k; document.querySelectorAll('.shot-ph.act').forEach(x=>x.classList.remove('act')); el.classList.add('act'); el.focus(); }
@@ -2629,7 +2711,7 @@ function setImg(k,file){
   }; im.src=fr.result; };
   fr.readAsDataURL(file);
 }
-function delImg(k){ if(!confirm('Remover este print?')) return; USER[k]=''; DB.put(k,''); rerender(); }
+async function delImg(k){ if(!(await Dlg.confirmar({titulo:'Remover este print?', texto:'O espaço do print continua aí para você colocar outro.', ok:'Remover print'}))) return; USER[k]=''; DB.put(k,''); rerender(); }
 function toast(t){ let el=$('#toast'); if(!el){el=document.createElement('div');el.id='toast';document.body.appendChild(el);} el.textContent=t; el.classList.add('on'); clearTimeout(el._t); el._t=setTimeout(()=>el.classList.remove('on'),2200); }
 const SOURCE = '<!DOCTYPE html>\n'+document.documentElement.outerHTML;
 async function exportFile(){
@@ -2666,19 +2748,19 @@ function abasBarra(dono,AB,extra){ const E=state.edit, at=AB.lista.find(a=>a.k==
     <button onclick="abaMover('${dono}','${at.k}',-1)" title="Mover para a esquerda">‹ Mover</button><button onclick="abaMover('${dono}','${at.k}',1)" title="Mover para a direita">Mover ›</button>
     ${at.ext?`<button class="perigo" onclick="abaExcluir('${dono}','${at.k}')">Excluir aba</button>`:`<button onclick="abaOcultar('${dono}','${at.k}')">${at.oculta?'Mostrar para o time':'Ocultar do time'}</button>`}</div>`:''}`;
 }
-function abaNova(dono){ const n=prompt('Nome da nova aba:'); if(!n||!n.trim()) return; const c=abasCfg(dono), id=uid('a');
+async function abaNova(dono){ const n=await Dlg.texto({titulo:'Nova aba', icone:'aba', texto:'Uma página em branco dentro deste tópico, para escrever do jeito que quiser.', rotulo:'Nome da aba', placeholder:'Ex.: Checklist da reunião', ok:'Criar aba', max:60}); if(!n) return; const c=abasCfg(dono), id=uid('a');
   c.ext.push({id, t:n.trim().slice(0,60)}); c.ordem=(ABAS_UI.dono===dono?ABAS_UI.lista.map(a=>a.k):c.ordem).concat('x:'+id);
   state.tab='x:'+id; state.tabAuto=false; abasSalvar(dono,c); toast('Aba criada ✓');
   setTimeout(()=>{ const d=document.querySelector(`[data-tk="${dono}.aba.${id}"]`); if(d) d.focus(); },80); }
-function abaRenomear(dono,k){ const c=abasCfg(dono), a=ABAS_UI.lista.find(x=>x.k===k); if(!a) return;
-  const n=prompt('Novo nome da aba:', desesc(a.n).trim()); if(n===null) return; const v=n.trim().slice(0,60); if(!v) return;
+async function abaRenomear(dono,k){ const c=abasCfg(dono), a=ABAS_UI.lista.find(x=>x.k===k); if(!a) return;
+  const n=await Dlg.texto({titulo:'Renomear aba', icone:'lapis', rotulo:'Nome da aba', valor:desesc(a.n).trim(), ok:'Salvar', max:60}); if(!n) return; const v=n.slice(0,60);
   const x=k.startsWith('x:')&&c.ext.find(e=>'x:'+e.id===k); if(x) x.t=v; else c.nomes[k]=v; abasSalvar(dono,c); toast('Aba renomeada ✓'); }
 function abaMover(dono,k,dir){ const c=abasCfg(dono), o=ABAS_UI.lista.map(a=>a.k), i=o.indexOf(k), j=i+dir; if(i<0||j<0||j>=o.length) return;
   [o[i],o[j]]=[o[j],o[i]]; c.ordem=o; abasSalvar(dono,c); }
 function abaOcultar(dono,k){ const c=abasCfg(dono); c.ocultas=c.ocultas.includes(k)?c.ocultas.filter(x=>x!==k):c.ocultas.concat(k); abasSalvar(dono,c);
   toast(c.ocultas.includes(k)?'Aba oculta: só aparece no modo edição ✓':'Aba visível para o time ✓'); }
-function abaExcluir(dono,k){ const c=abasCfg(dono), x=c.ext.find(e=>'x:'+e.id===k); if(!x) return;
-  if(!confirm(`Excluir a aba "${x.t}" e tudo o que está escrito nela?`)) return;
+async function abaExcluir(dono,k){ const c=abasCfg(dono), x=c.ext.find(e=>'x:'+e.id===k); if(!x) return;
+  if(!(await Dlg.confirmar({titulo:'Excluir esta aba?', texto:`${dlgNome(x.t)} e tudo o que está escrito nela vão ser apagados. Isso não dá para desfazer.`, ok:'Excluir aba'}))) return;
   c.ext=c.ext.filter(e=>e!==x); c.ordem=c.ordem.filter(o=>o!==k); const tk='txt:'+dono+'.aba.'+x.id; if(img(tk)){ USER[tk]=''; DB.put(tk,''); }
   state.tabAuto=true; abasSalvar(dono,c); toast('Aba excluída ✓'); }
 function abaDoc(dono,id){ const k=dono+'.aba.'+id;
@@ -2703,14 +2785,14 @@ function paginas(){ return navCfg().pages; }
 function syncPaginas(){ const P=paginas(); TOP_PG.forEach(id=>{ if(!P[id]||P[id].removida){ delete TOP_DEF[id]; TOP_PG.delete(id); } });
   for(const id in P){ if(P[id].removida) continue; TOP_DEF[id]=esc(P[id].t); ICO[id]=ICO_PAG; TOP_PG.add(id); } }
 function navSalvar(c){ USER['cfg:nav']=JSON.stringify(c); DB.put('cfg:nav',USER['cfg:nav']); }
-function paginaNova(g){ const n=prompt('Nome da nova página:'); if(!n||!n.trim()) return; const c=navCfg(), id=uid('p'), o=topOrder();
+async function paginaNova(g){ const n=await Dlg.texto({titulo:'Nova página', icone:'doc', texto:'Ela entra no menu, neste grupo, e já abre para você escrever.', rotulo:'Nome da página', placeholder:'Ex.: Roteiro de ligação', ok:'Criar página', max:60}); if(!n) return; const c=navCfg(), id=uid('p'), o=topOrder();
   c.pages[id]={t:n.trim().slice(0,60)}; c.grp[id]=g;
   let at=-1; o.forEach((v,i)=>{ if(grpOf(v)===g) at=i; }); o.splice(at<0?o.length:at+1,0,id); c.ord=o;
   navSalvar(c); USER['cfg:abas:'+id]=JSON.stringify(ABAS_LIVRE()); DB.put('cfg:abas:'+id,USER['cfg:abas:'+id]);
   go(id); toast('Página criada ✓'); setTimeout(()=>{ const d=document.querySelector(`[data-tk="${id}.aba.conteudo"]`); if(d) d.focus(); },80); }
-function paginaRenomear(id){ const c=navCfg(), p=c.pages[id]; if(!p) return; const n=prompt('Novo nome da página:',p.t); if(!n||!n.trim()) return; p.t=n.trim().slice(0,60); navSalvar(c); rerender(); toast('Nome salvo ✓'); }
-function paginaExcluir(id){ const c=navCfg(), p=c.pages[id]; if(!p) return;
-  if(!confirm(`Remover a página "${p.t}"?\n\nVocê pode restaurar depois em "Itens removidos", no fim do menu.`)) return;
+async function paginaRenomear(id){ const c=navCfg(), p=c.pages[id]; if(!p) return; const n=await Dlg.texto({titulo:'Renomear página', icone:'lapis', rotulo:'Nome da página', valor:p.t, ok:'Salvar', max:60}); if(!n) return; p.t=n.slice(0,60); navSalvar(c); rerender(); toast('Nome salvo ✓'); }
+async function paginaExcluir(id){ const c=navCfg(), p=c.pages[id]; if(!p) return;
+  if(!(await Dlg.confirmar({titulo:'Remover a página?', texto:`${dlgNome(p.t)} sai do menu. ${DLG_RESTAURA}`, ok:'Remover página'}))) return;
   p.removida=true; navSalvar(c); if(state.view===id) state.view='home'; rerender(); }
 function paginaRestaurar(id){ const c=navCfg(); if(!c.pages[id]) return; delete c.pages[id].removida; navSalvar(c); rerender(); toast('Restaurado ✓'); }
 function renderPage(id){ const P=paginas()[id], g=NAV_GROUPS.find(x=>x.id===grpOf(id)), gn=g?esc(strip(txt('navg.'+g.id,g.t))):'', c=abasCfg(id), regra=!c.semRegra;
@@ -2870,13 +2952,22 @@ function rtCaixa(tipo){ const s=getSelection(); if(!s.rangeCount) return; let b=
   const g=rtGuardar(), r=s.getRangeAt(0), fim=rtBloco(rtPonto(r.endContainer,r.endOffset))||b, box=document.createElement('div'); box.className='box '+tipo; b.before(box);
   for(let n=b;n;){ const prox=n.nextSibling; box.appendChild(n); if(n===fim) break; n=prox; }
   rtVoltar(g,box); }
-function rtLink(){ const s=getSelection(); if(!s.rangeCount) return; const faixa=s.getRangeAt(0).cloneRange(), n=rtNo(), a=n&&n.closest('a');
-  if(a&&RT.el.contains(a)){ const u=prompt('Endereço do link (apague para tirar o link):',a.getAttribute('href')||''); if(u===null) return;
-    if(!u.trim()) a.replaceWith(...a.childNodes); else { a.setAttribute('href',urlOk(u)); a.setAttribute('target','_blank'); a.removeAttribute('onclick'); } return; }
-  const u=prompt('Endereço do link (https://...):'); if(!u||!u.trim()) return; const url=urlOk(u);
-  RT.el.focus(); s.removeAllRanges(); s.addRange(faixa);
-  if(faixa.collapsed){ const t=(prompt('Texto que vai aparecer:',url.replace(/^https?:\/\//,''))||'').trim()||url; document.execCommand('insertHTML',false,`<a class="lnk" href="${esc(url)}" target="_blank">${esc(t)}</a>&nbsp;`); }
-  else { document.execCommand('createLink',false,url); RT.el.querySelectorAll('a[href]').forEach(x=>{ if(x.getAttribute('href')===url){ x.setAttribute('target','_blank'); x.classList.add('lnk'); } }); } }
+async function rtLink(){ const s=getSelection(); if(!s.rangeCount||!RT.el) return; const el=RT.el, faixa=s.getRangeAt(0).cloneRange(), n=rtNo(), a=n&&n.closest('a');
+  const volta=()=>{ el.focus({preventScroll:true}); RT.el=el; const sl=getSelection(); sl.removeAllRanges(); sl.addRange(faixa); };
+  if(a&&el.contains(a)){ const interno=a.hasAttribute('onclick')&&!a.getAttribute('href');
+    const r=await Dlg.pedir({titulo:'Editar link', icone:'link', ok:'Salvar', extra:'Tirar o link', semVolta:true,
+      texto:interno?'Este link leva a outra parte do Processos. Se trocar o endereço, ele passa a abrir o endereço novo.':'',
+      campos:[{k:'u', rotulo:'Endereço', tipo:'url', valor:a.getAttribute('href')||'', placeholder:'https://...', obrigatorio:!interno},{k:'t', rotulo:'Texto do link', valor:a.textContent.trim(), max:200}]});
+    volta(); if(!r) return;
+    if(r.extra){ a.replaceWith(...a.childNodes); salvarCampo(el,true); toast('Link tirado ✓'); return; }
+    if(r.u){ a.setAttribute('href',r.u); a.setAttribute('target','_blank'); a.removeAttribute('onclick'); }
+    if(r.t&&r.t!==a.textContent.trim()) a.textContent=r.t; salvarCampo(el,true); return; }
+  const sel=faixa.collapsed?'':faixa.toString().trim();
+  const r=await Dlg.pedir({titulo:'Colocar link', icone:'link', ok:'Colocar link', semVolta:true, texto:sel?'No texto '+dlgNome(sel.length>60?sel.slice(0,60)+'...':sel)+'.':'',
+    campos:[{k:'u', rotulo:'Endereço', tipo:'url', placeholder:'https://...', obrigatorio:true}].concat(sel?[]:[{k:'t', rotulo:'Texto que vai aparecer', placeholder:'Ex.: Abrir a planilha', opcional:true, max:200}])});
+  volta(); if(!r) return; const url=r.u;
+  if(faixa.collapsed){ const t=r.t||url.replace(/^https?:\/\//,''); document.execCommand('insertHTML',false,`<a class="lnk" href="${esc(url)}" target="_blank">${esc(t)}</a>&nbsp;`); }
+  else { document.execCommand('createLink',false,url); el.querySelectorAll('a[href]').forEach(x=>{ if(x.getAttribute('href')===url){ x.setAttribute('target','_blank'); x.classList.add('lnk'); } }); } }
 function rtTabela(op){ const n=rtNo(), cel=n&&n.closest('td,th'), tb=cel&&cel.closest('table'); if(!cel||!RT.el.contains(tb)) return; const tr=cel.parentNode, i=[...tr.children].indexOf(cel);
   const nova=tag=>{ const x=document.createElement(tag); x.innerHTML='<br>'; return x; };
   if(op==='lin+'){ const l=document.createElement('tr'); [...tr.children].forEach(()=>l.appendChild(nova('td'))); if(tr.parentNode.tagName==='THEAD') (tb.tBodies[0]||tb.createTBody()).prepend(l); else tr.after(l); }
@@ -2928,14 +3019,16 @@ const qNova=()=>({q:'',o:['','','',''],c:0,e:''});
 function qEdIniciar(qid){ const k=qid.slice(4), sim=qid.startsWith('sim:'), b=sim?(SIMS()[k]||{t:'',ic:'📝',d:'',qs:[]}):{qs:onbQ(k)};
   const d=JSON.parse(JSON.stringify({t:b.t||'', ic:b.ic||'📝', d:b.d||'', qs:b.qs||[]})); d.qs.forEach(q=>{ q.e=q.e||''; q.o=q.o.slice(); });
   if(!d.qs.length) d.qs.push(qNova()); state.qEd={qid, d, sujo:false, erro:-1}; return state.qEd; }
-function qEdSair(){ if(state.qEd&&state.qEd.sujo&&!confirm('Há alterações não salvas nas perguntas. Sair sem salvar?')) return false; state.qEd=null; return true; }
+// Alteração não salva: pergunta na janela e, se a pessoa confirmar, faz o que ela pediu (depois)
+function qEdSair(depois){ if(state.qEd&&state.qEd.sujo){ Dlg.confirmar({titulo:'Sair sem salvar?', icone:'alerta', texto:'Há alterações nas perguntas que ainda não foram salvas. Se sair agora, elas se perdem.', ok:'Sair sem salvar', cancelar:'Continuar editando'})
+    .then(ok=>{ if(!ok) return; state.qEd=null; if(depois) depois(); else rerender(); }); return false; } state.qEd=null; return true; }
 function qEdSujo(){ const E=state.qEd; if(!E) return; E.sujo=true; const st=document.querySelector('.qe-st'); if(st){ st.textContent='Alterações não salvas'; st.classList.add('on'); } const b=document.querySelector('.qe-desc'); if(b) b.disabled=false; }
 function qEdSet(c,v){ state.qEd.d[c]=v; qEdSujo(); }
 function qEdQ(i,c,v){ state.qEd.d.qs[i][c]=v; qEdSujo(); }
 function qEdO(i,j,v){ state.qEd.d.qs[i].o[j]=v; qEdSujo(); }
 function qEdCerta(i,j){ state.qEd.d.qs[i].c=j; qEdSujo(); document.querySelectorAll(`#qe-${i} .qe-o`).forEach((x,jj)=>{ x.classList.toggle('certa',jj===j); }); }
 function qEdMais(){ state.qEd.d.qs.push(qNova()); state.qEd.sujo=true; rerender(); setTimeout(()=>{ const t=document.querySelector(`#qe-${state.qEd.d.qs.length-1} textarea`); if(t){ t.scrollIntoView({block:'center'}); t.focus(); } },40); }
-function qEdTirar(i){ const q=state.qEd.d.qs[i]; if((q.q.trim()||q.o.some(x=>x.trim()))&&!confirm('Excluir a pergunta '+(i+1)+'?')) return; state.qEd.d.qs.splice(i,1); state.qEd.sujo=true; rerender(); }
+async function qEdTirar(i){ const q=state.qEd.d.qs[i]; if((q.q.trim()||q.o.some(x=>x.trim()))&&!(await Dlg.confirmar({titulo:'Excluir a pergunta '+(i+1)+'?', texto:q.q.trim()?dlgNome(q.q.length>120?q.q.slice(0,120)+'...':q.q)+' e as alternativas dela saem do simulado. Só vale depois de salvar.':'A pergunta e as alternativas saem do simulado.', ok:'Excluir pergunta'}))) return; if(!state.qEd) return; state.qEd.d.qs.splice(i,1); state.qEd.sujo=true; rerender(); }
 function qEdMover(i,dir){ const a=state.qEd.d.qs, j=i+dir; if(j<0||j>=a.length) return; [a[i],a[j]]=[a[j],a[i]]; state.qEd.sujo=true; rerender(); }
 function qEdMaisO(i){ const q=state.qEd.d.qs[i]; if(q.o.length>=6) return; q.o.push(''); state.qEd.sujo=true; rerender(); setTimeout(()=>{ const x=document.querySelectorAll(`#qe-${i} .qe-o input[type=text]`); if(x.length) x[x.length-1].focus(); },40); }
 function qEdTirarO(i,j){ const q=state.qEd.d.qs[i]; if(q.o.length<=2) return; q.o.splice(j,1); if(q.c===j) q.c=0; else if(q.c>j) q.c--; state.qEd.sujo=true; rerender(); }
@@ -2952,11 +3045,11 @@ function qEdSalvar(){ const E=state.qEd, d=E.d, k=E.qid.slice(4), sim=E.qid.star
   else { const c=onbCfg(); c[k]=qs; USER['cfg:onbq']=JSON.stringify(c); DB.put('cfg:onbq',USER['cfg:onbq']); }
   QS[E.qid]={ans:{},done:false}; state.qEd=null; rerender();
   toast(sim?'Simulado salvo ✓':(qs.length?'Teste da seção salvo ✓':'Teste da seção removido ✓')); return true; }
-function qEdDescartar(){ if(!state.qEd||!state.qEd.sujo) return; if(!confirm('Descartar as alterações e voltar ao que está salvo?')) return; const q=state.qEd.qid; state.qEd=null; if(q.startsWith('sim:')) qEdIniciar(q); rerender(); }
-function qEdOriginal(){ const E=state.qEd, k=E.qid.slice(4); if(!confirm('Voltar às perguntas originais? As alterações feitas aqui serão apagadas.')) return;
+async function qEdDescartar(){ if(!state.qEd||!state.qEd.sujo) return; if(!(await Dlg.confirmar({titulo:'Descartar as alterações?', icone:'volta', texto:'As perguntas voltam a ficar como estão salvas.', ok:'Descartar'}))||!state.qEd) return; const q=state.qEd.qid; state.qEd=null; if(q.startsWith('sim:')) qEdIniciar(q); rerender(); }
+async function qEdOriginal(){ const E=state.qEd, k=E.qid.slice(4); if(!(await Dlg.confirmar({titulo:'Voltar às perguntas originais?', icone:'volta', texto:'Tudo o que foi mudado nestas perguntas é apagado e elas voltam a ser as do começo.', ok:'Voltar às originais'}))) return;
   if(E.qid.startsWith('sim:')){ const c=simCfg(); delete c.defs[k]; simSalvarCfg(c); } else { const c=onbCfg(); delete c[k]; USER['cfg:onbq']=JSON.stringify(c); DB.put('cfg:onbq',USER['cfg:onbq']); }
   QS[E.qid]={ans:{},done:false}; state.qEd=null; if(E.qid.startsWith('sim:')) qEdIniciar(E.qid); rerender(); toast('Perguntas originais de volta ✓'); }
-function qEdAlternar(qid){ if(state.qEd&&state.qEd.qid===qid){ if(qEdSair()) rerender(); return; } if(!qEdSair()) return; qEdIniciar(qid); rerender(); }
+function qEdAlternar(qid){ if(state.qEd&&state.qEd.qid===qid){ if(qEdSair()) rerender(); return; } if(!qEdSair(()=>qEdAlternar(qid))) return; qEdIniciar(qid); rerender(); }
 function qEdHTML(){ const E=state.qEd, d=E.d, sim=E.qid.startsWith('sim:'), k=E.qid.slice(4), nativo=sim?!!SIM_DEF[k]:!!ONB_Q[k], mexido=sim?!!simCfg().defs[k]:Array.isArray(onbCfg()[k]);
   return `<div class="qe">
     ${sim?`<div class="qe-top"><label>Nome do simulado<input type="text" value="${esc(d.t)}" maxlength="80" oninput="qEdSet('t',this.value)"></label>
@@ -2978,16 +3071,91 @@ function qEdHTML(){ const E=state.qEd, d=E.d, sim=E.qid.startsWith('sim:'), k=E.
       <button type="button" class="btn-start" onclick="qEdSalvar()">Salvar</button></div></div>`; }
 function onbQEd(sid,qs){ const ab=state.qEd&&state.qEd.qid==='onb:'+sid;
   return `<div class="onb-quiz"><div class="oq-h"><b>Teste da seção · ${qs.length?qs.length+' pergunta'+(qs.length===1?'':'s'):'sem perguntas'}</b><button class="btn-sec" onclick="qEdAlternar('onb:${sid}')">${ab?'Fechar o editor':(qs.length?'Editar perguntas':'＋ Criar teste')}</button></div>${ab?qEdHTML():''}</div>`; }
-function simNovo(){ if(!qEdSair()) return; const n=prompt('Nome do novo simulado:'); if(!n||!n.trim()) return; const c=simCfg(), k=uid('s');
+async function simNovo(){ if(!qEdSair(simNovo)) return; const n=await Dlg.texto({titulo:'Novo simulado', icone:'check', texto:'Depois você escreve as perguntas e marca a resposta certa de cada uma.', rotulo:'Nome do simulado', placeholder:'Ex.: CRM com WhatsApp', ok:'Criar simulado'}); if(!n) return; const c=simCfg(), k=uid('s');
   c.ord=Object.keys(SIMS()).concat(k); c.defs[k]={t:n.trim().slice(0,80), ic:'📝', d:'', qs:[]}; simSalvarCfg(c);
   state.simSel=k; qEdIniciar('sim:'+k); rerender(); window.scrollTo(0,0); toast('Simulado criado: agora escreva as perguntas e salve ✓'); }
-function simExcluir(k){ const s=SIMS()[k]; if(!s||!confirm(`Excluir o simulado "${s.t}"?\n\nDá para restaurar depois, no fim da lista de simulados (modo edição).`)) return;
+async function simExcluir(k){ const s=SIMS()[k]; if(!s||!(await Dlg.confirmar({titulo:'Excluir o simulado?', texto:`${dlgNome(s.t)} sai da lista. Dá para restaurar depois, no fim da lista de simulados (no modo edição).`, ok:'Excluir simulado'}))) return;
   const c=simCfg(); c.ord=Object.keys(SIMS()).filter(x=>x!==k); if(!c.del.includes(k)) c.del.push(k); simSalvarCfg(c); state.qEd=null; state.simSel=null; rerender(); toast('Simulado excluído ✓'); }
 function simRestaurar(k){ const c=simCfg(); c.del=c.del.filter(x=>x!==k); simSalvarCfg(c); rerender(); toast('Simulado restaurado ✓'); }
 function simMover(k,dir){ const c=simCfg(), o=Object.keys(SIMS()), i=o.indexOf(k), j=i+dir; if(i<0||j<0||j>=o.length) return; [o[i],o[j]]=[o[j],o[i]]; c.ord=o; simSalvarCfg(c); rerender(); }
-function simAbrir(k){ if(!qEdSair()) return; state.simSel=k; QS['sim:'+k]=QS['sim:'+k]||{ans:{},done:false}; render(); window.scrollTo(0,0); }
-function simVoltar(){ if(!qEdSair()) return; state.simSel=null; render(); }
+function simAbrir(k){ if(!qEdSair(()=>simAbrir(k))) return; state.simSel=k; QS['sim:'+k]=QS['sim:'+k]||{ans:{},done:false}; render(); window.scrollTo(0,0); }
+function simVoltar(){ if(!qEdSair(simVoltar)) return; state.simSel=null; render(); }
 addEventListener('beforeunload',e=>{ if(state.qEd&&state.qEd.sujo){ e.preventDefault(); e.returnValue=''; } });
+/* ---------- JANELAS DO SITE: no lugar do prompt, confirm e alert do navegador ---------- */
+// Dlg.pedir({titulo, texto, icone, campos:[{k, rotulo, valor, tipo:'texto'|'url'|'textarea'|'opcoes'|'data', opcoes, sugestoes, placeholder, ajuda, obrigatorio, previa}], ok, extra, validar})
+//   devolve os valores ({k: texto}) ou null se a pessoa cancelou; com extra, o botão da esquerda devolve {extra:true}
+// Dlg.texto({titulo, rotulo, valor, ok}) → texto ou null · Dlg.confirmar({titulo, texto, ok, perigo}) → true/false
+const DLG_IC={
+  mais:'<path d="M12 5v14M5 12h14"/>',
+  lapis:'<path d="M17 3a2.85 2.85 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/><path d="m15 5 4 4"/>',
+  lixo:'<path d="M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M10 11v6M14 11v6"/>',
+  link:'<path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>',
+  video:'<path d="m22 8-6 4 6 4V8Z"/><rect width="14" height="12" x="2" y="6" rx="2"/>',
+  alerta:'<path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4M12 17h.01"/>',
+  doc:'<path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4M16 13H8M16 17H8M10 9H8"/>',
+  pessoa:'<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/>',
+  pasta:'<path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/>',
+  aba:'<rect width="18" height="18" x="3" y="3" rx="2"/><path d="M3 9h18M9 3v6"/>',
+  check:'<path d="M20 6 9 17l-5-5"/>',
+  volta:'<path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/>'
+};
+const Dlg={ atual:null,
+  url(x){ x=String(x||'').trim(); if(!x) return ''; if(/^\s*(javascript|data|vbscript):/i.test(x)) return ''; return /^(https?:|mailto:|tel:|\/|#)/i.test(x)?x:'https://'+x; },
+  campo(c,i){ const id='dlg-c'+i, v=c.valor==null?'':String(c.valor), ph=c.placeholder?` placeholder="${esc(c.placeholder)}"`:'';
+    let ctl;
+    if(c.tipo==='textarea') ctl=`<textarea id="${id}" name="${c.k}" rows="${c.linhas||4}"${ph} maxlength="${c.max||4000}">${esc(v)}</textarea>`;
+    else if(c.tipo==='opcoes') ctl=`<div class="dlg-ops" role="radiogroup" aria-labelledby="${id}">${c.opcoes.map(o=>`<label class="dlg-op"><input type="radio" name="${c.k}" value="${esc(o)}"${(v||c.opcoes[0])===o?' checked':''}><span>${esc(o)}</span></label>`).join('')}</div>`;
+    else ctl=`<input id="${id}" name="${c.k}" type="${c.tipo==='data'?'date':'text'}"${c.tipo==='url'?' inputmode="url" autocapitalize="off" spellcheck="false"':''} value="${esc(v)}"${ph} maxlength="${c.max||400}" autocomplete="off">`;
+    const sug=(c.sugestoes||[]).length?`<div class="dlg-sug">${c.sugestoes.map(x=>`<button type="button" data-sug="${esc(x)}" data-para="${c.k}"${x===v?' class="on"':''}>${esc(x)}</button>`).join('')}</div>`:'';
+    const rot=!c.rotulo?'':c.tipo==='opcoes'?`<span class="dlg-rot" id="${id}">${esc(c.rotulo)}</span>`:`<label class="dlg-rot" for="${id}">${esc(c.rotulo)}${c.opcional?' <i>(opcional)</i>':''}</label>`;
+    return `<div class="dlg-campo" data-k="${c.k}">${rot}${ctl}${sug}${c.ajuda?`<small class="dlg-aj">${c.ajuda}</small>`:''}${c.previa?'<div class="dlg-previa"></div>':''}</div>`; },
+  pedir(o){ if(Dlg.atual) Dlg.atual.fim(null);
+    return new Promise(res=>{
+      const campos=o.campos||[], volta=document.activeElement, fundo=document.createElement('div'); fundo.className='dlg-fundo';
+      fundo.innerHTML=`<form class="dlg${o.perigo?' perigo':''}" role="dialog" aria-modal="true" aria-labelledby="dlg-t"${o.texto?' aria-describedby="dlg-x"':''} novalidate>
+        <div class="dlg-cab">${o.icone?`<span class="dlg-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${DLG_IC[o.icone]||''}</svg></span>`:''}<div class="dlg-tit"><h2 id="dlg-t">${esc(o.titulo)}</h2>${o.texto?`<p class="dlg-txt" id="dlg-x">${o.texto}</p>`:''}</div>
+          <button type="button" class="dlg-x" aria-label="Fechar" title="Fechar (Esc)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button></div>
+        ${campos.length?`<div class="dlg-campos">${campos.map(Dlg.campo).join('')}</div>`:''}
+        <p class="dlg-erro" role="alert" hidden></p>
+        <div class="dlg-bts">${o.extra?`<button type="button" class="dlg-bt dlg-extra">${esc(o.extra)}</button>`:''}${o.so?'':`<button type="button" class="dlg-bt dlg-nao">${esc(o.cancelar||'Cancelar')}</button>`}<button type="submit" class="dlg-bt dlg-sim">${esc(o.ok||'OK')}</button></div></form>`;
+      document.body.appendChild(fundo);
+      const f=fundo.firstElementChild, erroEl=f.querySelector('.dlg-erro');
+      const valores=()=>{ const v={}; campos.forEach(c=>{ if(c.tipo==='opcoes'){ const r=f.querySelector(`input[name="${c.k}"]:checked`); v[c.k]=r?r.value:''; } else { const x=f.elements[c.k].value.trim(); v[c.k]=c.tipo==='url'?Dlg.url(x):x; } }); return v; };
+      const erro=(msg,k)=>{ erroEl.textContent=msg; erroEl.hidden=!msg; f.querySelectorAll('[aria-invalid]').forEach(x=>x.removeAttribute('aria-invalid'));
+        const el=k&&f.elements[k]; if(el&&el.focus){ el.setAttribute('aria-invalid','true'); el.focus(); } f.classList.remove('treme'); void f.offsetWidth; if(msg) f.classList.add('treme'); };
+      const previa=c=>{ const box=f.querySelector(`.dlg-campo[data-k="${c.k}"] .dlg-previa`); if(box) box.innerHTML=c.previa(f.elements[c.k].value.trim())||''; };
+      const tecla=e=>{
+        if(e.key==='Escape'){ e.preventDefault(); e.stopPropagation(); fim(null); return; }
+        if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)&&e.target.tagName==='TEXTAREA'){ e.preventDefault(); f.requestSubmit(); return; }
+        if(e.key==='Tab'){ const it=[...f.querySelectorAll('input:not([type=radio]),input[type=radio]:checked,textarea,button')].filter(x=>!x.disabled&&x.offsetParent!==null); if(!it.length) return;
+          const a=it[0], z=it[it.length-1]; if(e.shiftKey&&document.activeElement===a){ e.preventDefault(); z.focus(); } else if(!e.shiftKey&&document.activeElement===z){ e.preventDefault(); a.focus(); } else if(!f.contains(document.activeElement)){ e.preventDefault(); a.focus(); } } };
+      const fim=r=>{ if(Dlg.atual!==ctl) return; Dlg.atual=null; document.removeEventListener('keydown',tecla,true); fundo.classList.add('saindo'); setTimeout(()=>fundo.remove(),180);
+        if(!o.semVolta&&volta&&volta.focus&&volta!==document.body&&document.contains(volta)) try{ volta.focus({preventScroll:true}); }catch(e){}
+        res(r); };
+      const ctl={fim}; Dlg.atual=ctl;
+      document.addEventListener('keydown',tecla,true);
+      f.addEventListener('submit',e=>{ e.preventDefault(); const v=valores();
+        for(const c of campos) if(c.obrigatorio&&!v[c.k]) return erro(c.vazio||(c.tipo==='url'&&f.elements[c.k].value.trim()?'Esse endereço não pode ser usado.':'Preencha o campo "'+c.rotulo+'".'), c.k);
+        const e2=o.validar&&o.validar(v); if(e2) return erro(e2.erro||e2, e2.campo);
+        fim(campos.length?v:true); });
+      f.querySelector('.dlg-x').onclick=()=>fim(null);
+      const nao=f.querySelector('.dlg-nao'); if(nao) nao.onclick=()=>fim(null);
+      const ex=f.querySelector('.dlg-extra'); if(ex) ex.onclick=()=>fim({extra:true});
+      let baixou=null; fundo.addEventListener('mousedown',e=>{ baixou=e.target; }); fundo.addEventListener('click',e=>{ if(e.target===fundo&&baixou===fundo) fim(null); });
+      f.addEventListener('click',e=>{ const b=e.target.closest('[data-sug]'); if(!b) return; const el=f.elements[b.dataset.para]; el.value=b.dataset.sug; el.dispatchEvent(new Event('input',{bubbles:true})); el.focus(); });
+      f.addEventListener('input',e=>{ erro(''); const c=campos.find(x=>x.k===e.target.name); if(!c) return; if(c.previa) previa(c);
+        if(c.sugestoes) f.querySelectorAll(`[data-para="${c.k}"]`).forEach(b=>b.classList.toggle('on',b.dataset.sug===e.target.value.trim())); });
+      campos.forEach(c=>{ if(c.previa) previa(c); });
+      requestAnimationFrame(()=>{ const p=f.querySelector('.dlg-campos input:not([type=radio]),.dlg-campos textarea');
+        if(p){ p.focus(); if(p.value&&p.select) p.select(); } else ((o.perigo&&f.querySelector('.dlg-nao'))||f.querySelector('.dlg-sim')).focus(); });
+    }); },
+  texto(o){ return Dlg.pedir(Object.assign({icone:'mais', ok:'Criar'},o,{campos:[{k:'v', rotulo:o.rotulo||'', valor:o.valor, placeholder:o.placeholder, ajuda:o.ajuda, obrigatorio:true, max:o.max||80}]})).then(r=>r?r.v:null); },
+  confirmar(o){ const perigo=o.perigo!==false; return Dlg.pedir(Object.assign({icone:perigo?'lixo':'alerta', ok:perigo?'Remover':'Continuar'},o,{perigo})).then(r=>!!r); },
+  aviso(o){ return Dlg.pedir(Object.assign({icone:'alerta', ok:'Entendi', so:true},o)); }
+};
+const dlgNome=x=>`<b>${esc(strip(String(x||'')).trim())}</b>`;
+const DLG_RESTAURA='Dá para restaurar depois em <b>Itens removidos</b>, no fim do menu.';
+
 /* ---------- BUSCA ---------- */
 const norm = s => s.normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
 const strip = h => h.replace(/<[^>]+>/g,' ');

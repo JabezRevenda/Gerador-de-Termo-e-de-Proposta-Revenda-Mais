@@ -1834,7 +1834,7 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
   }
   function toast(msg, isError) {
     var box = $('#toasts');
-    if (!box) { window.alert(msg); return; }
+    if (!box) { if (window.RM) RM.janela.aviso({ titulo: msg, icone: isError ? 'alerta' : '' }); return; }
     var t = document.createElement('div');
     t.className = 'toast ' + (isError ? 'toast--error' : 'toast--ok');
     t.innerHTML = '<svg class="icon"><use href="#' + (isError ? 'i-alert' : 'i-check') + '"/></svg>';
@@ -2321,8 +2321,9 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
       e.target.value = v; cfg.min = v; guardar(); render();
     });
     $('#cvClear').addEventListener('click', function () {
-      if (!window.confirm('Apagar os leads importados para toda a equipe? A planilha original não é alterada.')) return;
-      data = null; guardar(); boot(); toast('Dados apagados.');
+      var titulo = 'Apagar os leads importados?', texto = 'Some para toda a equipe. A planilha original não é alterada.';
+      (window.RM ? RM.janela.confirmar({ titulo: titulo, texto: texto, ok: 'Apagar' }) : Promise.resolve(window.confirm(titulo + ' ' + texto)))
+        .then(function (sim) { if (!sim) return; data = null; guardar(); boot(); toast('Dados apagados.'); });
     });
 
   }
