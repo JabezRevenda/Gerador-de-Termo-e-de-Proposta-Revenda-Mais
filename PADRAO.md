@@ -29,7 +29,7 @@ Cada pessoa entra com **e-mail e senha** (`/entrar`). Os usuários ficam na tabe
 
 - **Sessão:** cookie `rm_sessao` (HttpOnly, assinado com `SESSAO_SEGREDO`, ou com `SUPABASE_SECRET_KEY` se essa variável não existir), vale 30 dias e se renova sozinho. Trocar a senha, desativar ou excluir a pessoa derruba as sessões dela na hora (`sessao_versao`).
 - **Páginas:** o `middleware.js` (Vercel) manda para `/entrar` quem abre uma ferramenta sem login. **Página nova entra na lista `matcher` dele** (com e sem `.html`).
-- **Permissões:** a lista fica em `api/_permissoes.js` (Hub: Renovação, CRM, Propostas, Termo de Adesão IA, Controle e Calculadora; Processos: Ver ou Ver e editar; Distribuidor: Ver, Atualizar leads, Distribuir ou Gestão, cada nível com os de baixo; Administração: Acessos, Custos e Usuários). Os papéis (Administrador, Gestor, Consultor, SDR, Personalizado) só preenchem as caixas; o administrador tem tudo, inclusive o que for criado depois.
+- **Permissões:** a lista fica em `api/_permissoes.js` (Hub: Renovação, CRM, Propostas, Termo de Adesão IA, Controle e Calculadora; Processos: Ver ou Ver e editar; Distribuidor: Ver, Atualizar leads, Distribuir ou Gestão, cada nível com os de baixo, e a caixa à parte Ver o próximo da fila, que quem distribui já tem; Administração: Acessos, Custos e Usuários). Os papéis (Administrador, Gestor, Consultor, SDR, Personalizado) só preenchem as caixas; o administrador tem tudo, inclusive o que for criado depois.
 - **No servidor**, toda função confere quem é e o que pode antes de qualquer coisa. O e-mail e o nome vêm da sessão, nunca do corpo do pedido:
 
 ```js

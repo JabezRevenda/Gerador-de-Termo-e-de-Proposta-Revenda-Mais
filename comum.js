@@ -300,7 +300,7 @@
     if (!caixas.length) return;
     caixas.forEach(function (c) {
       c.classList.add('rm-topo');
-      c.innerHTML = '<span data-rm-apps></span><a class="rm-chip" data-rm-fila data-rm-precisa="distribuidor" href="/distribuidor#/distribuir?aba=fila" title="Próximo consultor do rodízio">' + ICO_FILA +
+      c.innerHTML = '<span data-rm-apps></span><a class="rm-chip" data-rm-fila data-rm-precisa="distribuidor.proximo distribuidor.distribuir" href="/distribuidor#/distribuir?aba=fila" title="Próximo consultor do rodízio">' + ICO_FILA +
           '<span class="rm-chip-rot">Próximo:</span><b data-rm-proximo>—</b></a>' +
         '<button data-rm-tema></button>' +
         '<button type="button" class="rm-chip" data-rm-perfil title="Seu perfil, o mesmo em todas as ferramentas">' + ICO_PESSOA + '<b data-rm-nome></b></button>';
@@ -353,7 +353,7 @@
   function montarApps() {
     document.querySelectorAll('[data-rm-apps]:not(.rm-apps)').forEach(function (c) {
       c.classList.add('rm-apps');
-      const atual = FERRAMENTA === 'entrada' ? (location.hash.slice(1) || 'inicio') : FERRAMENTA;
+      const atual = FERRAMENTA === 'entrada' ? (location.hash.slice(1).split('/')[0] || 'inicio') : FERRAMENTA;
       c.innerHTML = '<button type="button" class="rm-chip rm-apps-btn" aria-haspopup="true" aria-expanded="false" title="Trocar de ferramenta" aria-label="Trocar de ferramenta">' + ICO_GRADE + '</button>' +
         '<div class="rm-apps-menu" role="menu" hidden><div class="rm-apps-lista"></div>' +
         '<button type="button" role="menuitem" class="rm-apps-inicio" data-ir="inicio"><span class="rm-apps-ic">' + ICO_CASA + '</span><span><b>Início</b><small>A tela de entrada</small></span></button></div>';
@@ -383,13 +383,13 @@
       (adm.length ? '<div class="rm-apps-rot">Administração</div><div class="rm-apps-grade">' + adm.map(item).join('') + '</div>' : '');
   }
   sessao.aoMudar(function () {
-    document.querySelectorAll('.rm-apps').forEach(function (c) { desenharApps(c, FERRAMENTA === 'entrada' ? (location.hash.slice(1) || 'inicio') : FERRAMENTA); });
+    document.querySelectorAll('.rm-apps').forEach(function (c) { desenharApps(c, FERRAMENTA === 'entrada' ? (location.hash.slice(1).split('/')[0] || 'inicio') : FERRAMENTA); });
   });
   window.RM.apps = montarApps;
   window.RM.irPara = irPara;
   function topoNome() { document.querySelectorAll('[data-rm-nome]').forEach(function (b) { b.textContent = perfil.primeiroNome() || 'Entrar'; }); }
   function topoFila() {
-    if (!aVista() || !sessao.pode('distribuidor')) return;
+    if (!aVista() || !sessao.pode('distribuidor.proximo', 'distribuidor.distribuir')) return;   // ver o próximo é permissão à parte (quem distribui já vê)
     api('distribuidor', { acao: 'proximo' }).then(function (r) {
       topoUltimo = r.proximo || '—';
       document.querySelectorAll('[data-rm-proximo]').forEach(function (b) { b.textContent = topoUltimo; });

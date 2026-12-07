@@ -39,7 +39,7 @@ const AV_TABELA = {
   nfMensal: 400, nfTrimestral: 400, nfAnual: 350,
   renave: 30,
   iaMensal: 996, iaLeads: 500, iaExcedente: 5,   // IA: pacote de leads, sem fidelidade
-  cnpjUnit: 100   // valor de tabela por CNPJ adicional (o campo continua editável na tela)
+  cnpjUnit: 150   // valor de tabela por CNPJ adicional (o campo continua editável na tela)
 };
 function avCrmCalc(usuarios) {
   const u = Math.max(0, parseInt(usuarios, 10) || 0);
@@ -55,7 +55,7 @@ const ADICIONAIS = [
   { id: 'ia',       nome: 'IA',                   desc: 'Agente de pré-vendas no WhatsApp — até 500 leads/mês', padrao: 996, fora: true,
     obs: 'Cobrada à parte, via boleto mensal. R$ 996,00 por mês para atender até 500 leads; leads acima desse volume no mês são cobrados a R$ 5,00 cada. Sem fidelidade — a contratação é formalizada mediante assinatura do termo.' },
   { id: 'nf',       nome: 'Nota Fiscal',          desc: 'Emissor de nota fiscal eletrônica', dual: true, padrao: 400 },   // anual: R$ 50 a menos
-  { id: 'cnpj',     nome: 'CNPJ Adicional',       desc: 'Emita e receba notas em CNPJs distintos — R$ 100,00 por CNPJ/mês', padrao: 100 },
+  { id: 'cnpj',     nome: 'CNPJ Adicional',       desc: 'Emita e receba notas em CNPJs distintos — R$ 150,00 por CNPJ/mês', padrao: 150 },
   { id: 'assin',    nome: 'Assinatura Eletrônica',desc: 'Assine documentos digitalmente', padrao: 100 },
   { id: 'vistoria', nome: 'Vistoria',             desc: 'Padronize e agilize suas vistorias', padrao: 200 },
   { id: 'renave',   nome: 'Renave',               desc: 'Transferência eletrônica de veículos', padrao: 30 },

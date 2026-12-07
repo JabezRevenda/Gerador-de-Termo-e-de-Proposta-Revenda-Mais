@@ -1782,7 +1782,7 @@ html, body { overflow-x: clip; }
             <input type="checkbox" id="av_ck_cnpj" onchange="onAvAddonChange()"/>
             <div class="addon-main">
               <div class="addon-nome">CNPJ Adicional</div>
-              <div class="addon-desc" id="av_cnpj_addon_desc">Emissão e recebimento de notas em CNPJs distintos — R$ 100,00 por CNPJ/mês</div>
+              <div class="addon-desc" id="av_cnpj_addon_desc">Emissão e recebimento de notas em CNPJs distintos — R$ 150,00 por CNPJ/mês</div>
               <div class="crm-nested">
                 CNPJs: <input id="av_cnpj_qtd" class="mini-num" type="number" min="1" value="1" onchange="onAvCnpjQtdChange()" oninput="onAvCnpjQtdChange()"/>
                 <span>Valor aberto. Edite à direita para negociar ou apague para voltar à tabela.</span>
@@ -2939,7 +2939,7 @@ function trocarAba(aba) {
 // ── Tipo de Proposta: Software Gerencial (acima) ou CRM/Nota Fiscal/IA avulso ──
 let tipoProposta = 'software'; // 'software' | 'avulso'
 
-// CNPJ adicional: a tabela é qtd x R$ 100, mas o campo de valor fica aberto —
+// CNPJ adicional: a tabela é qtd x R$ 150, mas o campo de valor fica aberto —
 // vale sempre o que estiver digitado. Trocar a quantidade reescreve pela tabela
 // (ver onAvCnpjQtdChange) e campo vazio cai de volta na tabela.
 function avCnpjCalc() {
@@ -6153,9 +6153,18 @@ RM.perfil.aoMudar(function (p) {
   aplicarPerfil();
 })();
 
+// Link direto para uma tela (/hub?aba=termo ou /#hub/termo na entrada): abre nela, se o usuário puder
+function abrirAba(aba) {
+  if (!ABAS[aba] || !grupoLiberado(ABAS[aba].grupo)) return false;
+  trocarAba(aba); return true;
+}
+window.abrirAba = abrirAba;
+let abaPedida = new URLSearchParams(location.search).get('aba');
+if (abaPedida) history.replaceState(null, '', location.pathname + location.hash);
 // Abre na primeira aba liberada para o usuário (e sai de uma aba que deixou de ser liberada)
 function abaInicialLiberada() {
   RM.sessao.aplicar();   // esconde já as abas sem permissão (o fundo da aba ativa é medido com elas fora)
+  if (abaPedida) { const a = abaPedida; abaPedida = null; if (abrirAba(a)) return; }
   const atual = Object.keys(GRUPOS).find(function (g) { return document.getElementById(GRUPOS[g].tab).classList.contains('active'); });
   if (atual && grupoLiberado(atual)) { tabPill(); return; }
   const primeira = Object.keys(GRUPOS).find(grupoLiberado);

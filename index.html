@@ -115,7 +115,8 @@ const quadros = {};   // ferramentas já abertas continuam carregadas
 
 // Só as ferramentas que o usuário pode abrir (permissões em Usuários; o servidor confere de novo)
 const liberadas = function () { return APPS.filter(function (a) { return RM.sessao.podeAbrir(a.id); }); };
-function rota() { const h = location.hash.slice(1); return liberadas().some(function (a) { return a.id === h; }) ? h : 'inicio'; }
+// #hub/termo abre o Hub já numa tela (links do Processos); o que vem depois da barra é a tela
+function rota() { const h = location.hash.slice(1).split('/')[0]; return liberadas().some(function (a) { return a.id === h; }) ? h : 'inicio'; }
 function ir(id) { if (location.hash.slice(1) !== id) location.hash = id; else desenhar(); }
 
 function saudacao() {
@@ -147,15 +148,21 @@ function desenhar() {
   if (r === 'inicio') { entrada_.innerHTML = entrada(); RM.topo(); RM.tema.aplicar(); }   // refaz: saudação da hora e perfil atual (e o logo do tema)
   entrada_.classList.toggle('hidden', r !== 'inicio');
   document.getElementById('ferramentas').classList.toggle('hidden', r === 'inicio');
-  if (r !== 'inicio') mostrar(r);
+  if (r !== 'inicio') {
+    const tela = location.hash.slice(1).split('/')[1] || '';
+    if (tela) history.replaceState(null, '', '/#' + r);   // tira a tela do endereço: o mesmo link funciona de novo depois
+    mostrar(r, tela);
+  }
 }
-function mostrar(id) {
+function mostrar(id, tela) {
   if (!quadros[id]) {
     const app = APPS.find(function (a) { return a.id === id; });
     const f = document.createElement('iframe');
-    f.title = app.nome; f.src = app.src;
+    f.title = app.nome; f.src = app.src + (tela ? '?aba=' + encodeURIComponent(tela) : '');
     document.querySelector('.palco').appendChild(f);
     quadros[id] = f;
+  } else if (tela) {
+    try { const w = quadros[id].contentWindow; if (w && typeof w.abrirAba === 'function') w.abrirAba(tela); } catch (e) {}
   }
   for (const k in quadros) quadros[k].classList.toggle('on', k === id);
   document.querySelectorAll('[data-app]').forEach(function (b) { b.classList.toggle('on', b.dataset.app === id); b.setAttribute('aria-current', b.dataset.app === id ? 'page' : 'false'); });

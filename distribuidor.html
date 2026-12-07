@@ -1082,7 +1082,7 @@ a.dash-kpi:hover{box-shadow:0 2px 4px rgba(17,24,39,.05),0 14px 36px rgba(17,24,
     </nav>
 
     <span data-rm-apps></span>
-    <a class="next-chip" href="#/distribuir?aba=fila" title="Próximo consultor do rodízio">
+    <a class="next-chip" href="#/distribuir?aba=fila" title="Próximo consultor do rodízio" data-rm-precisa="distribuidor.proximo distribuidor.distribuir">
       <svg class="icon"><use href="#i-users"/></svg>
       <span class="next-chip__label">Próximo:</span>
       <strong id="nextChipName">—</strong>
@@ -2715,7 +2715,7 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
   const NIVEIS = ['distribuidor.editar', 'distribuidor.distribuir', 'distribuidor.gestao'];
   const NOMES_NIVEL = { 'distribuidor.editar': 'atualizar leads', 'distribuidor.distribuir': 'distribuir leads', 'distribuidor.gestao': 'a gestão do Distribuidor' };
   const Permissao = {
-    pode: (p) => location.protocol === 'file:' || RM.pode(p),
+    pode: (...p) => location.protocol === 'file:' || RM.pode(...p),
     igual: (a, b) => JSON.stringify(a) === JSON.stringify(b),
     daMudanca(antes, depois) {
       let n = -1;
@@ -2889,7 +2889,7 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
         Aviso.mostrar('Lead novo para você', `${x.lead?.nome || 'Lead'}${x.local ? ' · ' + x.local : ''}${x.por ? ' (passado por ' + x.por.split(' ')[0] + ')' : ''}`);
       }
       const prox = Domain.nextConsultant()?.nome;
-      if (prox && prox !== antes.prox && Aviso.souEu(prox)) Aviso.mostrar('Você é o próximo da fila', 'A próxima reunião do rodízio é sua.');
+      if (prox && prox !== antes.prox && Aviso.souEu(prox) && Permissao.pode('distribuidor.proximo', 'distribuidor.distribuir')) Aviso.mostrar('Você é o próximo da fila', 'A próxima reunião do rodízio é sua.');
     },
 
     render() {

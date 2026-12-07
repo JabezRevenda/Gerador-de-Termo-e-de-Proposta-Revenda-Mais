@@ -115,6 +115,7 @@ td .t-soft { color: var(--muted); font-size: 13px; white-space: nowrap; }
 .opcao input { width: 17px; height: 17px; margin-top: 2px; accent-color: var(--red); flex: none; }
 .opcao b { display: block; font-size: 13.5px; font-weight: 500; color: var(--heading); }
 .opcao small { display: block; font-size: 12px; color: var(--muted); line-height: 1.4; }
+.opcao.extra { margin-top: 6px; padding-top: 10px; border-top: 1px dashed var(--border); border-radius: 0 0 10px 10px; }
 .grupos.travado .opcao { cursor: default; opacity: .6; }
 .grupos.travado .opcao:hover { background: none; }
 .chave { display: flex; align-items: center; gap: 10px; font-size: 14px; color: var(--heading); cursor: pointer; }
@@ -200,7 +201,7 @@ const quando = (iso) => {
   return dias < 1 && d.getDate() === new Date().getDate() ? 'Hoje, ' + h : dias < 2 ? 'Ontem, ' + h : d.toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit', year: '2-digit' });
 };
 const papelNome = (id) => (catalogo.papeis.find((p) => p.id === id) || {}).nome || id;
-const nomePerm = (() => { const m = {}; return (id) => { if (!Object.keys(m).length) catalogo.grupos.forEach((g) => g.itens.forEach((i) => { m[i.id] = g.tipo === 'nivel' ? g.nome.split(' ')[0] + ': ' + i.nome : i.nome; })); return m[id] || id; }; })();
+const nomePerm = (() => { const m = {}; return (id) => { if (!Object.keys(m).length) catalogo.grupos.forEach((g) => { g.itens.forEach((i) => { m[i.id] = g.tipo === 'nivel' ? g.nome.split(' ')[0] + ': ' + i.nome : i.nome; }); (g.extras || []).forEach((i) => { m[i.id] = i.nome; }); }); return m[id] || id; }; })();
 
 function situacao(u) {
   if (!u.ativo) return ['no', 'Desativado'];
@@ -213,7 +214,10 @@ function resumo(u) {
   if (u.admin) return ['Tudo (administrador)'];
   const tem = new Set(u.permissoes), saida = [];
   catalogo.grupos.forEach((g) => {
-    if (g.tipo === 'nivel') { const topo = g.itens.filter((i) => tem.has(i.id)).pop(); if (topo) saida.push(g.nome.replace(/ (Comerciais|de Leads)$/, '') + ': ' + topo.nome); }
+    if (g.tipo === 'nivel') {
+      const topo = g.itens.filter((i) => tem.has(i.id)).pop(); if (topo) saida.push(g.nome.replace(/ (Comerciais|de Leads)$/, '') + ': ' + topo.nome);
+      (g.extras || []).forEach((i) => { if (tem.has(i.id) && !tem.has(i.inclusoEm)) saida.push(i.nome); });
+    }
     else g.itens.forEach((i) => { if (tem.has(i.id)) saida.push(i.nome); });
   });
   return saida.length ? saida : ['Nada liberado'];
@@ -327,6 +331,12 @@ function editar(u) {
         const topo = admin ? gr.itens[gr.itens.length - 1].id : (gr.itens.filter((i) => marcadas.has(i.id)).pop() || {}).id || '';
         corpo = [{ id: '', nome: 'Sem acesso', desc: '' }].concat(gr.itens).map((i) =>
           '<label class="opcao"><input type="radio" name="g-' + gr.id + '" value="' + i.id + '"' + (topo === i.id ? ' checked' : '') + (admin || travaAcesso ? ' disabled' : '') + '/><span><b>' + esc(i.nome) + '</b>' + (i.desc ? '<small>' + esc(i.desc) + '</small>' : '') + '</span></label>').join('');
+        // Caixas soltas do grupo (ex.: ver o próximo da fila): o nível que já inclui deixa marcada e travada
+        const nTopo = gr.itens.findIndex((i) => i.id === topo);
+        corpo += (gr.extras || []).map((i) => {
+          const nInc = gr.itens.findIndex((x) => x.id === i.inclusoEm), incluso = !admin && nInc !== -1 && nTopo >= nInc;
+          return '<label class="opcao extra"><input type="checkbox" data-extra value="' + i.id + '"' + (admin || incluso || marcadas.has(i.id) ? ' checked' : '') + (incluso ? ' data-incluso="1"' : '') + (admin || travaAcesso || incluso ? ' disabled' : '') + '/><span><b>' + esc(i.nome) + '</b><small>' + esc(i.desc) + (incluso ? ' (já vem com ' + esc(gr.itens[nInc].nome) + ')' : '') + '</small></span></label>';
+        }).join('');
       } else {
         corpo = gr.itens.map((i) => {
           const bloqueada = i.id === 'usuarios' && !souAdmin;
@@ -345,12 +355,14 @@ function editar(u) {
         const v = (r.querySelector('input[name="g-' + gr.id + '"]:checked') || {}).value || '';
         const n = gr.itens.findIndex((i) => i.id === v);
         gr.itens.forEach((i, k) => { if (k <= n) lista.push(i.id); });
+        (gr.extras || []).forEach((i) => { const el = r.querySelector('#uGrupos input[value="' + i.id + '"]'); if (el && el.checked && !el.dataset.incluso) lista.push(i.id); });
       } else gr.itens.forEach((i) => { if (r.querySelector('#uGrupos input[value="' + i.id + '"]').checked) lista.push(i.id); });
     });
     return lista;
   }
-  r.querySelector('#uGrupos').addEventListener('change', () => {
+  r.querySelector('#uGrupos').addEventListener('change', (e) => {
     marcadas = new Set(lerGrupos());
+    if (e.target.type === 'radio' && r.querySelector('#uGrupos [data-extra]')) desenharGrupos();   // o nível muda o que já vem incluso
     const igual = catalogo.papeis.find((p) => p.id !== 'admin' && p.id !== 'personalizado' && p.permissoes.length === marcadas.size && p.permissoes.every((x) => marcadas.has(x)));
     papel = igual ? igual.id : 'personalizado';
     r.querySelectorAll('[data-papel]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.papel === papel)));
