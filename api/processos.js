@@ -16,8 +16,11 @@ function oQueMudou(chave, valor) {
   if (/^(vistos|simulados):/.test(chave)) return '';
   if (/^res:/.test(chave)) return valor ? 'Concluiu um simulado' : 'Removeu um resultado de simulado';
   const nomes = { 'cfg:struct': 'a estrutura de módulos e tópicos', 'cfg:onb': 'a trilha do novato', 'cfg:dir': 'os direcionamentos', 'cfg:lib': 'os materiais',
-    'cfg:res': 'o painel de resultados', 'cfg:resp': 'o responsável pelos resultados', 'cfg:nov': 'a versão do novato', 'cfg:nav': 'a ordem do menu', 'cfg:tbl': 'a tabela da política' };
+    'cfg:res': 'o painel de resultados', 'cfg:resp': 'o responsável pelos resultados', 'cfg:nov': 'a versão do novato', 'cfg:nav': 'o menu e as páginas', 'cfg:tbl': 'a tabela da política',
+    'cfg:sim': 'os simulados (perguntas e respostas)', 'cfg:onbq': 'os testes da trilha do novato' };
   if (nomes[chave]) return 'Alterou ' + nomes[chave];
+  if (/^cfg:abas:/.test(chave)) return 'Alterou as abas de ' + chave.slice(9);
+  if (/^img:/.test(chave)) return valor ? 'Colocou uma imagem num texto' : 'Removeu uma imagem de um texto';
   if (/^txt:/.test(chave)) return 'Editou o texto ' + chave.slice(4);
   if (/^hide:/.test(chave)) return 'Mostrou/ocultou ' + chave.slice(5);
   if (/^file:/.test(chave)) return valor ? 'Anexou um arquivo nos materiais' : 'Removeu um arquivo dos materiais';

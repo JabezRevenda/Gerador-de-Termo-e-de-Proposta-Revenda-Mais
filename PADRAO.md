@@ -66,7 +66,7 @@ Os usuários ficam na tabela `usuarios` (veja Login e permissões). Tudo o que �
 | `documentos/<email>.json` | Propostas e termos que cada pessoa gerou (os dados, para gerar o mesmo PDF de novo; até 500) | `api/documentos.js` |
 | `distribuidor/estado.json` | Bases, rodízio, SDRs e histórico de distribuições | `api/distribuidor.js` |
 | `distribuidor/conversao.json` | Planilha de leads da tela Conversão | `api/distribuidor.js` |
-| `processos/conteudo.json` | Tudo o que se edita no Processos + progresso e simulados de cada pessoa (`vistos:`, `simulados:`, `res:` com o e-mail) | `api/processos.js` |
+| `processos/conteudo.json` | Tudo o que se edita no Processos + progresso e simulados de cada pessoa (`vistos:`, `simulados:`, `res:` com o e-mail). Textos em `txt:`; abas de cada tópico ou página em `cfg:abas:<id>` (o texto da aba em `txt:<id>.aba.<aba>`); páginas novas do menu em `cfg:nav` (`pages`); simulados editados ou novos em `cfg:sim` e testes da trilha em `cfg:onbq`; imagens dos textos em `img:` (o texto guarda só `data-img`) | `api/processos.js` |
 | `processos/arquivos/` | Prints e arquivos grandes do Processos | `api/processos.js` |
 | `avisos/<email>.json` | Navegadores inscritos no aviso | `api/avisos.js` |
 | `avisos/_chaves.json` | Chaves do aviso no navegador (criadas sozinhas) | `api/_push.js` |
