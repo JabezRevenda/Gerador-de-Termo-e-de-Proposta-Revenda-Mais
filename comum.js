@@ -4,6 +4,8 @@
 //   RM.tema    modo claro/escuro (segue o computador até a pessoa escolher); botão: <button data-rm-tema></button>
 //   Canto de cima igual em todas as ferramentas (próximo da fila, tema e perfil): <div data-rm-topo></div>
 //   RM.janela  janela do site no lugar de confirm/prompt/alert: await RM.janela.confirmar({ titulo, texto })
+//   RM.avisos  avisos no navegador e no celular (Web Push): RM.avisos.estado(), await RM.avisos.ligar()
+//   Diretriz nova da diretoria: abre sozinha numa janela ao abrir o sistema, até a pessoa marcar "Não quero ver novamente"
 //   RM.brl, RM.esc, RM.norm, RM.slug, RM.fone   formatação
 // Cada ferramenta aberta fica no registro de acessos (/acessos), com o perfil de quem abriu.
 (function () {
@@ -528,6 +530,205 @@
   try { escondido = !!(window.frameElement && window.frameElement.getAttribute('aria-hidden') === 'true'); } catch (e) { /* outro site */ }
   if (/^(entrada|hub|processos|distribuidor|calculadora|custos|acessos|usuarios)$/.test(ferramenta) && !NO_ARQUIVO && !escondido) {
     sessao.pronto.then(function (u) { if (u && sessao.podeAbrir(ferramenta)) registrarAcesso(); });
+  }
+
+  /* ---------- Avisos no navegador e no celular (Web Push: api/avisos.js, api/_push.js e sw.js) ----------
+   * RM.avisos.estado(): 'ligado', 'pedir' (ainda não perguntou), 'bloqueado' (a pessoa negou no navegador),
+   *   'iphone' (no iPhone só chega pelo ícone do site na Tela de Início) ou 'sem' (navegador não recebe).
+   * RM.avisos.ligar(): pede a permissão (chamar num clique) e inscreve este aparelho. Resolve true se ligou. */
+  const iOS = /iP(hone|ad|od)/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
+  const avisos = {
+    suportado: function () { return 'Notification' in window && 'serviceWorker' in navigator && 'PushManager' in window && !NO_ARQUIVO; },
+    estado: function () {
+      if (!avisos.suportado()) return iOS && !navigator.standalone ? 'iphone' : 'sem';
+      return Notification.permission === 'granted' ? 'ligado' : Notification.permission === 'denied' ? 'bloqueado' : 'pedir';
+    },
+    /** Guarda no servidor a inscrição deste navegador (refeita a cada abertura: o navegador às vezes troca). */
+    inscrever: function (novo) {
+      if (avisos.estado() !== 'ligado') return Promise.resolve(false);
+      return navigator.serviceWorker.register('/sw.js').then(function () { return navigator.serviceWorker.ready; }).then(async function (reg) {
+        let sub = await reg.pushManager.getSubscription();
+        const nova = !sub;
+        if (!sub) {
+          const chave = (await api('avisos', { acao: 'chave' })).chave;
+          const b = atob(chave.replace(/-/g, '+').replace(/_/g, '/') + '='.repeat((4 - chave.length % 4) % 4));
+          sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: Uint8Array.from(b, function (c) { return c.charCodeAt(0); }) });
+        }
+        await api('avisos', { acao: 'inscrever', sub: sub.toJSON(), novo: nova || !!novo });
+        return true;
+      }).catch(function (e) { console.warn('Avisos indisponíveis neste navegador:', e); return false; });
+    },
+    ligar: async function () {
+      const e = avisos.estado();
+      if (e === 'iphone') {
+        await janela.aviso({ titulo: 'Avisos no iPhone', icone: 'sino', ok: 'Entendi',
+          texto: 'No iPhone, os avisos chegam pelo ícone do sistema na Tela de Início. No Safari, toque em <b>Compartilhar</b> e depois em <b>Adicionar à Tela de Início</b>. Abra o sistema por esse ícone e ative os avisos.' });
+        return false;
+      }
+      if (e === 'sem') { await janela.aviso({ titulo: 'Este navegador não recebe avisos', icone: 'sino', texto: 'Use o Chrome, o Edge, o Firefox ou o Safari atualizados para receber os avisos no navegador e no celular.' }); return false; }
+      if (e === 'bloqueado') {
+        await janela.aviso({ titulo: 'Os avisos estão bloqueados', icone: 'sino',
+          texto: 'O navegador bloqueou os avisos deste site. Libere em <b>Configurações do site</b> (o cadeado ao lado do endereço), em <b>Notificações</b>, e tente de novo. No celular: Configurações do Chrome, Configurações do site, Notificações.' });
+        return false;
+      }
+      if (e === 'pedir' && (await Notification.requestPermission()) !== 'granted') return false;
+      return avisos.inscrever(true);
+    }
+  };
+  window.RM.avisos = avisos;
+
+  /* ---------- Diretriz nova da diretoria: abre numa janela ao abrir o sistema, até a pessoa marcar "Não quero ver novamente" ----------
+   * Só na janela principal (a entrada, ou a ferramenta aberta sozinha): as ferramentas dentro da entrada não repetem.
+   * Nem na Calculadora (é mostrada ao cliente). "Fechar" vale até a próxima abertura (outra aba, outro dia);
+   * "Não quero ver novamente" fica no servidor (api/processos.js), para a pessoa, em todos os aparelhos. */
+  const principal = (function () { try { return window.top === window; } catch (e) { return false; } })();
+  const DEC_SESSAO = 'rm_diretrizes_abertas';   // ids já mostrados nesta abertura (aba)
+  let decAberta = false, decUltima = 0;
+  const ICO_MEGAFONE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 11 18-5v12L3 14v-3z"/><path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"/></svg>';
+  const ICO_SINO = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>';
+  JANELA_IC.sino = '<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/>';
+  const lerSessao = function () { try { return JSON.parse(sessionStorage.getItem(DEC_SESSAO) || '[]') || []; } catch (e) { return []; } };
+
+  /** O texto da diretriz vem do editor do Processos: só a estrutura (parágrafos, negrito, listas, links e imagens do Processos). */
+  function limparHtml(html) {
+    const t = document.createElement('template');
+    t.innerHTML = String(html || '');
+    const OK = { P: 'p', BR: 'br', B: 'b', STRONG: 'b', I: 'i', EM: 'i', U: 'u', S: 's', UL: 'ul', OL: 'ol', LI: 'li', A: 'a', H1: 'h4', H2: 'h4', H3: 'h4', H4: 'h4',
+      BLOCKQUOTE: 'blockquote', HR: 'hr', TABLE: 'table', THEAD: 'thead', TBODY: 'tbody', TR: 'tr', TH: 'th', TD: 'td', DIV: 'div', SPAN: 'span', IMG: 'img' };
+    const FORA = /^(SCRIPT|STYLE|META|LINK|TITLE|HEAD|IFRAME|OBJECT|EMBED|SVG|MATH|NOSCRIPT|TEMPLATE|FORM|INPUT|BUTTON|SELECT|TEXTAREA|VIDEO|AUDIO|CANVAS)$/;
+    const passa = function (de, para) {
+      de.childNodes.forEach(function (n) {
+        if (n.nodeType === 3) { para.appendChild(document.createTextNode(n.nodeValue)); return; }
+        if (n.nodeType !== 1 || FORA.test(n.tagName)) return;
+        const tag = OK[n.tagName];
+        if (!tag) { passa(n, para); return; }
+        const e = document.createElement(tag);
+        if (tag === 'a') {
+          const h = (n.getAttribute('href') || '').trim();
+          if (!/^(https?:|mailto:|tel:)/i.test(h)) { passa(n, para); return; }
+          e.setAttribute('href', h); e.setAttribute('target', '_blank'); e.setAttribute('rel', 'noopener');
+        }
+        if (tag === 'img') {
+          const s = n.getAttribute('src') || '';
+          if (!/^(\/api\/processos\?arquivo=|data:image\/(png|jpe?g|gif|webp);)/.test(s)) return;
+          e.setAttribute('src', s); e.setAttribute('alt', ''); e.setAttribute('loading', 'lazy');
+        }
+        para.appendChild(e);
+        passa(n, e);
+      });
+    };
+    const out = document.createElement('div');
+    passa(t.content, out);
+    return out.innerHTML;
+  }
+  const dataBr = function (iso) { const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso || ''); return m ? m[3] + '/' + m[2] + '/' + m[1] : ''; };
+
+  /** Pergunta ao servidor o que a pessoa ainda não marcou. forcar: mostra mesmo o que já abriu nesta aba (clique no aviso). */
+  function novidades(forcar) {
+    if (!principal || NA_TELA_DE_ENTRAR || NO_ARQUIVO || FERRAMENTA === 'calculadora' || decAberta || !sessao.usuario) return;
+    decUltima = Date.now();
+    api('processos', { acao: 'novidades' }).then(function (r) {
+      const itens = (r && r.itens) || [], ja = lerSessao();
+      if (!itens.length || decAberta) return;
+      if (!forcar && itens.every(function (x) { return ja.indexOf(x.id) !== -1; })) return;
+      try { sessionStorage.setItem(DEC_SESSAO, JSON.stringify(ja.concat(itens.map(function (x) { return x.id; })).slice(-100))); } catch (e) { /* sem armazenamento */ }
+      mostrarNovidades(itens);
+    }).catch(function () { /* sem conexão: tenta na próxima abertura */ });
+  }
+
+  function mostrarNovidades(itens) {
+    decAberta = true;
+    const volta = document.activeElement, fundo = document.createElement('div');
+    const um = itens.length === 1, TIT = { 'Comunicado': 'Novo comunicado da diretoria', 'Decisão da diretoria': 'Nova decisão da diretoria', 'Nova diretriz': 'Nova diretriz da diretoria' };
+    const titulo = um ? (TIT[itens[0].tipo] || 'Novidade da diretoria') : itens.length + ' novidades da diretoria';
+    const verDec = sessao.podeAbrir('processos');
+    const est = avisos.estado(), pedirAviso = est === 'pedir' || est === 'iphone' || est === 'bloqueado';
+    fundo.className = 'rm-dlg-fundo rm-dec-fundo';
+    fundo.innerHTML = '<section class="rm-dlg rm-dec" role="dialog" aria-modal="true" aria-labelledby="rmDecT" aria-describedby="rmDecX" tabindex="-1">' +
+      '<div class="rm-dlg-cab"><span class="rm-dlg-ic">' + ICO_MEGAFONE + '</span>' +
+        '<div class="rm-dlg-tit"><h2 id="rmDecT">' + esc(titulo) + '</h2><p class="rm-dlg-txt" id="rmDecX">' + (um ? 'Leia' : 'Leia todas') + ' antes de negociar. ' +
+          (um ? 'Ela volta' : 'Elas voltam') + ' a aparecer sempre que você abrir o sistema, até você marcar <b>Não quero ver novamente</b>.</p></div>' +
+        '<button type="button" class="rm-dlg-x" aria-label="Fechar" title="Fechar (aparece de novo na próxima vez que você abrir o sistema)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button></div>' +
+      '<div class="rm-dec-lista">' + itens.map(function (x) {
+        return '<article class="rm-dec-it"><div class="rm-dec-meta">' + (dataBr(x.data) ? '<span>' + dataBr(x.data) + '</span>' : '') +
+          '<span class="rm-dec-tag">' + esc(x.tipo) + '</span><span class="rm-dec-tag rm-dec-area">' + esc(x.area) + '</span></div>' +
+          '<h3>' + esc(x.titulo) + '</h3>' +
+          (x.resumo && x.resumo.length ? '<div class="rm-dec-resumo"><b>Em resumo</b><ul>' + x.resumo.map(function (y) { return '<li>' + esc(y) + '</li>'; }).join('') + '</ul></div>' : '') +
+          '<div class="rm-dec-x">' + limparHtml(x.texto) + '</div>' +
+          (x.por ? '<p class="rm-dec-por">Publicada por ' + esc(x.por) + '</p>' : '') + '</article>';
+      }).join('') + '</div>' +
+      (pedirAviso ? '<div class="rm-dec-push"><span class="rm-dec-push-ic">' + ICO_SINO + '</span><div><b>Receba as próximas no celular e no navegador</b>' +
+        '<span>' + (est === 'bloqueado' ? 'Os avisos deste site estão bloqueados neste navegador.' : est === 'iphone' ? 'No iPhone, pelo ícone do sistema na Tela de Início.' : 'Chega um aviso assim que a diretoria publicar, mesmo com o sistema fechado.') + '</span></div>' +
+        '<button type="button" class="rm-dec-push-bt">' + (est === 'bloqueado' ? 'Como liberar' : est === 'iphone' ? 'Como ativar' : 'Ativar avisos') + '</button></div>' : '') +
+      '<p class="rm-dlg-erro" role="alert" hidden></p>' +
+      '<div class="rm-dlg-bts">' + (verDec ? '<button type="button" class="rm-dec-ver">Ver em Decisões e diretrizes</button>' : '') +
+        '<button type="button" class="rm-dlg-bt rm-dlg-nao">Fechar</button><button type="button" class="rm-dlg-bt rm-dlg-sim">Não quero ver novamente</button></div>' +
+      '</section>';
+    document.body.appendChild(fundo);
+    const caixa = fundo.firstElementChild, erroEl = caixa.querySelector('.rm-dlg-erro'), sim = caixa.querySelector('.rm-dlg-sim');
+    const fechar = function () {
+      if (!decAberta) return;
+      decAberta = false;
+      document.removeEventListener('keydown', tecla, true);
+      fundo.classList.add('saindo');
+      setTimeout(function () { fundo.remove(); }, 180);
+      if (volta && volta.focus && volta !== document.body && document.contains(volta)) { try { volta.focus({ preventScroll: true }); } catch (e) { /* sem foco de volta */ } }
+    };
+    const tecla = function (e) {
+      if (janela.atual) return;   // uma janela do site por cima (como ativar os avisos): ela responde
+      if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); fechar(); return; }
+      if (e.key === 'Tab') {
+        const it = Array.prototype.filter.call(caixa.querySelectorAll('button, a[href]'), function (x) { return !x.disabled && x.offsetParent !== null; });
+        if (!it.length) return;
+        const a = it[0], z = it[it.length - 1];
+        if (!caixa.contains(document.activeElement) || document.activeElement === caixa) { e.preventDefault(); (e.shiftKey ? z : a).focus(); }
+        else if (e.shiftKey && document.activeElement === a) { e.preventDefault(); z.focus(); }
+        else if (!e.shiftKey && document.activeElement === z) { e.preventDefault(); a.focus(); }
+      }
+    };
+    document.addEventListener('keydown', tecla, true);
+    caixa.querySelector('.rm-dlg-x').addEventListener('click', fechar);
+    caixa.querySelector('.rm-dlg-nao').addEventListener('click', fechar);
+    let baixou = null;
+    fundo.addEventListener('mousedown', function (e) { baixou = e.target; });
+    fundo.addEventListener('click', function (e) { if (e.target === fundo && baixou === fundo) fechar(); });
+    sim.addEventListener('click', function () {
+      sim.disabled = true; sim.textContent = 'Salvando…'; erroEl.hidden = true;
+      api('processos', { acao: 'nao-ver', ids: itens.map(function (x) { return x.id; }) }).then(fechar).catch(function (e) {
+        sim.disabled = false; sim.textContent = 'Não quero ver novamente';
+        erroEl.textContent = 'Não consegui salvar agora (' + e.message + '). Tente de novo.'; erroEl.hidden = false;
+      });
+    });
+    const ver = caixa.querySelector('.rm-dec-ver');
+    if (ver) ver.addEventListener('click', function () {
+      fechar();
+      if (FERRAMENTA === 'entrada') location.hash = 'processos/dec';
+      else if (FERRAMENTA === 'processos' && typeof window.abrirAba === 'function') window.abrirAba('dec');
+      else location.href = '/#processos/dec';
+    });
+    const push = caixa.querySelector('.rm-dec-push-bt');
+    if (push) push.addEventListener('click', function () {
+      avisos.ligar().then(function (ok) {
+        if (!ok) return;
+        const box = caixa.querySelector('.rm-dec-push');
+        box.classList.add('ligado');
+        box.innerHTML = '<span class="rm-dec-push-ic">' + ICO_SINO + '</span><div><b>Avisos ligados neste aparelho</b><span>A próxima diretriz chega aqui, mesmo com o sistema fechado.</span></div>';
+      });
+    });
+    requestAnimationFrame(function () { try { caixa.focus({ preventScroll: true }); } catch (e) { caixa.focus(); } });
+  }
+  window.RM.novidades = novidades;
+
+  if (principal && !NA_TELA_DE_ENTRAR && !NO_ARQUIVO) {
+    // Clique no aviso com o sistema já aberto (sw.js): mostra a diretriz de novo
+    if ('serviceWorker' in navigator) navigator.serviceWorker.addEventListener('message', function (e) { if (e.data && e.data.rm === 'diretriz') novidades(true); });
+    // Ao abrir; e de volta à aba depois de um tempo (sistema aberto o dia todo), pergunta de novo
+    sessao.pronto.then(function (u) {
+      if (!u) return;
+      setTimeout(function () { novidades(false); }, 700);
+      try { if (!sessionStorage.getItem('rm_avisos_inscrito')) { sessionStorage.setItem('rm_avisos_inscrito', '1'); avisos.inscrever(false); } } catch (e) { /* sem armazenamento */ }
+    });
+    document.addEventListener('visibilitychange', function () { if (!document.hidden && Date.now() - decUltima > 15 * 60000) novidades(false); });
   }
 
   // Ao abrir: confere com o servidor quem está logado (fora da tela de entrar e da versão baixada em arquivo)

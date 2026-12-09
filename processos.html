@@ -1,6 +1,9 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
+<link rel="manifest" href="/manifest.webmanifest"/>
+<meta name="apple-mobile-web-app-title" content="Revenda Mais"/>
+<link rel="apple-touch-icon" sizes="180x180" href="/icones/icone-180.png"/>
 <link rel="stylesheet" href="/comum.css"/>
 <script src="/comum.js"></script>
 <meta charset="UTF-8">
@@ -553,6 +556,16 @@
 .dec-x{font-size:15px;line-height:1.65;color:var(--text,#2b2b2e)}
 .dec-x p{margin:0 0 10px}
 .dec-x p:last-child{margin-bottom:0}
+/* publicar com aviso e ligar os avisos (janela da diretriz ao abrir o sistema: comum.js) */
+.dec-sino{justify-self:end;display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:8px 16px;border-radius:12px;border:1px solid var(--border,#e3e3e3);background:var(--bg-card,#fff);color:var(--text-heading,#111);font-family:inherit;font-size:13px;font-weight:600;line-height:1.3;cursor:pointer;text-align:left}
+.dec-sino:hover{border-color:var(--text-heading,#111)}
+.dec-sino svg{width:17px;height:17px;flex:none;color:var(--red,#E8003D)}
+.dec-sino.on{cursor:default;border-color:transparent;background:var(--ok-bg,#e7f6ec);color:var(--ok,#15803d)}
+.dec-sino.on svg{color:inherit}
+.dec-pub{margin:16px 0 0;font-size:12.5px;font-weight:600;color:var(--ok,#15803d)}
+.dec-pub.nao{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;color:var(--alerta,#b45309)}
+.dec-pub button{font-family:inherit;font-size:12.5px;font-weight:600;height:34px;padding:0 14px;border-radius:10px;border:0;background:var(--red,#E8003D);color:#fff;cursor:pointer}
+@media (max-width:1100px){ .dec-sino{justify-self:start} }
 .dec-aviso{display:flex;align-items:center;gap:14px;background:var(--bg-card,#fff);border:1px solid var(--border,#e3e3e3);border-left:4px solid var(--red,#E8003D);border-radius:18px;padding:14px 18px;margin:18px 0 4px;cursor:pointer}
 .dec-aviso:hover{border-color:var(--text-heading,#111);border-left-color:var(--red,#E8003D)}
 .dec-aviso-ic{display:grid;place-items:center;width:38px;height:38px;border-radius:50%;background:var(--red,#E8003D);color:#fff;flex:none}
@@ -1947,13 +1960,33 @@ function decOrdem(d){ return d.slice().sort((a,b)=>String(b.data||'').localeComp
 function decData(iso){ const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(iso||''); return m?m[3]+'/'+m[2]+'/'+m[1]:''; }
 async function decAdd(){ const hoje=new Date(), hj=hoje.getFullYear()+'-'+String(hoje.getMonth()+1).padStart(2,'0')+'-'+String(hoje.getDate()).padStart(2,'0');
   const areas=[...new Set(['Política Comercial','CRM','Renovação','IA','Nota Fiscal','Sites'].concat(getDec().map(x=>x.area).filter(Boolean)))].slice(0,9);
-  const r=await Dlg.pedir({titulo:'Nova decisão ou diretriz', icone:'doc', texto:'Entra no topo da lista e no aviso da Visão geral. O texto você escreve direto no cartão.', ok:'Criar',
+  const avisa=!!DB.salvar;   // no site: publica e avisa a equipe; na versão baixada, só a lista deste navegador
+  const r=await Dlg.pedir({titulo:'Nova decisão ou diretriz', icone:'doc', texto:avisa?'Entra no topo da lista e <b>todo mundo é avisado</b>: no celular e no navegador de quem ativou os avisos e numa janela ao abrir o sistema, até a pessoa marcar que não quer ver de novo.':'Entra no topo da lista e no aviso da Visão geral.', ok:avisa?'Publicar e avisar a equipe':'Criar',
     campos:[{k:'t', rotulo:'Título', placeholder:'Ex.: Novo valor do Renave', obrigatorio:true, max:140},
-      {k:'tipo', rotulo:'Tipo', tipo:'opcoes', opcoes:['Comunicado','Decisão da diretoria','Nova diretriz'], valor:'Decisão da diretoria'},
+      {k:'tipo', rotulo:'Tipo', tipo:'opcoes', opcoes:['Comunicado','Decisão da diretoria','Nova diretriz'], valor:'Nova diretriz'},
       {k:'area', rotulo:'Área', valor:'Política Comercial', sugestoes:areas, max:60},
-      {k:'data', rotulo:'Data', tipo:'data', valor:hj}]}); if(!r) return;
+      {k:'data', rotulo:'Data', tipo:'data', valor:hj},
+      {k:'x', rotulo:'Texto', tipo:'textarea', linhas:6, obrigatorio:true, max:6000, placeholder:'O comunicado completo, como a equipe vai ler.', ajuda:'Linha em branco separa os parágrafos. Negrito, links e imagens você coloca depois, direto no cartão.'},
+      {k:'r', rotulo:'Em resumo', tipo:'textarea', linhas:3, opcional:true, max:1500, placeholder:'Um ponto por linha', ajuda:'Os pontos principais, para quem só passa o olho.'}]}); if(!r) return;
   const t=r.t, tipo=r.tipo||'Comunicado', area=r.area||'Geral', iso=/^\d{4}-\d{2}-\d{2}$/.test(r.data)?r.data:hj;
-  const d=getDec(); d.push({id:uid('c'), data:iso, area:area.trim(), tipo:tipo.trim(), t:t.trim(), x:'<p>Escreva aqui o comunicado.</p>', r:[]}); saveDec(d); toast('Adicionado. Escreva o texto direto no cartão ✓'); }
+  const x=r.x.split(/\n\s*\n/).map(p=>p.trim()).filter(Boolean).map(p=>'<p>'+esc(p).replace(/\n/g,'<br>')+'</p>').join('')||'<p>Escreva aqui o comunicado.</p>';
+  const resumo=(r.r||'').split(/\n|;/).map(y=>y.replace(/^[-•*]\s*/,'').trim()).filter(Boolean);
+  const d=getDec(), novo={id:uid('c'), data:iso, area:area.trim(), tipo:tipo.trim(), t:t.trim(), x:x, r:resumo}; d.push(novo);
+  if(!avisa){ saveDec(d); toast('Adicionado ✓'); return; }
+  USER['cfg:dec']=JSON.stringify(d); rerender();
+  try{ await DB.salvar('cfg:dec',USER['cfg:dec']); }catch(e){ if(e.message!=='grande') toast('Não consegui salvar: '+e.message); return; }
+  decPublicar(novo.id); }
+/* publicada = a equipe foi avisada (no celular, no navegador e na janela ao abrir o sistema): o servidor guarda em dec:avisadas */
+function decAvisadas(){ try{ return JSON.parse(img('dec:avisadas')||'{}')||{}; }catch(e){ return {}; } }
+function decQuando(iso){ const t=new Date(iso); if(isNaN(t)) return ''; return t.toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'})+' às '+t.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}); }
+async function decPublicar(id){ if(!window.RM||!DB.salvar) return;
+  toast('Avisando a equipe…');
+  try{ if(!img('cfg:dec')) await DB.salvar('cfg:dec',USER['cfg:dec']=JSON.stringify(getDec()));   // a lista padrão ainda não estava no servidor
+    const r=await RM.api('processos',{acao:'publicar', id});
+    const av=decAvisadas(); av[id]={em:r.em, por:(RM.perfil.get()||{}).nome||''}; USER['dec:avisadas']=JSON.stringify(av); rerender();
+    toast(r.ja?'Essa já tinha sido publicada: a equipe já foi avisada.':(r.aparelhos?`Publicada ✓ Aviso enviado para ${r.aparelhos} ${r.aparelhos===1?'aparelho':'aparelhos'}; todos veem a janela ao abrir o sistema.`:'Publicada ✓ Todos veem a janela ao abrir o sistema (ninguém ativou os avisos no celular ainda).'));
+  }catch(e){ toast('Salvei, mas não consegui avisar a equipe: '+e.message+' Use "Publicar e avisar a equipe" no cartão.'); } }
+async function decLigarAvisos(){ if(window.RM&&RM.avisos&&await RM.avisos.ligar()){ toast('Avisos ligados neste aparelho ✓'); rerender(); } }
 async function decDel(id){ const d=getDec(), x=d.find(o=>o.id===id); if(!(await Dlg.confirmar({titulo:'Remover esta decisão?', texto:`${dlgNome(txt('dec.'+id+'.t',x.t))} sai da lista de decisões e diretrizes.`, ok:'Remover'}))) return; saveDec(d.filter(o=>o.id!==id)); }
 async function decResumo(id){ const d=getDec(), x=d.find(o=>o.id===id); const r=await Dlg.pedir({titulo:'Em resumo', icone:'check', texto:'Os pontos principais, para quem só passa o olho.', ok:'Salvar resumo',
     campos:[{k:'v', tipo:'textarea', linhas:6, valor:(x.r||[]).join('\n'), placeholder:'Um ponto por linha', ajuda:'Um ponto por linha. Deixe vazio para tirar o resumo.'}]}); if(!r) return; x.r=r.v.split(/\n|;/).map(y=>y.replace(/^[-•*]\s*/,'').trim()).filter(Boolean); saveDec(d); toast('Resumo salvo ✓'); }
@@ -1962,6 +1995,7 @@ function decCard(x){ const E=state.edit;
   ${T('h2','dec.'+x.id+'.t',esc(x.t),'class="dec-t"')}
   ${(x.r&&x.r.length)?`<div class="dec-resumo"><b>Em resumo</b><ul>${x.r.map(y=>'<li>'+esc(y)+'</li>').join('')}</ul></div>`:''}
   ${T('div','dec.'+x.id+'.x',x.x,'class="dec-x"')}
+  ${E&&NO_SITE?(()=>{ const p=decAvisadas()[x.id]; return p?`<p class="dec-pub">Equipe avisada em ${decQuando(p.em)}${p.por?' por '+esc(p.por):''}</p>`:`<p class="dec-pub nao">Ainda não publicada: a equipe não foi avisada.<button onclick="decPublicar('${x.id}')">Publicar e avisar a equipe</button></p>`; })():''}
   ${E?`<div class="vedit"><button onclick="decResumo('${x.id}')">Editar o resumo</button><button class="row-del" title="Remover" onclick="decDel('${x.id}')">🗑</button></div>`:''}</article>`; }
 /* tutoriais em vídeo das ferramentas (arquivos em /midia/tutoriais) */
 const TUT_DEF=[
@@ -1984,9 +2018,13 @@ function playTut(id){ const x=TUT_DEF.find(v=>v.id===id); if(!x) return; const k
     <div class="vm-p"><video src="${TUT_DIR+id}.mp4" poster="${TUT_DIR+id}.jpg" controls autoplay playsinline preload="metadata"></video></div>
     <div class="vm-f"><span>${esc(x.d)}</span><button class="btn-sec" onclick="toggleSeen('${k}');playTut('${id}')">${seenGet()[k]?'✓ Assistido':'Marcar como assistido'}</button></div></div>`;
   $('#vbox').classList.add('on'); }
+/* avisos no celular e no navegador (comum.js): quem ainda não ligou vê o botão aqui */
+function decAvisoBtn(){ if(!NO_SITE||!RM.avisos) return ''; const e=RM.avisos.estado(); if(e==='sem') return '';
+  if(e==='ligado') return `<span class="dec-sino on">${ICO.sino}Avisos ligados neste aparelho</span>`;
+  return `<button class="dec-sino" onclick="decLigarAvisos()" title="Toda decisão ou diretriz nova chega como aviso, mesmo com o sistema fechado">${ICO.sino}${e==='bloqueado'?'Avisos bloqueados: como liberar':e==='iphone'?'Avisos no iPhone: como ativar':'Receber avisos no celular e no navegador'}</button>`; }
 function renderDec(){ const d=decOrdem(getDec()), E=state.edit;
   $('#view').innerHTML=`<div class="crumb"><a onclick="go('home')">Visão geral</a> / Decisões e diretrizes</div>
-  <div class="t-head"><div><div class="eyebrow">Diretoria</div>${T('h1','dec.title','Decisões e diretrizes')}${T('p','dec.lead','Decisões e ajustes da diretoria e as novas formas comerciais. O mais recente fica em cima: leia antes de negociar.','class="lead"')}</div></div>
+  <div class="t-head"><div><div class="eyebrow">Diretoria</div>${T('h1','dec.title','Decisões e diretrizes')}${T('p','dec.lead','Decisões e ajustes da diretoria e as novas formas comerciais. O mais recente fica em cima: leia antes de negociar.','class="lead"')}</div>${decAvisoBtn()}</div>
   <div class="dec-lista">${d.length?d.map(decCard).join(''):'<div class="empty">Nenhuma decisão registrada ainda.</div>'}</div>
   ${E?`<button class="add-row" style="margin-top:18px" onclick="decAdd()">＋ Adicionar decisão ou diretriz</button>`:''}`; }
 
@@ -2204,7 +2242,7 @@ async function exportNovato(){
   if(!inc.has('dir')) strip1(/const DIR_DEF=\[[\s\S]*?\n\];/,'const '+'DIR_DEF=[];');
   if(!inc.has('lib')) strip1(/const MAT_SEEDS=\[[\s\S]*?\n\]\}\];/,'const '+'MAT_SEEDS=[];');
   // dados salvos (prints, textos, arquivos)
-  const merged={...IMAGES}; for(const k in USER){ if(USER[k]) merged[k]=USER[k]; else delete merged[k]; }
+  const merged={...IMAGES}; for(const k in USER){ if(/^(declidas:|dec:avisadas$)/.test(k)) continue; /* quem leu cada diretriz fica só no servidor */ if(USER[k]) merged[k]=USER[k]; else delete merged[k]; }
   await embutir(merged);
   const out={}; const pre=(k,arr)=>arr.some(p=>k.startsWith(p));
   const drop=[]; exTopics.forEach(t=>drop.push('txt:'+t+'.')); exTuts.forEach(t=>drop.push(t+'-','hide:'+t+'-','txt:'+t+'-','txt:'+t+'.'));
@@ -2240,6 +2278,7 @@ const SVG=p=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-
 const ICO={
  tut:SVG('<rect x="3" y="5" width="18" height="14" rx="3"/><path d="m10 9 5 3-5 3z"/>'),
  dec:SVG('<path d="M3 11v2a1 1 0 0 0 1 1h2l5 4V6L6 10H4a1 1 0 0 0-1 1z"/><path d="M15 9a3 3 0 0 1 0 6M18 6a7 7 0 0 1 0 12"/>'),
+ sino:SVG('<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/>'),
  home:SVG('<path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M10 21v-6h4v6"/>'),
  novo:SVG('<path d="m2 9 10-5 10 5-10 5z"/><path d="M6 11v5c0 1.5 2.7 3 6 3s6-1.5 6-3v-5"/><path d="M22 9v6"/>'),
  sim:SVG('<rect x="5" y="3" width="14" height="18" rx="2"/><path d="m9 12 2 2 4-4"/><path d="M9 7h6"/>'),
@@ -3227,7 +3266,7 @@ async function delImg(k){ if(!(await Dlg.confirmar({titulo:'Remover este print?'
 function toast(t){ let el=$('#toast'); if(!el){el=document.createElement('div');el.id='toast';document.body.appendChild(el);} el.textContent=t; el.classList.add('on'); clearTimeout(el._t); el._t=setTimeout(()=>el.classList.remove('on'),2200); }
 const SOURCE = '<!DOCTYPE html>\n'+document.documentElement.outerHTML;
 async function exportFile(){
-  const merged={...IMAGES}; for(const k in USER){ if(USER[k]) merged[k]=USER[k]; else delete merged[k]; }
+  const merged={...IMAGES}; for(const k in USER){ if(/^(declidas:|dec:avisadas$)/.test(k)) continue; /* quem leu cada diretriz fica só no servidor */ if(USER[k]) merged[k]=USER[k]; else delete merged[k]; }
   await embutir(merged);
   const embed='<script id="embed">window.EMBED='+JSON.stringify(merged)+';window.START_EDIT=false;<\/script>';
   const out=SOURCE.replace(/<script id="embed">[\s\S]*?<\/script>/, ()=>embed);
@@ -3280,7 +3319,7 @@ function abaDoc(dono,id){ const k=dono+'.aba.'+id;
   return T('div',k,'','class="doc" data-ph="'+(state.edit?'Escreva aqui. Selecione o texto para usar a barra: títulos, listas, destaques, links, imagens e tabelas. Atalhos: # título, - lista, 1. lista numerada.':'')+'"'); }
 function regraAlternar(dono){ const c=abasCfg(dono); c.semRegra=!c.semRegra; abasSalvar(dono,c); }
 function pgTools(dono,regra){ return state.edit?`<div class="pg-tools"><button class="btn-sec" onclick="regraAlternar('${dono}')">${regra?'Ocultar o quadro de destaque':'Mostrar o quadro de destaque'}</button></div>`:''; }
-function abrirAba(dono,k){ go(dono==='politica'?'pol':dono); state.tab=k; state.tabAuto=false; render(); }
+function abrirAba(dono,k){ go(dono==='politica'?'pol':dono); if(k){ state.tab=k; state.tabAuto=false; } render(); }
 function buscaAbas(q){ const ws=q.split(/\s+/), out=[];
   new Set(Object.keys(IMAGES).concat(Object.keys(USER))).forEach(key=>{ const m=key.match(/^cfg:abas:(.+)$/); if(!m) return; const dono=m[1]; let nome='';
     if(dono==='politica'){ if(NOV&&!NOV.inc.includes('pol')) return; nome='Política Comercial'; }
@@ -3693,6 +3732,8 @@ $('#q').addEventListener('input', e=>{
 if(!window.NOVATO){ try{ const m=localStorage.getItem('rm_processos_edicao')??localStorage.getItem('faq-rm-edit'); if(m!==null) state.edit=(m==='1')&&podeEditar(); }catch(e){} } else { document.body.classList.add('novato'); }
 syncEditUI();
 if(NO_SITE){ RM.sessao.aoMudar(semEdicaoSemPermissao); RM.sessao.pronto.then(semEdicaoSemPermissao); }
+// /processos?aba=dec (a entrada abre #processos/dec, como no "Ver em Decisões e diretrizes" da janela da diretriz)
+(()=>{ const a=new URLSearchParams(location.search).get('aba'); if(a&&TOP_DEF[a]) state.view=a; })();
 DB.open().then(()=>DB.all()).then(u=>{ USER=u; render(); });
 render();
 </script>

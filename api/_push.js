@@ -1,5 +1,6 @@
-// Aviso no navegador mesmo com o site fechado (Web Push). Cada pessoa que liga o sino no Distribuidor
-// guarda aqui a "inscrição" do navegador dela; quando a fila manda lead para ela, o servidor avisa.
+// Aviso no navegador e no celular mesmo com o site fechado (Web Push). Cada pessoa que liga os avisos (no sino
+// do Distribuidor, na janela da diretriz ou em Decisões e diretrizes) guarda aqui a "inscrição" do navegador dela.
+// O servidor avisa quando a fila manda lead para ela (avisar) e quando a diretoria publica uma diretriz (avisarTodos).
 // As chaves (VAPID) são criadas sozinhas no primeiro uso e ficam no Blob privado: nada para configurar na Vercel.
 import webpush from 'web-push';
 import { blob, lerJson, gravarJson, listar, slug, norm } from './_comum.js';
@@ -13,6 +14,11 @@ export const quem = {
   async pode(email, permissoes) {
     const u = email ? await banco.porEmail(email) : null;
     return !!u && u.ativo !== false && pode(u, ...permissoes);
+  },
+  // Aviso para todos: só quem ainda está ativo no cadastro (a inscrição de quem saiu fica para trás)
+  async ativo(email) {
+    const u = email ? await banco.porEmail(email) : null;
+    return !!u && u.ativo !== false;
   }
 };
 
@@ -50,32 +56,62 @@ export async function sair(email, endpoint) {
   await gravar(caminho, Object.assign(atual, { subs: atual.subs.filter(function (s) { return s.endpoint !== endpoint; }) }), true);
 }
 
-/** Avisos = [{ consultor, titulo, corpo, tag }]. Manda para os navegadores de cada consultor. */
-export async function avisar(avisos, site) {
-  if (!avisos.length) return;
-  const k = await chaves();
+/** Todas as inscrições guardadas: [{ caminho, p: { nome, email, subs } }]. */
+async function inscritos() {
   const pessoas = [];
   for (const c of await listar('avisos/')) {
     if (c === CHAVES) continue;
     const p = await ler(c).catch(function () { return null; });
-    if (p) pessoas.push({ caminho: c, p: p });
+    if (p && Array.isArray(p.subs)) pessoas.push({ caminho: c, p: p });
   }
-  const op = { vapidDetails: { subject: site, publicKey: k.publicKey, privateKey: k.privateKey }, TTL: 3600 };
+  return pessoas;
+}
+async function opcoes(site, ttl) {
+  const k = await chaves();
+  return { vapidDetails: { subject: site, publicKey: k.publicKey, privateKey: k.privateKey }, TTL: ttl };
+}
+/** Manda para os navegadores da pessoa. Devolve em quantos chegou; a inscrição que morreu sai da lista. */
+async function mandarPara(x, corpo, op) {
+  let ok = 0;
+  const mortas = [];
+  for (const s of x.p.subs) {
+    try { await envio.mandar(s, corpo, op); ok++; }
+    catch (e) { if (e.statusCode === 404 || e.statusCode === 410) mortas.push(s.endpoint); else console.error(e); }
+  }
+  if (mortas.length) {   // navegador desinstalado ou aviso desligado: tira da lista
+    x.p.subs = x.p.subs.filter(function (s) { return mortas.indexOf(s.endpoint) === -1; });
+    await gravar(x.caminho, x.p, true).catch(console.error);
+  }
+  return ok;
+}
+
+/** Avisos = [{ consultor, titulo, corpo, tag, precisa }]. Manda para os navegadores de cada consultor.
+ *  precisa: permissões que a pessoa tem que ter (lead novo: usar o Distribuidor; o próximo da fila: vê-lo). */
+export async function avisar(avisos, site) {
+  if (!avisos.length) return;
+  const pessoas = await inscritos();
+  const op = await opcoes(site, 3600);
   for (const a of avisos) {
     for (const x of pessoas) {
       if (!mesmaPessoa(x.p.nome, a.consultor)) continue;
       if (a.precisa && !(await quem.pode(x.p.email, a.precisa).catch(function (e) { console.error(e); return false; }))) continue;
-      const mortas = [];
-      for (const s of x.p.subs) {
-        try { await envio.mandar(s, JSON.stringify({ titulo: a.titulo, corpo: a.corpo, tag: a.tag }), op); }
-        catch (e) { if (e.statusCode === 404 || e.statusCode === 410) mortas.push(s.endpoint); else console.error(e); }
-      }
-      if (mortas.length) {   // navegador desinstalado ou aviso desligado: tira da lista
-        x.p.subs = x.p.subs.filter(function (s) { return mortas.indexOf(s.endpoint) === -1; });
-        await gravar(x.caminho, x.p, true).catch(console.error);
-      }
+      await mandarPara(x, JSON.stringify({ titulo: a.titulo, corpo: a.corpo, tag: a.tag }), op);
     }
   }
+}
+
+/** Um aviso para todo mundo que ligou os avisos (diretriz nova da diretoria), menos quem publicou (exceto = e-mail).
+ *  aviso = { titulo, corpo, tag, url, tipo }. Devolve em quantos aparelhos chegou. */
+export async function avisarTodos(aviso, site, exceto) {
+  const pessoas = (await inscritos()).filter(function (x) { return x.p.subs.length && !(exceto && norm(x.p.email) === norm(exceto)); });
+  if (!pessoas.length) return 0;
+  const op = await opcoes(site, 3 * 86400);   // celular desligado: chega quando ligar, por até 3 dias
+  const corpo = JSON.stringify({ titulo: aviso.titulo, corpo: aviso.corpo, tag: aviso.tag, url: aviso.url, tipo: aviso.tipo });
+  const n = await Promise.all(pessoas.map(async function (x) {
+    if (!(await quem.ativo(x.p.email).catch(function (e) { console.error(e); return false; }))) return 0;
+    return mandarPara(x, corpo, op);
+  }));
+  return n.reduce(function (a, b) { return a + b; }, 0);
 }
 
 /** Último consultor da fila, lido do histórico: o registro mais recente da fila de reuniões ou de pulo.
@@ -111,7 +147,7 @@ export function avisosDaMudanca(antes, depois) {
     if (ids.has(x.id) || x.origem === 'pulo' || !x.consultor) continue;
     avisos.push({ consultor: x.consultor, titulo: 'Lead novo para você',
       corpo: ((x.lead && x.lead.nome) || 'Lead') + (x.local ? ' · ' + x.local : '') + (x.por ? ' (passado por ' + String(x.por).split(' ')[0] + ')' : ''),
-      tag: 'rm-lead-' + x.id });
+      tag: 'rm-lead-' + x.id, precisa: ['distribuidor'] });   // qualquer um liga os avisos (diretrizes): lead só para quem usa o Distribuidor
   }
   const p0 = antes ? proximo(antes) : null, p1 = proximo(depois);
   if (antes && p1 && p1 !== p0) avisos.push({ consultor: p1, titulo: 'Você é o próximo da fila', corpo: 'A próxima reunião do rodízio é sua.', tag: 'rm-proximo', precisa: VER_PROXIMO });

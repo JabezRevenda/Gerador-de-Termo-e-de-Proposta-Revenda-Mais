@@ -1,6 +1,9 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
+<link rel="manifest" href="/manifest.webmanifest"/>
+<meta name="apple-mobile-web-app-title" content="Revenda Mais"/>
+<link rel="apple-touch-icon" sizes="180x180" href="/icones/icone-180.png"/>
 <link rel="stylesheet" href="/comum.css"/>
 <script src="/comum.js"></script>
   <meta charset="UTF-8">
@@ -2936,7 +2939,7 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
           const b = atob(chave.replace(/-/g, '+').replace(/_/g, '/') + '='.repeat((4 - chave.length % 4) % 4));
           sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: Uint8Array.from(b, (c) => c.charCodeAt(0)) });
         }
-        await chamar({ acao: 'inscrever', nome: p.nome, email: p.email, sub: sub.toJSON(), novo });
+        await chamar({ acao: 'inscrever', nome: p.nome, email: p.email, sub: sub.toJSON(), novo, de: 'distribuidor' });
         Aviso.push = true;
       } catch (err) {
         console.warn('Aviso com o site fechado indisponível:', err);
