@@ -864,6 +864,68 @@ body.editing .nav-home:hover .nav-ed{display:inline-block}
   @keyframes dlgSobe{from{transform:translateY(100%)}}
 }
 @media (prefers-reduced-motion:reduce){ .dlg,.dlg-fundo,.dlg.treme{animation:none!important} }
+/* Follow-up: dados do cliente, linha do tempo e mensagens prontas */
+.fu-nota{margin:0 0 6px}
+.fu-nota ul{margin:6px 0 0 18px;display:flex;flex-direction:column;gap:4px}
+.fu-campos{background:var(--bg-card, #fff);border:1px solid var(--border, #eceef2);border-radius:22px;padding:18px 20px;margin:12px 0 14px}
+.fu-campos-h{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px;margin-bottom:12px}
+.fu-campos-h b{font-size:14.5px;color:var(--text-heading, #111827)}
+.fu-campos-h span{font-size:12.5px;color:var(--text-muted, #6b7280)}
+.fu-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px 12px}
+.fu-grid label{display:flex;flex-direction:column;gap:5px;font-size:12px;font-weight:600;color:var(--text-label, #444);min-width:0}
+.fu-grid input,.fu-grid select{font-family:inherit;font-size:13.5px;font-weight:400;border:1px solid var(--border-input, #e5e7eb);border-radius:10px;padding:9px 11px;background:var(--field, #f5f6f8);color:var(--text-heading, #111827);width:100%;min-width:0;height:40px}
+.fu-grid input:focus,.fu-grid select:focus{outline:none;border-color:var(--red, #E8003D);box-shadow:0 0 0 3px rgba(232,0,61,.12)}
+:root[data-tema="escuro"] .fu-grid input{color-scheme:dark}
+.fu-dores{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:12px}
+.fu-dores > span{font-size:12px;color:var(--text-muted, #6b7280);margin-right:2px}
+.fu-dores .chip{font-size:12px;padding:6px 12px;font-family:inherit}
+.fu-acoes{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.fu-acoes button{font-size:12.5px;padding:9px 16px}
+.fu-linha{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;margin:0 0 14px}
+.fu-etapa{background:var(--bg-card, #fff);border:1px solid var(--border, #eceef2);border-radius:14px;padding:10px 12px;cursor:pointer;display:flex;flex-direction:column;gap:2px;text-decoration:none;min-width:0;transition:border-color .2s}
+.fu-etapa:hover{border-color:var(--text-heading, #111827)}
+.fu-etapa b{font-size:15px;color:var(--red, #E8003D);font-weight:700}
+.fu-etapa span{font-size:12.5px;font-weight:600;color:var(--text-heading, #111827);line-height:1.3}
+.fu-etapa small{font-size:11.5px;color:var(--text-muted, #6b7280)}
+.fu-passos{display:flex;flex-direction:column;gap:12px}
+.fu-passo{display:grid;grid-template-columns:96px minmax(0,1fr);gap:18px;background:var(--bg-card, #fff);border:1px solid var(--border, #eceef2);border-radius:22px;padding:20px 22px;scroll-margin-top:24px}
+.fu-dia{display:flex;flex-direction:column;align-items:flex-start;gap:4px}
+.fu-dia b{font-size:26px;font-weight:700;color:var(--text-heading, #111827);line-height:1;letter-spacing:-.02em}
+.fu-dia span{font-size:12px;color:var(--text-muted, #6b7280)}
+.fu-dia em{font-style:normal;font-size:11px;line-height:1.3;color:var(--alerta, #b45309)}
+.fu-top small{display:block;font-size:12px;color:var(--text-muted, #6b7280);font-weight:500}
+.fu-top h3{font-size:17px;color:var(--text-heading, #111827);margin-top:2px}
+.fu-meta{display:flex;flex-wrap:wrap;gap:4px 18px;font-size:13px;color:var(--text-label, #444);margin:6px 0 12px}
+.fu-meta b{color:var(--text-heading, #111827);font-weight:600}
+.fu-caixa{background:var(--field, #f5f6f8);border-radius:14px;padding:16px 18px}
+.fu-caixa pre{white-space:pre-wrap;word-break:break-word;font-family:inherit;font-size:13.5px;line-height:1.6;color:var(--text-heading, #2a2a2a);margin:0 0 12px}
+.fu-caixa .var{background:var(--no-bg, #FFE7EC);color:var(--red, #E8003D);font-weight:600;border-radius:4px;padding:0 3px}
+.fu-caixa .var.ok{background:var(--ok-bg, #ECFDF3);color:var(--ok, #15803D)}
+.fu-dica{margin-top:12px;font-size:13px;color:var(--text-label, #444)}
+.fu-dica .obj-l{margin-bottom:3px}
+.fu-mats{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
+.fu-mat{background:var(--bg-card, #fff);border:1px solid var(--border, #eceef2);border-radius:18px;padding:16px 18px;display:flex;flex-direction:column;gap:6px;min-width:0}
+.fu-mat b{font-size:14px;color:var(--text-heading, #111827)}
+.fu-mat p{font-size:13px;color:var(--text-label, #444);flex:1}
+.fu-mat-a{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+.fu-mat-a .mat-open{text-decoration:none;background:#E8003D!important;color:#fff!important;border-radius:12px!important}
+.fu-tb{overflow-x:auto;position:relative}
+.fu-tb td:first-child{width:34%}
+.fu-busca{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:8px}
+.fu-res{background:var(--bg-card, #fff);border:1px solid var(--border, #eceef2);border-radius:14px;padding:12px 14px;cursor:pointer;display:flex;flex-direction:column;gap:2px}
+.fu-res:hover{border-color:var(--text-heading, #111827)}
+.fu-res b{font-size:12px;color:var(--red, #E8003D)}
+.fu-res span{font-size:13.5px;color:var(--text-heading, #111827);font-weight:600}
+@media (max-width:1100px){.fu-linha{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (max-width:860px){
+  .fu-passo{grid-template-columns:minmax(0,1fr);gap:10px;padding:16px}
+  .fu-dia{flex-direction:row;flex-wrap:wrap;align-items:baseline;gap:4px 10px}
+  .fu-dia b{font-size:22px}
+  .fu-linha{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .fu-campos{padding:16px}
+  .fu-caixa{padding:14px}
+  .fu-tb td:first-child{width:auto}
+}
 </style>
 <script id="hub-hero">
 /* Junta o título da visão geral num cartão com o degradê do hub, a cada vez que a tela é desenhada */
@@ -945,6 +1007,8 @@ document.addEventListener('DOMContentLoaded', function () {
     while (w.nextNode()) {
       const n = w.currentNode; EMOJI.lastIndex = 0;
       if (!EMOJI.test(n.nodeValue)) continue;
+      // mensagens prontas para o cliente (WhatsApp) mantêm os emojis, para sair igual no Copiar
+      if (n.parentElement && n.parentElement.closest('.fu-msg')) continue;
       // botões que são só o emoji (lápis, lixeira do modo edição) ficam como estão
       if (!n.nodeValue.replace(EMOJI, '').trim() && n.parentElement && n.parentElement.closest('button, .nav-ed, .row-del, .step-del')) continue;
       nos.push(n);
@@ -2186,13 +2250,14 @@ const ICO={
  dir:SVG('<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>'),
  res:SVG('<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>'),
  cfg:SVG('<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>'),
+ fu:SVG('<path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/>'),
 };
-const TOP_DEF={dec:'Decisões e diretrizes',tut:'Tutoriais',res:'Resultados',novo:'Sou novo',sim:'Simulados',prod:'Produtos',pol:'Política Comercial',obj:'Objeções de vendas',lib:'Materiais',dir:'Direcionamentos',cfg:'Configuração geral'};
-const NAV_GROUPS=[{id:'dirt',t:'Diretoria',items:['dec']},{id:'tre',t:'Treinamento',items:['tut','novo','sim']},{id:'ven',t:'Vendas',items:['prod','pol','obj']},{id:'apo',t:'Apoio',items:['lib','dir']},{id:'adm',t:'Administração',items:['res','cfg'],editOnly:true}];
+const TOP_DEF={dec:'Decisões e diretrizes',tut:'Tutoriais',res:'Resultados',novo:'Sou novo',sim:'Simulados',prod:'Produtos',pol:'Política Comercial',obj:'Objeções de vendas',fu:'Follow-up',lib:'Materiais',dir:'Direcionamentos',cfg:'Configuração geral'};
+const NAV_GROUPS=[{id:'dirt',t:'Diretoria',items:['dec']},{id:'tre',t:'Treinamento',items:['tut','novo','sim']},{id:'ven',t:'Vendas',items:['prod','pol','obj','fu']},{id:'apo',t:'Apoio',items:['lib','dir']},{id:'adm',t:'Administração',items:['res','cfg'],editOnly:true}];
 function navCfg(){ let c={}; try{ c=JSON.parse(img('cfg:nav')||'{}')||{}; }catch(e){} c.grp=c.grp||{}; c.ord=c.ord||[]; c.pages=c.pages||{}; return c; }
 function grpOf(v){ const c=navCfg(); if(c.grp[v]&&NAV_GROUPS.some(g=>g.id===c.grp[v])) return c.grp[v]; return (NAV_GROUPS.find(g=>g.items.includes(v))||NAV_GROUPS[0]).id; }
 function topOrder(){ const c=navCfg(), def=NAV_GROUPS.flatMap(g=>g.items).concat([...TOP_PG]); const o=c.ord.filter(v=>TOP_DEF[v]); def.forEach(v=>{ if(!o.includes(v)) o.push(v); }); return o; }
-function renderTop(){ syncPaginas(); const L=getL(), E=state.edit, cnt={dec:getDec().length, res:getRes().length, sim:Object.values(SIMS()).reduce((a,s)=>a+s.qs.length,0), cfg:0, dir:getD().length, novo:getO().secs.reduce((a,s)=>a+s.vids.length,0), lib:L.mats.length, prod:L.prods.length, obj:L.objs.length, pol:faqsOf('politica').length};
+function renderTop(){ syncPaginas(); const L=getL(), E=state.edit, cnt={dec:getDec().length, res:getRes().length, sim:Object.values(SIMS()).reduce((a,s)=>a+s.qs.length,0), cfg:0, dir:getD().length, novo:getO().secs.reduce((a,s)=>a+s.vids.length,0), lib:L.mats.length, prod:L.prods.length, obj:L.objs.length, pol:faqsOf('politica').length, fu:FU_TR.length*FU_DIAS.length};
   const vis=v=>NOV?(v==='novo'||NOV.inc.includes(v)):((v!=='cfg'&&v!=='res')||E), ord=topOrder();
   const pgEd=v=>E&&!NOV&&TOP_PG.has(v)?`<button class="nav-ed" title="Renomear página" onclick="event.stopPropagation();paginaRenomear('${v}')">✎</button><button class="nav-ed nav-del" title="Remover página" onclick="event.stopPropagation();paginaExcluir('${v}')">🗑</button>`:'';
   const grpHTML=g=>{ const its=ord.filter(v=>grpOf(v)===g.id&&vis(v)), add=E&&!NOV&&!g.editOnly; if(!its.length&&!add) return '';
@@ -2222,6 +2287,7 @@ function render(){
   if(v==='lib') return renderLib();
   if(v==='prod') return renderProd();
   if(v==='obj') return renderObj();
+  if(v==='fu') return renderFu();
   if(v==='novo') return renderOnb();
   if(v==='dir') return renderDir();
   if(v==='dec') return renderDec();
@@ -2453,6 +2519,452 @@ function renderObj(){
       ${T('div','pb.renave.note','<div class="box tip"><b class="h">Combinar expectativa sobre o Renave</b>Nota, cadastro e envio são com a gente; a regra e o processo do Renave são com a empresa credenciada. Deixar isso claro antes do fechamento evita cliente frustrado com o suporte depois.</div>','style="margin-top:14px"')}`
     : pbTab(tab)}`;
 }
+/* ---------- FOLLOW-UP: trilha de mensagens depois da proposta (padrão, CRM, Gestão e Nota Fiscal, IA e Renave) ---------- */
+const FU_DIAS=[0,3,7,12,18,25];
+const FU_BASE=[
+ ['Envio da proposta','Alinhar os próximos passos.','WhatsApp, junto com o PDF da proposta'],
+ ['Conteúdo de valor','Mostrar que você continua ajudando.','WhatsApp'],
+ ['Caso real','Reduzir o risco percebido.','WhatsApp'],
+ ['Conteúdo da dor','Atacar a principal dor mapeada.','WhatsApp ou e-mail'],
+ ['Quebra de silêncio','Descobrir se ainda existe oportunidade.','WhatsApp. Sem resposta em 24 horas, ligue'],
+ ['Encerramento elegante','Gerar resposta sem ser agressivo.','WhatsApp'],
+];
+const FU_RM='https://revendamais.com.br';
+const FU_SILENCIO=extra=>`Olá, [Nome]!
+
+Faz alguns dias que conversamos sobre a proposta e imaginei que sua rotina possa estar corrida.
+
+Queria entender se:
+
+✅ O projeto continua em avaliação;
+
+✅ Ficou para um momento futuro;
+
+✅ Ou se decidiram seguir por outro caminho.
+
+${extra?extra+' ':''}Independentemente da resposta, me ajuda bastante ter um direcionamento para organizar meus próximos passos.
+
+Obrigado!`;
+const FU_FIM=tema=>`Olá, [Nome]!
+
+Como não consegui retorno nos últimos contatos, vou encerrar o acompanhamento desta oportunidade para não ficar te incomodando.
+
+${tema?'Caso '+tema+' volte a ser prioridade no futuro':'Caso o tema volte a ser prioridade no futuro'}, será um prazer retomar nossa conversa.
+
+Enquanto isso, continuarei compartilhando conteúdos e novidades que possam ajudar sua operação.
+
+Desejo muito sucesso para você e para toda a equipe.
+
+Abraço!`;
+const FU_DICA_SIL='Pergunta com opções facilita a resposta: o lojista só precisa escolher uma. Qualquer resposta é melhor que o silêncio; veja em Boas práticas o que fazer com cada uma.';
+const FU_DICA_FIM='Cumpra o que disse: pare a trilha, registre o motivo da perda no CRM e programe uma retomada em 90 dias. Se ele responder, retome de onde a conversa parou, sem recomeçar a apresentação.';
+const FU_TR=[
+ {id:'geral', n:'Trilha padrão',
+  d:'Serve para qualquer proposta. Use quando a dor do cliente não é de um produto só ou quando ainda não sabe qual trilha seguir.',
+  dores:['o controle dos leads e das negociações','o retrabalho entre o sistema, a nota e o Renave','o controle do financeiro e da margem dos carros','o atendimento dos leads fora do horário'],
+  passos:[
+   {msg:`Olá, [Nome]!
+
+Conforme conversamos, acabei de encaminhar a proposta.
+
+Com base nos desafios que você comentou sobre [Dor], acredito que a solução pode gerar um ganho relevante para a operação da loja.
+
+Reservei minha agenda para te ligar no dia [Data] e entender suas impressões. Caso tenha qualquer dúvida antes disso, pode me chamar.
+
+Abraço!`, dica:'Mande no mesmo dia da reunião, junto com o PDF. Use a dor com as palavras do lojista e a data que vocês combinaram na call. Já deixe os próximos contatos na agenda do CRM (botão Copiar agenda).'},
+   {msg:`Olá, [Nome]!
+
+Lembrei da nossa conversa e encontrei um conteúdo que pode ser útil para sua operação.
+
+🔗 Artigo: "O que é o RENAVE?"
+${FU_RM}/blog/o-que-e-renave-registro-nacional-de-veiculos-em-estoque/
+
+Muitas revendas ainda estão ajustando seus processos para atender às exigências do programa e o material explica de forma bastante prática os impactos na rotina da loja.
+
+Depois me diga o que achou.
+
+Abraço!`, dica:'Troque o artigo por um que combine com a dor do cliente (aba Conteúdos para enviar). Neste contato não fale de preço nem cobre resposta da proposta.'},
+   {msg:`Olá, [Nome]!
+
+Queria compartilhar um cenário que vi recentemente.
+
+Uma revenda que atendemos tinha dificuldade em controlar leads e acompanhar negociações.
+
+Após estruturar o processo comercial dentro do sistema, a equipe passou a ter visibilidade completa do funil e diminuiu bastante as perdas por falta de acompanhamento.
+
+Na nossa conversa identifiquei um desafio parecido na sua operação e achei que esse exemplo pudesse fazer sentido.
+
+Como está sua análise da proposta?`, dica:'Conte um caso que você acompanhou de verdade, de uma loja parecida em porte e dor. Não invente números. Sem um caso seu, use uma das histórias de sucesso publicadas (aba Conteúdos para enviar).'},
+   {msg:`Olá, [Nome]!
+
+Encontrei este material que aborda exatamente um dos temas que discutimos na nossa reunião:
+
+[Link]
+
+Achei interessante porque traz algumas práticas que outras revendas estão adotando para resolver esse desafio.
+
+Quando tiver oportunidade de analisar, me conte sua opinião.`, dica:'Escolha o material pela dor anotada no primeiro contato, no campo Material do follow-up 4, e ele entra no lugar do [Link]. Se a dor é de um produto só, a trilha do produto já traz o conteúdo certo.'},
+   {msg:FU_SILENCIO(''), dica:FU_DICA_SIL},
+   {msg:FU_FIM(''), dica:FU_DICA_FIM},
+  ]},
+ {id:'crm', n:'CRM',
+  d:'Para propostas do CRM com WhatsApp: lojas que perdem lead entre os portais, o WhatsApp e os vendedores, ou que não enxergam o funil.',
+  dores:['o controle dos leads dos portais','o tempo de resposta da equipe','o acompanhamento das negociações','o pós-venda com a carteira de clientes'],
+  nota:'<div class="box tip"><b class="h">Argumento que pesa</b>Uma venda paga o ano: o lucro médio de um carro cobre a assinatura do CRM. Basta o sistema salvar uma venda perdida por falta de retorno.</div>',
+  passos:[
+   {msg:`Olá, [Nome]!
+
+Conforme conversamos, acabei de encaminhar a proposta do CRM.
+
+Com base no que você comentou sobre [Dor], acredito que o CRM pode gerar um ganho relevante para a loja: os leads dos portais e do WhatsApp chegam num só lugar, são distribuídos para a equipe e você enxerga em que etapa está cada negociação.
+
+Reservei minha agenda para te ligar no dia [Data] e entender suas impressões. Caso tenha qualquer dúvida antes disso, pode me chamar.
+
+Abraço!`, dica:'Na reunião, anote quantos leads a loja recebe por mês e em quanto tempo responde hoje. Esses números ajudam nos próximos contatos e na hora de mostrar o retorno.'},
+   {msg:`Olá, [Nome]!
+
+Lembrei da nossa conversa e encontrei um conteúdo que pode ser útil para sua operação.
+
+🔗 Artigo: "CRM para lojas de carros: use ao máximo essa tecnologia"
+${FU_RM}/blog/crm-para-lojas-de-carros-use-essa-tecnologia/
+
+Ele mostra como organizar os leads que chegam dos portais e como transformar a carteira de clientes em novas vendas, por exemplo sabendo quando o financiamento de um cliente está perto de acabar.
+
+Depois me diga o que achou.
+
+Abraço!`, dica:'Se a dor era pós-venda ou carteira parada, cite os leads automáticos do CRM: pós-venda, aniversário de compra e término de financiamento.'},
+   {msg:`Olá, [Nome]!
+
+Queria compartilhar um cenário que vi recentemente.
+
+Uma revenda que atendemos tinha dificuldade em controlar leads e acompanhar negociações.
+
+Após estruturar o processo comercial dentro do CRM, com os leads distribuídos para a equipe e o funil em Kanban, a gestão passou a ter visibilidade completa das negociações e diminuiu bastante as perdas por falta de acompanhamento.
+
+Na nossa conversa identifiquei um desafio parecido na sua operação e achei que esse exemplo pudesse fazer sentido.
+
+Como está sua análise da proposta?`, dica:'Troque pelo caso real que você conhece, de uma loja parecida. Não invente números: se não tiver o dado, conte o que mudou na rotina da equipe.'},
+   {msg:`Olá, [Nome]!
+
+Encontrei este material que aborda exatamente um dos temas que discutimos na nossa reunião: o tempo de resposta aos leads.
+
+🔗 ${FU_RM}/blog/como-usar-inteligencia-artificial-para-atender-leads-loja-de-veiculos/
+
+Um dado que chama atenção: lead respondido em até 1 minuto converte 23%. Depois de 24 horas, só 1%. No CRM, a regra de tempo de resposta mostra os leads parados e permite resgatá-los.
+
+Quando tiver oportunidade de analisar, me conte sua opinião.`, dica:'O artigo fala de IA fazendo follow-up, o que a IA SDR não faz: se o cliente perguntar, deixe isso claro. Se a dor era carteira de clientes, troque pela página do CRM (leads automáticos); se era controle, pela planilha de gestão de leads.'},
+   {msg:FU_SILENCIO('Se ajudar, consigo te mostrar em 10 minutos como ficaria o funil da sua loja no Kanban.'), dica:FU_DICA_SIL},
+   {msg:FU_FIM('o controle dos leads'), dica:FU_DICA_FIM},
+  ]},
+ {id:'gestao', n:'Gestão e Nota Fiscal',
+  d:'Para propostas do sistema de gestão e da emissão de NF-e: lojas que controlam em planilha ou caderno, lançam a mesma informação duas vezes ou dependem de outro sistema para a nota.',
+  dores:['a emissão das notas fiscais','o retrabalho de lançar tudo duas vezes','a margem real de cada carro','o controle do financeiro em planilha'],
+  nota:'<div class="box tip"><b class="h">Prazo que ajuda no follow-up</b>Pela Reforma Tributária, lojas do Simples Nacional e MEI precisam informar IBS e CBS na NF-e até 04/01/2027 (Lucro Presumido e Lucro Real já precisam desde 03/08/2026). Confirme a data antes de citar.</div><div class="box warn"><b class="h">Não prometa o que o plano não tem</b>O plano de gestão tem configuração passo a passo, treinamento e 90 dias de acompanhamento com grupo no WhatsApp. O plano só de nota fiscal não tem esse onboarding.</div>',
+  passos:[
+   {msg:`Olá, [Nome]!
+
+Conforme conversamos, acabei de encaminhar a proposta.
+
+Com base no que você comentou sobre [Dor], acredito que a solução pode gerar um ganho relevante para a loja: a nota fiscal sai direto do sistema e o estoque, o financeiro e as vendas ficam no mesmo lugar, sem lançar a mesma informação duas vezes.
+
+Reservei minha agenda para te ligar no dia [Data] e entender suas impressões. Se quiser, posso incluir o seu contador nessa conversa para tirar as dúvidas da parte fiscal.
+
+Abraço!`, dica:'O contador costuma decidir junto. Oferecer a conversa com ele já no primeiro contato evita o “vou ver com o contador” lá na frente (objeção 7).'},
+   {msg:`Olá, [Nome]!
+
+Lembrei da nossa conversa e separei um conteúdo que vale a atenção agora: a Reforma Tributária mudou a NF-e. Os campos de IBS e CBS já são obrigatórios para as lojas do Lucro Presumido e do Lucro Real, e as do Simples Nacional e MEI têm até 4 de janeiro de 2027 para se adequar.
+
+🔗 Artigo: "IBS e CBS na NF-e: o que muda pra loja de veículos em 2026"
+${FU_RM}/blog/reforma-tributaria-nfe-ibs-cbs/
+
+O artigo explica de forma bem prática o que muda na nota. Vale até mostrar para o seu contador.
+
+Depois me diga o que achou.
+
+Abraço!`, dica:'Confira as datas antes de enviar: prazos da Reforma Tributária podem mudar. Depois de 04/01/2027, troque pelo trecho de NF-e da cartilha do Renave (aba Conteúdos para enviar).'},
+   {msg:`Olá, [Nome]!
+
+Queria compartilhar a história de uma revenda que atendemos, a Condor Veículos, de Brasília.
+
+Eles têm duas lojas e cerca de 100 carros em estoque. Antes, o sistema era engessado e havia até um funcionário dedicado só a emitir nota fiscal. Hoje a nota sai direto do sistema, o estoque das duas lojas é integrado e o Gabriel, o dono, acompanha tudo até pelo celular.
+
+🔗 ${FU_RM}/historias-de-sucesso/condor-veiculos/
+
+Na nossa conversa identifiquei um desafio parecido na sua operação e achei que esse exemplo pudesse fazer sentido.
+
+Como está sua análise da proposta?`, dica:'Para loja que ainda controla no caderno ou no Excel, use a história da Teca Automóveis; para quem quer acompanhar a loja de longe, a da Betel Veículos (aba Conteúdos para enviar).'},
+   {msg:`Olá, [Nome]!
+
+Encontrei este material que aborda exatamente um dos temas que discutimos na nossa reunião: a nota fiscal na revenda de veículos.
+
+🔗 ${FU_RM}/material/cartilha-renave/#nfe
+
+Ele explica a nota de entrada, a de saída e a da consignação, e lista os erros que mais travam a nota: CFOP trocado, chassi ou placa diferentes do cadastro e alíquota de ICMS errada.
+
+Quando tiver oportunidade de analisar, me conte sua opinião. Se fizer sentido, marco 15 minutos com você e o seu contador para mostrar como a nota sai pelo sistema.`, dica:'Se a dor era margem, custo do carro ou caixa, troque pela história da Teca Automóveis ou pela planilha de gestão financeira (aba Conteúdos para enviar).'},
+   {msg:FU_SILENCIO('Se a dúvida estiver na parte fiscal, posso conversar direto com o seu contador.'), dica:FU_DICA_SIL},
+   {msg:FU_FIM('a nota fiscal ou a gestão da loja'), dica:FU_DICA_FIM},
+  ]},
+ {id:'ia', n:'IA',
+  d:'Para propostas da IA SDR, o agente que faz a primeira conversa com os leads no WhatsApp, 24 horas por dia, e entrega o lead qualificado ao vendedor.',
+  dores:['os leads que chegam fora do horário','o tempo que os vendedores gastam no primeiro atendimento','o tamanho da equipe para atender todos os leads'],
+  nota:'<div class="box warn"><b class="h">Antes de mandar</b>A IA SDR exige o CRM com WhatsApp configurado. Ela faz a primeira conversa e passa o lead ao vendedor; não faz follow-up, envio em massa, nem atende as oportunidades automáticas da carteira. Não prometa o que ela não faz.</div>',
+  passos:[
+   {msg:`Olá, [Nome]!
+
+Conforme conversamos, acabei de encaminhar a proposta.
+
+Com base no que você comentou sobre [Dor], acredito que a IA SDR pode gerar um ganho relevante para a loja: todo lead que chega no WhatsApp é atendido em até 2 minutos, inclusive à noite e no fim de semana, e o vendedor recebe o resumo com o carro de interesse, a troca e a forma de pagamento.
+
+Reservei minha agenda para te ligar no dia [Data] e entender suas impressões. Caso tenha qualquer dúvida antes disso, pode me chamar.
+
+Abraço!`, dica:'Se a loja ainda não tem o CRM com WhatsApp, a proposta precisa incluir os dois. Confirme isso antes de enviar.'},
+   {msg:`Olá, [Nome]!
+
+Lembrei da nossa conversa e encontrei um conteúdo que ajuda a pensar no atendimento da loja: um comparativo entre SDR humano e IA, com tempo de resposta, custo e disponibilidade.
+
+🔗 Artigo: "SDR humano ou IA para loja de veículos? 5 pontos para decidir"
+${FU_RM}/blog/sdr-humano-ou-ia-comparativo/
+
+A conclusão é que um não substitui o outro: a IA faz a primeira conversa e o vendedor entra para negociar e fechar.
+
+Depois me diga o que achou.
+
+Abraço!`, dica:'Bom para o lojista que tem receio de a IA tomar o lugar do vendedor. O artigo traz pesquisas de tempo de resposta com a fonte.'},
+   {t:'Tirar o receio', msg:`Olá, [Nome]!
+
+Uma dúvida que ouço bastante dos lojistas sobre IA é: "e se ela falar alguma coisa errada para o meu cliente?"
+
+A IA SDR responde só com o que está cadastrado no seu estoque: preço, quilometragem, opcionais e disponibilidade. Ela não inventa informação e não muda condição comercial. E você escolhe os horários em que ela atende, por exemplo só à noite e no fim de semana.
+
+No fim da conversa, o vendedor recebe o resumo do lead no CRM e assume a negociação.
+
+Como está sua análise da proposta?`, dica:'Se o lojista quiser ver funcionando, ofereça mostrar uma conversa de teste. Depois de ativada, a própria loja testa na aba Testar Agente.'},
+   {msg:`Olá, [Nome]!
+
+Encontrei este material que fala exatamente de um dos pontos da nossa reunião: o lead que manda mensagem às 22h e, quando a equipe responde no dia seguinte, já esfriou.
+
+🔗 ${FU_RM}/blog/ia-sdr-qualificacao-leads-veiculos/
+
+Ele mostra, passo a passo, como a IA SDR atende esse cliente na hora e entrega o resumo pronto para o vendedor.
+
+Quando tiver oportunidade de analisar, me conte sua opinião.`, dica:'Quer reforçar com número? Lead respondido em até 1 minuto converte 23%; depois de 24 horas, 1% (artigo “IA no atendimento de leads”, na aba Conteúdos para enviar).'},
+   {msg:FU_SILENCIO('Se ajudar, consigo te mostrar em 10 minutos como a IA conversa com um lead.'), dica:FU_DICA_SIL},
+   {msg:FU_FIM('o atendimento dos leads fora do horário'), dica:FU_DICA_FIM},
+  ]},
+ {id:'renave', n:'Renave',
+  d:'Para propostas de nota fiscal com a integração ao Renave: lojas que ainda estão se adequando ou que cadastram o carro de novo na plataforma da integradora.',
+  dores:['o retrabalho de cadastrar o carro duas vezes','a escolha da integradora do Renave','a consignação no Renave','o risco de travar o financiamento dos carros'],
+  nota:`<div class="box ex"><b class="h">O que dizer sobre o Renave, com fonte</b><ul>
+<li><b>Obrigatório em todo o país</b>, inclusive para seminovos e usados: Resolução CONTRAN nº 1.026/2026, publicada em 30/06/2026. O prazo de adequação terminou em 28/09/2026.</li>
+<li><b>Cronograma da Senatran</b> (Circular nº 2, de 30/09/2026): as novas etapas entraram entre outubro e novembro de 2026. Desde 20/11/2026, o sistema identifica veículos com garantia em desconformidade.</li>
+<li><b>Financiamento e consórcio</b> dependem do registro correto do veículo no Renave.</li>
+<li><b>Penalidades</b>: as do artigo 330 do Código de Trânsito. Na reincidência, a adesão ao Renave pode ser cancelada por 180 dias.</li>
+<li><b>Credenciamento</b>: portal Credencia (SERPRO), Certificado Digital A1, CNAE primário de comércio de veículos (só o 7490-1/04 não basta) e uma integradora autorizada pela Senatran.</li>
+<li><b>Consignação</b>: contrato eletrônico registrado no Renave, assinado pelas partes, e NF-e de entrada com CFOP 1.917 antes de vender.</li>
+<li><b>O Renave não substitui</b> a NF-e, o ATPV-e nem o Detran: ele controla a entrada e a saída do estoque.</li>
+<li><b>Certificado A1</b>: clientes Revenda Mais têm condição especial (confira o valor vigente na cartilha).</li>
+</ul><p class="flow-hint">Fonte: <a class="lnk" href="${FU_RM}/material/cartilha-renave/" target="_blank" rel="noopener">Cartilha RENAVE 2026</a>. Datas e regras podem ser atualizadas pelo Contran, pela Senatran e pelos Detrans: confira antes de citar.</p></div>`,
+  passos:[
+   {msg:`Olá, [Nome]!
+
+Conforme conversamos, acabei de encaminhar a proposta.
+
+Com base no que você comentou sobre [Dor], acredito que a solução pode gerar um ganho relevante para a loja: a nota de entrada e a de saída saem do mesmo cadastro do carro e seguem para a integradora do Renave sem digitar de novo.
+
+Reservei minha agenda para te ligar no dia [Data] e entender suas impressões. Caso tenha qualquer dúvida antes disso, pode me chamar.
+
+Abraço!`, dica:'Deixe claro os dois papéis: a integradora registra o carro no Renave; o Revenda Mais emite a nota e manda os dados para ela (objeção 11). Descoberto só na hora do preço, vira surpresa ruim.'},
+   {msg:`Olá, [Nome]!
+
+Lembrei da nossa conversa e separei um material que pode ajudar bastante: a Cartilha RENAVE 2026, com o que mudou na Resolução CONTRAN nº 1.026/2026, o passo a passo do credenciamento, a nota fiscal, a consignação e um checklist de adequação para a loja.
+
+🔗 ${FU_RM}/material/cartilha-renave/
+
+Ela é bem prática e dá para seguir item por item. Depois me diga o que achou.
+
+Abraço!`, dica:'Se a loja ainda não começou o credenciamento, aponte o checklist da cartilha e o CNAE: quem tem só o 7490-1/04 não consegue se credenciar como revenda.'},
+   {t:'Tirar o receio', msg:`Olá, [Nome]!
+
+Uma preocupação que tenho ouvido bastante das revendas é ficar presa a uma única empresa de Renave.
+
+Com o Revenda Mais você escolhe: o sistema é integrado às principais integradoras autorizadas (Renave Connect, Renave Fácil, Data Stock, WebRenave e Renave Zero). E a nota sai com os dados do carro já cadastrados, o que evita a divergência de chassi, placa ou valor que costuma travar a validação do estoque.
+
+São mais de 5.000 lojas usando o Revenda Mais, e o nosso suporte acompanha lojistas de todo o Brasil na transição para o Renave.
+
+Como está sua análise da proposta?`, dica:'Concorrente que conecta com uma integradora só obriga uma “venda casada” (argumento “Várias empresas de Renave”, em Objeções de vendas).'},
+   {msg:`Olá, [Nome]!
+
+Encontrei este material que responde algumas das dúvidas que surgiram na nossa reunião: um FAQ com 48 perguntas sobre o novo RENAVE, de credenciamento, financiamento, consignação, cadastro e nota fiscal.
+
+🔗 ${FU_RM}/material/faq-novo-renave-para-revendas-de-veiculos/
+
+Um ponto que vale a atenção: sem o registro correto no Renave, o financiamento e o consórcio do veículo ficam travados.
+
+Quando tiver oportunidade de analisar, me conte sua opinião.`, dica:'Se a dor era consignação, lembre que o carro consignado precisa de contrato eletrônico registrado no Renave e de NF-e de entrada com CFOP 1.917 antes de ser vendido.'},
+   {msg:FU_SILENCIO('Como o Renave já é obrigatório em todo o país, quanto antes a nota estiver integrada, menos retrabalho no dia a dia.'), dica:FU_DICA_SIL},
+   {msg:FU_FIM('a adequação ao Renave'), dica:FU_DICA_FIM},
+  ]},
+];
+const FU_MAT=[
+ {n:'Renave', itens:[
+  {id:'cartilha', t:'Cartilha RENAVE 2026', u:FU_RM+'/material/cartilha-renave/', d:'O guia completo: o que mudou, prazos, credenciamento, nota fiscal, consignação e checklist de adequação. Para quem ainda está se adequando.'},
+  {id:'faqrenave', t:'FAQ do novo RENAVE (48 perguntas)', u:FU_RM+'/material/faq-novo-renave-para-revendas-de-veiculos/', d:'Perguntas e respostas sobre credenciamento, financiamento, consignação, cadastro e nota fiscal. Para dúvidas pontuais.'},
+  {id:'oquerenave', t:'O que é RENAVE? (artigo)', u:FU_RM+'/blog/o-que-e-renave-registro-nacional-de-veiculos-em-estoque/', d:'O básico e o novo cronograma, em linguagem simples. Bom primeiro conteúdo para quem ainda não conhece o tema.'},
+  {id:'checklist', t:'Checklist de adequação (cartilha)', u:FU_RM+'/material/cartilha-renave/#checklist', d:'Os passos do credenciamento e da operação, item por item. Para quem quer saber por onde começar.'},
+ ]},
+ {n:'Nota fiscal e gestão', itens:[
+  {id:'ibscbs', t:'IBS e CBS na NF-e: o que muda em 2026 (artigo)', u:FU_RM+'/blog/reforma-tributaria-nfe-ibs-cbs/', d:'A Reforma Tributária na nota da loja e os prazos por regime: Simples Nacional e MEI até 04/01/2027.'},
+  {id:'nfe', t:'NF-e na revenda de veículos (cartilha)', u:FU_RM+'/material/cartilha-renave/#nfe', d:'Nota de entrada, de saída e de consignação, e os erros que mais travam a nota.'},
+  {id:'emissor', t:'Emissor de nota fiscal (página do produto)', u:FU_RM+'/emissor-de-nota-fiscal-eletronica/', d:'Apresenta a emissão de NF-e do Revenda Mais. Para quem quer ver o produto antes da ligação.'},
+  {id:'planfin', t:'Planilha de gestão financeira (gratuita)', u:FU_RM+'/materiais-gratuitos/planilha-de-gestao-financeira/', d:'Um presente para quem controla o caixa no caderno. Mostra na prática o trabalho que o sistema tira da loja.'},
+ ]},
+ {n:'CRM e leads', itens:[
+  {id:'crm', t:'CRM para loja de carros (página do produto)', u:FU_RM+'/crm-para-loja-de-carros/', d:'WhatsApp pela API oficial, funil em Kanban e leads automáticos de pós-venda, aniversário de compra e fim de financiamento.'},
+  {id:'crmblog', t:'CRM para lojas de carros: use ao máximo (artigo)', u:FU_RM+'/blog/crm-para-lojas-de-carros-use-essa-tecnologia/', d:'Como o CRM organiza os leads dos portais e transforma a carteira de clientes em novas vendas.'},
+  {id:'planleads', t:'Planilha de gestão de leads (gratuita)', u:FU_RM+'/materiais-gratuitos/planilha-gestao-leads-loja-de-veiculos/', d:'Contatos, agenda de follow-up e prioridades. Para quem ainda não vai fechar: organiza hoje e mostra o limite do controle manual.'},
+  {id:'erros', t:'5 erros na gestão de clientes (artigo)', u:FU_RM+'/blog/5-erros-na-gestao-de-clientes-que-voce-deve-evitar/', d:'Pós-venda, relacionamento e venda recorrente. Para a dor de carteira de clientes parada.'},
+ ]},
+ {n:'IA', itens:[
+  {id:'iasdr', t:'IA SDR (página do produto)', u:FU_RM+'/ia-sdr/', d:'Como a IA atende no WhatsApp em até 2 minutos, com o estoque real, e entrega o resumo do lead ao vendedor.'},
+  {id:'iasdrblog', t:'IA SDR para loja de veículos (artigo)', u:FU_RM+'/blog/ia-sdr-qualificacao-leads-veiculos/', d:'O lead das 22h que esfria até a manhã seguinte e as etapas da qualificação feita pela IA.'},
+  {id:'sdrxia', t:'SDR humano ou IA? 5 pontos para decidir (artigo)', u:FU_RM+'/blog/sdr-humano-ou-ia-comparativo/', d:'Comparativo com pesquisas de tempo de resposta. Para quem tem receio de a IA substituir o vendedor.'},
+  {id:'iaatend', t:'IA no atendimento de leads (artigo)', u:FU_RM+'/blog/como-usar-inteligencia-artificial-para-atender-leads-loja-de-veiculos/', d:'Traz a conversão por tempo de resposta: 23% em até 1 minuto, 1% depois de 24 horas. Atenção: fala de IA fazendo follow-up, o que a IA SDR não faz.'},
+ ]},
+ {n:'Histórias de sucesso', itens:[
+  {id:'condor', t:'Condor Veículos, Brasília (DF)', u:FU_RM+'/historias-de-sucesso/condor-veiculos/', d:'Duas lojas e cerca de 100 carros. Tinha um funcionário só para emitir nota; hoje a nota sai do sistema e o dono acompanha as duas lojas pelo celular.'},
+  {id:'teca', t:'Teca Automóveis', u:FU_RM+'/historias-de-sucesso/teca-automoveis/', d:'Saiu do caderno e do Excel, integrou mais de 10 portais e passou a ver custo, dias em estoque e rentabilidade de cada carro.'},
+  {id:'betel', t:'Betel Veículos, Londrina (PR)', u:FU_RM+'/historias-de-sucesso/betel-veiculos-londrina/', d:'Trocou a caderneta pela gestão de qualquer lugar, com permissões por função e um site que virou a principal ferramenta de vendas.'},
+  {id:'federal', t:'Federal Car, Campo Grande (MS)', u:FU_RM+'/historias-de-sucesso/federal-car/', d:'Cliente desde 2016, com duas lojas: anuncia em todos os portais de uma vez e controla débitos e documentação de cada carro.'},
+  {id:'todas', t:'Todas as histórias de sucesso', u:FU_RM+'/historias-de-sucesso/', d:'Para escolher um caso da mesma região ou do mesmo porte do cliente.'},
+ ]},
+];
+const FU_ANTES=[
+ ['Saia da reunião com dia e hora','Combine a data da ligação antes de desligar. É ela que entra no campo Data da ligação e no primeiro follow-up.'],
+ ['Anote a dor com as palavras do lojista','Ela entra no campo Dor e guia a escolha dos conteúdos. “Perco lead no fim de semana” vale mais que “atendimento”.'],
+ ['Mande a proposta em PDF no mesmo dia','O follow-up 1 vai junto com o PDF, enquanto a conversa está fresca.'],
+ ['Agende os seis contatos','Use Copiar agenda e crie as tarefas no CRM. Follow-up que depende de memória não acontece.'],
+ ['Escolha a trilha pela dor mais forte','Proposta com mais de um produto: siga a trilha da dor principal e use os conteúdos das outras como reforço.'],
+];
+const FU_REGRAS=[
+ ['Todo contato entrega algo novo','Conteúdo, caso, resposta ou condição. “Conseguiu ver a proposta?” sozinho só cobra.'],
+ ['Personalize sempre','Nome, dor e um detalhe da conversa. Mensagem genérica parece disparo em massa.'],
+ ['Curto no WhatsApp','Poucas linhas e uma pergunta por mensagem. Assunto longo vira ligação.'],
+ ['Alterne os canais','WhatsApp para conteúdo, ligação na data combinada, e-mail para formalizar proposta e condição.'],
+ ['Respeite a rotina da loja','Prefira dias úteis em horário comercial. No sábado o lojista costuma estar no pátio.'],
+ ['Termine com uma pergunta simples','Que dê para responder em uma linha, de preferência com opções.'],
+ ['Registre tudo no CRM','Cada contato, resposta e motivo de perda. É o que permite retomar a conversa meses depois.'],
+ ['Pare quando disser que vai parar','Depois do encerramento, não mande um sétimo contato. Volte só com um motivo novo.'],
+];
+const FU_RESP=[
+ ['“Ainda estou analisando”','Pergunte o que falta para decidir e combine uma data. Continue a trilha a partir do próximo contato.',''],
+ ['“Achei caro” ou “está acima do que eu esperava”','Descubra o número que ele tinha em mente e reduza escopo antes de reduzir preço.','pb02'],
+ ['“Preciso falar com o sócio” ou “com o dono”','Ofereça 10 minutos com o decisor, em vez de esperar o retorno.','pb01'],
+ ['“Preciso falar com o contador”','Ofereça explicar a parte fiscal direto para ele.','pb07'],
+ ['“Vou pesquisar outras empresas”','Dê os critérios de comparação e marque a data da conversa.','pb03'],
+ ['“Ficou para depois”','Pergunte quando faz sentido retomar e o que precisa acontecer até lá. Registre a data no CRM e pare a trilha.',''],
+ ['“Fechamos com outra empresa”','Agradeça, pergunte o motivo e registre como motivo de perda. Deixe a porta aberta, sem falar mal do concorrente.',''],
+ ['“Pode fechar”','Mande no mesmo dia o que falta: dados para o termo e link de pagamento. Diga o que acontece nos próximos 30 minutos.',''],
+];
+const FU_NAO=[
+ ['“Só passando para saber se viu a proposta”','Sem nada novo, a mensagem só cobra, e o lojista aprende a ignorar.'],
+ ['Desconto no follow-up sem motivo','Ensina o lojista a esperar. Se abrir condição, dê o motivo e o prazo, e cumpra.'],
+ ['Áudio longo ou textão','O lojista lê entre um atendimento e outro. Texto curto; o resto, por ligação.'],
+ ['A mesma mensagem para todos','Copie a base, mas ajuste à conversa: nome, dor e um detalhe da reunião.'],
+ ['Prometer o que não está na proposta','Função, prazo ou condição: se não sabe, valide e responda em 24 horas.'],
+ ['Sumir sem encerrar','O encerramento fecha o ciclo com educação e deixa a porta aberta.'],
+];
+const FU_DEPOIS=[
+ ['Registre o motivo da perda','No CRM, com o que o lojista disse. Ficar sem resposta também é um motivo.'],
+ ['Programe a retomada','Em 90 dias, ou na data que o lojista indicou.'],
+ ['Volte com um motivo novo','Mudança de regra (Renave, IBS e CBS), novidade do produto, fim do contrato com o sistema atual.'],
+ ['Retome pela dor, não pela proposta','Recomece pelo que ele contou na reunião, com um conteúdo novo.'],
+];
+const FU_SEM=['dom','seg','ter','qua','qui','sex','sáb'], FU_SEM_L=['domingo','segunda-feira','terça-feira','quarta-feira','quinta-feira','sexta-feira','sábado'];
+const fuDdmm=d=>String(d.getDate()).padStart(2,'0')+'/'+String(d.getMonth()+1).padStart(2,'0');
+function fuIso(d){ return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
+function fuData(s){ const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(s||''); return m?new Date(+m[1],+m[2]-1,+m[3]):null; }
+function fuV(){ if(!state.fuV) state.fuV={envio:fuIso(new Date())}; return state.fuV; }
+function fuTr(){ return FU_TR.find(x=>x.id===(state.fuTab||'geral')); }
+/* dia de cada contato a partir do envio da proposta; o que cai no fim de semana passa para segunda */
+function fuDia(n){ const d=fuData(fuV().envio)||new Date(); d.setDate(d.getDate()+n); let mov=false; if(n) while(d.getDay()===0||d.getDay()===6){ d.setDate(d.getDate()+1); mov=true; } return {d,mov}; }
+function fuValor(k){ const v=(fuV()[k]||'').trim(); if(!v) return ''; if(k==='data'){ const d=fuData(v); return d?fuDdmm(d)+' ('+FU_SEM_L[d.getDay()]+')':v; } return v; }
+/* troca [Nome], [Dor], [Data] e [Link] pelo que a pessoa preencheu (o que falta fica marcado em vermelho) */
+function fuPreencher(h){ const C={Nome:'nome',Dor:'dor',Data:'data',Link:'link'};
+  return h.replace(/(?:<span class="var">)?\[(Nome|Dor|Data|Link)\](?:<\/span>)?/g,(m,k)=>{ const v=fuValor(C[k]); return v?`<span class="var ok">${esc(v)}</span>`:`<span class="var">[${k}]</span>`; }); }
+function fuTitulo(tr,i){ return strip(txt('fu.'+tr.id+'.'+i+'.t',tr.passos[i].t||FU_BASE[i][0])).trim(); }
+function fuLinhaHTML(tr){ return FU_DIAS.map((n,i)=>{ const {d}=fuDia(n); return `<a class="fu-etapa" onclick="fuIr(${i})"><b>${n?'D+'+n:'D0'}</b><span>${fuTitulo(tr,i)}</span><small>${FU_SEM[d.getDay()]}, ${fuDdmm(d)}</small></a>`; }).join(''); }
+function fuPassoHTML(tr,i){ const p=tr.passos[i], b=FU_BASE[i], n=FU_DIAS[i], k='fu.'+tr.id+'.'+i, E=state.edit, {d,mov}=fuDia(n);
+  const corpo=T('pre',k+'.msg',fmtTpl(p.msg),`id="fu-${tr.id}-${i}" class="fu-msg"`);
+  return `<div class="fu-passo" id="fu-p-${i}">
+    <div class="fu-dia"><b>${n?'D+'+n:'D0'}</b><span>${FU_SEM[d.getDay()]}, ${fuDdmm(d)}</span>${mov?'<em>Caiu no fim de semana: foi para segunda</em>':''}</div>
+    <div class="fu-corpo">
+      <div class="fu-top"><small>Follow-up ${i+1}</small>${T('h3',k+'.t',p.t||b[0])}</div>
+      <div class="fu-meta"><span><b>Objetivo:</b> ${T('span',k+'.obj',p.obj||b[1])}</span><span><b>Canal:</b> ${T('span',k+'.canal',p.canal||b[2])}</span></div>
+      <div class="fu-caixa">${E?corpo:fuPreencher(corpo)}<button class="btn-copy" onclick="fuCopiarMsg('fu-${tr.id}-${i}',this)">Copiar mensagem</button></div>
+      <div class="fu-dica"><div class="obj-l">Como fazer</div>${T('div',k+'.dica',p.dica)}</div>
+    </div></div>`; }
+function fuTrilhaHTML(tr){ const V=fuV(), k='fu.'+tr.id;
+  const opt=FU_MAT.map(g=>`<optgroup label="${esc(g.n)}">${g.itens.map(m=>`<option value="${esc(m.u)}"${V.link===m.u?' selected':''}>${esc(m.t)}</option>`).join('')}</optgroup>`).join('');
+  return `${T('p',k+'.d',tr.d,'class="pb-intro"')}
+    ${tr.nota?T('div',k+'.nota',tr.nota,'class="fu-nota"'):''}
+    ${state.edit?'<div class="box tip"><b class="h">Modo edição</b>As mensagens aparecem com os campos entre colchetes. Mantenha [Nome], [Dor], [Data] e [Link] onde o preenchimento automático deve entrar.</div>':''}
+    <div class="fu-campos">
+      <div class="fu-campos-h"><b>Dados do cliente</b><span>Preencha uma vez: as seis mensagens já saem com o nome, a dor e a data.</span></div>
+      <div class="fu-grid">
+        <label>Nome do cliente<input data-fu="nome" value="${esc(V.nome||'')}" placeholder="Ex.: Carlos" autocomplete="off" oninput="fuCampo(this)"></label>
+        <label>Dor que ele contou na reunião<input data-fu="dor" value="${esc(V.dor||'')}" placeholder="Ex.: ${esc(tr.dores[0])}" autocomplete="off" oninput="fuCampo(this)"></label>
+        <label>Data da ligação combinada<input type="date" data-fu="data" value="${esc(V.data||'')}" onchange="fuCampo(this)"></label>
+        <label>Envio da proposta (D0)<input type="date" data-fu="envio" value="${esc(V.envio||'')}" onchange="fuCampo(this)"></label>
+        ${tr.passos.some(p=>p.msg.includes('[Link]'))?`<label>Material do follow-up 4<select data-fu="link" onchange="fuCampo(this)"><option value="">Escolha pela dor</option>${opt}</select></label>`:''}
+      </div>
+      <div class="fu-dores"><span>Dores comuns:</span>${tr.dores.map(x=>`<button type="button" class="chip" onclick="fuDor(this)">${esc(x)}</button>`).join('')}</div>
+      <div class="fu-acoes"><button class="btn-copy" onclick="fuAgenda(this)">Copiar agenda</button><button class="btn-sec" onclick="fuLimpar()">Limpar dados</button></div>
+    </div>
+    <div class="fu-linha" id="fuLinha">${fuLinhaHTML(tr)}</div>
+    <div class="fu-passos" id="fuPassos">${FU_DIAS.map((n,i)=>fuPassoHTML(tr,i)).join('')}</div>`; }
+function fuMatHTML(){ return `${T('p','fu.mat.intro','Materiais públicos do site do Revenda Mais. Escolha pela dor do cliente, abra para conferir antes de mandar e copie o link para a mensagem.','class="pb-intro"')}
+  ${FU_MAT.map((g,gi)=>`<div class="section-title"${gi?' style="margin-top:22px"':''}>${esc(g.n)}</div><div class="fu-mats">${g.itens.map(m=>`<div class="fu-mat"><b>${esc(m.t)}</b>${T('p','fu.mat.'+m.id+'.d',m.d)}<div class="fu-mat-a"><a class="mat-open" href="${esc(m.u)}" target="_blank" rel="noopener">Abrir</a><button class="btn-copy" onclick="fuCopiar('${esc(m.u)}',this)">Copiar link</button></div></div>`).join('')}</div>`).join('')}`; }
+function fuBoasHTML(){ const k='fu.bp';
+  return `${T('p',k+'.intro','O que vale para qualquer trilha: como preparar o follow-up, como escrever e o que fazer quando o cliente responde.','class="pb-intro"')}
+    <div class="section-title">Antes do primeiro follow-up</div>${pbList(k+'.a',FU_ANTES,'pb-steps')}
+    <div class="section-title" style="margin-top:26px">Regras do bom follow-up</div>
+    <div class="pb-args">${FU_REGRAS.map((a,i)=>`<div class="pb-arg">${T('b',k+'.r'+i+'.t',a[0])}${T('p',k+'.r'+i+'.d',a[1])}</div>`).join('')}</div>
+    <div class="section-title" style="margin-top:26px">Se o cliente responder</div>
+    <div class="tb fu-tb"><table><thead><tr><th>O cliente respondeu</th><th>O que fazer</th></tr></thead><tbody>${FU_RESP.map((r,i)=>`<tr>${T('td',k+'.s'+i+'.q',r[0])}<td>${T('span',k+'.s'+i+'.a',r[1])}${r[2]?` <a class="lnk" onclick="fuObj('${r[2]}')">Ver a objeção</a>`:''}</td></tr>`).join('')}</tbody></table></div>
+    <div class="section-title" style="margin-top:26px">O que não fazer</div>${pbList(k+'.n',FU_NAO,'pb-steps pb-errs')}
+    <div class="section-title" style="margin-top:26px">Depois do encerramento</div>${pbList(k+'.d',FU_DEPOIS,'pb-steps')}`; }
+function renderFu(){
+  const tab=state.fuTab||'geral', tr=FU_TR.find(x=>x.id===tab);
+  const tabs=FU_TR.map(x=>[x.id,x.n]).concat([['mat','Conteúdos para enviar'],['boas','Boas práticas']]);
+  $('#view').innerHTML=`<div class="crumb"><a onclick="go('home')">Visão geral</a> / Follow-up</div>
+    <div class="t-head"><div><div class="eyebrow">Trilha de follow-up</div>${T('h1','fu.title','Follow-up depois da proposta')}${T('p','fu.lead','Seis contatos em 25 dias, cada um com um objetivo, até ter um sim ou um não claro. Escolha a trilha do produto, preencha os dados do cliente e copie a mensagem pronta.','class="lead"')}</div>
+    <div class="rule"><div class="q">“</div><div class="t"><small>Regra de ouro</small>${T('b','fu.rule.b','Todo follow-up entrega algo novo.')}${T('p','fu.rule.p','Um conteúdo, um caso, uma resposta. Nunca só “conseguiu ver a proposta?”.')}</div></div></div>
+    <div class="pb-stats">${[[FU_DIAS.length,'contatos por proposta'],[FU_DIAS[FU_DIAS.length-1],'dias do envio ao encerramento'],[FU_TR.length,'trilhas por produto'],[FU_TR.length*FU_DIAS.length,'mensagens prontas']].map((s,i)=>`<div class="pb-stat ${i===3?'hl':''}"><b>${s[0]}</b><span>${s[1]}</span></div>`).join('')}</div>
+    <div class="tabs">${tabs.map(([k,l])=>`<div class="tab ${tab===k?'active':''}" onclick="state.fuTab='${k}';render()">${l}</div>`).join('')}</div>
+    ${tr?fuTrilhaHTML(tr):tab==='mat'?fuMatHTML():fuBoasHTML()}`;
+}
+/* campos: atualiza só a linha do tempo e as mensagens, para não perder o foco do campo */
+function fuAtualizar(){ const tr=fuTr(); if(!tr) return; const l=$('#fuLinha'), p=$('#fuPassos'); if(l) l.innerHTML=fuLinhaHTML(tr); if(p) p.innerHTML=FU_DIAS.map((n,i)=>fuPassoHTML(tr,i)).join(''); }
+function fuCampo(el){ fuV()[el.dataset.fu]=el.value; fuAtualizar(); }
+function fuDor(btn){ const v=btn.textContent.trim(), el=document.querySelector('[data-fu="dor"]'); fuV().dor=v; if(el) el.value=v; fuAtualizar(); }
+function fuLimpar(){ state.fuV=null; render(); toast('Dados do cliente limpos'); }
+function fuIr(i){ const el=document.getElementById('fu-p-'+i); if(el) el.scrollIntoView({behavior:'smooth',block:'start'}); }
+function fuCopiar(t,btn){ const l=btn.textContent, done=()=>{btn.textContent='Copiado ✓';btn.classList.add('ok');setTimeout(()=>{btn.textContent=l;btn.classList.remove('ok')},1600)};
+  if(navigator.clipboard&&navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(done,()=>fallbackCopy(t,done)); else fallbackCopy(t,done); }
+function fuCopiarMsg(id,btn){ const el=document.getElementById(id); if(el) fuCopiar(el.innerText.replace(/\n{3,}/g,'\n\n').trim(),btn); }
+function fuAgenda(btn){ const tr=fuTr(), V=fuV();
+  const linhas=FU_DIAS.map((n,i)=>{ const {d}=fuDia(n); return `${n?'D+'+n:'D0'} · ${FU_SEM[d.getDay()]}, ${fuDdmm(d)} · Follow-up ${i+1}: ${fuTitulo(tr,i)}`; });
+  fuCopiar(`Follow-up${V.nome?' · '+V.nome.trim():''} · ${tr.n}\n`+linhas.join('\n'),btn); }
+function fuObj(id){ go('obj'); setTimeout(()=>{ const q=document.querySelector(`[data-tk="obj.${id}.q"]`), f=q&&q.closest('.faq'); if(f){ f.classList.add('open'); f.scrollIntoView({behavior:'smooth',block:'center'}); } },80); }
+function fuAbrir(tab,i){ state.fuTab=tab; go('fu'); setTimeout(()=>fuIr(i),80); }
+/* busca do topo: mensagens das trilhas */
+function fuBusca(q){ const r=[], ws=q.split(/\s+/);
+  FU_TR.forEach(tr=>tr.passos.forEach((p,i)=>{ const k='fu.'+tr.id+'.'+i;
+    const hay=norm(strip(txt(k+'.t',p.t||FU_BASE[i][0])+' '+txt(k+'.obj',p.obj||FU_BASE[i][1])+' '+txt(k+'.msg',p.msg)+' '+txt(k+'.dica',p.dica))+' '+tr.n+' follow-up follow up followup mensagem');
+    if(ws.every(w=>hay.includes(w))) r.push({tr,i}); }));
+  return r; }
+function fuBuscaHTML(q){ const r=fuBusca(q); return r.length?`<div class="section-title" style="margin-top:24px">Follow-up (${r.length})</div><div class="fu-busca">${r.map(({tr,i})=>`<a class="fu-res" onclick="fuAbrir('${tr.id}',${i})"><b>${esc(tr.n)} · ${FU_DIAS[i]?'D+'+FU_DIAS[i]:'D0'}</b><span>Follow-up ${i+1}: ${fuTitulo(tr,i)}</span></a>`).join('')}</div>`:''; }
 /* materiais do módulo dentro dos tópicos */
 const modMats = mid => getL().mats.filter(m=>m.mod===mid);
 
@@ -2469,7 +2981,7 @@ function renderHome(){
       <div class="stat"><div class="n">${topicsDone}</div><div class="l">tópicos publicados</div></div>
     </div>
     ${(()=>{ const u=decOrdem(getDec())[0]; return u?`<div class="dec-aviso" onclick="go('dec')"><span class="dec-aviso-ic">${ICO.dec}</span><div><small>Diretoria · ${decData(u.data)}</small><b>${strip(txt('dec.'+u.id+'.t',u.t))}</b></div><span class="dec-aviso-ver">Ler</span></div>`:''; })()}
-    <div class="quick">${[['dec','📣','Decisões e diretrizes','Decisões da diretoria e novas formas comerciais',getDec().length],['tut','🎬','Tutoriais','Vídeos passo a passo de cada ferramenta',TUT_DEF.length],['novo','🎓','Sou novo','Trilha de vídeos para quem está chegando',getO().secs.reduce((a,s)=>a+s.vids.length,0)],['lib','📚','Materiais','Arquivos e artigos de apoio',getL().mats.length],['prod','📦','Produtos','Portfólio e benefícios',getL().prods.length],['obj','💬','Objeções de vendas','O que o cliente diz e como responder',getL().objs.length],['pol','📋','Política Comercial','Tabelas de preço e regras de alçada',faqsOf('politica').length],['dir','🔗','Direcionamentos','Formulários, ferramentas e links úteis',getD().length],['sim','📝','Simulados','Política, processos e fundamentos',Object.values(SIMS()).reduce((a,s)=>a+s.qs.length,0)]].map(([v,ic,n,d,c])=>`<div class="qk" onclick="go('${v}')"><div class="qk-ic">${ic}</div><div><b>${n}</b><span>${d}</span></div><span class="pill ${c?'ok':'wip'}">${c||'Em breve'}</span></div>`).join('')}</div>
+    <div class="quick">${[['dec','📣','Decisões e diretrizes','Decisões da diretoria e novas formas comerciais',getDec().length],['tut','🎬','Tutoriais','Vídeos passo a passo de cada ferramenta',TUT_DEF.length],['novo','🎓','Sou novo','Trilha de vídeos para quem está chegando',getO().secs.reduce((a,s)=>a+s.vids.length,0)],['lib','📚','Materiais','Arquivos e artigos de apoio',getL().mats.length],['prod','📦','Produtos','Portfólio e benefícios',getL().prods.length],['obj','💬','Objeções de vendas','O que o cliente diz e como responder',getL().objs.length],['fu','📤','Follow-up','Mensagens prontas para depois da proposta',FU_TR.length*FU_DIAS.length],['pol','📋','Política Comercial','Tabelas de preço e regras de alçada',faqsOf('politica').length],['dir','🔗','Direcionamentos','Formulários, ferramentas e links úteis',getD().length],['sim','📝','Simulados','Política, processos e fundamentos',Object.values(SIMS()).reduce((a,s)=>a+s.qs.length,0)]].map(([v,ic,n,d,c])=>`<div class="qk" onclick="go('${v}')"><div class="qk-ic">${ic}</div><div><b>${n}</b><span>${d}</span></div><span class="pill ${c?'ok':'wip'}">${c||'Em breve'}</span></div>`).join('')}</div>
     <div class="section-title">Módulos</div>
     <div class="grid">${MODULES.map(m=>{
       const c=modCount(m);
@@ -3174,7 +3686,7 @@ $('#q').addEventListener('input', e=>{
        const mt=getL().mats.filter(m=>{ const hay=norm(strip(txt('mat.'+m.id+'.t',m.title))+' '+strip(txt('mat.'+m.id+'.d',''))+' '+(m.name||'')); return q.split(/\s+/).every(w=>hay.includes(w)); });
        const dc=getDec().filter(x=>{ const hay=norm(strip(txt('dec.'+x.id+'.t',x.t))+' '+strip(txt('dec.'+x.id+'.x',x.x))+' '+(x.r||[]).join(' ')+' '+(x.area||'')+' '+(x.tipo||'')+' decisao diretriz diretoria comunicado'); return q.split(/\s+/).every(w=>hay.includes(w)); });
        const dr=getD().filter(x=>{ const hay=norm(strip(txt('dir.'+x.id+'.n',x.n))+' '+strip(txt('dir.'+x.id+'.d',x.d||''))+' '+x.grp+' formulario link direcionamento'); return q.split(/\s+/).every(w=>hay.includes(w)); });
-       return buscaAbasHTML(buscaAbas(q))+(dc.length?`<div class="section-title" style="margin-top:24px">📣 Decisões e diretrizes (${dc.length})</div><div class="dec-lista">${dc.map(decCard).join('')}</div>`:'')+(dr.length?`<div class="section-title" style="margin-top:24px">🔗 Direcionamentos (${dr.length})</div><div class="dgrid">${dr.map(dirCard).join('')}</div>`:'')+(ob.length?`<div class="section-title" style="margin-top:24px">💬 Objeções de vendas (${ob.length})</div>${objHTML(ob,false)}`:'')+(mt.length?`<div class="section-title" style="margin-top:24px">📚 Materiais (${mt.length})</div>${matList(mt)}`:''); })()}`;
+       return buscaAbasHTML(buscaAbas(q))+(dc.length?`<div class="section-title" style="margin-top:24px">📣 Decisões e diretrizes (${dc.length})</div><div class="dec-lista">${dc.map(decCard).join('')}</div>`:'')+(dr.length?`<div class="section-title" style="margin-top:24px">🔗 Direcionamentos (${dr.length})</div><div class="dgrid">${dr.map(dirCard).join('')}</div>`:'')+(ob.length?`<div class="section-title" style="margin-top:24px">💬 Objeções de vendas (${ob.length})</div>${objHTML(ob,false)}`:'')+(mt.length?`<div class="section-title" style="margin-top:24px">📚 Materiais (${mt.length})</div>${matList(mt)}`:'')+fuBuscaHTML(q); })()}`;
   if(res.length===1) document.querySelector('.faq').classList.add('open');
 });
 

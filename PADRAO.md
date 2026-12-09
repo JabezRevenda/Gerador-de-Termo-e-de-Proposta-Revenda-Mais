@@ -8,7 +8,7 @@ Como o sistema é montado e como incluir uma funcionalidade nova sem fugir do pa
 |---|---|---|
 | `/` | `index.html` | Entrada: escolhe a ferramenta; dentro, a faixa do topo troca entre elas |
 | `/hub` | `hub.html` | Renovação, CRM, Propostas, Termo de Adesão IA e Controle |
-| `/processos` | `processos.html` | Processos Comerciais (decisões e diretrizes da diretoria, tutoriais em vídeo das ferramentas em `midia/tutoriais`, FAQ, trilha, simulados, materiais) |
+| `/processos` | `processos.html` | Processos Comerciais (decisões e diretrizes da diretoria, tutoriais em vídeo das ferramentas em `midia/tutoriais`, FAQ, trilha, simulados, materiais, Follow-up) |
 | `/distribuidor` | `distribuidor.html` | Distribuidor de Leads (dashboard com a agenda do dia, distribuir, CRM em Kanban e lista, histórico, bases, conversão) |
 | `/calculadora` | `calculadora.html` | Calculadora de planos para mostrar ao cliente |
 | `/custos` | `custos.html` | Quanto a IA e a transcrição gastaram |
@@ -22,6 +22,8 @@ Toda página carrega, no `<head>`:
 <link rel="stylesheet" href="/comum.css"/>
 <script src="/comum.js"></script>
 ```
+
+**Follow-up (Processos, grupo Vendas):** a trilha de mensagens depois da proposta, seis contatos (D0, D+3, D+7, D+12, D+18 e D+25) em cinco trilhas: padrão, CRM, Gestão e Nota Fiscal, IA e Renave, mais as abas Conteúdos para enviar e Boas práticas. As mensagens ficam em `FU_TR` e os links do site em `FU_MAT` (`processos.html`); quem edita muda os textos pelo modo edição (`txt:fu.*`). Nas mensagens, `[Nome]`, `[Dor]`, `[Data]` e `[Link]` são trocados pelo que o comercial preenche (só na tela, nada é gravado), e a caixa da mensagem (`.fu-msg`) fica fora da limpeza de emojis para o Copiar sair igual ao WhatsApp. Números e datas do Renave vêm da Cartilha RENAVE 2026 do site: confira antes de mudar.
 
 ## Login e permissões
 
