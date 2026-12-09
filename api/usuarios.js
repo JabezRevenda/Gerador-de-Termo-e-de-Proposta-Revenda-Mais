@@ -53,7 +53,8 @@ export async function POST(request) {
       if (!/[A-Za-zÀ-ÿ]{2}/.test(nome)) return resposta(400, { erro: 'Preencha o nome (com letras).' });
       if (!email) return resposta(400, { erro: 'Preencha um e-mail válido.' });
       const papel = papelDe(d.papel) ? d.papel : 'personalizado';
-      const permissoes = papel === 'admin' ? [] : normalizar(d.permissoes);
+      // Consultor externo não usa o Distribuidor: nem marcando a caixa
+      const permissoes = papel === 'admin' ? [] : normalizar(d.permissoes).filter(function (p) { return papel !== 'externo' || p.indexOf('distribuidor') !== 0; });
       const ativo = d.ativo !== false;
       const darAdmin = papel === 'admin' || permissoes.indexOf('usuarios') !== -1;
 
@@ -112,6 +113,8 @@ export async function POST(request) {
     return resposta(400, { erro: 'Ação inválida.' });
   } catch (e) {
     if (e instanceof Duplicado) return resposta(409, { erro: 'Já existe um usuário com esse e-mail.' });
+    // Papel novo antes de atualizar a tabela no Supabase (supabase/consultor-interno-externo.sql)
+    if (/usuarios_papel_check/.test(String(e && e.message))) return resposta(400, { erro: 'O banco ainda não conhece esse papel. Rode supabase/consultor-interno-externo.sql no SQL Editor do Supabase e tente de novo.' });
     console.error(e);
     return resposta(502, { erro: 'Não consegui salvar agora. Tente de novo.' });
   }

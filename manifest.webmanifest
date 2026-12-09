@@ -1,0 +1,15 @@
+{
+  "name": "Hub Comercial · Revenda Mais",
+  "short_name": "Revenda Mais",
+  "description": "Ferramentas do time comercial: Hub, Processos Comerciais e Distribuidor de Leads.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#ffffff",
+  "lang": "pt-BR",
+  "icons": [
+    { "src": "/icones/icone-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/icones/icone-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }
+  ]
+}

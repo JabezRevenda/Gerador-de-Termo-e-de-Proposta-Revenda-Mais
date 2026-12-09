@@ -17,6 +17,7 @@ const USUARIOS = [
   { email: 'admin@revendamais.com.br', nome: 'Admin Local', papel: 'admin', permissoes: [] },
   { email: 'ana.souza@revendamais.com.br', nome: 'Ana Souza', fone: '(41) 99999-1234', papel: 'gestor', permissoes: [] },
   { email: 'consultor@revendamais.com.br', nome: 'Ramon Souza', papel: 'consultor', permissoes: ['hub.renovacao', 'hub.crm', 'hub.propostas', 'hub.termoIa', 'hub.controle', 'calculadora', 'processos', 'distribuidor', 'distribuidor.editar'] },
+  { email: 'externo@revendamais.com.br', nome: 'Carla Dias', papel: 'externo', permissoes: [] },
   { email: 'sdr@revendamais.com.br', nome: 'Beatriz Lima', papel: 'sdr', permissoes: ['calculadora', 'processos', 'distribuidor', 'distribuidor.editar', 'distribuidor.distribuir'] }
 ];
 export const SENHA_LOCAL = 'Revenda2026';
@@ -56,7 +57,7 @@ blob.put = async function (c, corpo, op) {
 blob.list = async function (op) { return { blobs: [...mem.keys()].filter(function (k) { return k.startsWith(op.prefix); }).map(function (k) { return { pathname: k }; }), hasMore: false }; };
 blob.del = async function (c) { mem.delete(c); };
 
-const TIPOS = { html: 'text/html; charset=utf-8', js: 'text/javascript; charset=utf-8', css: 'text/css; charset=utf-8', png: 'image/png', json: 'application/json' };
+const TIPOS = { html: 'text/html; charset=utf-8', js: 'text/javascript; charset=utf-8', css: 'text/css; charset=utf-8', png: 'image/png', json: 'application/json', webmanifest: 'application/manifest+json' };
 
 http.createServer(async function (req, res) {
   const url = new URL(req.url, 'http://localhost:' + porta);

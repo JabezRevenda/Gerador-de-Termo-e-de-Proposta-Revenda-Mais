@@ -140,4 +140,9 @@ await chamar(usuarios, { acao: 'salvar', usuario: { id: gestora.id, nome: 'Gesto
 assert.equal((await chamar(usuarios, { acao: 'salvar', usuario: { id: jabez.id, nome: 'Jabez', email: jabez.email, papel: 'gestor' } }, gestoraCookie)).status, 200);
 assert.ok(eventos.some(function (e) { return e === 'usuarios: Alterou o usuário Jabez: papel de Administrador para Gestor'; }));
 assert.ok(eventos.includes('login: Fez o primeiro acesso e criou a senha'));
+// Consultor externo: papel fixo, nunca com o Distribuidor (mesmo com a caixa marcada)
+r = await chamar(usuarios, { acao: 'salvar', usuario: { nome: 'Carla Externa', email: 'carla@revendamais.com.br', papel: 'externo', permissoes: ['hub.crm', 'processos', 'distribuidor', 'distribuidor.editar'] } }, gestoraCookie);   // a gestora já é administradora aqui
+assert.equal(r.status, 200);
+assert.equal(r.json.usuario.papel, 'externo');
+assert.deepEqual(r.json.usuario.permissoes.filter(function (p) { return p.startsWith('distribuidor'); }), []);
 console.log('ok: sessao e usuarios');

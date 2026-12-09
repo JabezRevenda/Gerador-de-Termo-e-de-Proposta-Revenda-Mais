@@ -42,7 +42,9 @@ const HUB = ['hub.renovacao', 'hub.crm', 'hub.propostas', 'hub.termoIa', 'hub.co
 export const PAPEIS = [
   { id: 'admin', nome: 'Administrador', desc: 'Tudo, inclusive usuários e permissões', permissoes: TODAS },
   { id: 'gestor', nome: 'Gestor', desc: 'Todas as ferramentas e a gestão, sem mexer em usuários', permissoes: TODAS.filter(function (p) { return p !== 'usuarios'; }) },
-  { id: 'consultor', nome: 'Consultor', desc: 'Hub, Calculadora, Processos e os leads no Distribuidor', permissoes: HUB.concat(['calculadora', 'processos', 'distribuidor', 'distribuidor.editar']) },
+  // Consultor interno (id 'consultor', o de sempre) tem o acesso básico ao Distribuidor; o externo, nunca (api/usuarios.js tira)
+  { id: 'consultor', nome: 'Consultor interno', desc: 'Hub, Calculadora, Processos e o básico do Distribuidor (ver e atualizar os leads)', permissoes: HUB.concat(['calculadora', 'processos', 'distribuidor', 'distribuidor.editar']) },
+  { id: 'externo', nome: 'Consultor externo', desc: 'Hub, Calculadora e Processos, sem o Distribuidor', permissoes: HUB.concat(['calculadora', 'processos']) },
   { id: 'sdr', nome: 'SDR', desc: 'Distribui leads, Processos e Calculadora', permissoes: ['calculadora', 'processos', 'distribuidor', 'distribuidor.editar', 'distribuidor.distribuir'] },
   { id: 'personalizado', nome: 'Personalizado', desc: 'Só o que for marcado', permissoes: [] }
 ];
@@ -72,3 +74,24 @@ export function pode(u, ...quais) {
   return quais.some(function (p) { return minhas.indexOf(p) !== -1; });
 }
 export const PERMISSOES_HUB = HUB;
+
+/* ---------- Público dos avisos (diretrizes da diretoria): sai do papel, não das permissões ----------
+ * Consultor interno, consultor externo e SDR recebem o que é para todos e o que é para o grupo deles.
+ * Administrador e gestor (a liderança) recebem tudo. Personalizado: só o que é para todos. */
+export const PUBLICOS = [
+  { id: 'todos', nome: 'Todos' },
+  { id: 'interno', nome: 'Consultores internos' },
+  { id: 'externo', nome: 'Consultores externos' },
+  { id: 'sdr', nome: 'SDRs' }
+];
+export function publicoDe(u) {
+  if (!u) return '';
+  if (u.papel === 'admin' || u.papel === 'gestor') return 'lideranca';
+  return ({ consultor: 'interno', externo: 'externo', sdr: 'sdr' })[u.papel] || '';
+}
+/** O aviso com esse público (id de PUBLICOS; vazio ou desconhecido = todos) chega para a pessoa? */
+export function alcanca(u, para) {
+  if (!para || para === 'todos' || !PUBLICOS.some(function (p) { return p.id === para; })) return true;
+  const meu = publicoDe(u);
+  return meu === 'lideranca' || meu === para;
+}

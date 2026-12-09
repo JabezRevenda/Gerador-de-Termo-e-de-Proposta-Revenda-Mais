@@ -6,7 +6,7 @@ create table if not exists public.usuarios (
   email           text not null unique check (email = lower(email)),
   nome            text not null default '',
   fone            text not null default '',
-  papel           text not null default 'personalizado' check (papel in ('admin', 'gestor', 'consultor', 'sdr', 'personalizado')),
+  papel           text not null default 'personalizado' check (papel in ('admin', 'gestor', 'consultor', 'externo', 'sdr', 'personalizado')),
   permissoes      text[] not null default '{}',
   ativo           boolean not null default true,
   senha_hash      text,                      -- null até a pessoa criar a senha pelo link de acesso
@@ -20,6 +20,10 @@ create table if not exists public.usuarios (
   criado_por      text not null default '',
   atualizado_em   timestamptz not null default now()
 );
+
+-- Tabela de antes do papel Consultor externo: aceita o papel novo (consultor = Consultor interno)
+alter table public.usuarios drop constraint if exists usuarios_papel_check;
+alter table public.usuarios add constraint usuarios_papel_check check (papel in ('admin', 'gestor', 'consultor', 'externo', 'sdr', 'personalizado'));
 
 -- Só o servidor (chave secreta) lê e grava: RLS ligado e nenhuma política para o público, como na tabela "arquivos".
 alter table public.usuarios enable row level security;
