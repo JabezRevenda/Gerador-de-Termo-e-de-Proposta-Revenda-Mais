@@ -5,7 +5,7 @@
 import webpush from 'web-push';
 import { blob, lerJson, gravarJson, listar, slug, norm } from './_comum.js';
 import { banco, pode } from './_sessao.js';
-import { VER_PROXIMO } from './_permissoes.js';
+import { VER_PROXIMO, alcanca } from './_permissoes.js';
 
 export { blob, norm };   // blob: trocado por um falso no teste (testes/avisos.test.js)
 export const envio = { mandar: (sub, corpo, op) => webpush.sendNotification(sub, corpo, op) };
@@ -15,10 +15,10 @@ export const quem = {
     const u = email ? await banco.porEmail(email) : null;
     return !!u && u.ativo !== false && pode(u, ...permissoes);
   },
-  // Aviso para todos: só quem ainda está ativo no cadastro (a inscrição de quem saiu fica para trás)
-  async ativo(email) {
+  // Aviso para todos: a pessoa no cadastro (papel = público do aviso; inativa ou sem cadastro não recebe)
+  async usuario(email) {
     const u = email ? await banco.porEmail(email) : null;
-    return !!u && u.ativo !== false;
+    return u && u.ativo !== false ? u : null;
   }
 };
 
@@ -101,14 +101,16 @@ export async function avisar(avisos, site) {
 }
 
 /** Um aviso para todo mundo que ligou os avisos (diretriz nova da diretoria), menos quem publicou (exceto = e-mail).
+ *  para: o público ('todos', 'interno', 'externo' ou 'sdr'; a liderança recebe tudo, ver alcanca em _permissoes.js).
  *  aviso = { titulo, corpo, tag, url, tipo }. Devolve em quantos aparelhos chegou. */
-export async function avisarTodos(aviso, site, exceto) {
+export async function avisarTodos(aviso, site, exceto, para) {
   const pessoas = (await inscritos()).filter(function (x) { return x.p.subs.length && !(exceto && norm(x.p.email) === norm(exceto)); });
   if (!pessoas.length) return 0;
   const op = await opcoes(site, 3 * 86400);   // celular desligado: chega quando ligar, por até 3 dias
   const corpo = JSON.stringify({ titulo: aviso.titulo, corpo: aviso.corpo, tag: aviso.tag, url: aviso.url, tipo: aviso.tipo });
   const n = await Promise.all(pessoas.map(async function (x) {
-    if (!(await quem.ativo(x.p.email).catch(function (e) { console.error(e); return false; }))) return 0;
+    const u = await quem.usuario(x.p.email).catch(function (e) { console.error(e); return null; });
+    if (!u || !alcanca(u, para)) return 0;
     return mandarPara(x, corpo, op);
   }));
   return n.reduce(function (a, b) { return a + b; }, 0);

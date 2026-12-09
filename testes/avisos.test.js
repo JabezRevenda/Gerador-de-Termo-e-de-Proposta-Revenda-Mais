@@ -65,8 +65,9 @@ assert.equal(enviados.length, 0);
 // A inscrição que o navegador desativou (410) sai da lista
 assert.equal(JSON.parse(mem.get('avisos/ramon-x-com.json')).subs.length, 1);
 // Diretriz nova: vai para todo mundo que ligou os avisos e ainda está ativo, menos quem publicou
+const papeis = { 'ramon@x.com': 'consultor', 'bia@x.com': 'externo', 'renatha@x.com': 'consultor' };
 const ativos = new Set(['ramon@x.com', 'bia@x.com']);
-quem.ativo = async function (email) { return ativos.has(email); };
+quem.usuario = async function (email) { return ativos.has(email) ? { email: email, papel: papeis[email], ativo: true } : null; };
 enviados.length = 0;
 const n = await avisarTodos({ titulo: 'Nova diretriz da diretoria', corpo: 'Novo valor do Renave Toque para ler.', tag: 'rm-dec-c1', url: '/', tipo: 'diretriz' }, 'https://site', 'Renatha@x.com');
 assert.equal(n, 2);   // Ramon (1 aparelho vivo) e Bia; Renatha publicou
@@ -76,6 +77,15 @@ assert.deepEqual(enviados[0], Object.assign({ para: enviados[0].para }, { titulo
 ativos.delete('bia@x.com'); ativos.add('renatha@x.com'); enviados.length = 0;
 assert.equal(await avisarTodos({ titulo: 't', corpo: 'c', tag: 'x', url: '/', tipo: 'diretriz' }, 'https://site', ''), 2);
 assert.deepEqual(enviados.map(function (e) { return e.para.split('/').pop(); }).sort(), ['ramon-pc', 'renatha']);
+// Público: só os externos (Bia); só os internos (Ramon e Renatha); só SDRs (ninguém aqui). Gestor recebe tudo.
+ativos.add('bia@x.com');
+const so = async function (para) { enviados.length = 0; const n = await avisarTodos({ titulo: 't', corpo: 'c', tag: 'x', url: '/', tipo: 'diretriz' }, 'https://site', '', para); return n + ' ' + enviados.map(function (e) { return e.para.split('/').pop(); }).sort().join(','); };
+assert.equal(await so('externo'), '1 bia');
+assert.equal(await so('interno'), '2 ramon-pc,renatha');
+assert.equal(await so('sdr'), '0 ');
+assert.equal(await so('todos'), '3 bia,ramon-pc,renatha');
+papeis['bia@x.com'] = 'gestor';
+assert.equal(await so('sdr'), '1 bia');
 // A fila anda pelo histórico (a mesma regra da página): o registro mais novo da fila ou de pulo manda
 import('../api/_push.js').then(function (m) {
   const c4 = ['Bianca', 'Ramon', 'Renatha', 'Thyago'].map(function (n) { return { nome: n, ativo: true }; });

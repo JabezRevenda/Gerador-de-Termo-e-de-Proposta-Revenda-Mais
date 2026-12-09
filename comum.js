@@ -515,9 +515,10 @@
   const montarTudo = function () { montarTopo(); montarApps(); aplicarPermissoes(); };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', montarTudo); else montarTudo();
 
-  // Dentro da entrada (sem a faixa de ferramentas), clicar no logo volta para o início
+  // Dentro da entrada (sem a faixa de ferramentas), clicar no logo volta para o início.
+  // Botão ao lado do logo (o "Menu" do Processos no celular) faz o que é dele.
   document.addEventListener('click', function (e) {
-    if (window.parent === window || !e.target.closest || !e.target.closest('.rm-logo, .brand, .logo-card')) return;
+    if (window.parent === window || !e.target.closest || e.target.closest('button, a, input') || !e.target.closest('.rm-logo, .brand, .logo-card')) return;
     try {
       if (!window.parent.document.getElementById('raiz')) return;
       e.preventDefault(); e.stopPropagation();
@@ -621,6 +622,7 @@
     passa(t.content, out);
     return out.innerHTML;
   }
+  const DEC_PARA = { interno: 'Consultores internos', externo: 'Consultores externos', sdr: 'SDRs' };   // público da diretriz (api/_permissoes.js)
   const dataBr = function (iso) { const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso || ''); return m ? m[3] + '/' + m[2] + '/' + m[1] : ''; };
 
   /** Pergunta ao servidor o que a pessoa ainda não marcou. forcar: mostra mesmo o que já abriu nesta aba (clique no aviso). */
@@ -651,7 +653,8 @@
         '<button type="button" class="rm-dlg-x" aria-label="Fechar" title="Fechar (aparece de novo na próxima vez que você abrir o sistema)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button></div>' +
       '<div class="rm-dec-lista">' + itens.map(function (x) {
         return '<article class="rm-dec-it"><div class="rm-dec-meta">' + (dataBr(x.data) ? '<span>' + dataBr(x.data) + '</span>' : '') +
-          '<span class="rm-dec-tag">' + esc(x.tipo) + '</span><span class="rm-dec-tag rm-dec-area">' + esc(x.area) + '</span></div>' +
+          '<span class="rm-dec-tag">' + esc(x.tipo) + '</span><span class="rm-dec-tag rm-dec-area">' + esc(x.area) + '</span>' +
+          (DEC_PARA[x.para] ? '<span class="rm-dec-tag rm-dec-para">Só para ' + DEC_PARA[x.para] + '</span>' : '') + '</div>' +
           '<h3>' + esc(x.titulo) + '</h3>' +
           (x.resumo && x.resumo.length ? '<div class="rm-dec-resumo"><b>Em resumo</b><ul>' + x.resumo.map(function (y) { return '<li>' + esc(y) + '</li>'; }).join('') + '</ul></div>' : '') +
           '<div class="rm-dec-x">' + limparHtml(x.texto) + '</div>' +

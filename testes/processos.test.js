@@ -72,7 +72,7 @@ assert.equal((await GET(new Request('http://x/api/processos?arquivo=a'))).status
 
 // Diretriz nova: quem edita publica e avisa todo mundo; cada um vê a janela até marcar "não quero ver novamente"
 const avisos = [], registros = [];
-push.avisarTodos = async function (aviso, site, exceto) { avisos.push({ aviso: aviso, exceto: exceto }); return 3; };
+push.avisarTodos = async function (aviso, site, exceto, para) { avisos.push({ aviso: aviso, exceto: exceto, para: para }); return 3; };
 registro.depois = function (p) { return p; };
 registro.registrar = async function (req, quem, ferramenta, acoes) { registros.push(ferramenta + ': ' + [].concat(acoes).join(' | ')); };
 const gestora = { nome: 'Ana Souza', email: 'ana@revendamais.com.br', papel: 'gestor', permissoes: ['processos.editar'] };
@@ -87,7 +87,7 @@ assert.deepEqual((await chamar({ acao: 'novidades' })).json.itens, []);
 assert.equal((await chamar({ acao: 'publicar', id: 'nao-existe' })).status, 404);
 const pub = await chamar({ acao: 'publicar', id: 'c-renave' });
 assert.equal(pub.status, 200); assert.equal(pub.json.aparelhos, 3);
-assert.deepEqual(avisos, [{ aviso: { titulo: 'Nova diretriz da diretoria', corpo: 'Renave: novo valor & regra Toque para ler.', tag: 'rm-dec-c-renave', url: '/', tipo: 'diretriz' }, exceto: 'ana@revendamais.com.br' }]);
+assert.deepEqual(avisos, [{ aviso: { titulo: 'Nova diretriz da diretoria', corpo: 'Renave: novo valor & regra Toque para ler.', tag: 'rm-dec-c-renave', url: '/', tipo: 'diretriz' }, exceto: 'ana@revendamais.com.br', para: 'todos' }]);
 assert.match(registros.pop(), /^processos: Publicou a diretriz "Renave: novo valor & regra" e avisou a equipe \(3 aparelhos\)$/);
 // Publicar de novo não avisa de novo
 assert.equal((await chamar({ acao: 'publicar', id: 'c-renave' })).json.ja, true);
@@ -99,7 +99,7 @@ const sdr = { nome: 'Caio', email: 'caio@revendamais.com.br', papel: 'sdr', perm
 logar(sessoes, sdr);
 let nov = (await chamar({ acao: 'novidades' })).json.itens;
 assert.equal(nov.length, 1);
-assert.deepEqual(Object.assign({}, nov[0], { em: 'x' }), { id: 'c-renave', data: '2026-12-09', tipo: 'Nova diretriz', area: 'Renave', titulo: 'Renave: novo valor & regra',
+assert.deepEqual(Object.assign({}, nov[0], { em: 'x' }), { id: 'c-renave', data: '2026-12-09', tipo: 'Nova diretriz', area: 'Renave', para: 'todos', titulo: 'Renave: novo valor & regra',
   texto: '<p>A partir de <b>hoje</b> &amp; sempre.</p>', resumo: ['R$ 30 por placa'], em: 'x', por: 'Ana Souza' });
 assert.equal((await chamar({ acao: 'publicar', id: 'c-renave' })).status, 403);            // publicar é de quem edita
 assert.equal((await chamar({ acao: 'salvar', chave: 'declidas:caio-revendamais-com-br', valor: '[]' })).status, 403);   // sem o Processos, nem o próprio
@@ -137,4 +137,24 @@ assert.equal(avisos[0].aviso.corpo, 'Desconto <b>até</b> 10% & bônus Toque par
 assert.equal(avisos[0].aviso.titulo, 'Novo comunicado da diretoria');
 logar(sessoes, { nome: 'Bia', email: 'bia@revendamais.com.br', papel: 'consultor', permissoes: ['processos'] });
 assert.equal((await chamar({ acao: 'novidades' })).json.itens[0].titulo, 'Desconto <b>até</b> 10% & bônus');
+
+// Público da diretriz: só SDRs, só externos, só internos. A liderança (admin e gestor) vê tudo; quem não é do público, não.
+const { publicoDe, alcanca } = await import('../api/_permissoes.js');
+assert.deepEqual(['admin', 'gestor', 'consultor', 'externo', 'sdr', 'personalizado'].map(function (p) { return publicoDe({ papel: p }); }), ['lideranca', 'lideranca', 'interno', 'externo', 'sdr', '']);
+assert.ok(alcanca({ papel: 'personalizado' }, 'todos')); assert.ok(alcanca({ papel: 'externo' }, undefined)); assert.ok(alcanca({ papel: 'externo' }, 'qualquer'));
+assert.ok(!alcanca({ papel: 'personalizado' }, 'sdr')); assert.ok(!alcanca({ papel: 'consultor' }, 'externo'));
+logar(sessoes, gestora);
+const porPublico = [['c-sdr', 'sdr'], ['c-ext', 'externo'], ['c-int', 'interno'], ['c-todos', undefined]].map(function (x) { return { id: x[0], data: '2026-12-09', tipo: 'Comunicado', area: 'Geral', t: 'Para ' + x[0], x: '<p>.</p>', r: [], para: x[1] }; });
+await chamar({ acao: 'salvar', chave: 'cfg:dec', valor: JSON.stringify(porPublico) });
+avisos.length = 0;
+for (const x of porPublico) await chamar({ acao: 'publicar', id: x.id });
+assert.deepEqual(avisos.map(function (a) { return a.para; }), ['sdr', 'externo', 'interno', 'todos']);
+assert.match(registros.pop(), /^processos: Publicou a diretriz "Para c-todos" e avisou/);
+assert.match(registros.pop(), /^processos: Publicou a diretriz "Para c-int" só para Consultores internos e avisou/);
+const veem = async function (u) { logar(sessoes, Object.assign({ nome: 'X', email: u.papel + '@revendamais.com.br', permissoes: ['processos'] }, u)); return (await chamar({ acao: 'novidades' })).json.itens.map(function (x) { return x.id; }).sort().join(' '); };
+assert.equal(await veem({ papel: 'sdr' }), 'c-sdr c-todos');
+assert.equal(await veem({ papel: 'externo' }), 'c-ext c-todos');
+assert.equal(await veem({ papel: 'consultor' }), 'c-int c-todos');
+assert.equal(await veem({ papel: 'personalizado' }), 'c-todos');
+assert.equal(await veem({ papel: 'admin' }), 'c-ext c-int c-sdr c-todos');
 console.log('ok: api/processos');

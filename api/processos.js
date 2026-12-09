@@ -12,6 +12,7 @@ import { blob, resposta, deOutroSite, lerCorpo, lerJson, gravarJson, conflito, s
 import { registrar, quemDe } from './_registro.js';
 import { exigir, pode } from './_sessao.js';
 import { avisarTodos } from './_push.js';
+import { alcanca, PUBLICOS } from './_permissoes.js';
 
 export const registro = { depois: waitUntil, registrar: registrar };   // trocado no teste
 export const push = { avisarTodos: avisarTodos };                        // trocado no teste
@@ -85,6 +86,9 @@ export function semTags(html) {
 }
 /** Título da diretriz em texto: o editado no cartão é HTML (txt:dec.<id>.t); o digitado ao criar já é texto. */
 const tituloDe = function (itens, x) { const v = itens['txt:dec.' + x.id + '.t']; return v ? (v === ' ' ? '' : semTags(v)) : String(x.t || '').trim(); };
+/** Para quem é a diretriz: um id de PUBLICOS; sem nada (as de antes) ou desconhecido = todos. */
+const paraDe = function (x) { return PUBLICOS.some(function (p) { return p.id === x.para; }) ? x.para : 'todos'; };
+const nomePublico = function (id) { return (PUBLICOS.find(function (p) { return p.id === id; }) || PUBLICOS[0]).nome; };
 const TITULO_AVISO = { 'Comunicado': 'Novo comunicado da diretoria', 'Decisão da diretoria': 'Nova decisão da diretoria', 'Nova diretriz': 'Nova diretriz da diretoria' };
 
 /** Imagem dentro do texto: o endereço dela (no Processos a página resolve; aqui o servidor). Quem não tem o
@@ -103,10 +107,10 @@ export function novidadesDe(d, eu, agora) {
   const lidas = lista(d.itens[LIDAS + slug(eu.email)]);
   const desde = (agora || Date.now()) - DIAS_NOVIDADE * 864e5;
   return lista(d.itens['cfg:dec'])
-    .filter(function (x) { return x && x.id && avisadas[x.id] && Date.parse(avisadas[x.id].em) >= desde && lidas.indexOf(x.id) === -1; })
+    .filter(function (x) { return x && x.id && avisadas[x.id] && Date.parse(avisadas[x.id].em) >= desde && lidas.indexOf(x.id) === -1 && alcanca(eu, x.para); })
     .sort(function (a, b) { return String(avisadas[b.id].em).localeCompare(String(avisadas[a.id].em)); })
     .map(function (x) {
-      return { id: x.id, data: x.data || '', tipo: x.tipo || 'Comunicado', area: x.area || 'Geral',
+      return { id: x.id, data: x.data || '', tipo: x.tipo || 'Comunicado', area: x.area || 'Geral', para: paraDe(x),
         titulo: tituloDe(d.itens, x),
         texto: comImagens(textoDe(d.itens, 'dec.' + x.id + '.x', x.x), d, pode(eu, 'processos')),
         resumo: (Array.isArray(x.r) ? x.r : []).map(String).slice(0, 12),
@@ -160,9 +164,11 @@ async function publicar(request, eu, corpo) {
   if (ja) return resposta(200, { ok: true, ja: true, em: ja.em, aparelhos: 0 });
   const titulo = tituloDe(d.itens, item);
   const aparelhos = await push.avisarTodos({ titulo: TITULO_AVISO[item.tipo] || 'Novidade da diretoria', corpo: titulo + ' Toque para ler.',
-    tag: 'rm-dec-' + id, url: '/', tipo: 'diretriz' }, 'https://' + request.headers.get('host'), eu.email).catch(function (e) { console.error(e); return 0; });
-  registro.depois(registro.registrar(request, quemDe(corpo), 'processos', 'Publicou a diretriz "' + titulo.slice(0, 120) + '" e avisou a equipe (' + aparelhos + (aparelhos === 1 ? ' aparelho)' : ' aparelhos)')));
-  return resposta(200, { ok: true, em: em, aparelhos: aparelhos });
+    tag: 'rm-dec-' + id, url: '/', tipo: 'diretriz' }, 'https://' + request.headers.get('host'), eu.email, paraDe(item)).catch(function (e) { console.error(e); return 0; });
+  const para = paraDe(item);
+  registro.depois(registro.registrar(request, quemDe(corpo), 'processos', 'Publicou a diretriz "' + titulo.slice(0, 120) + '"' + (para === 'todos' ? '' : ' só para ' + nomePublico(para)) +
+    ' e avisou a equipe (' + aparelhos + (aparelhos === 1 ? ' aparelho)' : ' aparelhos)')));
+  return resposta(200, { ok: true, em: em, aparelhos: aparelhos, para: para });
 }
 
 export async function POST(request) {

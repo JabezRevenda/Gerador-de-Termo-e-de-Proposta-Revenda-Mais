@@ -17,6 +17,7 @@ const USUARIOS = [
   { email: 'admin@revendamais.com.br', nome: 'Admin Local', papel: 'admin', permissoes: [] },
   { email: 'ana.souza@revendamais.com.br', nome: 'Ana Souza', fone: '(41) 99999-1234', papel: 'gestor', permissoes: [] },
   { email: 'consultor@revendamais.com.br', nome: 'Ramon Souza', papel: 'consultor', permissoes: ['hub.renovacao', 'hub.crm', 'hub.propostas', 'hub.termoIa', 'hub.controle', 'calculadora', 'processos', 'distribuidor', 'distribuidor.editar'] },
+  { email: 'externo@revendamais.com.br', nome: 'Carla Dias', papel: 'externo', permissoes: [] },
   { email: 'sdr@revendamais.com.br', nome: 'Beatriz Lima', papel: 'sdr', permissoes: ['calculadora', 'processos', 'distribuidor', 'distribuidor.editar', 'distribuidor.distribuir'] }
 ];
 export const SENHA_LOCAL = 'Revenda2026';
