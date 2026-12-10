@@ -22,7 +22,7 @@ const igual = function (a, b) { return JSON.stringify(a) === JSON.stringify(b); 
 
 /** A permissão que a mudança pede (o estado vai inteiro, então o servidor compara com o que já está gravado):
  *  bases, SDRs, rodízio e ajustes = gestão; lead novo, excluído, consultor ou origem trocados = distribuir
- *  (e também trocar a origem do lead de um registro da fila para Lead Webmotors ou o contrário, que muda a vez);
+ *  (e também trocar a origem do lead de um registro da fila de/para Lead Webmotors, ou mexer na vez guardada, que muda a vez);
  *  o resto dos campos de um lead (origem do lead, status, reunião, contato) = atualizar. null = nada mudou. */
 export function permissaoDaMudanca(antes, depois) {
   if (!antes) return 'distribuidor.gestao';   // criar o arquivo do zero
@@ -37,7 +37,8 @@ export function permissaoDaMudanca(antes, depois) {
   D.forEach(function (x, id) {
     const a = A.get(id);
     if (!a) pede('distribuidor.distribuir');
-    else if (a.consultor !== x.consultor || a.origem !== x.origem || contaNaFila(a) !== contaNaFila(x)) pede('distribuidor.distribuir');
+    else if (a.consultor !== x.consultor || a.origem !== x.origem || contaNaFila(a) !== contaNaFila(x)
+      || !!a.guardaVez !== !!x.guardaVez || !!a.devolveVez !== !!x.devolveVez) pede('distribuidor.distribuir');
     else if (!igual(a, x)) pede('distribuidor.editar');
   });
   A.forEach(function (x, id) { if (!D.has(id)) pede('distribuidor.distribuir'); });
