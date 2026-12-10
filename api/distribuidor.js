@@ -3,7 +3,7 @@
 // quando nada mudou, o Blob responde 304 e quase nada trafega.
 import { waitUntil } from '@vercel/functions';
 import { blob, resposta, deOutroSite, lerCorpo, lerJson, gravarJson, conflito, comAspas } from './_comum.js';
-import { avisar, avisosDaMudanca, proximo } from './_push.js';
+import { avisar, avisosDaMudanca, proximo, contaNaFila } from './_push.js';
 import { registrar, quemDe, mudancasDistribuidor } from './_registro.js';
 import { exigir, pode } from './_sessao.js';
 import { VER_PROXIMO } from './_permissoes.js';
@@ -21,7 +21,8 @@ const porId = function (l) { const m = new Map(); (l || []).forEach(function (x)
 const igual = function (a, b) { return JSON.stringify(a) === JSON.stringify(b); };
 
 /** A permissão que a mudança pede (o estado vai inteiro, então o servidor compara com o que já está gravado):
- *  bases, SDRs, rodízio e ajustes = gestão; lead novo, excluído, consultor ou origem trocados = distribuir;
+ *  bases, SDRs, rodízio e ajustes = gestão; lead novo, excluído, consultor ou origem trocados = distribuir
+ *  (e também trocar a origem do lead de um registro da fila para Lead Webmotors ou o contrário, que muda a vez);
  *  o resto dos campos de um lead (origem do lead, status, reunião, contato) = atualizar. null = nada mudou. */
 export function permissaoDaMudanca(antes, depois) {
   if (!antes) return 'distribuidor.gestao';   // criar o arquivo do zero
@@ -36,7 +37,7 @@ export function permissaoDaMudanca(antes, depois) {
   D.forEach(function (x, id) {
     const a = A.get(id);
     if (!a) pede('distribuidor.distribuir');
-    else if (a.consultor !== x.consultor || a.origem !== x.origem) pede('distribuidor.distribuir');
+    else if (a.consultor !== x.consultor || a.origem !== x.origem || contaNaFila(a) !== contaNaFila(x)) pede('distribuidor.distribuir');
     else if (!igual(a, x)) pede('distribuidor.editar');
   });
   A.forEach(function (x, id) { if (!D.has(id)) pede('distribuidor.distribuir'); });

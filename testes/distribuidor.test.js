@@ -64,6 +64,9 @@ const com = function (mudar) { const c = JSON.parse(JSON.stringify(base)); mudar
 assert.equal(permissaoDaMudanca(base, com(function () {})), null);
 assert.equal(permissaoDaMudanca(base, com(function (c) { c.historico[0].status = 'Ganho'; c.historico[0].campanha = 'Black Friday'; })), 'distribuidor.editar');
 assert.equal(permissaoDaMudanca(base, com(function (c) { c.historico[0].consultor = 'Renatha'; })), 'distribuidor.distribuir');
+// Origem do lead de um registro da fila de/para Lead Webmotors muda a vez: pede distribuir; entre Marketing e Indicação, atualizar
+assert.equal(permissaoDaMudanca(base, com(function (c) { c.historico[0].origemLead = 'Lead Webmotors'; })), 'distribuidor.distribuir');
+assert.equal(permissaoDaMudanca(base, com(function (c) { c.historico[0].origemLead = 'Indicação'; })), 'distribuidor.editar');
 assert.equal(permissaoDaMudanca(base, com(function (c) { c.historico.unshift({ id: 'h2', origem: 'rede', consultor: 'Ramon', lead: { nome: 'B' } }); })), 'distribuidor.distribuir');
 assert.equal(permissaoDaMudanca(base, com(function (c) { c.historico = []; })), 'distribuidor.distribuir');   // excluir o único registro
 assert.equal(permissaoDaMudanca(base, com(function (c) { c.sdrs.push({ id: 's1', nome: 'Bia', ativo: true }); })), 'distribuidor.gestao');

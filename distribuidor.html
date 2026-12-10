@@ -1265,7 +1265,7 @@ a.dash-kpi:hover{box-shadow:0 2px 4px rgba(17,24,39,.05),0 14px 36px rgba(17,24,
             <div class="queue-actions">
               <button class="btn btn--ghost" type="button" id="btnSkip"><svg class="icon"><use href="#i-skip"/></svg>Pular próximo</button>
             </div>
-            <p class="hint queue-note">O último consultor é lido automaticamente do Histórico (último lead registrado na Fila de reuniões). Ao editar o consultor de um lead no Histórico, o próximo da vez é recalculado.</p>
+            <p class="hint queue-note">O último consultor é lido automaticamente do Histórico (último lead registrado na Fila de reuniões). Lead Marketing e Indicação fazem a fila andar; Lead Webmotors fica com o consultor da vez e não passa a vez. Ao editar o consultor de um lead no Histórico, o próximo da vez é recalculado.</p>
           </div>
         </div>
 
@@ -2427,6 +2427,10 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
       .map((c) => [c, 'Lead Marketing'])) };
   const origemLeadDe = (x) => (x.origem === 'pulo' ? ''
     : typeof x.origemLead === 'string' ? x.origemLead : ORIGEM_DO_CANAL[x.canal] || ORIGEM_DA_ABA[x.origem] || '');
+  /* Faz a fila de reuniões andar: pulo e lead registrado pela fila, menos Lead Webmotors (esse fica com o
+     consultor da vez e a vez continua com ele). A mesma regra no servidor: contaNaFila em api/_push.js */
+  const contaNaFila = (x) => !!x && !!x.consultor
+    && (x.origem === 'pulo' || (x.origem === 'fila' && origemLeadDe(x) !== 'Lead Webmotors'));
 
   /* Campos da planilha de controle de leads (Pasta2 · linha 1), na mesma ordem */
   const CAMPOS_PLANILHA = [
@@ -2747,7 +2751,7 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
       if (A.size > 1 && !D.size) pede('distribuidor.gestao');
       D.forEach((x, id) => {
         const a = A.get(id);
-        if (!a || a.consultor !== x.consultor || a.origem !== x.origem) pede('distribuidor.distribuir');
+        if (!a || a.consultor !== x.consultor || a.origem !== x.origem || contaNaFila(a) !== contaNaFila(x)) pede('distribuidor.distribuir');
         else if (!Permissao.igual(a, x)) pede('distribuidor.editar');
       });
       A.forEach((x, id) => { if (!D.has(id)) pede('distribuidor.distribuir'); });
@@ -3044,7 +3048,7 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
 
     /**
      * Último consultor da fila de reuniões, lido do Histórico: o registro mais recente da Fila de reuniões
-     * ou de "Pulou a vez". Renomear/remover consultor grava o ajuste em ultimoConsultorEm, que vale se for mais novo.
+     * (menos Lead Webmotors) ou de "Pulou a vez". Renomear/remover consultor grava o ajuste em ultimoConsultorEm, que vale se for mais novo.
      * Sem nada da fila no histórico, usa o valor da planilha original. (A mesma regra no servidor: api/_push.js)
      */
     lastConsultant() {
@@ -3052,7 +3056,7 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
       let best = '';
       let bestT = -Infinity;
       for (const x of s.historico) {
-        if ((x.origem !== 'fila' && x.origem !== 'pulo') || !x.consultor) continue;
+        if (!contaNaFila(x)) continue;
         const t = Date.parse(x.data) || 0;
         if (t > bestT) { best = x.consultor; bestT = t; }
       }
@@ -3786,6 +3790,7 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
       $('#leadForm').addEventListener('submit', (e) => { e.preventDefault(); Distribuir.submit(); });
       ['#leadId', '#leadDate', '#leadOrigemLead', '#leadCanal', '#leadDemo', '#leadRealizada', '#leadSdr', '#leadStatus', '#leadLink']
         .forEach((s) => ['input', 'change'].forEach((ev) => $(s).addEventListener(ev, (e) => setFieldError(e.target, ''))));
+      $('#leadOrigemLead').addEventListener('change', () => Distribuir.renderAssign());   // Lead Webmotors na fila: avisa que a vez não anda
       $('#err-leadSdr').before(h('p', { class: 'field__hint', id: 'hint-leadSdr' }, h('a', { href: '#/bases?base=sdrs', text: 'Cadastrar SDRs' })));
       Distribuir.resetLeadFields();
 
@@ -3859,7 +3864,9 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
       $('#assignBox').classList.toggle('is-ready', !!a);
       $('#assignName').textContent = a ? a.consultor
         : (Distribuir.tab === 'fila' ? 'Nenhum consultor ativo no rodízio' : 'Selecione uma localidade');
-      $('#assignMeta').textContent = a ? a.detalhe : '';
+      $('#assignMeta').textContent = !a ? ''
+        : a.origem === 'fila' && $('#leadOrigemLead').value === 'Lead Webmotors' ? 'Lead Webmotors não faz a fila andar: a vez continua com ' + a.consultor
+          : a.detalhe;
       $('#btnAssign').disabled = !a;
     },
 
@@ -3948,6 +3955,7 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
         [nameEl, phoneEl, emailEl, cnpjEl].forEach((el) => setFieldError(el, ''));
         LeadFields.clearErrors('lead');
         Distribuir.resetLeadFields();
+        Distribuir.renderAssign();   // a origem voltou ao padrão da aba
         nameEl.focus();
       };
 
@@ -4003,7 +4011,7 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
         if (a.origem === 'fila') {
           // Duas pessoas registrando pela fila no mesmo instante: a segunda pega o próximo, não o mesmo
           entry.consultor = Domain.nextConsultant()?.nome || a.consultor;
-          s.ultimoConsultor = entry.consultor;
+          if (contaNaFila(entry)) s.ultimoConsultor = entry.consultor;   // Lead Webmotors não passa a vez
           if (entry.consultor !== a.consultor) Toast.show(`Outra pessoa registrou pela fila ao mesmo tempo: “${nome}” ficou com ${entry.consultor}.`, 'error');
         }
         s.historico.unshift(entry);

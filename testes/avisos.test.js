@@ -97,5 +97,14 @@ import('../api/_push.js').then(function (m) {
   // Ajuste mais novo (consultor renomeado ou removido) vale sobre o histórico
   assert.equal(m.ultimoDaFila(Object.assign({}, e, { ultimoConsultorEm: '2026-12-01T20:00:00Z' })), 'Ramon');
   assert.equal(m.ultimoDaFila({ consultores: c4, ultimoConsultor: 'Bianca', historico: [] }), 'Bianca');
+  // Lead Webmotors registrado pela fila fica com o consultor, mas não passa a vez; Marketing e Indicação passam
+  const mais = function (x) { return Object.assign({}, e, { historico: [Object.assign({ data: '2026-12-01T18:00:00Z' }, x)].concat(e.historico) }); };
+  assert.equal(m.ultimoDaFila(mais({ origem: 'fila', consultor: 'Bianca', origemLead: 'Lead Webmotors' })), 'Thyago');
+  assert.equal(m.ultimoDaFila(mais({ origem: 'fila', consultor: 'Bianca', canal: 'Webmotors' })), 'Thyago');   // antigo, pelo canal
+  assert.equal(m.proximo(mais({ origem: 'fila', consultor: 'Bianca', origemLead: 'Lead Webmotors' })), 'Bianca');
+  assert.equal(m.ultimoDaFila(mais({ origem: 'fila', consultor: 'Bianca', origemLead: 'Indicação' })), 'Bianca');
+  assert.equal(m.ultimoDaFila(mais({ origem: 'fila', consultor: 'Bianca', origemLead: 'Lead Marketing', canal: 'Webmotors' })), 'Bianca');   // a origem escolhida vale
+  assert.equal(m.ultimoDaFila(mais({ origem: 'fila', consultor: 'Bianca' })), 'Bianca');   // sem origem conta
+  assert.equal(m.contaNaFila({ origem: 'mkt', consultor: 'Bianca', origemLead: 'Lead Marketing' }), false);
   console.log('ok: avisos');
 });
