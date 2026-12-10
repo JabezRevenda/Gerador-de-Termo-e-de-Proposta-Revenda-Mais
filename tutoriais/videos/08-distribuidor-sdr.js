@@ -39,7 +39,7 @@ module.exports = {
       acao: async function (t) { await t.rolar('#btnAssign'); await t.zoom('#btnAssign', 1.5, 900); await t.clicar('#btnAssign', { depois: 1800 }); await t.afastar(); } },
     { fala: 'Agora, a Fila de reuniões. Aqui não tem cidade: os leads vão em rodízio, um pra cada consultor, na ordem. Você vê quem foi o último, quem é o próximo... e a fila inteira.',
       acao: async function (t) { await t.topo(700); await t.clicar('#tab-fila', { depois: 900 }); await t.zoom('#panel-fila', 1.3, 1000); await t.destacar('#queueNext', { ms: 2200, etiqueta: 'Próximo' }); await t.destacar('#queueList', { ms: 2500 }); } },
-    { fala: 'Se o próximo não puder atender, porque está em reunião ou de folga, clica em Pular próximo, escreve o motivo... e o lead vai pro seguinte. Fica tudo registrado no histórico.',
+    { fala: 'Se o próximo não puder atender, porque está em reunião ou de folga, clica em Pular próximo. Guardar a vez já vem marcado: o lead vai pro seguinte, e quem foi pulado recebe o próximo lead da fila, pra todo mundo ficar com o mesmo número. Escreve o motivo... e fica tudo registrado no histórico.',
       acao: async function (t) {
         await t.clicar('#btnSkip', { depois: 900 }); await t.afastar(700);
         await t.digitar('#skipMotivo', 'Em reunião com cliente', { delay: 45 }); await t.clicar('#modalFoot .btn--accent', { depois: 1500 });

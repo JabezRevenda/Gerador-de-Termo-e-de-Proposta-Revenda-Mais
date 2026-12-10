@@ -307,6 +307,54 @@ select.input { cursor: pointer; padding-right: 32px; }
 .queue__item.is-next { border-color:var(--c-accent); background:var(--c-accent-soft); font-weight: 700; }
 .queue__item.is-next::before { background:var(--c-accent); color:#fff; }
 .queue__item.is-paused { opacity: .55; text-decoration: line-through; }
+.queue__guardada { font-size: .72rem; font-weight: 700; padding: 2px 8px; border-radius: 99px; background: var(--c-accent); color: #fff; text-decoration: none; display: inline-block; }
+.queue-summary__nota { font-size: .8rem; color: var(--c-accent); font-weight: 600; }
+.queue__titulo { display: block; margin-bottom: 8px; }
+.queue-summary__nota--soft { color: var(--c-text-soft); }
+.queue__item.has-guardada { border: 2px dashed var(--c-accent); }
+.queue-guardadas { display: flex; gap: 10px; align-items: flex-start; padding: 12px 14px; margin-bottom: 14px; border-radius: var(--radius-sm); background: var(--c-accent-soft); border: 1px solid var(--c-accent); }
+.queue-guardadas > .icon { color: var(--c-accent); flex: none; margin-top: 2px; }
+.queue-guardadas strong { display: block; margin-bottom: 4px; }
+.queue-guardadas ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; font-size: .88rem; }
+.queue-guardadas small { display: block; margin-top: 6px; color: var(--c-text-soft); font-size: .8rem; }
+.queue-proximos { margin-bottom: 16px; }
+.queue-proximos__lista { list-style: none; margin: 8px 0 0; padding: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.queue-proximos__lista li { display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 99px; background: var(--c-bg); font-size: .88rem; }
+.queue-proximos__lista li:first-child { background: var(--c-accent); color: #fff; font-weight: 700; }
+.queue-proximos__lista li + li::before { content: '→'; color: var(--c-text-soft); margin: 0 4px 0 -2px; }
+.queue-proximos__lista b { font-variant-numeric: tabular-nums; }
+.queue-proximos__lista .queue__guardada { background: #fff; color: var(--c-accent); }
+.queue-proximos__lista li:not(:first-child) .queue__guardada { background: var(--c-accent); color: #fff; }
+.leads-vend { margin-top: 16px; --lv-web: #E8003D; --lv-mkt: #5b3aa6; --lv-ind: #0b8a6f; --lv-sem: #9aa0b3; }   /* cores conferidas (daltonismo e contraste), Mkt · Web · Indicação */
+:root[data-tema="escuro"] .leads-vend { --lv-web: #ff4d78; --lv-mkt: #9a7bf0; --lv-ind: #10a090; --lv-sem: #6b7280; }
+.leads-vend__head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; margin-bottom: 10px; }
+.leads-vend__head .card__title { margin-bottom: 0; }
+.periodo { display: inline-flex; gap: 4px; padding: 3px; border-radius: 99px; background: var(--c-bg); }
+.periodo button { border: 0; background: none; padding: 5px 12px; border-radius: 99px; font: inherit; font-size: .82rem; color: var(--c-text-soft); cursor: pointer; }
+.periodo button[aria-pressed="true"] { background: var(--c-surface, #fff); color: var(--c-text); font-weight: 600; box-shadow: 0 1px 2px rgba(17,24,39,.08); }
+.leads-vend__legenda { list-style: none; margin: 0 0 12px; padding: 0; display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: .8rem; color: var(--c-text-soft); }
+.leads-vend__legenda li { display: inline-flex; align-items: center; gap: 6px; }
+.lv-cor { width: 10px; height: 10px; border-radius: 3px; flex: none; display: inline-block; }
+.lv-cor--web { background: var(--lv-web); } .lv-cor--mkt { background: var(--lv-mkt); } .lv-cor--ind { background: var(--lv-ind); } .lv-cor--sem { background: var(--lv-sem); }
+.leads-vend__lista { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: minmax(84px, 130px) 1fr auto auto; gap: 10px 12px; }
+.lv-linha { display: grid; grid-column: 1 / -1; grid-template-columns: subgrid; align-items: center; row-gap: 4px; }
+.lv-linha.is-fora .lv-nome { color: var(--c-text-soft); }
+.lv-linha.is-paused { opacity: .6; }
+.lv-nome { font-size: .9rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.lv-barra { display: flex; gap: 2px; height: 10px; border-radius: 4px; background: var(--c-bg); overflow: hidden; }
+.lv-barra span { height: 100%; min-width: 4px; }
+.lv-barra span:first-child { border-radius: 4px 0 0 4px; } .lv-barra span:last-child { border-radius: 0 4px 4px 0; } .lv-barra span:only-child { border-radius: 4px; }
+.lv-det { color: var(--c-text-soft); font-size: .78rem; white-space: nowrap; text-align: right; font-variant-numeric: tabular-nums; }
+.lv-total { font-size: 1rem; min-width: 2ch; text-align: right; font-variant-numeric: tabular-nums; }
+.lv-sep { grid-column: 1 / -1; font-size: .72rem; text-transform: uppercase; letter-spacing: .04em; color: var(--c-text-soft); font-weight: 600; margin-top: 4px; }
+@media (max-width: 520px) { .leads-vend__lista { grid-template-columns: 1fr auto auto; } .lv-barra { grid-column: 1 / -1; grid-row: 2; } }
+.skip-opcoes { border: 0; padding: 0; margin: 0 0 14px; display: grid; gap: 8px; }
+.skip-opcoes legend { margin-bottom: 8px; }
+.skip-opcao { display: flex; gap: 10px; align-items: flex-start; padding: 10px 12px; border: 1px solid var(--c-border); border-radius: var(--radius-sm); cursor: pointer; }
+.skip-opcao:has(input:checked) { border-color: var(--c-accent); background: var(--c-accent-soft); }
+.skip-opcao input { accent-color: var(--c-accent); margin-top: 3px; flex: none; }
+.skip-opcao span { display: flex; flex-direction: column; gap: 2px; }
+.skip-opcao small { color: var(--c-text-soft); font-size: .82rem; line-height: 1.35; }
 .queue-actions { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 12px; }
 .queue-actions .field { min-width: 200px; flex: 1; }
 
@@ -344,7 +392,8 @@ select.input { cursor: pointer; padding-right: 32px; }
 .tag--pulo { background:var(--c-warn-soft); color:var(--c-warn); }
 .tag--webmotors { background:var(--c-teal-soft); color:var(--c-teal); }
 .tag--marketing { background:var(--roxo-bg, #efe9fb); color:var(--roxo, #5b3aa6); }
-.tag--indicacao { background:var(--c-accent-soft); color:var(--c-accent-dark); }
+.tag--indicacao { background:#e3f4ef; color:#0b6e59; }
+:root[data-tema="escuro"] .tag--indicacao { background:rgba(16,160,144,.18); color:#3cc9b6; }
 .tag--warn { background:var(--c-warn-soft); color:var(--c-warn); }
 .pager { display: flex; justify-content: center; align-items: center; gap: 6px; margin-top: 14px; flex-wrap: wrap; }
 .pager__btn { min-width: 40px; height: 40px; padding: 0 10px; border-radius:8px; border:1px solid var(--c-border); background:var(--bg-card, #fff); cursor: pointer; font-weight: 600; }
@@ -1252,20 +1301,42 @@ a.dash-kpi:hover{box-shadow:0 2px 4px rgba(17,24,39,.05),0 14px 36px rgba(17,24,
             <h2 class="card__title">Fila do consultor que atenderá o próximo lead</h2>
             <div class="queue-summary">
               <div class="queue-summary__item">
-                <span class="queue-summary__label">Último consultor (conforme o Histórico)</span>
+                <span class="queue-summary__label">Último do rodízio (conforme o Histórico)</span>
                 <strong id="queueLast">—</strong>
+                <span class="queue-summary__nota queue-summary__nota--soft" id="queueLastNote" hidden></span>
               </div>
               <svg class="icon queue-summary__arrow" aria-hidden="true"><use href="#i-send"/></svg>
               <div class="queue-summary__item queue-summary__item--next">
                 <span class="queue-summary__label">Consultor da próxima reunião</span>
                 <strong id="queueNext">—</strong>
+                <span class="queue-summary__nota" id="queueNextNote" hidden></span>
               </div>
             </div>
+            <div class="queue-guardadas" id="queueGuardadas" hidden></div>
+            <div class="queue-proximos">
+              <span class="queue-summary__label" id="lbl-queueProximos">Ordem dos próximos leads da fila</span>
+              <ol class="queue-proximos__lista" id="queueProximos" aria-labelledby="lbl-queueProximos"></ol>
+            </div>
+            <span class="queue-summary__label queue__titulo">Rodízio</span>
             <ol class="queue" id="queueList" aria-label="Ordem do rodízio"></ol>
             <div class="queue-actions">
               <button class="btn btn--ghost" type="button" id="btnSkip"><svg class="icon"><use href="#i-skip"/></svg>Pular próximo</button>
             </div>
-            <p class="hint queue-note">O último consultor é lido automaticamente do Histórico (último lead registrado na Fila de reuniões). Lead Marketing e Indicação fazem a fila andar; Lead Webmotors fica com o consultor da vez e não passa a vez. Ao editar o consultor de um lead no Histórico, o próximo da vez é recalculado.</p>
+            <p class="hint queue-note">A fila é lida do Histórico. Lead Marketing e Indicação fazem a fila andar; Lead Webmotors fica com o consultor da vez e não passa a vez. Pular pergunta se a pessoa guarda a vez (ocupada: recebe o próximo lead, para todos ficarem com o mesmo número) ou perde a vez (ajuste combinado). Ao editar o consultor de um lead no Histórico, o próximo da vez é recalculado.</p>
+          </div>
+
+          <!-- Leads recebidos por vendedor (todas as abas) -->
+          <div class="card leads-vend" aria-labelledby="h-leadsVend">
+            <div class="leads-vend__head">
+              <h2 class="card__title" id="h-leadsVend"><svg class="icon"><use href="#i-chart"/></svg>Leads recebidos por vendedor</h2>
+              <div class="periodo" role="group" aria-label="Período" id="leadsVendPeriodo">
+                <button type="button" data-p="hoje" aria-pressed="true">Hoje</button>
+                <button type="button" data-p="semana" aria-pressed="false">7 dias</button>
+                <button type="button" data-p="mes" aria-pressed="false">Mês</button>
+              </div>
+            </div>
+            <ul class="leads-vend__legenda" id="leadsVendLegenda" aria-label="Legenda"></ul>
+            <ul class="leads-vend__lista" id="leadsVendLista"></ul>
           </div>
         </div>
 
@@ -2432,6 +2503,53 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
   const contaNaFila = (x) => !!x && !!x.consultor
     && (x.origem === 'pulo' || (x.origem === 'fila' && origemLeadDe(x) !== 'Lead Webmotors'));
 
+  /* Vez da fila de reuniões, lida do Histórico. A mesma regra no servidor: vezDaFila em api/_push.js.
+     - O rodízio anda com o registro mais recente que conta (contaNaFila), menos o lead que devolve uma vez guardada.
+     - "Pular" guardando a vez (guardaVez) deixa um lead guardado para a pessoa: o lead daquele momento vai para o
+       seguinte e, depois que outro lead da fila é registrado, o próximo da fila vai para ela (devolveVez), sem o
+       rodízio andar. Assim todo mundo termina com o mesmo número de leads. Se ela ainda estiver ocupada, pular
+       guardando de novo mantém a vez guardada (não vira duas); pular perdendo a vez tira a vez guardada.
+     - Pulo antigo (sem guardaVez) e "Perde a vez" só passam a vez, como antes.
+     - Pausado não recebe a vez guardada até voltar. Mais de uma: a mais antiga primeiro.
+     - Renomear/remover consultor grava ultimoConsultor + ultimoConsultorEm, que vale se for mais novo. */
+  const vezDaFila = (s) => {
+    const por = new Map();   // nome → { guardou: [quando], devolvidas, pulo: quando foi pulado por último }
+    const de = (nome) => { const k = norm(nome); if (!por.has(k)) por.set(k, { guardou: [], devolvidas: 0, pulo: -Infinity }); return por.get(k); };
+    let ultimo = '', tUltimo = -Infinity, tLead = -Infinity;
+    for (const x of s.historico || []) {
+      if (!contaNaFila(x)) continue;
+      const t = Date.parse(x.data) || 0;
+      if (!x.devolveVez && t > tUltimo) { ultimo = x.consultor; tUltimo = t; }
+      const p = de(x.consultor);
+      if (x.origem === 'fila') { tLead = Math.max(tLead, t); if (x.devolveVez) p.devolvidas++; continue; }
+      p.pulo = Math.max(p.pulo, t);
+      if (!x.devolveVez) { if (x.guardaVez) p.guardou.push(t); } else if (!x.guardaVez) p.devolvidas++;
+    }
+    const ajuste = s.ultimoConsultorEm ? Date.parse(s.ultimoConsultorEm) : NaN;
+    if (!ultimo || (!Number.isNaN(ajuste) && ajuste > tUltimo)) ultimo = s.ultimoConsultor || '';
+    const lista = s.consultores || [];
+    const guardadas = [];
+    lista.forEach((c) => {
+      const p = por.get(norm(c.nome));
+      if (!p || p.guardou.length <= p.devolvidas) return;
+      p.guardou.sort((a, b) => a - b);
+      guardadas.push({ c, n: p.guardou.length - p.devolvidas, desde: p.guardou[p.devolvidas], liberada: c.ativo && tLead > p.pulo });
+    });
+    guardadas.sort((a, b) => a.desde - b.desde);
+    const vez = guardadas.find((g) => g.liberada);
+    let proximo = vez ? { c: vez.c, devolve: true, desde: vez.desde } : null;
+    if (!proximo && lista.some((c) => c.ativo)) {
+      const i = lista.findIndex((c) => norm(c.nome) === norm(ultimo));
+      for (let k = 1; k <= lista.length && !proximo; k++) { const c = lista[((i < 0 ? -1 : i) + k) % lista.length]; if (c.ativo) proximo = { c, devolve: false }; }
+    }
+    return { ultimo, guardadas, proximo };
+  };
+
+  /** Como o registro mexeu na vez guardada (Pular guardando a vez e o lead que a devolve). */
+  const vezTexto = (x) => (x.origem === 'pulo'
+    ? (x.guardaVez ? (x.devolveVez ? 'continua com a vez guardada' : 'vez guardada') : x.devolveVez ? 'perdeu a vez guardada' : '')
+    : x.devolveVez ? 'vez guardada devolvida' : '');
+
   /* Campos da planilha de controle de leads (Pasta2 · linha 1), na mesma ordem */
   const CAMPOS_PLANILHA = [
     { key: 'idLead', label: 'ID do lead' },
@@ -2536,6 +2654,8 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
   const fmtNum = (n) => numberFmt.format(n);
   const dateTimeFmt = new Intl.DateTimeFormat('pt-BR', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' });
   const fmtDateTime = (iso) => dateTimeFmt.format(new Date(iso));
+  const quandoCurto = (ms) => { const d = new Date(ms); const hora = d.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+    return localDateKey(d) === localDateKey(new Date()) ? hora : `${String(d.getDate()).padStart(2, '0')}/${String(d.getMonth() + 1).padStart(2, '0')} ${hora}`; };
   const localDateKey = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
   /** 'AAAA-MM-DD' -> 'DD/MM/AAAA' (sem conversão de fuso). */
   const fmtDay = (ymd) => (/^\d{4}-\d{2}-\d{2}$/.test(ymd || '') ? ymd.split('-').reverse().join('/') : '');
@@ -2751,7 +2871,8 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
       if (A.size > 1 && !D.size) pede('distribuidor.gestao');
       D.forEach((x, id) => {
         const a = A.get(id);
-        if (!a || a.consultor !== x.consultor || a.origem !== x.origem || contaNaFila(a) !== contaNaFila(x)) pede('distribuidor.distribuir');
+        if (!a || a.consultor !== x.consultor || a.origem !== x.origem || contaNaFila(a) !== contaNaFila(x)
+          || !!a.guardaVez !== !!x.guardaVez || !!a.devolveVez !== !!x.devolveVez) pede('distribuidor.distribuir');
         else if (!Permissao.igual(a, x)) pede('distribuidor.editar');
       });
       A.forEach((x, id) => { if (!D.has(id)) pede('distribuidor.distribuir'); });
@@ -3033,37 +3154,27 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
     /* --- Rodízio --- */
     activeConsultants: () => Store.state.consultores.filter((c) => c.ativo),
 
-    /** Próximo consultor após "nome" (pula pausados). Igual à fórmula SE encadeada da planilha. */
-    nextAfter(nome) {
-      const list = Store.state.consultores;
-      if (!list.some((c) => c.ativo)) return null;
-      const start = list.findIndex((c) => norm(c.nome) === norm(nome));
-      for (let step = 1; step <= list.length; step++) {
-        const idx = ((start < 0 ? -1 : start) + step + list.length) % list.length;
-        if (list[idx].ativo) return list[idx];
-      }
-      return null;
-    },
-    nextConsultant: () => Domain.nextAfter(Domain.lastConsultant()),
-
-    /**
-     * Último consultor da fila de reuniões, lido do Histórico: o registro mais recente da Fila de reuniões
-     * (menos Lead Webmotors) ou de "Pulou a vez". Renomear/remover consultor grava o ajuste em ultimoConsultorEm, que vale se for mais novo.
-     * Sem nada da fila no histórico, usa o valor da planilha original. (A mesma regra no servidor: api/_push.js)
-     */
-    lastConsultant() {
+    /** A vez da fila (vezDaFila): último do rodízio, vezes guardadas e o próximo, que pula pausados como a fórmula SE da planilha. */
+    vez: () => vezDaFila(Store.state),
+    /** Quem recebe os próximos n leads da fila, já com as vezes guardadas (simula os registros). */
+    proximos(n = 5) {
       const s = Store.state;
-      let best = '';
-      let bestT = -Infinity;
-      for (const x of s.historico) {
-        if (!contaNaFila(x)) continue;
-        const t = Date.parse(x.data) || 0;
-        if (t > bestT) { best = x.consultor; bestT = t; }
+      const sim = { consultores: s.consultores, ultimoConsultor: s.ultimoConsultor, ultimoConsultorEm: s.ultimoConsultorEm, historico: s.historico.slice() };
+      let t = s.historico.reduce((m, x) => Math.max(m, Date.parse(x.data) || 0), Date.now());
+      const out = [];
+      for (let i = 0; i < n; i++) {
+        const v = vezDaFila(sim).proximo;
+        if (!v) break;
+        out.push(v);
+        t += 60000;
+        sim.historico.unshift({ id: `sim${i}`, origem: 'fila', origemLead: 'Lead Marketing', consultor: v.c.nome, data: new Date(t).toISOString(), ...(v.devolve ? { devolveVez: true } : {}) });
       }
-      const skipT = s.ultimoConsultorEm ? Date.parse(s.ultimoConsultorEm) : NaN;
-      if (!best) return s.ultimoConsultor;
-      return !Number.isNaN(skipT) && skipT > bestT ? s.ultimoConsultor : best;
+      return out;
     },
+    nextConsultant: () => Domain.vez().proximo?.c || null,
+
+    /** Último consultor do rodízio (a regra está em vezDaFila). */
+    lastConsultant: () => Domain.vez().ultimo,
 
     /* --- Estatísticas --- */
     stats() {
@@ -3558,7 +3669,7 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
     /** Linha no formato da planilha (8 colunas) + colunas do distribuidor. */
     exportHeader: () => [...CAMPOS_PLANILHA.map((c) => c.label), 'Origem do lead', 'Campanha', 'Lead / loja', 'CNPJ', 'Telefone', 'E-mail', 'Consultor', 'Distribuição', 'Local', 'Rede', 'Estado', 'Distribuído em', 'Observação', 'Registrado por', 'E-mail de quem registrou', 'Telefone de quem registrou'],
     exportRow: (x) => [x.idLead || '', fmtDay(x.dataLead), x.canal || '', fmtLocalDT(x.demonstracao), x.realizada || '', x.sdr || '', x.status || '', x.linkReuniao || '',
-      origemLeadDe(x), x.campanha || '', x.lead.nome, x.lead.cnpj || '', x.lead.telefone, x.lead.email, x.consultor, ORIGENS[x.origem] || x.origem, x.local, x.rede, x.estado, fmtDateTime(x.data), x.obs, x.por || '', x.porEmail || '', x.porFone || ''],
+      origemLeadDe(x), x.campanha || '', x.lead.nome, x.lead.cnpj || '', x.lead.telefone, x.lead.email, x.consultor, [ORIGENS[x.origem] || x.origem, vezTexto(x)].filter(Boolean).join(' · '), x.local, x.rede, x.estado, fmtDateTime(x.data), x.obs, x.por || '', x.porEmail || '', x.porFone || ''],
   };
 
   /* ======================================================================
@@ -3751,7 +3862,10 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
   const originTag = (o) => h('span', { class: `tag tag--${o}`, text: ORIGENS[o] || o });
   const origemLeadTag = (v) => (v ? h('span', { class: `tag tag--${norm(v).replace(/^lead /, '').replace(/\W+/g, '-')}`, text: v }) : h('span', { class: 't-soft', text: 'Sem origem' }));
   /* Como foi distribuído e para onde: "Rede Web · Cidade - UF", "Fila de reuniões" */
-  const distribuicaoTexto = (x) => [x.origem === 'pulo' ? '' : ORIGENS[x.origem] || x.origem, x.local].filter(Boolean).join(' · ');
+  const distribuicaoTexto = (x) => {
+    const t = [x.origem === 'pulo' ? '' : ORIGENS[x.origem] || x.origem, vezTexto(x), x.local].filter(Boolean).join(' · ');
+    return t && t[0].toUpperCase() + t.slice(1);
+  };
 
   /* ---------- Distribuir ---------- */
   const Distribuir = {
@@ -3796,6 +3910,15 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
 
       // Fila
       $('#btnSkip').addEventListener('click', Distribuir.skip);
+
+      // Leads recebidos por vendedor: período
+      $('#leadsVendPeriodo').addEventListener('click', (e) => {
+        const b = e.target.closest('button[data-p]');
+        if (!b) return;
+        Distribuir.periodo = b.dataset.p;
+        $$('#leadsVendPeriodo button').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+        Distribuir.renderLeadsVend();
+      });
     },
 
     /** Seleciona um resultado da busca (ou limpa). */
@@ -3847,8 +3970,9 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
     assignment() {
       const tab = Distribuir.tab;
       if (tab === 'fila') {
-        const next = Domain.nextConsultant();
-        return next ? { origem: 'fila', consultor: next.nome, local: '', detalhe: 'Rodízio da fila de reuniões' } : null;
+        const v = Domain.vez().proximo;
+        return v ? { origem: 'fila', consultor: v.c.nome, devolveVez: v.devolve, local: '',
+          detalhe: v.devolve ? `Vez guardada desde ${quandoCurto(v.desde)}: recebe este lead sem o rodízio andar` : 'Rodízio da fila de reuniões' } : null;
       }
       const pick = Distribuir.picks[tab];
       if (!pick) return null;
@@ -3870,53 +3994,142 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
       $('#btnAssign').disabled = !a;
     },
 
+    periodo: 'hoje',
+
+    /** Leads recebidos por vendedor no período, por origem do lead (Web, Mkt, Indicação). Pulos não contam. */
+    renderLeadsVend() {
+      const s = Store.state;
+      const hoje = new Date();
+      const desde = Distribuir.periodo === 'hoje' ? localDateKey(hoje)
+        : Distribuir.periodo === 'semana' ? localDateKey(new Date(hoje.getFullYear(), hoje.getMonth(), hoje.getDate() - 6))
+          : `${localDateKey(hoje).slice(0, 7)}-01`;
+      const SERIES = [['Lead Marketing', 'mkt', 'Mkt'], ['Lead Webmotors', 'web', 'Web'], ['Indicação', 'ind', 'Indicação'], ['', 'sem', 'Sem origem']];   // Mkt primeiro
+      const por = new Map();   // norm(nome) → { nome, total, 'Lead Webmotors': n, ... }
+      for (const x of s.historico) {
+        if (x.origem === 'pulo' || !x.consultor) continue;
+        if (localDateKey(new Date(x.data)) < desde) continue;
+        const k = norm(x.consultor);
+        if (!por.has(k)) por.set(k, { nome: x.consultor, total: 0 });
+        const r = por.get(k);
+        const o = origemLeadDe(x);
+        r[o] = (r[o] || 0) + 1;
+        r.total++;
+      }
+      const fila = s.consultores.map((c) => ({ c, r: por.get(norm(c.nome)) || { nome: c.nome, total: 0 } }));
+      const naFila = new Set(s.consultores.map((c) => norm(c.nome)));
+      const fora = [...por.entries()].filter(([k]) => !naFila.has(k)).map(([, r]) => ({ r })).sort((a, b) => b.r.total - a.r.total);
+      const max = Math.max(1, ...fila.map((x) => x.r.total), ...fora.map((x) => x.r.total));
+      const usadas = SERIES.filter(([o]) => [...por.values()].some((r) => r[o]));
+      const nomeSerie = { Web: 'Web (Lead Webmotors)', Mkt: 'Mkt (Lead Marketing)' };
+      $('#leadsVendLegenda').replaceChildren(...(usadas.length ? usadas : SERIES.slice(0, 3)).map(([, cls, curto]) =>
+        h('li', {}, h('span', { class: `lv-cor lv-cor--${cls}`, 'aria-hidden': 'true' }), nomeSerie[curto] || curto)));
+      const linha = ({ c, r }, extra = '') => h('li', { class: `lv-linha${extra}${c && !c.ativo ? ' is-paused' : ''}` },
+        h('span', { class: 'lv-nome', title: r.nome, text: r.nome }),
+        h('span', { class: 'lv-barra', role: 'img', 'aria-label': `${r.nome}: ${r.total} ${r.total === 1 ? 'lead' : 'leads'}` },
+          ...SERIES.filter(([o]) => r[o]).map(([o, cls]) => h('span', { class: `lv-cor--${cls}`, style: `width:${(r[o] / max) * 100}%`, title: `${r.nome} · ${o || 'Sem origem'}: ${r[o]}` }))),
+        h('small', { class: 'lv-det', text: SERIES.filter(([o]) => r[o]).map(([o, , curto]) => `${r[o]} ${curto}`).join(' · ') }),
+        h('strong', { class: 'lv-total', text: fmtNum(r.total) }));
+      const itens = fila.map((x) => linha(x));
+      if (fora.length) itens.push(h('li', { class: 'lv-sep', text: 'Fora do rodízio' }), ...fora.map((x) => linha(x, ' is-fora')));
+      $('#leadsVendLista').replaceChildren(...(itens.length ? itens : [h('li', { class: 'empty', text: 'Nenhum consultor no rodízio.' })]));
+    },
+
     renderQueue() {
       const s = Store.state;
-      const next = Domain.nextConsultant();
-      const last = Domain.lastConsultant();
+      const vez = Domain.vez();
+      const next = vez.proximo?.c || null;
+      const last = vez.ultimo;
       $('#queueLast').textContent = last || '—';
+      // O último do rodízio pode ter sido pulado (e não ter recebido): diz como
+      const marco = s.historico.filter((x) => contaNaFila(x) && !x.devolveVez && norm(x.consultor) === norm(last))
+        .reduce((a, x) => (!a || (Date.parse(x.data) || 0) > (Date.parse(a.data) || 0) ? x : a), null);
+      const notaUlt = $('#queueLastNote');
+      notaUlt.textContent = marco?.origem === 'pulo' ? (marco.guardaVez ? 'Foi pulado e guardou a vez' : 'Foi pulado e perdeu a vez') : '';
+      notaUlt.hidden = !notaUlt.textContent;
       $('#queueNext').textContent = next ? next.nome : 'Nenhum ativo';
+      const nota = $('#queueNextNote');
+      nota.textContent = vez.proximo?.devolve ? `Vez guardada desde ${quandoCurto(vez.proximo.desde)}` : '';
+      nota.hidden = !vez.proximo?.devolve;
+
+      // Quem foi pulado guardando a vez e quando recebe
+      const box = $('#queueGuardadas');
+      box.hidden = !vez.guardadas.length;
+      box.replaceChildren(...(vez.guardadas.length ? [icon('pause'), h('div', {},
+        h('strong', { text: 'Com a vez guardada' }),
+        h('ul', {}, ...vez.guardadas.map((g) => h('li', {},
+          h('b', { text: g.c.nome }), ` · desde ${quandoCurto(g.desde)}${g.n > 1 ? ` · ${g.n} leads guardados` : ''} — `,
+          !g.c.ativo ? 'pausado: recebe quando voltar'
+            : next && g.c.id === next.id && vez.proximo.devolve ? 'recebe este lead'
+              : g.liberada ? 'recebe logo depois de quem está na frente'
+                : 'recebe depois do próximo lead'))),
+        h('small', { text: 'Guardar a vez não manda ninguém para o fim da fila: o lead daquela hora foi para o seguinte, e o próximo lead da fila vai para quem guardou a vez, sem o rodízio andar.' }))] : []));
+
+      // A ordem real dos próximos leads
+      $('#queueProximos').replaceChildren(...Domain.proximos(5).map((v, i) => h('li', {},
+        h('b', { text: `${i + 1}º` }), v.c.nome,
+        v.devolve ? h('span', { class: 'queue__guardada', text: 'vez guardada' }) : null)));
+
+      const guardada = new Map(vez.guardadas.map((g) => [g.c.id, g.n]));
       $('#queueList').replaceChildren(...s.consultores.map((c) => {
         const cls = ['queue__item'];
         if (next && c.id === next.id) cls.push('is-next');
         if (norm(c.nome) === norm(last)) cls.push('is-last');
         if (!c.ativo) cls.push('is-paused');
+        const n = guardada.get(c.id);
+        if (n) cls.push('has-guardada');
         return h('li', { class: cls.join(' ') }, c.nome,
+          n ? h('span', { class: 'queue__guardada', title: 'Pulado guardando a vez: recebe o próximo lead da fila', text: n > 1 ? `${n} vezes guardadas` : 'vez guardada' }) : null,
           !c.ativo ? h('span', { class: 'sr-only', text: ' (pausado)' }) : null,
           next && c.id === next.id ? h('span', { class: 'sr-only', text: ' (próximo)' }) : null);
       }));
       $('#btnSkip').disabled = !next;
     },
 
-    /** Pula o próximo da fila (ex.: consultor ocupado) sem registrar lead. */
+    /** Pula o próximo da fila sem registrar lead: ocupado (guarda a vez e recebe o próximo lead) ou ajuste (perde a vez). */
     async skip() {
       const p = await Perfil.ensure();
       if (!p) return;
       await Sync.atualizar();
-      const next = Domain.nextConsultant();
-      if (!next) return;
-      const motivo = await new Promise((resolve) => {
+      const v = Domain.vez().proximo;
+      if (!v) return;
+      const next = v.c;
+      const escolha = await new Promise((resolve) => {
         const area = h('textarea', { class: 'input', id: 'skipMotivo', rows: 3, maxlength: 300, placeholder: 'Ex.: em reunião, de folga…' });
+        const opcao = (valor, titulo, texto) => h('label', { class: 'skip-opcao' },
+          h('input', { type: 'radio', name: 'skipVez', value: valor, checked: valor === 'guardar' }),
+          h('span', {}, h('strong', { text: titulo }), h('small', { text: texto })));
+        const opcoes = v.devolve
+          ? [opcao('guardar', 'Continua com a vez guardada', `Ainda ocupado: este lead vai para o seguinte e ${next.nome} recebe o lead depois.`),
+            opcao('perder', 'Perde a vez guardada', 'Ajuste combinado: a vez guardada sai e a fila segue.')]
+          : [opcao('guardar', 'Guardar a vez', `Ocupado agora: este lead vai para o seguinte e ${next.nome} recebe o próximo lead da fila, para todos ficarem com o mesmo número.`),
+            opcao('perder', 'Perde a vez', 'Já recebeu lead por fora ou ajuste combinado: passa a vez, sem lead guardado.')];
         const form = h('form', { id: 'skipForm', novalidate: true },
-          h('p', { text: `${next.nome} perde a vez e o lead vai para o seguinte da fila. Fica registrado no histórico em seu nome.` }),
-          h('div', { class: 'field' }, h('label', { class: 'field__label', for: 'skipMotivo', text: 'Motivo (opcional)' }), area));
+          h('fieldset', { class: 'skip-opcoes' }, h('legend', { class: 'field__label', text: v.devolve ? `${next.nome} está recebendo a vez guardada` : `A vez de ${next.nome}` }), ...opcoes),
+          h('div', { class: 'field' }, h('label', { class: 'field__label', for: 'skipMotivo', text: 'Motivo (opcional)' }), area),
+          h('p', { class: 'hint', text: 'Fica registrado no histórico em seu nome.' }));
         let r = null;
-        form.addEventListener('submit', (e) => { e.preventDefault(); r = cleanText(area.value, 300); Modal.close(); });
+        form.addEventListener('submit', (e) => { e.preventDefault(); r = { motivo: cleanText(area.value, 300), guardar: form.elements.skipVez.value === 'guardar' }; Modal.close(); });
         Modal.open({ title: `Pular ${next.nome}?`, body: form, onClose: () => resolve(r),
           actions: [{ label: 'Cancelar' }, { label: `Pular ${next.nome}`, variant: 'btn--accent', submit: 'skipForm', icon: 'skip' }] });
       });
-      if (motivo === null) return;
+      if (!escolha) return;
       const entry = {
         id: uid(), data: new Date().toISOString(), origem: 'pulo', consultor: next.nome, local: '', rede: '', estado: '',
-        lead: { nome: '—', telefone: '', email: '' }, obs: motivo, ...Perfil.campos(p),
+        lead: { nome: '—', telefone: '', email: '' }, obs: escolha.motivo, guardaVez: escolha.guardar, ...Perfil.campos(p),
       };
       Store.commit((s) => {
         // Se outra pessoa mexeu na fila ao mesmo tempo, isto roda de novo em cima da fila dela: pula quem for o próximo agora
-        entry.consultor = Domain.nextConsultant()?.nome || next.nome;
+        const agora = vezDaFila(s).proximo;
+        if (agora) entry.consultor = agora.c.nome;
+        if (agora ? agora.devolve : v.devolve) entry.devolveVez = true; else delete entry.devolveVez;
         s.historico.unshift(entry);
-        s.ultimoConsultor = entry.consultor;
+        if (!entry.devolveVez) s.ultimoConsultor = entry.consultor;
       });
-      Toast.show(`${next.nome} foi pulado. Próximo: ${Domain.nextConsultant()?.nome || '—'}.`);
+      const quem = entry.consultor;
+      const feito = entry.guardaVez
+        ? (entry.devolveVez ? `${quem} continua com a vez guardada.` : `${quem} guardou a vez: recebe o próximo lead da fila.`)
+        : (entry.devolveVez ? `${quem} perdeu a vez guardada.` : `${quem} perdeu a vez.`);
+      Toast.show(`${feito} Este lead vai para ${Domain.nextConsultant()?.nome || '—'}.`);
     },
 
     /** Valores padrão dos campos da planilha após cada registro. */
@@ -4005,13 +4218,17 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
         lead: { nome, telefone, email, cnpj },
         obs,
         ...campos,
+        ...(a.devolveVez ? { devolveVez: true } : {}),
         ...Perfil.campos(p),
       };
       Store.commit((s) => {
         if (a.origem === 'fila') {
           // Duas pessoas registrando pela fila no mesmo instante: a segunda pega o próximo, não o mesmo
-          entry.consultor = Domain.nextConsultant()?.nome || a.consultor;
-          if (contaNaFila(entry)) s.ultimoConsultor = entry.consultor;   // Lead Webmotors não passa a vez
+          const agora = vezDaFila(s).proximo;
+          entry.consultor = agora?.c.nome || a.consultor;
+          if (agora ? agora.devolve : a.devolveVez) entry.devolveVez = true; else delete entry.devolveVez;
+          // Lead Webmotors não passa a vez; o lead que devolve a vez guardada também não faz o rodízio andar
+          if (contaNaFila(entry) && !entry.devolveVez) s.ultimoConsultor = entry.consultor;
           if (entry.consultor !== a.consultor) Toast.show(`Outra pessoa registrou pela fila ao mesmo tempo: “${nome}” ficou com ${entry.consultor}.`, 'error');
         }
         s.historico.unshift(entry);
@@ -4022,6 +4239,7 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
 
     render() {
       Distribuir.renderQueue();
+      Distribuir.renderLeadsVend();
       LeadFields.fillOptions('lead');
       // Se a base mudou, revalida a seleção atual
       for (const tab of ['rede', 'mkt']) {
@@ -4594,7 +4812,7 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
         if (from && day < from) return false;
         if (to && day > to) return false;
         if (!tokens.length) return true;
-        const hay = norm(`${x.idLead || ''} ${x.lead.nome} ${x.lead.telefone} ${onlyDigits(x.lead.telefone)} ${x.lead.email} ${x.lead.cnpj || ''} ${onlyDigits(x.lead.cnpj)} ${x.local} ${x.consultor} ${x.obs} ${x.por || ''} ${x.porEmail || ''} ${x.canal || ''} ${x.campanha || ''} ${x.sdr || ''} ${x.status || ''} ${x.linkReuniao || ''} ${origemLeadDe(x)} ${ORIGENS[x.origem] || ''}`);
+        const hay = norm(`${x.idLead || ''} ${x.lead.nome} ${x.lead.telefone} ${onlyDigits(x.lead.telefone)} ${x.lead.email} ${x.lead.cnpj || ''} ${onlyDigits(x.lead.cnpj)} ${x.local} ${x.consultor} ${x.obs} ${x.por || ''} ${x.porEmail || ''} ${x.canal || ''} ${x.campanha || ''} ${x.sdr || ''} ${x.status || ''} ${x.linkReuniao || ''} ${origemLeadDe(x)} ${ORIGENS[x.origem] || ''} ${vezTexto(x)}`);
         return tokens.every((t) => hay.includes(t));
       });
     },
@@ -4781,7 +4999,7 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
           item('Demonstração', fmtLocalDT(x.demonstracao)),
           item('Link da reunião', LeadFields.link(x.linkReuniao)),
           item('CNPJ', x.lead.cnpj), item('Telefone', x.lead.telefone), item('E-mail', x.lead.email),
-          item('Distribuição', ORIGENS[x.origem] || x.origem), item('Local', x.local),
+          item('Distribuição', [ORIGENS[x.origem] || x.origem, vezTexto(x)].filter(Boolean).join(' · ')), item('Local', x.local),
           item('Distribuído em', fmtDateTime(x.data)), item('Registrado por', [x.por, x.porEmail].filter(Boolean).join(' · ')),
           x.atualizadoEm ? item('Atualizado', `${fmtDateTime(x.atualizadoEm)}${x.atualizadoPor ? ' · ' + x.atualizadoPor : ''}`) : null,
           x.obs ? item('Observação', x.obs, true) : null));

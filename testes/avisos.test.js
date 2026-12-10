@@ -106,5 +106,39 @@ import('../api/_push.js').then(function (m) {
   assert.equal(m.ultimoDaFila(mais({ origem: 'fila', consultor: 'Bianca', origemLead: 'Lead Marketing', canal: 'Webmotors' })), 'Bianca');   // a origem escolhida vale
   assert.equal(m.ultimoDaFila(mais({ origem: 'fila', consultor: 'Bianca' })), 'Bianca');   // sem origem conta
   assert.equal(m.contaNaFila({ origem: 'mkt', consultor: 'Bianca', origemLead: 'Lead Marketing' }), false);
+
+  // Pular guardando a vez: o lead daquele momento vai para o seguinte e a pessoa recebe o próximo lead da fila,
+  // sem o rodízio andar, para todos ficarem com o mesmo número. Simula a página: cada registro vai para o próximo.
+  const fila = function () {
+    const e = { consultores: ['Ana', 'Bia', 'Caio', 'Duda'].map(function (n) { return { nome: n, ativo: true }; }), ultimoConsultor: 'Duda', historico: [] };
+    let min = 0;
+    const reg = function (x) { const v = m.vezDaFila(e); const r = Object.assign({ consultor: v.proximo, data: new Date(Date.UTC(2026, 11, 10, 12, min++)).toISOString() }, v.devolve ? { devolveVez: true } : {}, x); e.historico.unshift(r); return r.consultor; };
+    return { e: e, lead: function (origemLead) { return reg({ origem: 'fila', origemLead: origemLead || 'Lead Marketing' }); },
+      pular: function (guardar) { return reg({ origem: 'pulo', guardaVez: guardar }); }, prox: function () { return m.proximo(e); } };
+  };
+  let f = fila();
+  assert.equal(f.pular(true), 'Ana'); assert.equal(f.prox(), 'Bia');            // o lead do pulo vai para a Bia
+  assert.equal(m.vezDaFila(f.e).guardadas[0].liberada, false);
+  assert.deepEqual([f.lead(), f.lead(), f.lead(), f.lead(), f.prox()], ['Bia', 'Ana', 'Caio', 'Duda', 'Ana']);   // um para cada
+  assert.equal(m.vezDaFila(f.e).guardadas.length, 0);
+  // Ainda ocupada na vez guardada: pular guardando de novo mantém uma só; o lead vai para o seguinte do rodízio
+  f = fila(); f.pular(true); f.lead();
+  assert.equal(f.pular(true), 'Ana'); assert.equal(f.prox(), 'Caio'); assert.equal(m.vezDaFila(f.e).guardadas[0].n, 1);
+  assert.deepEqual([f.lead(), f.lead(), f.lead(), f.lead()], ['Caio', 'Ana', 'Duda', 'Ana']);
+  // Duas pessoas puladas seguidas: o lead vai para a terceira; depois as duas, a mais antiga primeiro
+  f = fila(); f.pular(true); assert.equal(f.pular(true), 'Bia');
+  assert.deepEqual([f.lead(), f.lead(), f.lead(), f.lead()], ['Caio', 'Ana', 'Bia', 'Duda']);
+  // Perde a vez guardada: sai, e a fila segue do rodízio
+  f = fila(); f.pular(true); f.lead(); f.pular(false);
+  assert.equal(m.vezDaFila(f.e).guardadas.length, 0); assert.equal(f.prox(), 'Caio');
+  // Perde a vez (ajuste): passa a vez sem lead guardado, como o pulo antigo
+  f = fila(); f.pular(false); assert.deepEqual([f.lead(), f.lead(), f.lead(), f.lead()], ['Bia', 'Caio', 'Duda', 'Ana']);
+  // Lead Webmotors vai para quem tem a vez guardada, mas não a devolve
+  f = fila(); f.pular(true); f.lead();
+  assert.equal(f.lead('Lead Webmotors'), 'Ana'); assert.equal(f.prox(), 'Ana'); assert.equal(f.lead('Indicação'), 'Ana'); assert.equal(f.prox(), 'Caio');
+  // Pausado espera voltar com a vez guardada
+  f = fila(); f.pular(true); f.lead(); f.e.consultores[0].ativo = false;
+  assert.equal(f.prox(), 'Caio'); assert.equal(f.lead(), 'Caio');
+  f.e.consultores[0].ativo = true; assert.equal(f.prox(), 'Ana');
   console.log('ok: avisos');
 });

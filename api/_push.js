@@ -126,30 +126,52 @@ export function contaNaFila(x) {
   return !webmotors;
 }
 
-/** Último consultor da fila, lido do histórico: o registro mais recente que faz a fila andar (contaNaFila).
- *  Renomear/remover consultor grava ultimoConsultor + ultimoConsultorEm, que vale se for mais novo.
- *  Sem nada da fila no histórico, vale ultimoConsultor. A mesma regra da página (Domain.lastConsultant). */
-export function ultimoDaFila(estado) {
-  let melhor = '', t0 = -Infinity;
+/** Vez da fila de reuniões, lida do histórico. A mesma regra da página (vezDaFila em distribuidor.html):
+ *  - o rodízio anda com o registro mais recente que conta (contaNaFila), menos o lead que devolve uma vez guardada;
+ *  - pulo guardando a vez (guardaVez) deixa um lead guardado: depois que outro lead da fila é registrado, o próximo
+ *    da fila vai para a pessoa (devolveVez) sem o rodízio andar. Pular de novo guardando mantém (não vira duas);
+ *    pular perdendo tira. Pulo antigo e "Perde a vez" só passam a vez. Pausado espera voltar; a mais antiga primeiro;
+ *  - renomear/remover consultor grava ultimoConsultor + ultimoConsultorEm, que vale se for mais novo.
+ *  Devolve { ultimo, guardadas: [{ nome, n, desde, liberada }], proximo: nome ou null, devolve }. */
+export function vezDaFila(estado) {
+  const por = new Map();
+  const de = function (nome) { const k = norm(nome); if (!por.has(k)) por.set(k, { guardou: [], devolvidas: 0, pulo: -Infinity }); return por.get(k); };
+  let ultimo = '', tUltimo = -Infinity, tLead = -Infinity;
   (estado.historico || []).forEach(function (x) {
     if (!contaNaFila(x)) return;
     const t = Date.parse(x.data) || 0;
-    if (t > t0) { melhor = x.consultor; t0 = t; }
+    if (!x.devolveVez && t > tUltimo) { ultimo = x.consultor; tUltimo = t; }
+    const p = de(x.consultor);
+    if (x.origem === 'fila') { tLead = Math.max(tLead, t); if (x.devolveVez) p.devolvidas++; return; }
+    p.pulo = Math.max(p.pulo, t);
+    if (!x.devolveVez) { if (x.guardaVez) p.guardou.push(t); } else if (!x.guardaVez) p.devolvidas++;
   });
-  if (!melhor) return estado.ultimoConsultor || '';
   const ajuste = estado.ultimoConsultorEm ? Date.parse(estado.ultimoConsultorEm) : NaN;
-  return !Number.isNaN(ajuste) && ajuste > t0 ? estado.ultimoConsultor : melhor;
+  if (!ultimo || (!Number.isNaN(ajuste) && ajuste > tUltimo)) ultimo = estado.ultimoConsultor || '';
+  const l = estado.consultores || [];
+  const guardadas = [];
+  l.forEach(function (c) {
+    const p = por.get(norm(c.nome));
+    if (!p || p.guardou.length <= p.devolvidas) return;
+    p.guardou.sort(function (a, b) { return a - b; });
+    guardadas.push({ nome: c.nome, n: p.guardou.length - p.devolvidas, desde: p.guardou[p.devolvidas], liberada: !!c.ativo && tLead > p.pulo });
+  });
+  guardadas.sort(function (a, b) { return a.desde - b.desde; });
+  const vez = guardadas.find(function (g) { return g.liberada; });
+  if (vez) return { ultimo: ultimo, guardadas: guardadas, proximo: vez.nome, devolve: true };
+  let proximo = null;
+  if (l.some(function (c) { return c.ativo; })) {
+    const i = l.findIndex(function (c) { return norm(c.nome) === norm(ultimo); });
+    for (let k = 1; k <= l.length && !proximo; k++) { const c = l[((i < 0 ? -1 : i) + k) % l.length]; if (c.ativo) proximo = c.nome; }
+  }
+  return { ultimo: ultimo, guardadas: guardadas, proximo: proximo, devolve: false };
 }
 
-/** Próximo da fila depois do último, pulando quem está pausado (a mesma regra da página). */
-export function proximo(estado) {
-  const l = estado.consultores || [];
-  if (!l.some(function (c) { return c.ativo; })) return null;
-  const ultimo = ultimoDaFila(estado);
-  const i = l.findIndex(function (c) { return norm(c.nome) === norm(ultimo); });
-  for (let p = 1; p <= l.length; p++) { const c = l[((i < 0 ? -1 : i) + p + l.length) % l.length]; if (c.ativo) return c.nome; }
-  return null;
-}
+/** Último consultor do rodízio (vezDaFila). */
+export function ultimoDaFila(estado) { return vezDaFila(estado).ultimo; }
+
+/** Próximo da fila: quem tem a vez guardada liberada; senão o seguinte do rodízio, pulando quem está pausado. */
+export function proximo(estado) { return vezDaFila(estado).proximo; }
 
 /** O que mudou na fila entre duas versões do Distribuidor e quem deve ser avisado. */
 export function avisosDaMudanca(antes, depois) {
