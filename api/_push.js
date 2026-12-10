@@ -116,13 +116,23 @@ export async function avisarTodos(aviso, site, exceto, para) {
   return n.reduce(function (a, b) { return a + b; }, 0);
 }
 
-/** Último consultor da fila, lido do histórico: o registro mais recente da fila de reuniões ou de pulo.
+/** O registro faz a fila andar? Pulo sempre; lead da fila de reuniões, menos o Lead Webmotors
+ *  (origem do lead escolhida no registro; nos antigos, o canal Webmotors). A mesma regra da página (contaNaFila). */
+export function contaNaFila(x) {
+  if (!x || !x.consultor) return false;
+  if (x.origem === 'pulo') return true;
+  if (x.origem !== 'fila') return false;
+  const webmotors = typeof x.origemLead === 'string' ? x.origemLead === 'Lead Webmotors' : (x.canal === 'Webmotors' || x.canal === 'Lead Webmotors');
+  return !webmotors;
+}
+
+/** Último consultor da fila, lido do histórico: o registro mais recente que faz a fila andar (contaNaFila).
  *  Renomear/remover consultor grava ultimoConsultor + ultimoConsultorEm, que vale se for mais novo.
  *  Sem nada da fila no histórico, vale ultimoConsultor. A mesma regra da página (Domain.lastConsultant). */
 export function ultimoDaFila(estado) {
   let melhor = '', t0 = -Infinity;
   (estado.historico || []).forEach(function (x) {
-    if ((x.origem !== 'fila' && x.origem !== 'pulo') || !x.consultor) return;
+    if (!contaNaFila(x)) return;
     const t = Date.parse(x.data) || 0;
     if (t > t0) { melhor = x.consultor; t0 = t; }
   });
