@@ -1496,6 +1496,8 @@ a.dash-kpi:hover{box-shadow:0 2px 4px rgba(17,24,39,.05),0 14px 36px rgba(17,24,
           <div class="toolbar__actions">
             <button class="btn btn--ghost" type="button" id="btnHistXlsx"><svg class="icon"><use href="#i-download"/></svg>Excel</button>
             <button class="btn btn--ghost" type="button" id="btnHistExport"><svg class="icon"><use href="#i-download"/></svg>CSV</button>
+            <label class="btn btn--ghost" for="histCrmFile" tabindex="0" id="btnHistCrm" data-rm-precisa="distribuidor.gestao" title="Corrige o canal e a origem dos leads que já estão aqui, pelo ID, com a planilha exportada do CRM. Não cria lead novo."><svg class="icon"><use href="#i-upload"/></svg>Atualizar pelo CRM</label>
+            <input class="sr-only" type="file" id="histCrmFile" accept=".xls,.xlsx,.xlsm,.csv">
             <button class="btn btn--danger-ghost" type="button" id="btnHistClear" data-rm-precisa="distribuidor.gestao"><svg class="icon"><use href="#i-trash"/></svg>Limpar</button>
           </div>
         </div>
@@ -4561,6 +4563,99 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
       $('#btnHistExport').addEventListener('click', Historico.exportCSV);
       $('#btnHistXlsx').addEventListener('click', Historico.exportXLSX);
       $('#btnHistClear').addEventListener('click', Historico.clear);
+      $('#histCrmFile').addEventListener('change', (e) => { const f = e.target.files[0]; e.target.value = ''; if (f) Historico.atualizarPeloCrm(f); });
+      $('#btnHistCrm').addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); $('#histCrmFile').click(); } });
+    },
+
+    /* ---------- Atualizar pelo CRM ----------
+     * Lê a planilha exportada do CRM (colunas Id e Canal; vale também ID do lead e Origem, como na base),
+     * cruza pelo ID do lead e corrige o canal e a origem dos leads que JÁ estão no histórico.
+     * Lead da planilha que não está aqui é ignorado: nunca cria lead novo. Mostra o que muda antes de gravar. */
+    canalDaPlanilha(v) {
+      const t = cleanText(v, 40);
+      const n = norm(t);
+      if (!n || n === 'lead marketing') return '';   // "Lead Marketing" é origem, não canal
+      if (n === 'lead webmotors') return 'Webmotors';
+      if (n === 'prospeccao ativa') return 'Prospecção';
+      return CANAIS.find((c) => norm(c) === n) || t;
+    },
+    origemDaPlanilha(v) {
+      const n = norm(v);
+      return ORIGENS_LEAD.find((o) => norm(o) === n) || ORIGEM_DO_CANAL[Historico.canalDaPlanilha(v)] || '';
+    },
+    async lerPlanilhaCrm(file) {
+      if (!window.XLSX) throw new Error('Leitor de planilhas indisponível neste arquivo.');
+      const wb = window.XLSX.read(new Uint8Array(await file.arrayBuffer()), { type: 'array', cellDates: false, cellFormula: false, cellHTML: false });
+      for (const nome of wb.SheetNames) {
+        const linhas = window.XLSX.utils.sheet_to_json(wb.Sheets[nome], { header: 1, raw: false, defval: '' });
+        for (let i = 0; i < Math.min(linhas.length, 15); i++) {
+          const cab = linhas[i].map((c) => norm(c));
+          const cId = cab.findIndex((c) => c === 'id' || c === 'id do lead' || c === 'id lead');
+          const cCanal = cab.indexOf('canal') >= 0 ? cab.indexOf('canal') : cab.indexOf('origem');
+          if (cId < 0 || cCanal < 0) continue;
+          const porId = new Map();
+          linhas.slice(i + 1).forEach((l) => {
+            const id = String(l[cId] ?? '').trim().replace(/\.0+$/, '').toLowerCase();
+            const valor = String(l[cCanal] ?? '').trim();
+            if (id && valor) porId.set(id, valor);
+          });
+          return porId;
+        }
+      }
+      return null;
+    },
+    async atualizarPeloCrm(file) {
+      let porId;
+      try { porId = await Historico.lerPlanilhaCrm(file); } catch (e) { console.error(e); Toast.show('Não consegui ler essa planilha. Use o arquivo exportado do CRM (.xls ou .xlsx).', 'error'); return; }
+      if (!porId || !porId.size) { Toast.show('Não achei as colunas Id e Canal nessa planilha.', 'error'); return; }
+      await Sync.atualizar();
+      const mudancas = [];
+      let achados = 0;
+      for (const x of Store.state.historico) {
+        if (x.origem === 'pulo' || !x.idLead) continue;
+        const valor = porId.get(String(x.idLead).trim().toLowerCase());
+        if (!valor) continue;
+        achados++;
+        const canal = Historico.canalDaPlanilha(valor) || x.canal || '';
+        const origemLead = Historico.origemDaPlanilha(valor) || origemLeadDe(x);
+        const visivel = canal !== (x.canal || '') || origemLead !== origemLeadDe(x);
+        if (visivel || (origemLead && x.origemLead !== origemLead)) mudancas.push({ id: x.id, x, canal, origemLead, visivel });
+      }
+      const visiveis = mudancas.filter((m) => m.visivel);
+      const seta = (de, para) => (de === para ? h('span', { class: 't-soft', text: para || '—' }) : h('span', {}, h('s', { class: 't-soft', text: de || '—' }), ' → ', h('b', { text: para || '—' })));
+      const corpo = h('div', {},
+        h('p', { text: `A planilha tem ${fmtNum(porId.size)} leads. ${fmtNum(achados)} deles estão no Distribuidor (pelo ID do lead).` }),
+        h('p', { class: 'hint', text: 'Só os leads que já estão aqui são atualizados: os outros da planilha são ignorados e nenhum lead novo é criado. Muda só o canal e a origem do lead.' }),
+        visiveis.length
+          ? h('div', { class: 'table-wrap', style: 'max-height:50vh;overflow:auto' }, h('table', { class: 'table table--compact' },
+            h('thead', {}, h('tr', {}, h('th', { text: 'ID' }), h('th', { text: 'Lead' }), h('th', { text: 'Canal' }), h('th', { text: 'Origem do lead' }))),
+            h('tbody', {}, ...visiveis.map((m) => h('tr', {}, h('td', { text: m.x.idLead }), h('td', { text: m.x.lead.nome }),
+              h('td', {}, seta(m.x.canal || '', m.canal)), h('td', {}, seta(origemLeadDe(m.x), m.origemLead)))))))
+          : h('p', {}, h('b', { text: achados ? 'O canal e a origem de todos já estão certos.' : 'Nenhum ID da planilha bate com os leads do Distribuidor.' })),
+        mudancas.length > visiveis.length
+          ? h('p', { class: 'hint', text: `${fmtNum(mudancas.length - visiveis.length)} já aparecem certos; a origem deles fica gravada no lead.` }) : null);
+      Modal.open({
+        title: 'Atualizar pelo CRM',
+        body: corpo,
+        actions: [{ label: mudancas.length ? 'Cancelar' : 'Fechar' }, ...(mudancas.length ? [{
+          label: visiveis.length ? `Atualizar ${fmtNum(visiveis.length)} ${visiveis.length === 1 ? 'lead' : 'leads'}` : 'Gravar a origem', variant: 'btn--accent', icon: 'check',
+          onClick: () => {
+            const quem = Perfil.get()?.nome || '';
+            const agora = new Date().toISOString();
+            Store.commit((s) => {
+              mudancas.forEach((m) => {
+                const item = s.historico.find((y) => y.id === m.id);
+                if (!item) return;
+                const mudou = m.canal !== (item.canal || '') || m.origemLead !== origemLeadDe(item);
+                item.canal = m.canal;
+                item.origemLead = m.origemLead;
+                if (mudou) { item.atualizadoEm = agora; item.atualizadoPor = quem ? `${quem} (pelo CRM)` : 'Atualização pelo CRM'; }
+              });
+            });
+            Toast.show(visiveis.length ? `${fmtNum(visiveis.length)} ${visiveis.length === 1 ? 'lead atualizado' : 'leads atualizados'} pelo CRM.` : 'Origem gravada nos leads.');
+          },
+        }] : [])],
+      });
     },
 
     filtered() {
