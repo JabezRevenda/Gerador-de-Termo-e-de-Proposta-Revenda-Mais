@@ -22,7 +22,7 @@ module.exports = {
       } },
     { fala: 'Na calculadora, você coloca a meta e o realizado de cada linha: lojas novas, IA, renovações e reuniões. Cada uma tem um peso... e o Hub calcula o seu resultado do mês.',
       acao: async function (t) { await t.rolar('#ctlCalc'); await t.zoom('#ctlCalc', 1.3, 1100); await t.digitar('#ctlCalc input[data-c="novas"][data-k="real"]', '6'); await t.destacar('#ctlTotal', { ms: 2200, etiqueta: 'Resultado do mês' }); await t.afastar(); } },
-    { fala: 'Em Reuniões, ficam as reuniões que você analisou no CRM: com a nota, o feedback... e a ficha do lead, pra copiar de novo.',
+    { fala: 'Em Reuniões, ficam as reuniões que você analisou no CRM: com o feedback... e a ficha do lead, pra copiar de novo.',
       acao: async function (t) { await t.rolar('#reuLista', 'topo'); await t.clicar('#reuLista details summary >> nth=0', { depois: 900 }); await t.zoom('#reuLista details >> nth=0', 1.2, 1000); await t.esperar(2500); await t.afastar(); await t.clicar('#reuLista details summary >> nth=0', { depois: 500 }); } },
     { fala: 'E em Propostas e termos gerados, fica tudo o que você gerou no Hub. Precisou de novo? Clica em Baixar PDF... e ele sai igualzinho ao original.',
       acao: async function (t) { await t.rolar('#docLista'); await t.zoom('#docLista', 1.3, 1000); await t.esperar(1200); await t.clicar('#docLista button:has-text("Baixar PDF") >> nth=0', { depois: 2500 }); await t.afastar(); } },

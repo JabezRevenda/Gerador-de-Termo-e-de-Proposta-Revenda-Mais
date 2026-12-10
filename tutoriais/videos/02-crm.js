@@ -41,7 +41,7 @@ module.exports = {
       acao: async function (t) { await t.rolar('#cardCrm', 'topo'); await t.zoom('#crm_ficha', 1.35, 1200); await t.esperar(3000); await t.afastar(); } },
     { fala: 'Se precisar ajustar alguma coisa, edita direto no texto. Depois, clica em Copiar ficha para o CRM... e cola lá no CRM.',
       acao: async function (t) { await t.rolar('button[onclick="crmCopiar()"]'); await t.zoom('button[onclick="crmCopiar()"]', 1.5, 1000); await t.clicar('button[onclick="crmCopiar()"]', { depois: 1200 }); await t.afastar(); } },
-    { fala: 'Logo abaixo, vem o feedback da reunião: uma nota de zero a dez... e uma análise com SPIN Selling e Gap Selling.',
+    { fala: 'Logo abaixo, vem o feedback da reunião: um resumo da conversa... e uma análise com SPIN Selling e Gap Selling.',
       acao: async function (t) { await t.rolar('#cardFeedback', 'topo'); await t.zoom('#cardFeedback .fb-topo', 1.5, 1100); await t.esperar(2500); await t.afastar(800); await t.rolar('#cardFeedback .fb-grade'); } },
     { fala: 'E o melhor: ele mostra o que funcionou, onde dá pra melhorar... e até as perguntas que faltaram fazer. É um treino a cada reunião.',
       acao: async function (t) { await t.rolar('#cardFeedback .fb-dica'); await t.zoom('#cardFeedback .fb-dica', 1.3, 1000); await t.esperar(2500); await t.afastar(); } },

@@ -342,6 +342,9 @@ select.input { cursor: pointer; padding-right: 32px; }
 .tag--mkt { background:var(--roxo-bg, #efe9fb); color:var(--roxo, #5b3aa6); }
 .tag--fila { background:var(--c-accent-soft); color:var(--c-accent-dark); }
 .tag--pulo { background:var(--c-warn-soft); color:var(--c-warn); }
+.tag--webmotors { background:var(--c-teal-soft); color:var(--c-teal); }
+.tag--marketing { background:var(--roxo-bg, #efe9fb); color:var(--roxo, #5b3aa6); }
+.tag--indicacao { background:var(--c-accent-soft); color:var(--c-accent-dark); }
 .tag--warn { background:var(--c-warn-soft); color:var(--c-warn); }
 .pager { display: flex; justify-content: center; align-items: center; gap: 6px; margin-top: 14px; flex-wrap: wrap; }
 .pager__btn { min-width: 40px; height: 40px; padding: 0 10px; border-radius:8px; border:1px solid var(--c-border); background:var(--bg-card, #fff); cursor: pointer; font-weight: 600; }
@@ -1296,21 +1299,15 @@ a.dash-kpi:hover{box-shadow:0 2px 4px rgba(17,24,39,.05),0 14px 36px rgba(17,24,
               </div>
               <div class="field-row">
                 <div class="field">
+                  <label class="field__label" for="leadOrigemLead">Origem do lead <span aria-hidden="true">*</span></label>
+                  <select class="input" id="leadOrigemLead" name="origemLead" required aria-describedby="err-leadOrigemLead"></select>
+                  <p class="field__error" id="err-leadOrigemLead" role="alert"></p>
+                </div>
+                <div class="field">
                   <label class="field__label" for="leadCanal">Canal</label>
                   <select class="input" id="leadCanal" name="canal" aria-describedby="err-leadCanal"></select>
                   <p class="field__error" id="err-leadCanal" role="alert"></p>
                 </div>
-                <div class="field">
-                  <label class="field__label" for="leadSdr">SDR</label>
-                  <select class="input" id="leadSdr" name="sdr" aria-describedby="err-leadSdr"></select>
-                  <p class="field__error" id="err-leadSdr" role="alert"></p>
-                </div>
-              </div>
-              <div class="field">
-                <label class="field__label" for="leadCampanha">Campanha do marketing</label>
-                <input class="input" id="leadCampanha" name="campanha" type="text" maxlength="80" autocomplete="off" list="dl-campanha" placeholder="Ex.: Black Friday 2026, Webinar Renave" aria-describedby="err-leadCampanha">
-                <datalist id="dl-campanha"></datalist>
-                <p class="field__error" id="err-leadCampanha" role="alert"></p>
               </div>
               <div class="field-row">
                 <div class="field">
@@ -1328,11 +1325,17 @@ a.dash-kpi:hover{box-shadow:0 2px 4px rgba(17,24,39,.05),0 14px 36px rgba(17,24,
                   <p class="field__error" id="err-leadRealizada" role="alert"></p>
                 </div>
               </div>
-              <div class="field">
-                <label class="field__label" for="leadStatus">Status</label>
-                <input class="input" id="leadStatus" name="status" type="text" maxlength="40" autocomplete="off" list="dl-status" aria-describedby="err-leadStatus">
-                <datalist id="dl-status"></datalist>
-                <p class="field__error" id="err-leadStatus" role="alert"></p>
+              <div class="field-row">
+                <div class="field">
+                  <label class="field__label" for="leadSdr">SDR</label>
+                  <select class="input" id="leadSdr" name="sdr" aria-describedby="err-leadSdr"></select>
+                  <p class="field__error" id="err-leadSdr" role="alert"></p>
+                </div>
+                <div class="field">
+                  <label class="field__label" for="leadStatus">Status</label>
+                  <select class="input" id="leadStatus" name="status" aria-describedby="err-leadStatus"></select>
+                  <p class="field__error" id="err-leadStatus" role="alert"></p>
+                </div>
               </div>
               <div class="field">
                 <label class="field__label" for="leadLink">Link da reunião</label>
@@ -1459,20 +1462,18 @@ a.dash-kpi:hover{box-shadow:0 2px 4px rgba(17,24,39,.05),0 14px 36px rgba(17,24,
             <svg class="icon"><use href="#i-search"/></svg>
             <input class="input" id="histSearch" type="search" placeholder="ID do lead, lead, telefone, local, link…" maxlength="80">
           </div>
-          <label class="sr-only" for="histOrigin">Origem</label>
+          <label class="sr-only" for="histOrigin">Origem do lead</label>
           <select class="input" id="histOrigin">
             <option value="">Todas as origens</option>
-            <option value="rede">Rede Web</option>
-            <option value="mkt">Lead Marketing</option>
-            <option value="fila">Fila de reuniões</option>
-            <option value="pulo">Pulou a vez</option>
+            <option value="Lead Marketing">Lead Marketing</option>
+            <option value="Lead Webmotors">Lead Webmotors</option>
+            <option value="Indicação">Indicação</option>
+            <option value="-">Sem origem</option>
           </select>
           <label class="sr-only" for="histConsult">Consultor</label>
           <select class="input" id="histConsult"></select>
           <label class="sr-only" for="histCanal">Canal</label>
           <select class="input" id="histCanal"></select>
-          <label class="sr-only" for="histCampanha">Campanha</label>
-          <select class="input" id="histCampanha"></select>
           <label class="sr-only" for="histSdr">SDR</label>
           <select class="input" id="histSdr"></select>
           <label class="sr-only" for="histStatus">Status</label>
@@ -1511,7 +1512,7 @@ a.dash-kpi:hover{box-shadow:0 2px 4px rgba(17,24,39,.05),0 14px 36px rgba(17,24,
         <div class="rolagem-topo" id="histRolagem" aria-hidden="true"><div></div></div>
         <div class="table-wrap table-wrap--sem-barra" id="histLista">
           <table class="table">
-            <thead><tr><th scope="col"><span class="sr-only">Editar</span></th><th scope="col">ID do lead</th><th scope="col">Lead</th><th scope="col">Para quem foi</th><th scope="col">SDR</th><th scope="col">Data</th><th scope="col">Canal</th><th scope="col">Status</th><th scope="col">Demonstração</th><th scope="col">Realizada</th><th scope="col">Link da reunião</th><th scope="col">Contato</th><th scope="col">Origem / Local</th><th scope="col">Distribuído em</th><th scope="col">Registrado por</th><th scope="col"><span class="sr-only">Ações</span></th></tr></thead>
+            <thead><tr><th scope="col"><span class="sr-only">Editar</span></th><th scope="col">ID do lead</th><th scope="col">Lead</th><th scope="col">Para quem foi</th><th scope="col">SDR</th><th scope="col">Data</th><th scope="col">Canal</th><th scope="col">Status</th><th scope="col">Demonstração</th><th scope="col">Realizada</th><th scope="col">Link da reunião</th><th scope="col">Contato</th><th scope="col">Origem / Distribuição</th><th scope="col">Distribuído em</th><th scope="col">Registrado por</th><th scope="col"><span class="sr-only">Ações</span></th></tr></thead>
             <tbody id="histBody"></tbody>
           </table>
         </div>
@@ -2412,7 +2413,16 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
 
   const UFS = ['AC', 'AL', 'AM', 'AP', 'BA', 'CE', 'DF', 'ES', 'GO', 'MA', 'MG', 'MS', 'MT', 'PA', 'PB', 'PE',
     'PI', 'PR', 'RJ', 'RN', 'RO', 'RR', 'RS', 'SC', 'SE', 'SP', 'TO'];
+  /* Como o lead foi distribuído (a aba usada); "pulo" é a vez pulada na fila, não é lead */
   const ORIGENS = { rede: 'Rede Web', mkt: 'Lead Marketing', fila: 'Fila de reuniões', pulo: 'Pulou a vez' };
+  /* De onde o lead veio (campo do lead). Os antigos, de antes do campo: canal Indicação ou Webmotors vale
+     como essa origem; senão conta a aba (Rede Web → Lead Webmotors, Lead Marketing → Lead Marketing); o resto
+     fica sem origem até alguém editar. Quem já escolheu (mesmo "Sem origem") fica com a escolha. */
+  const ORIGENS_LEAD = ['Lead Marketing', 'Lead Webmotors', 'Indicação'];
+  const ORIGEM_DA_ABA = { rede: 'Lead Webmotors', mkt: 'Lead Marketing' };
+  const ORIGEM_DO_CANAL = { 'Indicação': 'Indicação', Webmotors: 'Lead Webmotors' };
+  const origemLeadDe = (x) => (x.origem === 'pulo' ? ''
+    : typeof x.origemLead === 'string' ? x.origemLead : ORIGEM_DO_CANAL[x.canal] || ORIGEM_DA_ABA[x.origem] || '');
 
   /* Campos da planilha de controle de leads (Pasta2 · linha 1), na mesma ordem */
   const CAMPOS_PLANILHA = [
@@ -3063,7 +3073,7 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
       let mes = 0;
       let mesAnt = 0;
       let pulosMes = 0;
-      const porOrigem = { rede: 0, mkt: 0, fila: 0 };
+      const porOrigem = Object.fromEntries([...ORIGENS_LEAD, ''].map((o) => [o, 0]));
       const porConsultor = new Map();
       for (const x of s.historico) {
         const key = localDateKey(new Date(x.data));
@@ -3073,7 +3083,7 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
         if (key.startsWith(monthAnt) && key <= ateAnt) mesAnt++;
         if (key.startsWith(monthKey)) {
           mes++;
-          if (x.origem in porOrigem) porOrigem[x.origem]++;
+          porOrigem[origemLeadDe(x)] = (porOrigem[origemLeadDe(x)] || 0) + 1;
           porConsultor.set(x.consultor, (porConsultor.get(x.consultor) || 0) + 1);
         }
       }
@@ -3431,11 +3441,6 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
 
   /* --- Campos da planilha (formulário de distribuição e edição no histórico) --- */
   const LeadFields = {
-    /** Valores já usados no histórico, somados às sugestões padrão. */
-    suggestions(key, defaults = []) {
-      return uniqueSorted([...defaults, ...Store.state.historico.map((x) => x[key] || '')]);
-    },
-
     /** Preenche selects/datalists de um formulário (ids com prefixo). */
     fillOptions(prefix, current = {}) {
       const canal = document.getElementById(`${prefix}Canal`);
@@ -3444,10 +3449,17 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
       const keep = current.canal ?? canal.value;
       canal.replaceChildren(h('option', { value: '', text: 'Selecione' }), ...canais.map((c) => h('option', { value: c, text: c })));
       canal.value = canais.includes(keep) ? keep : '';
-      const fillList = (id, values) => { const dl = document.getElementById(id); if (dl) dl.replaceChildren(...values.map((v) => h('option', { value: v }))); };
       LeadFields.fillSdrSelect(document.getElementById(`${prefix}Sdr`), current.sdr);
-      fillList(`dl-status${prefix === 'lead' ? '' : '-edit'}`, LeadFields.suggestions('status', STATUS_SUGERIDOS));
-      fillList(`dl-campanha${prefix === 'lead' ? '' : '-edit'}`, LeadFields.suggestions('campanha'));
+      // Origem e status: só as opções da lista; um valor antigo fora dela continua no lead dele
+      const lista = (el, vazio, opcoes, atual) => {
+        if (!el) return;
+        const fica = atual ?? el.value;
+        el.replaceChildren(h('option', { value: '', text: vazio }), ...opcoes.map((v) => h('option', { value: v, text: v })),
+          ...(fica && !opcoes.includes(fica) ? [h('option', { value: fica, text: `${fica} (antigo)` })] : []));
+        el.value = fica || '';
+      };
+      lista(document.getElementById(`${prefix}OrigemLead`), prefix === 'lead' ? 'Selecione' : 'Sem origem', ORIGENS_LEAD, current.origemLead);
+      lista(document.getElementById(`${prefix}Status`), 'Sem status', STATUS_SUGERIDOS, current.status);
     },
 
     /** SDRs ativos cadastrados em Bases, em ordem alfabética. */
@@ -3471,14 +3483,16 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
       select.value = keep && (ativos.includes(keep) || opts.some((o) => o.value === keep)) ? keep : '';
     },
 
-    /** Lê e valida os 8 campos da planilha e a campanha. Retorna o objeto ou null (e marca os erros). */
-    read(prefix, sdrAnterior = '') {
+    /** Lê e valida os 8 campos da planilha e a origem do lead. Retorna o objeto ou null (e marca os erros).
+     *  anterior: o lead que está sendo editado (o SDR, a origem e o status antigos continuam valendo). */
+    read(prefix, anterior = {}) {
       const el = (suffix) => document.getElementById(`${prefix}${suffix}`);
+      const sdrAnterior = anterior.sdr || '';
       const data = {
         idLead: cleanText(el('Id').value, 30).replace(/\s/g, ''),
         dataLead: el('Date').value,
+        origemLead: el('OrigemLead').value,
         canal: cleanText(el('Canal').value, 40),
-        campanha: cleanText(el('Campanha').value, 80),
         demonstracao: el('Demo').value,
         realizada: el('Realizada').value,
         sdr: cleanText(el('Sdr').value, 60),
@@ -3489,7 +3503,9 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
       ok = setFieldError(el('Id'), data.idLead && !isValidLeadId(data.idLead) ? 'Use só letras, números, ponto, hífen ou #.' : '') && ok;
       ok = setFieldError(el('Date'), !isValidDay(data.dataLead) ? 'Informe a data do lead.' : '') && ok;
       ok = setFieldError(el('Canal'), data.canal && data.canal.length < 2 ? 'Canal inválido.' : '') && ok;
-      ok = setFieldError(el('Campanha'), data.campanha && data.campanha.length < 2 ? 'Campanha muito curta.' : '') && ok;
+      ok = setFieldError(el('OrigemLead'), !data.origemLead && prefix === 'lead' ? 'Informe a origem do lead.'
+        : data.origemLead && !ORIGENS_LEAD.includes(data.origemLead) && data.origemLead !== origemLeadDe(anterior) ? 'Escolha uma origem da lista.' : '') && ok;
+      ok = setFieldError(el('Status'), data.status && !STATUS_SUGERIDOS.includes(data.status) && data.status !== (anterior.status || '') ? 'Escolha um status da lista.' : '') && ok;
       let demoErr = '';
       if (data.demonstracao && !isValidLocalDT(data.demonstracao)) demoErr = 'Data/hora da demonstração inválida.';
       else if (data.realizada === 'Sim' && !data.demonstracao) demoErr = 'Informe quando a demonstração foi feita.';
@@ -3507,7 +3523,7 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
     },
 
     clearErrors(prefix) {
-      ['Id', 'Date', 'Canal', 'Campanha', 'Demo', 'Realizada', 'Sdr', 'Status', 'Link'].forEach((s) => {
+      ['Id', 'Date', 'OrigemLead', 'Canal', 'Demo', 'Realizada', 'Sdr', 'Status', 'Link'].forEach((s) => {
         const e = document.getElementById(`${prefix}${s}`);
         if (e) setFieldError(e, '');
       });
@@ -3532,9 +3548,9 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
     },
 
     /** Linha no formato da planilha (8 colunas) + colunas do distribuidor. */
-    exportHeader: () => [...CAMPOS_PLANILHA.map((c) => c.label), 'Campanha', 'Lead / loja', 'CNPJ', 'Telefone', 'E-mail', 'Consultor', 'Origem', 'Local', 'Rede', 'Estado', 'Distribuído em', 'Observação', 'Registrado por', 'E-mail de quem registrou', 'Telefone de quem registrou'],
+    exportHeader: () => [...CAMPOS_PLANILHA.map((c) => c.label), 'Origem do lead', 'Campanha', 'Lead / loja', 'CNPJ', 'Telefone', 'E-mail', 'Consultor', 'Distribuição', 'Local', 'Rede', 'Estado', 'Distribuído em', 'Observação', 'Registrado por', 'E-mail de quem registrou', 'Telefone de quem registrou'],
     exportRow: (x) => [x.idLead || '', fmtDay(x.dataLead), x.canal || '', fmtLocalDT(x.demonstracao), x.realizada || '', x.sdr || '', x.status || '', x.linkReuniao || '',
-      x.campanha || '', x.lead.nome, x.lead.cnpj || '', x.lead.telefone, x.lead.email, x.consultor, ORIGENS[x.origem] || x.origem, x.local, x.rede, x.estado, fmtDateTime(x.data), x.obs, x.por || '', x.porEmail || '', x.porFone || ''],
+      origemLeadDe(x), x.campanha || '', x.lead.nome, x.lead.cnpj || '', x.lead.telefone, x.lead.email, x.consultor, ORIGENS[x.origem] || x.origem, x.local, x.rede, x.estado, fmtDateTime(x.data), x.obs, x.por || '', x.porEmail || '', x.porFone || ''],
   };
 
   /* ======================================================================
@@ -3571,8 +3587,8 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
         ? h('span', { class: `dash-comp ${dif > 0 ? 'is-bom' : dif < 0 ? 'is-ruim' : ''}`, text: `${dif > 0 ? '+' : ''}${fmtNum(dif)} vs ${nomeAnt} no mesmo dia` })
         : 'Nenhum lead distribuído ainda');
       // De onde veio o volume do mês
-      $('#kpiOrigens').replaceChildren(...[['rede', 'Rede Web'], ['mkt', 'Lead Marketing'], ['fila', 'Fila de reuniões']].map(([k, r]) =>
-        h('div', { class: 'kpi-origem' }, h('span', { text: r }), h('strong', { text: fmtNum(st.porOrigem[k]) }))));
+      $('#kpiOrigens').replaceChildren(...[...ORIGENS_LEAD, ...(st.porOrigem[''] ? [''] : [])].map((k) =>
+        h('div', { class: 'kpi-origem' }, h('span', { text: k || 'Sem origem' }), h('strong', { text: fmtNum(st.porOrigem[k]) }))));
       // Rodízio: quantos ativos, pausados e quantas vezes alguém foi pulado no mês
       const ativos = Domain.activeConsultants().length;
       const pausados = s.consultores.length - ativos;
@@ -3590,7 +3606,7 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
       const tbody = $('#dashRecent');
       tbody.replaceChildren(...(recent.length ? recent.map((x) => h('tr', {},
         h('td', { class: 't-soft', text: x.idLead || '—' }),
-        h('td', {}, h('span', { class: 't-strong', text: x.lead.nome }), h('div', {}, originTag(x.origem))),
+        h('td', {}, h('span', { class: 't-strong', text: x.lead.nome }), h('div', {}, x.origem === 'pulo' ? originTag('pulo') : origemLeadTag(origemLeadDe(x)))),
         h('td', { class: 't-soft', text: fmtDay(x.dataLead) || fmtDateTime(x.data) }),
         h('td', { text: x.canal || '—' }),
         h('td', { text: x.consultor }),
@@ -3725,6 +3741,9 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
   };
 
   const originTag = (o) => h('span', { class: `tag tag--${o}`, text: ORIGENS[o] || o });
+  const origemLeadTag = (v) => (v ? h('span', { class: `tag tag--${norm(v).replace(/^lead /, '').replace(/\W+/g, '-')}`, text: v }) : h('span', { class: 't-soft', text: 'Sem origem' }));
+  /* Como foi distribuído e para onde: "Rede Web · Cidade - UF", "Fila de reuniões" */
+  const distribuicaoTexto = (x) => [x.origem === 'pulo' ? '' : ORIGENS[x.origem] || x.origem, x.local].filter(Boolean).join(' · ');
 
   /* ---------- Distribuir ---------- */
   const Distribuir = {
@@ -3734,6 +3753,9 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
 
     init() {
       Distribuir.tabs = setupTabs($('#distTabs'), (name) => {
+        // A aba sugere a origem (Rede Web → Lead Webmotors, Lead Marketing → Lead Marketing); escolha feita à mão fica
+        const origem = $('#leadOrigemLead');
+        if (!origem.value || origem.value === (ORIGEM_DA_ABA[Distribuir.tab] || '')) origem.value = ORIGEM_DA_ABA[name] || '';
         Distribuir.tab = name;
         $$('#view-distribuir .tabpanel').forEach((p) => { p.hidden = p.id !== `panel-${name}`; });
         Distribuir.renderAssign();
@@ -3758,7 +3780,7 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
       $('#leadCnpj').addEventListener('input', (e) => { e.target.value = maskCnpj(e.target.value); setFieldError(e.target, ''); });
       $('#leadEmail').addEventListener('input', (e) => setFieldError(e.target, ''));
       $('#leadForm').addEventListener('submit', (e) => { e.preventDefault(); Distribuir.submit(); });
-      ['#leadId', '#leadDate', '#leadCanal', '#leadCampanha', '#leadDemo', '#leadRealizada', '#leadSdr', '#leadStatus', '#leadLink']
+      ['#leadId', '#leadDate', '#leadOrigemLead', '#leadCanal', '#leadDemo', '#leadRealizada', '#leadSdr', '#leadStatus', '#leadLink']
         .forEach((s) => ['input', 'change'].forEach((ev) => $(s).addEventListener(ev, (e) => setFieldError(e.target, ''))));
       $('#err-leadSdr').before(h('p', { class: 'field__hint', id: 'hint-leadSdr' }, h('a', { href: '#/bases?base=sdrs', text: 'Cadastrar SDRs' })));
       Distribuir.resetLeadFields();
@@ -3890,7 +3912,7 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
     resetLeadFields() {
       $('#leadDate').value = localDateKey(new Date());
       $('#leadRealizada').value = '';
-      LeadFields.fillOptions('lead', { sdr: '' });
+      LeadFields.fillOptions('lead', { sdr: '', status: '', origemLead: ORIGEM_DA_ABA[Distribuir.tab] || '' });
     },
 
     async submit() {
@@ -4530,7 +4552,7 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
     init() {
       const rerender = () => { Historico.page = 1; Historico.render(); };
       $('#histSearch').addEventListener('input', debounce(rerender, 150));
-      ['#histOrigin', '#histConsult', '#histCanal', '#histCampanha', '#histSdr', '#histStatus', '#histRealizada', '#histFrom', '#histTo']
+      ['#histOrigin', '#histConsult', '#histCanal', '#histSdr', '#histStatus', '#histRealizada', '#histFrom', '#histTo']
         .forEach((s) => $(s).addEventListener('change', rerender));
       $('#btnHistExport').addEventListener('click', Historico.exportCSV);
       $('#btnHistXlsx').addEventListener('click', Historico.exportXLSX);
@@ -4544,16 +4566,14 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
       const from = $('#histFrom').value;
       const to = $('#histTo').value;
       const canal = $('#histCanal').value;
-      const campanha = $('#histCampanha').value;
       const sdr = $('#histSdr').value;
       const status = $('#histStatus').value;
       const realizada = $('#histRealizada').value;
       const tokens = q ? q.split(' ') : [];
       return Store.state.historico.filter((x) => {
-        if (origem && x.origem !== origem) return false;
+        if (origem && (x.origem === 'pulo' || origemLeadDe(x) !== (origem === '-' ? '' : origem))) return false;
         if (consultor && x.consultor !== consultor) return false;
         if (canal && (x.canal || '') !== canal) return false;
-        if (campanha && (x.campanha || '') !== campanha) return false;
         if (sdr && (x.sdr || '') !== sdr) return false;
         if (status && (x.status || '') !== status) return false;
         if (realizada && (realizada === 'pendente' ? !!x.realizada : x.realizada !== realizada)) return false;
@@ -4562,7 +4582,7 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
         if (from && day < from) return false;
         if (to && day > to) return false;
         if (!tokens.length) return true;
-        const hay = norm(`${x.idLead || ''} ${x.lead.nome} ${x.lead.telefone} ${onlyDigits(x.lead.telefone)} ${x.lead.email} ${x.lead.cnpj || ''} ${onlyDigits(x.lead.cnpj)} ${x.local} ${x.consultor} ${x.obs} ${x.por || ''} ${x.porEmail || ''} ${x.canal || ''} ${x.campanha || ''} ${x.sdr || ''} ${x.status || ''} ${x.linkReuniao || ''}`);
+        const hay = norm(`${x.idLead || ''} ${x.lead.nome} ${x.lead.telefone} ${onlyDigits(x.lead.telefone)} ${x.lead.email} ${x.lead.cnpj || ''} ${onlyDigits(x.lead.cnpj)} ${x.local} ${x.consultor} ${x.obs} ${x.por || ''} ${x.porEmail || ''} ${x.canal || ''} ${x.campanha || ''} ${x.sdr || ''} ${x.status || ''} ${x.linkReuniao || ''} ${origemLeadDe(x)} ${ORIGENS[x.origem] || ''}`);
         return tokens.every((t) => hay.includes(t));
       });
     },
@@ -4581,7 +4601,6 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
         el.value = vals.includes(cur) ? cur : '';
       };
       fillFilter('#histCanal', 'Todos os canais', 'canal');
-      fillFilter('#histCampanha', 'Todas as campanhas', 'campanha');
       {
         const el = $('#histSdr');
         const cur = el.value;
@@ -4619,7 +4638,7 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
         h('td', {}, x.origem === 'pulo' ? '—' : LeadFields.realizadaTag(x.realizada)),
         h('td', {}, LeadFields.link(x.linkReuniao)),
         h('td', {}, x.lead.cnpj ? h('div', { style: 'white-space:nowrap', text: x.lead.cnpj }) : null, x.lead.telefone ? h('div', { text: x.lead.telefone }) : null, x.lead.email ? h('div', { class: 't-soft', text: x.lead.email }) : null, !x.lead.cnpj && !x.lead.telefone && !x.lead.email ? '—' : null),
-        h('td', {}, originTag(x.origem), x.local ? h('div', { class: 't-soft', text: x.local }) : null),
+        h('td', {}, x.origem === 'pulo' ? originTag('pulo') : origemLeadTag(origemLeadDe(x)), distribuicaoTexto(x) ? h('div', { class: 't-soft', text: distribuicaoTexto(x) }) : null),
         h('td', { class: 't-soft', text: fmtDateTime(x.data) }, x.atualizadoEm ? h('div', { style: 'font-size:.75rem', text: `atualizado ${fmtDateTime(x.atualizadoEm)}` }) : null),
         h('td', {}, h('div', { text: x.por || '—' }), x.porEmail ? h('div', { class: 't-soft', text: x.porEmail }) : null, x.porFone ? h('div', { class: 't-soft', text: x.porFone }) : null),
         h('td', { class: 't-actions' },
@@ -4745,11 +4764,12 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
           h('div', {}, h('span', { text: 'Para quem foi' }), h('strong', { text: x.consultor })),
           h('div', {}, h('span', { text: 'SDR' }), h('strong', { text: x.sdr || '—' }))),
         h('div', { class: 'ficha__grade' },
-          item('ID do lead', x.idLead), item('Data', fmtDay(x.dataLead)), item('Canal', x.canal), item('Campanha', x.campanha),
+          item('ID do lead', x.idLead), item('Data', fmtDay(x.dataLead)), item('Origem do lead', origemLeadTag(origemLeadDe(x))), item('Canal', x.canal),
+          x.campanha ? item('Campanha', x.campanha) : null,
           item('Demonstração', fmtLocalDT(x.demonstracao)),
           item('Link da reunião', LeadFields.link(x.linkReuniao)),
           item('CNPJ', x.lead.cnpj), item('Telefone', x.lead.telefone), item('E-mail', x.lead.email),
-          item('Origem', originTag(x.origem)), item('Local', x.local),
+          item('Distribuição', ORIGENS[x.origem] || x.origem), item('Local', x.local),
           item('Distribuído em', fmtDateTime(x.data)), item('Registrado por', [x.por, x.porEmail].filter(Boolean).join(' · ')),
           x.atualizadoEm ? item('Atualizado', `${fmtDateTime(x.atualizadoEm)}${x.atualizadoPor ? ' · ' + x.atualizadoPor : ''}`) : null,
           x.obs ? item('Observação', x.obs, true) : null));
@@ -4821,18 +4841,18 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
         h('div', { class: 'form-grid' },
           field('editId', 'ID do lead', input('editId', { type: 'text', inputmode: 'numeric', maxlength: 30, value: x.idLead || '' })),
           field('editDate', 'Data *', input('editDate', { type: 'date', value: x.dataLead || localDateKey(new Date(x.data)) })),
+          field('editOrigemLead', 'Origem do lead', h('select', { class: 'input', id: 'editOrigemLead', 'aria-describedby': 'err-editOrigemLead' })),
           field('editCanal', 'Canal', canal),
           field('editSdr', 'SDR', h('select', { class: 'input', id: 'editSdr', 'aria-describedby': 'err-editSdr' })),
-          field('editCampanha', 'Campanha do marketing', [input('editCampanha', { type: 'text', maxlength: 80, list: 'dl-campanha-edit', value: x.campanha || '', placeholder: 'Ex.: Black Friday 2026' }), h('datalist', { id: 'dl-campanha-edit' })], true),
+          field('editStatus', 'Status', h('select', { class: 'input', id: 'editStatus', 'aria-describedby': 'err-editStatus' })),
           field('editDemo', 'Demonstração', input('editDemo', { type: 'datetime-local', value: x.demonstracao || '' })),
           field('editRealizada', 'Realizada', realizada),
-          field('editStatus', 'Status', [input('editStatus', { type: 'text', maxlength: 40, list: 'dl-status-edit', value: x.status || '' }), h('datalist', { id: 'dl-status-edit' })]),
           field('editLink', 'Link da reunião', input('editLink', { type: 'url', maxlength: 300, placeholder: 'https://', value: x.linkReuniao || '' })),
           field('editName', 'Nome do lead / loja *', nomeEl, true),
           field('editCnpj', 'CNPJ', cnpjEdEl),
           field('editPhone', 'Telefone', phoneEl),
           field('editEmail', 'E-mail', emailEl),
-          field('editOrigem', 'Origem', origemEl),
+          field('editOrigem', 'Distribuição', origemEl),
           field('editLocal', 'Local', [localEl, localList]),
           field('editConsultor', 'Consultor *', consultorEl)));
 
@@ -4850,7 +4870,7 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
         ok = setFieldError(consultorEl, consultor ? '' : 'Selecione o consultor.') && ok;
         const origem = origemEl.value;
         const local = cleanText(localEl.value, 120);
-        const campos = LeadFields.read('edit', x.sdr || '');
+        const campos = LeadFields.read('edit', x);
         if (!campos || !ok) { $('[aria-invalid="true"]', form)?.focus(); return; }
         Store.commit((s) => {
           const item = s.historico.find((y) => y.id === x.id);
@@ -4868,7 +4888,7 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
         body: form,
         actions: [{ label: 'Cancelar' }, { label: 'Salvar', variant: 'btn--accent', submit: 'histEditForm', icon: 'check' }],
       });
-      LeadFields.fillOptions('edit', { canal: x.canal || '', sdr: x.sdr || '' });
+      LeadFields.fillOptions('edit', { canal: x.canal || '', sdr: x.sdr || '', origemLead: origemLeadDe(x), status: x.status || '' });
       realizada.value = x.realizada || '';
     },
 

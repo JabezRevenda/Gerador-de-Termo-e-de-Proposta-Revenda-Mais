@@ -17,7 +17,7 @@
   "pontos_em_aberto": ["Confirmar se o sócio participa da decisão"],
   "observacoes": "",
   "feedback": {
-    "tipo_texto": "transcricao", "nota": 8, "ritmo": "equilibrado",
+    "tipo_texto": "transcricao", "ritmo": "equilibrado",
     "resumo": "Boa reunião: você entendeu a dor do estoque e mostrou o integrador na prática. Faltou confirmar quem mais participa da decisão.",
     "spin": { "situacao": "Loja com 35 carros e controle em planilha.", "problema": "Cadastro manual e lento nos portais.", "implicacao": "Anúncio atrasado faz o carro girar mais devagar.", "necessidade": "Estoque e portais integrados num lugar só." },
     "gap": { "estado_atual": "Planilha, cadastro manual e financeiro no caderno.", "estado_futuro": "Estoque integrado e margem de cada venda na mão.", "impacto": "Menos tempo com carro parado e mais vendas no mês." },

@@ -95,7 +95,6 @@ function iaInstrucoes(tipo) {
     '',
     'Feedback (use SPIN Selling, Gap Selling e boas práticas de venda consultiva; escreva para o vendedor, em "você"; direto e construtivo, sem elogio vazio):',
     '- tipo_texto: "transcricao" se o texto traz a conversa (falas do vendedor e do cliente); "resumo" se é um relato ou ditado do vendedor sobre a reunião. No resumo, avalie só o que dá para saber e diga isso no campo resumo.',
-    '- nota: de 0 a 10 para a condução (investigação, conexão da solução com a dor, clareza da proposta, próximo passo combinado). Seja exigente: 9 ou 10 só para reunião exemplar.',
     '- ritmo: "prolixo" se o vendedor falou demais, apresentou funcionalidades sem ligar à dor ou se repetiu; "raso" se investigou pouco, foi cedo para preço ou não explorou implicações; senão "equilibrado".',
     '- resumo: 2 ou 3 frases, como um gestor comercial descreveria a reunião.',
     '- spin: situacao, problema, implicacao e necessidade, 1 ou 2 frases cada: o que o vendedor perguntou e o que faltou perguntar.',
@@ -144,7 +143,6 @@ function iaSchema() {
     observacoes: str,
     feedback: obj({
       tipo_texto: { type: 'string', enum: ['transcricao', 'resumo'] },
-      nota: { type: 'integer' },
       ritmo: { type: 'string', enum: ['raso', 'equilibrado', 'prolixo'] },
       resumo: str,
       spin: obj({ situacao: str, problema: str, implicacao: str, necessidade: str }),
