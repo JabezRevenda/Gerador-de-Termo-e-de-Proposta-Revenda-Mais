@@ -44,7 +44,7 @@ const api = async function (f, corpo) {
     calc: { novas: { meta: 8, real: 5 }, ia: { meta: 4, real: 2 }, renov: { meta: 10, real: 7 }, reun: { meta: 30, real: 22 } }
   };
   const fb = {
-    tipo_texto: 'transcricao', nota: 8, ritmo: 'equilibrado',
+    tipo_texto: 'transcricao', ritmo: 'equilibrado',
     resumo: 'Boa reunião: entendeu a dor do estoque e mostrou o financeiro. Faltou fechar o próximo passo com data.',
     spin: { situacao: 'Loja com 35 carros, controle em planilha.', problema: 'Perde tempo cadastrando nos portais.', implicacao: 'Anúncio atrasa e o carro demora a girar.', necessidade: 'Integrar estoque e portais num lugar só.' },
     gap: { estado_atual: 'Planilha e cadastro manual.', estado_futuro: 'Estoque integrado e financeiro organizado.', impacto: 'Menos tempo parado e mais vendas no mês.' },
@@ -56,7 +56,7 @@ const api = async function (f, corpo) {
   const reunioes = [
     { id: 'r1', data: new Date(agora - 26 * 3600e3).toISOString(), cliente: 'Prado Car Multimarcas', contato: 'Juliana Prado', tipo: 'reuniao', feedback: fb,
       ficha: 'Dor Principal\nPerde tempo cadastrando carro por carro nos portais.\n\nProcesso Atual\nPlanilha de estoque e cadastro manual.\n\nDecisor\nJuliana Prado (sócia)' },
-    { id: 'r2', data: new Date(agora - 50 * 3600e3).toISOString(), cliente: 'Nunes Motos', contato: 'Ricardo Nunes', tipo: 'ligacao', feedback: Object.assign({}, fb, { nota: 7 }),
+    { id: 'r2', data: new Date(agora - 50 * 3600e3).toISOString(), cliente: 'Nunes Motos', contato: 'Ricardo Nunes', tipo: 'ligacao', feedback: Object.assign({}, fb, { ritmo: 'raso' }),
       ficha: 'Dor Principal\nNão sabe a margem de cada venda.\n\nDecisor\nRicardo Nunes (dono)' }
   ];
   const s = await api('controle', { acao: 'salvar', email: email, nome: nome, etag: c.etag, dados: { meses: meses, reunioes: reunioes } });

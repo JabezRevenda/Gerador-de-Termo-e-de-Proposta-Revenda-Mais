@@ -858,10 +858,6 @@ input::placeholder, textarea::placeholder { color:var(--text-dim); font-weight: 
 /* Feedback da reunião (SPIN + Gap Selling) */
 .fb { padding: 18px 26px 26px; }
 .fb-topo { display: flex; gap: 18px; align-items: flex-start; margin-bottom: 20px; }
-.fb-nota { flex-shrink: 0; width: 92px; height: 92px; border-radius:22px; color:#fff; font-size: 34px; font-weight: 800; letter-spacing: -0.02em;
-  display: flex; align-items: baseline; justify-content: center; padding-top: 20px;
-  background:radial-gradient(ellipse farthest-corner at 100% 0%, #ff2d5e 0%, #E8003D 30%, rgba(176,0,46,0.6) 55%, rgba(11,11,15,0) 85%), #0b0b0f; }
-.fb-nota small { font-size: 14px; font-weight: 600; opacity: .7; margin-left: 2px; }
 .fb-ritmo { display: inline-block; font-size: 12px; font-weight: 600; border-radius:999px; padding: 4px 12px; background:var(--ok-bg, #e7f6ec); color:var(--ok, #15803d); }
 .fb-ritmo.raso, .fb-ritmo.prolixo { background:var(--alerta-bg, #fff4e5); color:var(--alerta, #b45309); }
 .fb-aviso { display: inline-block; font-size: 12px; color:var(--text-muted); margin-left: 8px; }
@@ -883,7 +879,6 @@ input::placeholder, textarea::placeholder { color:var(--text-dim); font-weight: 
 .reu summary::-webkit-details-marker { display: none; }
 .reu-d { font-size: 12.5px; color:var(--text-muted); min-width: 78px; }
 .reu summary b { flex: 1; min-width: 0; color:var(--text-heading); font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.reu-nota { font-weight: 700; color:var(--red); }
 .reu-teams { font-size: 11px; font-weight: 600; color:var(--info, #4f52b2); background:var(--info-bg, #eef0fb); border-radius:999px; padding: 2px 8px; }
 /* Aviso de reunião do Teams analisada */
 .aviso-teams { display: flex; flex-direction: column; gap: 8px; margin-bottom: 18px; }
@@ -897,12 +892,10 @@ input::placeholder, textarea::placeholder { color:var(--text-dim); font-weight: 
 .doc-linha b { flex: 1; min-width: 140px; color:var(--text-heading); font-weight: 600; }
 .doc-linha small { color:var(--text-muted); font-weight: 500; }
 .doc-tipo { font-size: 11px; font-weight: 600; color:var(--info, #4f52b2); background:var(--info-bg, #eef0fb); border-radius:999px; padding: 2px 8px; }
-.reu-corpo .fb-nota { width: 72px; height: 72px; font-size: 26px; padding-top: 16px; border-radius:18px; }
 .reu-ficha { white-space: pre-wrap; font: 13px/1.6 'Poppins', sans-serif; color:var(--text); background:var(--field, #f5f6f8); border-radius:14px; padding: 12px 14px; max-height: 320px; overflow: auto; }
 @media (max-width: 700px) {
   .fb, .reu-lista { padding-left: 14px; padding-right: 14px; }
   .fb-grade, .fb-grade.tres { grid-template-columns: 1fr; }
-  .fb-nota { width: 72px; height: 72px; font-size: 26px; padding-top: 16px; }
 }
 .crm-campo label small { font-weight: 500; color:var(--text-dim); text-transform: none; letter-spacing: 0; margin-left: 6px; }
 .crm-campo textarea { min-height: 64px; }
@@ -2349,7 +2342,7 @@ html, body { overflow-x: clip; }
       </div>
 
       <div class="card">
-        <div class="card-header"><span class="card-title">Reuniões</span><span class="ctl-conta" id="reuMedia"></span></div>
+        <div class="card-header"><span class="card-title">Reuniões</span><span class="ctl-conta" id="reuConta"></span></div>
         <div class="reu-lista" id="reuLista"></div>
       </div>
 
@@ -4495,8 +4488,8 @@ function fbHtml(fb) {
   if (!fb) return '';
   const spin = fb.spin || {}, gap = fb.gap || {};
   const caixa = function (t, v) { return '<div class="fb-caixa"><b>' + t + '</b>' + esc(iaTxt(v) || '—') + '</div>'; };
-  const nota = Math.max(0, Math.min(10, Number(fb.nota) || 0));
-  return '<div class="fb-topo"><div class="fb-nota">' + nota + '<small>/10</small></div><div>' +
+  // Sem nota: o feedback é para orientar a próxima conversa, não para dar ponto ao vendedor
+  return '<div class="fb-topo"><div>' +
       (FB_RITMO[fb.ritmo] ? '<span class="fb-ritmo ' + fb.ritmo + '">' + FB_RITMO[fb.ritmo] + '</span>' : '') +
       (fb.tipo_texto === 'resumo' ? '<span class="fb-aviso">Avaliado a partir de um resumo, não da conversa</span>' : '') +
       '<p class="fb-resumo">' + esc(iaTxt(fb.resumo)) + '</p></div></div>' +
@@ -4527,7 +4520,7 @@ function fbTexto(fb) {
     return itens.length ? t + '\n' + itens.map(function (x, i) { return (num ? (i + 1) + '. ' : '- ') + x; }).join('\n') : '';
   };
   return [
-    'Feedback da reunião: nota ' + (Number(fb.nota) || 0) + '/10' + (FB_RITMO[fb.ritmo] ? ' (' + FB_RITMO[fb.ritmo] + ')' : ''),
+    'Feedback da reunião' + (FB_RITMO[fb.ritmo] ? ' (' + FB_RITMO[fb.ritmo] + ')' : ''),
     iaTxt(fb.resumo),
     'SPIN Selling\nSituação: ' + (iaTxt(spin.situacao) || '—') + '\nProblema: ' + (iaTxt(spin.problema) || '—') +
       '\nImplicação: ' + (iaTxt(spin.implicacao) || '—') + '\nNecessidade de solução: ' + (iaTxt(spin.necessidade) || '—'),
@@ -4595,14 +4588,11 @@ function ctlRenderReunioes() {
   const box = document.getElementById('reuLista');
   if (!box || !ctl || !ctl.dados) return;
   const rs = ctl.dados.reunioes || [];
-  const notas = rs.slice(0, 10).map(function (x) { return x.feedback ? Number(x.feedback.nota) : NaN; }).filter(function (n) { return isFinite(n); });
-  document.getElementById('reuMedia').textContent = notas.length
-    ? 'Média das últimas ' + notas.length + ': ' + (notas.reduce(function (a, b) { return a + b; }, 0) / notas.length).toFixed(1).replace('.', ',') : '';
+  document.getElementById('reuConta').textContent = rs.length ? rs.length + (rs.length === 1 ? ' reunião' : ' reuniões') : '';
   box.innerHTML = rs.length ? rs.map(function (x) {
-    const nota = x.feedback && isFinite(Number(x.feedback.nota)) ? Number(x.feedback.nota) : null;
     return '<details class="reu"><summary><span class="reu-d">' + new Date(x.data).toLocaleDateString('pt-BR') + '</span><b>' + esc(x.cliente) + '</b>' +
       (x.origem === 'teams' ? '<span class="reu-teams">Teams</span>' : '') + (x.tipo === 'ligacao' ? '<span class="reu-lig">Ligação</span>' : '') +
-      (nota !== null ? '<span class="reu-nota">' + nota + '/10</span>' : '') + '</summary>' +
+      '</summary>' +
       '<div class="reu-corpo">' + fbHtml(x.feedback) +
         '<div class="fb-t">Ficha do lead</div><div class="copia"><button type="button" class="copiar" onclick="copiarTexto(this, this.nextElementSibling.textContent)" title="Copiar"><svg width="15" height="15" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg><span>Copiar</span></button><div class="reu-ficha">' + esc(x.ficha) + '</div></div>' +
         '<p style="margin-top:10px;display:flex;gap:16px">' +

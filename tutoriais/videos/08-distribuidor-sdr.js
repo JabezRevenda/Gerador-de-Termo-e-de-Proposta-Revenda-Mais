@@ -27,7 +27,7 @@ module.exports = {
     { fala: 'Se você já marcou a demonstração, coloca a data e a hora, o status... e o link da reunião.',
       acao: async function (t) {
         await t.clicar('#leadDemo', { depois: 300 }); await t.preencher('#leadDemo', amanha('10:00'));
-        await t.digitar('#leadStatus', 'Demonstração agendada', { delay: 35 }); await t.digitar('#leadLink', 'https://teams.microsoft.com/meet/exemplo', { delay: 25 });
+        await t.escolher('#leadOrigemLead', 'Lead Marketing'); await t.escolher('#leadStatus', 'Demonstração agendada'); await t.digitar('#leadLink', 'https://teams.microsoft.com/meet/exemplo', { delay: 25 });
       } },
     { fala: 'Depois, telefone, e-mail... e uma observação com o resumo da conversa. Quanto mais completo, melhor pro consultor.',
       acao: async function (t) {

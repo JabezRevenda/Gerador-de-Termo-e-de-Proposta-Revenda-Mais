@@ -22,7 +22,7 @@ const igual = function (a, b) { return JSON.stringify(a) === JSON.stringify(b); 
 
 /** A permissão que a mudança pede (o estado vai inteiro, então o servidor compara com o que já está gravado):
  *  bases, SDRs, rodízio e ajustes = gestão; lead novo, excluído, consultor ou origem trocados = distribuir;
- *  o resto dos campos de um lead (status, reunião, campanha, contato) = atualizar. null = nada mudou. */
+ *  o resto dos campos de um lead (origem do lead, status, reunião, contato) = atualizar. null = nada mudou. */
 export function permissaoDaMudanca(antes, depois) {
   if (!antes) return 'distribuidor.gestao';   // criar o arquivo do zero
   let n = -1;
