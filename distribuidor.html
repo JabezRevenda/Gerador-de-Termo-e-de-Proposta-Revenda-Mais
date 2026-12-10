@@ -2415,12 +2415,16 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
     'PI', 'PR', 'RJ', 'RN', 'RO', 'RR', 'RS', 'SC', 'SE', 'SP', 'TO'];
   /* Como o lead foi distribuído (a aba usada); "pulo" é a vez pulada na fila, não é lead */
   const ORIGENS = { rede: 'Rede Web', mkt: 'Lead Marketing', fila: 'Fila de reuniões', pulo: 'Pulou a vez' };
-  /* De onde o lead veio (campo do lead). Os antigos, de antes do campo: canal Indicação ou Webmotors vale
-     como essa origem; senão conta a aba (Rede Web → Lead Webmotors, Lead Marketing → Lead Marketing); o resto
-     fica sem origem até alguém editar. Quem já escolheu (mesmo "Sem origem") fica com a escolha. */
+  /* De onde o lead veio (campo do lead). Os antigos, de antes do campo, contam pelo canal, como no CRM:
+     Webmotors → Lead Webmotors, Indicação → Indicação, canais de marketing → Lead Marketing. Canal vazio ou
+     que não diz a origem (Prospecção, Suporte R+, WhatsApp...) conta pela aba (Rede Web → Lead Webmotors,
+     Lead Marketing → Lead Marketing); o resto fica sem origem até alguém editar.
+     Quem já escolheu (mesmo "Sem origem") fica com a escolha. */
   const ORIGENS_LEAD = ['Lead Marketing', 'Lead Webmotors', 'Indicação'];
   const ORIGEM_DA_ABA = { rede: 'Lead Webmotors', mkt: 'Lead Marketing' };
-  const ORIGEM_DO_CANAL = { 'Indicação': 'Indicação', Webmotors: 'Lead Webmotors' };
+  const ORIGEM_DO_CANAL = { 'Indicação': 'Indicação', Webmotors: 'Lead Webmotors', 'Lead Webmotors': 'Lead Webmotors',
+    ...Object.fromEntries(['Paid Search', 'Organic Search', 'Direct', 'E-mail', 'Social', 'Referral', 'Instagram', 'Google', 'Webinar Renave', 'Webinar Financeiro']
+      .map((c) => [c, 'Lead Marketing'])) };
   const origemLeadDe = (x) => (x.origem === 'pulo' ? ''
     : typeof x.origemLead === 'string' ? x.origemLead : ORIGEM_DO_CANAL[x.canal] || ORIGEM_DA_ABA[x.origem] || '');
 
