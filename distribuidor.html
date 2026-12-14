@@ -507,6 +507,28 @@ select.input { cursor: pointer; padding-right: 32px; }
 .tag--ok { background:var(--c-ok-soft); color:var(--c-ok); }
 .tag--no { background:var(--no-bg, #fdecea); color:var(--c-danger); }
 .tag--neutral { background:var(--c-bg); color:var(--c-text-soft); }
+.tag--direta { background:var(--info-bg, #eef0fb); color:var(--info, #4f52b2); }
+.tag--externo { background:#e3f4ef; color:#0b6e59; }
+:root[data-tema="escuro"] .tag--externo { background:rgba(16,160,144,.18); color:#3cc9b6; }
+.crm-pill--direta { border-color:var(--info, #4f52b2); color:var(--info, #4f52b2); }
+.crm-pill--externo { border-color:#0b8a6f; color:#0b6e59; }
+:root[data-tema="escuro"] .crm-pill--externo { color:#3cc9b6; }
+.dash-kpi.is-direta .kpi__value, .reunioes__kpi.is-direta strong { color:var(--info, #4f52b2)!important; }
+.dash-kpi.is-externo .kpi__value, .reunioes__kpi.is-externo strong { color:#0b6e59!important; }
+:root[data-tema="escuro"] .dash-kpi.is-externo .kpi__value, :root[data-tema="escuro"] .reunioes__kpi.is-externo strong { color:#3cc9b6!important; }
+.funil__nota { font-size:.8rem; color:var(--c-text-soft); margin:6px 0 0; }
+.field-row > .field--full { grid-column: 1 / -1; }
+.lead-externo { margin:0 0 6px; padding:8px 12px; border-radius:var(--radius-sm); background:#e3f4ef; color:#0b6e59; font-weight:500; }
+:root[data-tema="escuro"] .lead-externo { background:rgba(16,160,144,.18); color:#3cc9b6; }
+.ficha__externo { margin:0; font-size:.88rem; line-height:1.45; }
+.externos__titulo { margin-top:22px; }
+.externos { list-style:none; margin:0; padding:0; display:flex; flex-wrap:wrap; gap:8px; }
+.externo { display:inline-flex; align-items:center; gap:8px; padding:7px 12px; border:1px solid var(--c-border); border-radius:99px; cursor:pointer; font-size:.9rem; }
+.externo input { accent-color:#0b8a6f; }
+.externo.is-on { border-color:#0b8a6f; background:#e3f4ef; color:#0b6e59; font-weight:600; }
+:root[data-tema="escuro"] .externo.is-on { background:rgba(16,160,144,.18); color:#3cc9b6; }
+.lv-ext { margin-left:6px; font-size:.68rem; font-weight:700; text-transform:uppercase; letter-spacing:.03em; color:#0b6e59; }
+:root[data-tema="escuro"] .lv-ext { color:#3cc9b6; }
 #histBody .t-strong, #dashRecent .t-strong { white-space: nowrap; }
 .link-cell { display: inline-flex; align-items: center; gap: 6px; font-weight: 600; white-space: nowrap; }
 .form-grid { display: grid; gap: 0 12px; grid-template-columns: 1fr; }
@@ -959,7 +981,7 @@ html:not([data-rm-pode~="distribuidor.distribuir"]) a.next-chip{pointer-events:n
 .dash-reun__topo small{font-size:13px;font-weight:500;color:var(--text-muted, #6b7280);margin-left:6px}
 .dash-reun__link{font-size:13px;font-weight:600;color:#E8003D;text-decoration:none}
 .dash-reun__kpis{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-bottom:14px}
-@media (min-width:1024px){ .dash-reun__kpis{grid-template-columns:repeat(4,minmax(0,1fr))} }
+@media (min-width:1024px){ .dash-reun__kpis{grid-template-columns:repeat(3,minmax(0,1fr))} }
 .dash-kpi{text-decoration:none;color:inherit}
 .dash-kpi.is-ok .kpi__value{color:var(--ok, #15803d)!important}
 .dash-kpi.is-no .kpi__value{color:var(--no, #b91c1c)!important}
@@ -1022,7 +1044,7 @@ a.dash-kpi:hover{box-shadow:0 2px 4px rgba(17,24,39,.05),0 14px 36px rgba(17,24,
 /* Ficha: ações rápidas e linha do tempo */
 .ficha__acoes{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
 .ficha__acao{display:flex;flex-direction:column;gap:6px;min-width:0}
-.ficha__reunioes{display:flex;gap:6px}
+.ficha__reunioes{display:flex;flex-wrap:wrap;gap:6px}
 .ficha__reuniao{flex:1;border:1.5px solid var(--border, #eceef2);background:var(--bg-card, #fff);border-radius:12px;padding:9px 6px;font:600 13px 'Poppins',sans-serif;color:var(--text-label, #4b5563);cursor:pointer}
 .ficha__reuniao:hover{border-color:rgba(232,0,61,.35)}
 .ficha__reuniao.is-on{background:rgba(232,0,61,.08);border-color:rgba(232,0,61,.45);color:#E8003D}
@@ -1208,7 +1230,7 @@ a.dash-kpi:hover{box-shadow:0 2px 4px rgba(17,24,39,.05),0 14px 36px rgba(17,24,
       </div>
 
       <article class="card dash-leads">
-        <h2 class="card__title"><svg class="icon icon--accent"><use href="#i-clock"/></svg>Distribuições recentes</h2>
+        <h2 class="card__title"><svg class="icon icon--accent"><use href="#i-clock"/></svg>Últimos leads distribuídos</h2>
         <div class="table-wrap">
           <table class="table table--compact">
             <thead><tr><th scope="col">ID do lead</th><th scope="col">Lead</th><th scope="col">Data</th><th scope="col">Canal</th><th scope="col">Consultor</th><th scope="col">SDR</th><th scope="col">Status</th></tr></thead>
@@ -1381,6 +1403,7 @@ a.dash-kpi:hover{box-shadow:0 2px 4px rgba(17,24,39,.05),0 14px 36px rgba(17,24,
                 </div>
               </div>
               <div class="field-row">
+                <p class="hint field--full lead-externo" id="leadExternoNota" hidden>Consultor externo: o lead só é passado e ele faz a visita. Sem demonstração, reunião nem link.</p>
                 <div class="field">
                   <label class="field__label" for="leadDemo">Demonstração</label>
                   <input class="input" id="leadDemo" name="demonstracao" type="datetime-local" aria-describedby="err-leadDemo">
@@ -1392,6 +1415,7 @@ a.dash-kpi:hover{box-shadow:0 2px 4px rgba(17,24,39,.05),0 14px 36px rgba(17,24,
                     <option value="">Pendente</option>
                     <option value="Sim">Sim (teve reunião)</option>
                     <option value="Não">No-show (não teve)</option>
+                    <option value="Negociação direta">Negociação direta (sem demonstração)</option>
                   </select>
                   <p class="field__error" id="err-leadRealizada" role="alert"></p>
                 </div>
@@ -1503,6 +1527,9 @@ a.dash-kpi:hover{box-shadow:0 2px 4px rgba(17,24,39,.05),0 14px 36px rgba(17,24,
           </form>
           <p class="hint">A ordem abaixo é a ordem do rodízio. Consultores pausados (férias, folga) são pulados automaticamente.</p>
           <ol class="consult-list" id="consultList"></ol>
+          <h2 class="card__title externos__titulo"><svg class="icon"><use href="#i-pin"/></svg>Consultores externos</h2>
+          <p class="hint">Marque quem é consultor externo. Lead passado para um externo fica como <b>Passado</b>: ele faz a visita, sem demonstração agendada nem reunião, e não entra nas contas de reunião, no-show e “a confirmar”.</p>
+          <ul class="externos" id="externosList" aria-label="Consultores externos"></ul>
         </div>
 
         <!-- SDRs -->
@@ -1540,6 +1567,7 @@ a.dash-kpi:hover{box-shadow:0 2px 4px rgba(17,24,39,.05),0 14px 36px rgba(17,24,
             <option value="Lead Webmotors">Lead Webmotors</option>
             <option value="Indicação">Indicação</option>
             <option value="-">Sem origem</option>
+            <option value="pulo">Pulos da fila (não são leads)</option>
           </select>
           <label class="sr-only" for="histConsult">Consultor</label>
           <select class="input" id="histConsult"></select>
@@ -1554,7 +1582,9 @@ a.dash-kpi:hover{box-shadow:0 2px 4px rgba(17,24,39,.05),0 14px 36px rgba(17,24,
             <option value="">Demonstração: todas</option>
             <option value="Sim">Teve reunião</option>
             <option value="Não">No-show</option>
+            <option value="Negociação direta">Negociação direta</option>
             <option value="pendente">Realizada: Pendente</option>
+            <option value="externo">Passado para externo</option>
           </select>
           <div class="field field--inline">
             <label class="field__label" for="histFrom">Data de</label>
@@ -2569,7 +2599,14 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
   const STATUS_SUGERIDOS = ['Aguardando', 'Demonstração agendada', 'Em negociação', 'Ganho', 'Perdido'];
   /* Linha do tempo de cada lead: o que mudou no status, na reunião, na demonstração e no consultor, quando e quem fez */
   const MOVIDOS = { status: 'Status', realizada: 'Reunião', demonstracao: 'Demonstração', consultor: 'Consultor' };
-  const REUNIAO = { '': 'Pendente', Sim: 'Teve reunião', 'Não': 'No-show' };
+  /* Reunião do lead (campo realizada): '' pendente, 'Sim' teve, 'Não' no-show e 'Negociação direta' (foi direto para a
+     negociação, sem demonstração). Lead de consultor externo não tem reunião: só é passado, e o externo faz a visita. */
+  const REUNIAO = { '': 'Pendente', Sim: 'Teve reunião', 'Não': 'No-show', 'Negociação direta': 'Negociação direta' };
+  const REALIZADA = ['Sim', 'Não', 'Negociação direta'];
+  const REUNIAO_OPCAO = { Sim: 'Sim (teve reunião)', 'Não': 'No-show (não teve)', 'Negociação direta': 'Negociação direta (sem demonstração)' };
+  /** Consultor externo, marcado na Gestão (s.externos): o lead só é passado para ele, que faz a visita. */
+  const ehExterno = (nome) => !!nome && (Store.state.externos || []).some((n) => norm(n) === norm(nome));
+  const passadoExterno = (x) => !!x && x.origem !== 'pulo' && ehExterno(x.consultor);
   const Linha = {
     aplicar(item, novo, quem) {
       const em = new Date().toISOString();
@@ -2585,7 +2622,6 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
       return `${MOVIDOS[m.campo] || m.campo}: ${v(m.de)} → ${v(m.para)}`;
     },
   };
-  const REALIZADA = ['Sim', 'Não'];
 
   const $ = (sel, root = document) => root.querySelector(sel);
   const $$ = (sel, root = document) => Array.from(root.querySelectorAll(sel));
@@ -2652,6 +2688,7 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
 
   const numberFmt = new Intl.NumberFormat('pt-BR');
   const fmtNum = (n) => numberFmt.format(n);
+  const contar = (n, um, varios) => `${fmtNum(n)} ${n === 1 ? um : varios}`;
   const dateTimeFmt = new Intl.DateTimeFormat('pt-BR', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' });
   const fmtDateTime = (iso) => dateTimeFmt.format(new Date(iso));
   const quandoCurto = (ms) => { const d = new Date(ms); const hora = d.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
@@ -3649,9 +3686,11 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
     },
 
     /** Elementos de exibição para tabelas. */
-    realizadaTag(v) {
+    realizadaTag(v, x) {
+      if (x && passadoExterno(x)) return h('span', { class: 'tag tag--externo', title: 'Consultor externo: o lead só é passado, ele faz a visita', text: 'Passado (externo)' });
       if (v === 'Sim') return h('span', { class: 'tag tag--ok', text: 'Teve' });
       if (v === 'Não') return h('span', { class: 'tag tag--no', text: 'No-show' });
+      if (v === 'Negociação direta') return h('span', { class: 'tag tag--direta', text: 'Negociação direta' });
       return h('span', { class: 'tag tag--neutral', text: 'Pendente' });
     },
     statusTag(v) {
@@ -3668,7 +3707,7 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
 
     /** Linha no formato da planilha (8 colunas) + colunas do distribuidor. */
     exportHeader: () => [...CAMPOS_PLANILHA.map((c) => c.label), 'Origem do lead', 'Campanha', 'Lead / loja', 'CNPJ', 'Telefone', 'E-mail', 'Consultor', 'Distribuição', 'Local', 'Rede', 'Estado', 'Distribuído em', 'Observação', 'Registrado por', 'E-mail de quem registrou', 'Telefone de quem registrou'],
-    exportRow: (x) => [x.idLead || '', fmtDay(x.dataLead), x.canal || '', fmtLocalDT(x.demonstracao), x.realizada || '', x.sdr || '', x.status || '', x.linkReuniao || '',
+    exportRow: (x) => [x.idLead || '', fmtDay(x.dataLead), x.canal || '', fmtLocalDT(x.demonstracao), passadoExterno(x) ? 'Passado (externo)' : x.realizada || '', x.sdr || '', x.status || '', x.linkReuniao || '',
       origemLeadDe(x), x.campanha || '', x.lead.nome, x.lead.cnpj || '', x.lead.telefone, x.lead.email, x.consultor, [ORIGENS[x.origem] || x.origem, vezTexto(x)].filter(Boolean).join(' · '), x.local, x.rede, x.estado, fmtDateTime(x.data), x.obs, x.por || '', x.porEmail || '', x.porFone || ''],
   };
 
@@ -3721,7 +3760,7 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
       Dashboard.reunioes();
       Dashboard.bars($('#dashByConsultant'), st.porConsultor, 'Nenhum lead distribuído neste mês.');
 
-      const recent = s.historico.slice(0, 6);
+      const recent = s.historico.filter((x) => x.origem !== 'pulo').slice(0, 6);   // pulo não é lead
       const tbody = $('#dashRecent');
       tbody.replaceChildren(...(recent.length ? recent.map((x) => h('tr', {},
         h('td', { class: 't-soft', text: x.idLead || '—' }),
@@ -3731,7 +3770,7 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
         h('td', { text: x.consultor }),
         h('td', { text: x.sdr || '—' }),
         h('td', {}, LeadFields.statusTag(x.status)),
-      )) : [h('tr', {}, h('td', { colspan: 7, class: 'empty', text: 'Nenhuma distribuição registrada ainda.' }))]));
+      )) : [h('tr', {}, h('td', { colspan: 7, class: 'empty', text: 'Nenhum lead distribuído ainda.' }))]));
     },
 
     reunioesPor: 'consultor',
@@ -3765,11 +3804,13 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
         kpi('Agendadas', fmtNum(t.agendadas), t.futuras ? `${fmtNum(t.futuras)} ainda vão acontecer` : `de ${fmtNum(t.leads)} leads no mês`, '', comp(t.agendadas, a.agendadas)),
         kpi('Tiveram reunião', fmtNum(t.teve), `comparecimento ${pct(t.comparecimento)}`, 'is-ok', comp(t.teve, a.teve)),
         kpi('No-show', fmtNum(t.noshow), `taxa ${pct(taxaNo)} das respondidas`, 'is-no', comp(t.noshow, a.noshow, true)),
-        kpi('A confirmar', fmtNum(t.aConfirmar), t.aConfirmar ? 'já passaram e ninguém marcou' : 'tudo respondido', t.aConfirmar ? 'is-alerta' : '', null, '#/historico'));
+        kpi('Negociação direta', fmtNum(t.direta), 'foram direto para a negociação, sem demonstração', 'is-direta', comp(t.direta, a.direta)),
+        kpi('A confirmar', fmtNum(t.aConfirmar), t.aConfirmar ? 'já passaram e ninguém marcou' : 'tudo respondido', t.aConfirmar ? 'is-alerta' : '', null, '#/historico'),
+        kpi('Passados aos externos', fmtNum(t.passados), 'consultor externo faz a visita (sem reunião)', 'is-externo', comp(t.passados, a.passados)));
 
       // Funil do mês: quantos leads viraram demonstração, quantos vieram, quantos faltaram e quantos fecharam
       {
-        const ganhos = doMes.filter((x) => Crm.etapa(x) === 'Ganho').length;
+        const ganhos = doMes.filter((x) => Crm.etapa(x) === 'Ganho' && !passadoExterno(x)).length;   // o funil é dos leads com reunião
         const pctDe = (v, de) => (de ? `${Math.round((v / de) * 100)}%` : '—');
         const base = Math.max(1, t.leads);
         const linha = (rotulo, valor, nota, cls = '') => h('div', { class: `funil__linha ${cls}` },
@@ -3781,7 +3822,9 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
           linha('Demonstrações agendadas', t.agendadas, `${pctDe(t.agendadas, t.leads)} dos leads conectados`),
           linha('Cliente compareceu', t.teve, `${pctDe(t.teve, t.agendadas)} das demonstrações`),
           linha('Não compareceram (no-show)', t.noshow, `${pctDe(t.noshow, t.teve + t.noshow)} das respondidas`, 'is-no'),
-          linha('Fecharam (Ganho)', ganhos, `${pctDe(ganhos, t.teve)} de quem compareceu`, 'is-ganho'),
+          linha('Negociação direta', t.direta, `${pctDe(t.direta, t.leads)} dos leads conectados, sem demonstração`, 'is-direta'),
+          linha('Fecharam (Ganho)', ganhos, `${pctDe(ganhos, t.teve + t.direta)} de quem compareceu ou negociou direto`, 'is-ganho'),
+          t.passados ? h('p', { class: 'funil__nota', text: `${contar(t.passados, 'lead passado', 'leads passados')} aos consultores externos ${t.passados === 1 ? 'fica' : 'ficam'} fora do funil: eles fazem a visita, sem reunião.` }) : null,
           h('div', { class: 'funil__total' }, h('span', { text: 'Conversão do funil · leads conectados → ganhos' }), h('b', { text: t.leads ? `${(Math.round((ganhos / t.leads) * 1000) / 10).toLocaleString('pt-BR')}%` : '—' })));
       }
 
@@ -3809,6 +3852,7 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
             x === proxima ? h('span', { class: 'crm-pill crm-pill--proxima', text: 'Próxima' }) : null,
             x.realizada === 'Sim' ? h('span', { class: 'crm-pill crm-pill--teve', text: 'Realizada' })
               : x.realizada === 'Não' ? h('span', { class: 'crm-pill crm-pill--no', text: 'Não compareceu' })
+                : x.realizada === 'Negociação direta' ? h('span', { class: 'crm-pill crm-pill--direta', text: 'Negociação direta' })
                 : passou ? h('span', { class: 'crm-pill crm-pill--sem', text: 'Sem desfecho' }) : h('span', { class: 'crm-pill', text: 'Agendada' })),
           x.linkReuniao ? h('a', { class: 'agenda-dia__link', href: x.linkReuniao, target: '_blank', rel: 'noopener', title: 'Abrir o link da reunião' }, icon('link'), 'Entrar') : h('span'));
       }) : [h('li', { class: 'empty', text: diaAg === hoje ? 'Nenhuma demonstração marcada para hoje.' : 'Nenhuma demonstração marcada para amanhã.' })]));
@@ -3992,6 +4036,11 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
         : a.origem === 'fila' && $('#leadOrigemLead').value === 'Lead Webmotors' ? 'Lead Webmotors não faz a fila andar: a vez continua com ' + a.consultor
           : a.detalhe;
       $('#btnAssign').disabled = !a;
+      // Consultor externo: o lead só é passado (ele faz a visita); some demonstração, reunião e link
+      const ext = !!a && ehExterno(a.consultor);
+      ['#leadDemo', '#leadRealizada', '#leadLink'].forEach((sel) => { $(sel).closest('.field').hidden = ext; });
+      $('#leadExternoNota').hidden = !ext;
+      if (ext) $('#assignMeta').textContent += ' · Consultor externo: lead passado para visita';
     },
 
     periodo: 'hoje',
@@ -4024,7 +4073,7 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
       $('#leadsVendLegenda').replaceChildren(...(usadas.length ? usadas : SERIES.slice(0, 3)).map(([, cls, curto]) =>
         h('li', {}, h('span', { class: `lv-cor lv-cor--${cls}`, 'aria-hidden': 'true' }), nomeSerie[curto] || curto)));
       const linha = ({ c, r }, extra = '') => h('li', { class: `lv-linha${extra}${c && !c.ativo ? ' is-paused' : ''}` },
-        h('span', { class: 'lv-nome', title: r.nome, text: r.nome }),
+        h('span', { class: 'lv-nome', title: r.nome }, r.nome, ehExterno(r.nome) ? h('small', { class: 'lv-ext', text: 'externo' }) : null),
         h('span', { class: 'lv-barra', role: 'img', 'aria-label': `${r.nome}: ${r.total} ${r.total === 1 ? 'lead' : 'leads'}` },
           ...SERIES.filter(([o]) => r[o]).map(([o, cls]) => h('span', { class: `lv-cor--${cls}`, style: `width:${(r[o] / max) * 100}%`, title: `${r.nome} · ${o || 'Sem origem'}: ${r[o]}` }))),
         h('small', { class: 'lv-det', text: SERIES.filter(([o]) => r[o]).map(([o, , curto]) => `${r[o]} ${curto}`).join(' · ') }),
@@ -4218,6 +4267,7 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
         lead: { nome, telefone, email, cnpj },
         obs,
         ...campos,
+        ...(ehExterno(a.consultor) ? { demonstracao: '', realizada: '', linkReuniao: '' } : {}),   // externo: só passado
         ...(a.devolveVez ? { devolveVez: true } : {}),
         ...Perfil.campos(p),
       };
@@ -4602,7 +4652,7 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
       const st = Domain.stats();
       const next = Domain.nextConsultant();
       const list = $('#consultList');
-      if (!s.consultores.length) { list.replaceChildren(h('li', { class: 'empty', text: 'Nenhum consultor no rodízio.' })); return; }
+      if (!s.consultores.length) { list.replaceChildren(h('li', { class: 'empty', text: 'Nenhum consultor no rodízio.' })); Bases.renderExternos(); return; }
       list.replaceChildren(...s.consultores.map((c, i) => h('li', { class: `consult${c.ativo ? '' : ' is-paused'}` },
         h('span', { class: 'consult__name' }, c.nome,
           next && next.id === c.id ? h('span', { class: 'tag tag--fila', style: 'margin-left:8px', text: 'Próximo' }) : null,
@@ -4615,6 +4665,27 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
           h('button', { type: 'button', class: 'icon-btn', 'aria-label': `Renomear ${c.nome}`, onClick: () => Bases.renameConsultant(c) }, icon('edit')),
           h('button', { type: 'button', class: 'icon-btn icon-btn--danger', 'aria-label': `Remover ${c.nome}`, onClick: () => Bases.removeConsultant(c) }, icon('trash'))),
       )));
+      Bases.renderExternos();
+    },
+
+    /** Lista para marcar quem é consultor externo: todos os nomes das bases, do rodízio e do histórico. */
+    renderExternos() {
+      const s = Store.state;
+      const marcados = new Set((s.externos || []).map(norm));
+      // Um nome por pessoa, mesmo escrito diferente nas bases (BIANCA, Bianca): a marcação vale para todas as grafias
+      // Vale a grafia já marcada; depois a do rodízio; depois a das bases e do histórico
+      const visto = new Set();
+      const nomes = uniqueSorted([...(s.externos || []), ...s.consultores.map((c) => c.nome), ...Domain.allConsultantNames(), ...s.historico.filter((x) => x.origem !== 'pulo').map((x) => x.consultor)]
+        .filter((n) => n && !visto.has(norm(n)) && visto.add(norm(n))));
+      const podeMudar = Permissao.pode('distribuidor.gestao');
+      $('#externosList').replaceChildren(...(nomes.length ? nomes.map((n) => {
+        const cb = h('input', { type: 'checkbox', checked: marcados.has(norm(n)), disabled: !podeMudar });
+        cb.addEventListener('change', () => Store.commit((st) => {
+          const fica = (st.externos || []).filter((y) => norm(y) !== norm(n));
+          st.externos = cb.checked ? [...fica, n].sort((p1, p2) => p1.localeCompare(p2, 'pt-BR')) : fica;
+        }));
+        return h('li', {}, h('label', { class: `externo${marcados.has(norm(n)) ? ' is-on' : ''}` }, cb, h('span', { text: n })));
+      }) : [h('li', { class: 'empty', text: 'Nenhum consultor nas bases ainda.' })]));
     },
 
     validateConsultantName(input, ignoreId = null) {
@@ -4801,12 +4872,15 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
       const realizada = $('#histRealizada').value;
       const tokens = q ? q.split(' ') : [];
       return Store.state.historico.filter((x) => {
-        if (origem && (x.origem === 'pulo' || origemLeadDe(x) !== (origem === '-' ? '' : origem))) return false;
+        if (origem === 'pulo') { if (x.origem !== 'pulo') return false; }
+        else if (origem && (x.origem === 'pulo' || origemLeadDe(x) !== (origem === '-' ? '' : origem))) return false;
+        if (x.origem === 'pulo' && (canal || sdr || status || realizada)) return false;   // pulo não é lead: sai quando o filtro é de campo do lead
         if (consultor && x.consultor !== consultor) return false;
         if (canal && (x.canal || '') !== canal) return false;
         if (sdr && (x.sdr || '') !== sdr) return false;
         if (status && (x.status || '') !== status) return false;
-        if (realizada && (realizada === 'pendente' ? !!x.realizada : x.realizada !== realizada)) return false;
+        if (realizada === 'externo') { if (!passadoExterno(x)) return false; }
+        else if (realizada && (passadoExterno(x) || (realizada === 'pendente' ? !!x.realizada : x.realizada !== realizada))) return false;
         // Período pela coluna "Data" da planilha (ou data da distribuição em registros antigos)
         const day = x.dataLead || localDateKey(new Date(x.data));
         if (from && day < from) return false;
@@ -4845,7 +4919,14 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
       const pages = Math.max(1, Math.ceil(rows.length / PAGE_SIZE));
       Historico.page = Math.min(Historico.page, pages);
       const slice = rows.slice((Historico.page - 1) * PAGE_SIZE, Historico.page * PAGE_SIZE);
-      $('#histInfo').textContent = rows.length === total ? `${fmtNum(total)} distribuições` : `${fmtNum(rows.length)} de ${fmtNum(total)} distribuições`;
+      // Pulo não é lead: a contagem mostra os leads distribuídos e, à parte, os pulos da fila
+      const nLeads = (l) => l.reduce((n, x) => n + (x.origem === 'pulo' ? 0 : 1), 0);
+      const totLeads = nLeads(Store.state.historico), totPulos = total - totLeads;
+      const rLeads = nLeads(rows), rPulos = rows.length - rLeads;
+      $('#histInfo').textContent = (rows.length === total
+        ? `${contar(totLeads, 'lead distribuído', 'leads distribuídos')}${totPulos ? ` · ${contar(totPulos, 'pulo', 'pulos')} da fila` : ''}`
+        : !rLeads && rPulos ? `${contar(rPulos, 'pulo', 'pulos')} da fila (pulo não é lead)`
+          : `${fmtNum(rLeads)} de ${contar(totLeads, 'lead distribuído', 'leads distribuídos')}${rPulos ? ` · ${contar(rPulos, 'pulo', 'pulos')} da fila` : ''}`);
       $('#btnHistClear').disabled = total === 0;
       $('#btnHistExport').disabled = rows.length === 0;
       $('#btnHistXlsx').disabled = rows.length === 0;
@@ -4865,7 +4946,7 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
         h('td', {}, h('div', { text: x.canal || '—' }), x.campanha ? h('div', { class: 't-soft', title: 'Campanha', text: x.campanha }) : null),
         h('td', {}, LeadFields.statusTag(x.status)),
         h('td', { class: 't-soft', text: fmtLocalDT(x.demonstracao) || '—' }),
-        h('td', {}, x.origem === 'pulo' ? '—' : LeadFields.realizadaTag(x.realizada)),
+        h('td', {}, x.origem === 'pulo' ? '—' : LeadFields.realizadaTag(x.realizada, x)),
         h('td', {}, LeadFields.link(x.linkReuniao)),
         h('td', {}, x.lead.cnpj ? h('div', { style: 'white-space:nowrap', text: x.lead.cnpj }) : null, x.lead.telefone ? h('div', { text: x.lead.telefone }) : null, x.lead.email ? h('div', { class: 't-soft', text: x.lead.email }) : null, !x.lead.cnpj && !x.lead.telefone && !x.lead.email ? '—' : null),
         h('td', {}, x.origem === 'pulo' ? originTag('pulo') : origemLeadTag(origemLeadDe(x)), distribuicaoTexto(x) ? h('div', { class: 't-soft', text: distribuicaoTexto(x) }) : null),
@@ -4931,13 +5012,17 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
        - cada lead conta uma vez, pelo que está registrado agora (mudar o status não soma de novo);
        - pulos não entram; o período é o da data do lead (o mesmo dos filtros);
        - agendada = tem demonstração marcada ou já foi respondido se teve reunião;
+       - negociação direta conta à parte (foi direto para a negociação, sem demonstração);
+       - lead de consultor externo não entra: só foi passado, ele faz a visita (conta em "passados");
        - comparecimento = teve ÷ (teve + no-show); "a confirmar" = demonstração já passou e ninguém respondeu. */
     contarReunioes(lista) {
       const agora = Date.now();
-      const c = { leads: 0, agendadas: 0, teve: 0, noshow: 0, aConfirmar: 0, futuras: 0 };
+      const c = { leads: 0, agendadas: 0, teve: 0, noshow: 0, direta: 0, aConfirmar: 0, futuras: 0, passados: 0 };
       lista.forEach((x) => {
         if (x.origem === 'pulo') return;
+        if (passadoExterno(x)) { c.passados++; return; }   // externo: só passado, sem reunião
         c.leads++;
+        if (x.realizada === 'Negociação direta') { c.direta++; return; }   // sem demonstração
         if (!x.demonstracao && !x.realizada) return;
         c.agendadas++;
         if (x.realizada === 'Sim') c.teve++;
@@ -4951,8 +5036,8 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
     renderReunioes(rows) {
       const box = $('#histReunioes');
       const t = Historico.contarReunioes(rows);
-      box.hidden = !t.leads;
-      if (!t.leads) return;
+      box.hidden = !t.leads && !t.passados;
+      if (box.hidden) return;
       const pct = (v) => (v == null ? '—' : `${Math.round(v * 100)}%`);
       const kpi = (rotulo, valor, extra, cls = '') => h('div', { class: `reunioes__kpi ${cls}` }, h('span', { text: rotulo }), h('strong', { text: valor }), extra ? h('small', { text: extra }) : null);
       const chave = Historico.reunioesPor === 'sdr' ? 'sdr' : 'consultor';
@@ -4972,17 +5057,19 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
           kpi('Agendadas', fmtNum(t.agendadas), t.futuras ? `${fmtNum(t.futuras)} ainda vão acontecer` : ''),
           kpi('Teve reunião', fmtNum(t.teve), '', 'is-ok'),
           kpi('No-show', fmtNum(t.noshow), '', 'is-no'),
+          kpi('Negociação direta', fmtNum(t.direta), 'sem demonstração', 'is-direta'),
           kpi('A confirmar', fmtNum(t.aConfirmar), 'já passou, sem resposta', t.aConfirmar ? 'is-alerta' : ''),
-          kpi('Comparecimento', pct(t.comparecimento), 'teve ÷ (teve + no-show)')),
+          kpi('Comparecimento', pct(t.comparecimento), 'teve ÷ (teve + no-show)'),
+          t.passados ? kpi('Externos', fmtNum(t.passados), 'passados, visita sem reunião', 'is-externo') : null),
         detalhe);
       detalhe.append(
         h('div', { class: 'table-wrap' }, h('table', { class: 'table reunioes__tabela' },
-          h('thead', {}, h('tr', {}, ...[chave === 'sdr' ? 'SDR' : 'Consultor', 'Leads', 'Agendadas', 'Teve', 'No-show', 'A confirmar', 'Comparecimento'].map((th) => h('th', { scope: 'col', text: th })))),
+          h('thead', {}, h('tr', {}, ...[chave === 'sdr' ? 'SDR' : 'Consultor', 'Leads', 'Agendadas', 'Teve', 'No-show', 'Negociação direta', 'A confirmar', 'Comparecimento'].map((th) => h('th', { scope: 'col', text: th })))),
           h('tbody', {}, ...linhas.map(([nome, c]) => h('tr', {},
             h('td', {}, h('strong', { text: nome })), h('td', { text: fmtNum(c.leads) }), h('td', { text: fmtNum(c.agendadas) }),
-            h('td', { text: fmtNum(c.teve) }), h('td', { class: c.noshow ? 'reunioes__no' : '', text: fmtNum(c.noshow) }),
+            h('td', { text: fmtNum(c.teve) }), h('td', { class: c.noshow ? 'reunioes__no' : '', text: fmtNum(c.noshow) }), h('td', { text: fmtNum(c.direta) }),
             h('td', { class: c.aConfirmar ? 'reunioes__alerta' : '', text: fmtNum(c.aConfirmar) }), h('td', { text: pct(c.comparecimento) })))))),
-        h('p', { class: 'hint', text: 'Cada lead conta uma vez, pelo que está registrado agora. Pulos não entram. Período pela data do lead, o mesmo dos filtros acima.' }));
+        h('p', { class: 'hint', text: 'Cada lead conta uma vez, pelo que está registrado agora. Pulos não entram, nem os leads passados aos consultores externos (sem reunião: eles fazem a visita). Período pela data do lead, o mesmo dos filtros acima.' }));
     },
 
     /** Ficha do lead: tudo o que foi registrado, com atalho para editar. */
@@ -5014,12 +5101,15 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
         onClick: () => {
           if ((x.realizada || '') === v) return;
           if (v === 'Sim' && x.demonstracao && new Date(x.demonstracao) > new Date()) { Toast.show('A demonstração ainda não aconteceu. Ajuste a data em Editar.', 'error'); return; }
-          Historico.mudar(x.id, { realizada: v }, v === 'Não' ? 'Marcado como no-show.' : v === 'Sim' ? 'Marcado: teve reunião.' : 'Reunião voltou para pendente.'); reabrir();
+          Historico.mudar(x.id, { realizada: v }, ({ 'Não': 'Marcado como no-show.', Sim: 'Marcado: teve reunião.', 'Negociação direta': 'Marcado: negociação direta.' })[v] || 'Reunião voltou para pendente.'); reabrir();
         } }, rotulo);
       corpo.prepend(h('div', { class: 'ficha__acoes' },
         h('label', { class: 'ficha__acao' }, h('span', { class: 'ficha__rotulo', text: 'Status' }), statusSel),
-        h('div', { class: 'ficha__acao' }, h('span', { class: 'ficha__rotulo', text: 'Teve a reunião?' }),
-          h('div', { class: 'ficha__reunioes' }, reuniaoBtn('Sim', 'Teve'), reuniaoBtn('Não', 'No-show'), reuniaoBtn('', 'Pendente')))));
+        passadoExterno(x)
+          ? h('div', { class: 'ficha__acao' }, h('span', { class: 'ficha__rotulo', text: 'Reunião' }),
+            h('p', { class: 'ficha__externo' }, LeadFields.realizadaTag('', x), ` ${x.consultor} é consultor externo: o lead só é passado e ele faz a visita. Sem demonstração nem reunião.`))
+          : h('div', { class: 'ficha__acao' }, h('span', { class: 'ficha__rotulo', text: 'Teve a reunião?' }),
+            h('div', { class: 'ficha__reunioes' }, reuniaoBtn('Sim', 'Teve'), reuniaoBtn('Não', 'No-show'), reuniaoBtn('Negociação direta', 'Negociação direta'), reuniaoBtn('', 'Pendente')))));
       const mov = [{ em: x.data, texto: `Distribuído para ${x.consultor}`, por: x.por }, ...(x.movimentos || []).map((m) => ({ em: m.em, texto: Linha.texto(m), por: m.por }))];
       corpo.append(h('div', { class: 'ficha__linha' }, h('span', { class: 'ficha__rotulo', text: 'Histórico do lead' }),
         h('ol', {}, ...mov.map((m) => h('li', {}, h('b', { text: m.texto }), h('small', { text: `${fmtDateTime(m.em)}${m.por ? ' · ' + m.por : ''}` }))))));
@@ -5038,7 +5128,7 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
         return el;
       };
       const realizada = h('select', { class: 'input', id: 'editRealizada', 'aria-describedby': 'err-editRealizada' },
-        h('option', { value: '', text: 'Pendente' }), ...REALIZADA.map((v) => h('option', { value: v, text: v === 'Não' ? 'No-show (não teve)' : 'Sim (teve reunião)' })));
+        h('option', { value: '', text: 'Pendente' }), ...REALIZADA.map((v) => h('option', { value: v, text: REUNIAO_OPCAO[v] || v })));
       const canal = h('select', { class: 'input', id: 'editCanal', 'aria-describedby': 'err-editCanal' });
       const nomeEl = input('editName', { type: 'text', maxlength: 120, value: x.lead.nome });
       const phoneEl = input('editPhone', { type: 'tel', maxlength: 16, value: x.lead.telefone });
@@ -5102,6 +5192,7 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
         const local = cleanText(localEl.value, 120);
         const campos = LeadFields.read('edit', x);
         if (!campos || !ok) { $('[aria-invalid="true"]', form)?.focus(); return; }
+        if (ehExterno(consultor)) Object.assign(campos, { demonstracao: '', realizada: '', linkReuniao: '' });   // externo: só passado
         Store.commit((s) => {
           const item = s.historico.find((y) => y.id === x.id);
           Linha.aplicar(item, { ...campos, consultor }, Perfil.get()?.nome);
@@ -5120,6 +5211,13 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
       });
       LeadFields.fillOptions('edit', { canal: x.canal || '', sdr: x.sdr || '', origemLead: origemLeadDe(x), status: x.status || '' });
       realizada.value = x.realizada || '';
+      // Consultor externo: sem demonstração, reunião nem link (o lead só é passado)
+      const reuniaoCampos = ['editDemo', 'editRealizada', 'editLink'].map((id) => document.getElementById(id).closest('.field'));
+      const notaExt = h('p', { class: 'hint field--full lead-externo', text: 'Consultor externo: o lead só é passado e ele faz a visita. Sem demonstração, reunião nem link.' });
+      reuniaoCampos[0].before(notaExt);
+      const verExterno = () => { const ext = ehExterno(consultorEl.value); reuniaoCampos.forEach((f) => { f.hidden = ext; }); notaExt.hidden = !ext; };
+      consultorEl.addEventListener('change', verExterno);
+      verExterno();
     },
 
     async remove(x) {
@@ -5130,31 +5228,44 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
     },
 
     async clear() {
-      const ok = await Modal.confirm({ title: 'Limpar histórico', message: `Apagar todas as ${fmtNum(Store.state.historico.length)} distribuições para toda a equipe? Exporte um CSV antes se precisar guardar.`, confirmLabel: 'Apagar tudo', danger: true });
+      const ok = await Modal.confirm({ title: 'Limpar histórico', message: `Apagar todo o histórico (${contar(Store.state.historico.filter((x) => x.origem !== 'pulo').length, 'lead distribuído', 'leads distribuídos')} e ${contar(Store.state.historico.filter((x) => x.origem === 'pulo').length, 'pulo', 'pulos')} da fila) para toda a equipe? Exporte um CSV antes se precisar guardar.`, confirmLabel: 'Apagar tudo', danger: true });
       if (!ok) return;
       Store.commit((s) => { s.historico = []; });
       Toast.show('Histórico apagado.');
     },
 
+    /** Pulos da fila em tabela própria (não são leads): quem, quando, se guardou a vez e o motivo. */
+    pulosHeader: () => ['Consultor', 'Pulado em', 'Vez', 'Motivo', 'Registrado por'],
+    pulosRow: (x) => [x.consultor, fmtDateTime(x.data), x.guardaVez ? (x.devolveVez ? 'Continua com a vez guardada' : 'Guardou a vez') : x.devolveVez ? 'Perdeu a vez guardada' : 'Perdeu a vez', x.obs || '', x.por || ''],
+
     exportCSV() {
-      const rows = [LeadFields.exportHeader(), ...Historico.filtered().map(LeadFields.exportRow)];
+      const filtrados = Historico.filtered();
+      const leads = filtrados.filter((x) => x.origem !== 'pulo'), pulos = filtrados.filter((x) => x.origem === 'pulo');
+      // Só os leads; se o filtro for só de pulos, sai a tabela de pulos
+      const rows = leads.length || !pulos.length ? [LeadFields.exportHeader(), ...leads.map(LeadFields.exportRow)] : [Historico.pulosHeader(), ...pulos.map(Historico.pulosRow)];
       download(`historico-distribuicao-${localDateKey(new Date())}.csv`, toCSV(rows), 'text/csv;charset=utf-8');
-      Toast.show(`${fmtNum(rows.length - 1)} distribuições exportadas.`);
+      Toast.show(leads.length || !pulos.length
+        ? `${contar(leads.length, 'lead exportado', 'leads exportados')}.${pulos.length ? ' Os pulos da fila não entram no CSV (estão no Excel, na aba Pulos da fila).' : ''}`
+        : `${contar(pulos.length, 'pulo exportado', 'pulos exportados')}.`);
     },
 
     /** Excel no layout da planilha de controle: as 8 colunas na mesma ordem, seguidas dos dados da distribuição. */
     exportXLSX() {
       if (!window.XLSX) { Toast.show('Exportação para Excel indisponível neste arquivo. Use o CSV.', 'error'); return; }
-      const rows = [LeadFields.exportHeader(), ...Historico.filtered().map((x) => LeadFields.exportRow(x).map((v) => {
-        const s = String(v ?? '');
-        return /^[=+\-@]/.test(s) ? `'${s}` : s; // neutraliza fórmulas
-      }))];
-      const ws = window.XLSX.utils.aoa_to_sheet(rows);
-      ws['!cols'] = rows[0].map((hd, i) => ({ wch: Math.min(45, Math.max(hd.length, ...rows.slice(1).map((r) => String(r[i]).length)) + 2) }));
+      const seguro = (v) => { const s = String(v ?? ''); return /^[=+\-@]/.test(s) ? `'${s}` : s; };   // neutraliza fórmulas
+      const aba = (rows) => {
+        const ws = window.XLSX.utils.aoa_to_sheet(rows);
+        ws['!cols'] = rows[0].map((hd, i) => ({ wch: Math.min(45, Math.max(hd.length, ...rows.slice(1).map((r) => String(r[i]).length)) + 2) }));
+        return ws;
+      };
+      const filtrados = Historico.filtered();
+      const leads = filtrados.filter((x) => x.origem !== 'pulo'), pulos = filtrados.filter((x) => x.origem === 'pulo');
       const wb = window.XLSX.utils.book_new();
-      window.XLSX.utils.book_append_sheet(wb, ws, 'Planilha1');
+      // Planilha1: só os leads, no layout da planilha de controle. Os pulos da fila vão numa aba à parte.
+      window.XLSX.utils.book_append_sheet(wb, aba([LeadFields.exportHeader(), ...leads.map((x) => LeadFields.exportRow(x).map(seguro))]), 'Planilha1');
+      if (pulos.length) window.XLSX.utils.book_append_sheet(wb, aba([Historico.pulosHeader(), ...pulos.map((x) => Historico.pulosRow(x).map(seguro))]), 'Pulos da fila');
       window.XLSX.writeFile(wb, `historico-distribuicao-${localDateKey(new Date())}.xlsx`);
-      Toast.show(`${fmtNum(rows.length - 1)} distribuições exportadas para Excel.`);
+      Toast.show(`${contar(leads.length, 'lead exportado', 'leads exportados')} para Excel${pulos.length ? ` e ${contar(pulos.length, 'pulo', 'pulos')} na aba Pulos da fila` : ''}.`);
     },
   };
 
@@ -5201,7 +5312,7 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
       const achada = ETAPAS.find((e) => e.k && (norm(e.k) === st || (e.outros || []).includes(st)));
       return achada ? achada.k : x.status.trim();
     },
-    semDesfecho(x) { return !!x.demonstracao && !x.realizada && new Date(x.demonstracao).getTime() < Date.now(); },
+    semDesfecho(x) { return !!x.demonstracao && !x.realizada && !passadoExterno(x) && new Date(x.demonstracao).getTime() < Date.now(); },
     info(k) { return ETAPAS.find((e) => e.k === k) || { k, cor: '#94a3b8' }; },
     nome(k) { return Crm.info(k).nome || k || 'Sem status'; },
     iniciais(nome) { const p = String(nome || '?').trim().split(/\s+/); return ((p[0] || '?')[0] + (p[1] ? p[1][0] : (p[0][1] || ''))).toUpperCase(); },
@@ -5280,7 +5391,9 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
         h('div', { class: 'crm-card__tags' },
           e ? Crm.tag(info.tag || e, info.tagCor || info.cor) : null,
           Crm.semDesfecho(x) ? Crm.tag('Sem desfecho', '#f2711c') : null,
-          x.realizada === 'Não' ? Crm.tag('No-show', '#e5484d') : null),
+          x.realizada === 'Não' && !passadoExterno(x) ? Crm.tag('No-show', '#e5484d') : null,
+          x.realizada === 'Negociação direta' && !passadoExterno(x) ? Crm.tag('Negociação direta', '#4f52b2') : null,
+          passadoExterno(x) ? Crm.tag('Passado (externo)', '#0b6e59') : null),
         h('div', { class: 'crm-card__pe' },
           h('span', { class: 'crm-card__resp', text: `Resp: ${x.consultor}` }),
           dia ? h('span', { class: 'crm-card__dia', title: x.demonstracao ? 'Data da demonstração' : 'Data do lead' }, icon('calendar'), dia) : null));
@@ -5319,8 +5432,10 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
 
     lista(linhas) {
       const ordem = [...linhas].sort((a, b) => (b.x.demonstracao || b.x.dataLead || b.x.data).localeCompare(a.x.demonstracao || a.x.dataLead || a.x.data));
-      const reuniao = (x) => x.realizada === 'Sim' ? h('span', { class: 'crm-pill crm-pill--teve', text: 'Realizada' })
+      const reuniao = (x) => passadoExterno(x) ? h('span', { class: 'crm-pill crm-pill--externo', text: 'Passado (externo)' })
+        : x.realizada === 'Sim' ? h('span', { class: 'crm-pill crm-pill--teve', text: 'Realizada' })
         : x.realizada === 'Não' ? h('span', { class: 'crm-pill crm-pill--no', text: 'Não compareceu' })
+        : x.realizada === 'Negociação direta' ? h('span', { class: 'crm-pill crm-pill--direta', text: 'Negociação direta' })
           : Crm.semDesfecho(x) ? h('span', { class: 'crm-pill crm-pill--sem', text: 'Sem desfecho' })
             : x.demonstracao ? h('span', { class: 'crm-pill', text: 'Agendada' }) : h('span', { class: 't-soft', text: '—' });
       $('#crmCorpo').replaceChildren(...(ordem.length ? ordem.map(({ x, e }) => h('tr', {},
@@ -5463,6 +5578,8 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
           s.sdrs = data.sdrs.map(clean);
           s.ultimoConsultor = cleanText(data.ultimoConsultor, 60);
           s.ultimoConsultorEm = cleanText(data.ultimoConsultorEm || '', 40);
+          if (Array.isArray(data.externos)) s.externos = data.externos.map((n) => cleanText(n, 60)).filter(Boolean);
+          else delete s.externos;
           s.historico = data.historico.map((x) => {
             const item = { ...clean(x), lead: clean(x.lead) };
             if (item.linkReuniao) item.linkReuniao = safeUrl(item.linkReuniao);
@@ -5487,7 +5604,7 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
       let bytes = 0;
       try { bytes = new Blob([localStorage.getItem(STORAGE_KEY) || '']).size; } catch { /* armazenamento indisponível */ }
       const s = Store.state;
-      $('#storageInfo').textContent = `Dados: ${(bytes / 1024).toFixed(0)} KB · ${fmtNum(s.redes.length)} cidades, ${fmtNum(s.marketing.length)} áreas de marketing, ${fmtNum(s.consultores.length)} consultores, ${fmtNum(s.sdrs.length)} SDRs e ${fmtNum(s.historico.length)} distribuições. ${Sync.online === false ? 'Sem conexão com o servidor agora: as alterações ficam neste navegador até voltar.' : 'Fila e histórico são compartilhados com toda a equipe que abre o Distribuidor.'}`;
+      $('#storageInfo').textContent = `Dados: ${(bytes / 1024).toFixed(0)} KB · ${fmtNum(s.redes.length)} cidades, ${fmtNum(s.marketing.length)} áreas de marketing, ${fmtNum(s.consultores.length)} consultores, ${fmtNum(s.sdrs.length)} SDRs, ${contar(s.historico.filter((x) => x.origem !== 'pulo').length, 'lead distribuído', 'leads distribuídos')} e ${contar(s.historico.filter((x) => x.origem === 'pulo').length, 'pulo', 'pulos')} da fila. ${Sync.online === false ? 'Sem conexão com o servidor agora: as alterações ficam neste navegador até voltar.' : 'Fila e histórico são compartilhados com toda a equipe que abre o Distribuidor.'}`;
     },
   };
 

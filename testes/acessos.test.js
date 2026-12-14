@@ -37,6 +37,12 @@ const mexida = Object.assign({}, base, { historico: [Object.assign({}, base.hist
 assert.deepEqual(mudancasDistribuidor(base, mexida), ['Editou a distribuição de Andrade: consultor de Thyago para Ramon', 'Mudou a fila: último consultor de Thyago para Ramon (próximo agora: Renatha)']);
 // O campo antigo "último consultor" sozinho não muda mais a fila (o histórico manda)
 assert.deepEqual(mudancasDistribuidor(base, Object.assign({}, base, { ultimoConsultor: 'Ramon' })), []);
+// Consultor externo marcado na Gestão e reunião como negociação direta
+assert.deepEqual(mudancasDistribuidor(base, Object.assign({}, base, { externos: ['Allan'] })), ['Marcou Allan como consultor externo']);
+assert.deepEqual(mudancasDistribuidor(Object.assign({}, base, { externos: ['Allan'] }), base), ['Tirou Allan dos consultores externos']);
+const direta = Object.assign({}, base, { historico: [Object.assign({}, base.historico[0], { realizada: 'Negociação direta' })] });
+assert.deepEqual(mudancasDistribuidor(base, direta), ['Marcou a reunião de Andrade: negociação direta']);
+
 // Distribuir pela fila também muda o último consultor, mas isso não é "à mão"
 const distribuiu = Object.assign({}, base, { ultimoConsultor: 'Bianca', historico: [{ id: 'h2', data: '2026-12-01T17:00:00Z', origem: 'fila', consultor: 'Bianca', idLead: '169', lead: { nome: 'Loja X' } }].concat(base.historico) });
 assert.deepEqual(mudancasDistribuidor(base, distribuiu), ['Distribuiu o lead Loja X (ID 169) para Bianca pela fila de reuniões']);

@@ -62,7 +62,7 @@ export function mudancasDistribuidor(antes, depois) {
       : 'Distribuiu o lead ' + ((x.lead && x.lead.nome) || '—') + (x.idLead ? ' (ID ' + x.idLead + ')' : '') + ' para ' + x.consultor + ' pela ' + (ORIGEM[x.origem] || x.origem));
   });
   hA.forEach(function (x, id) { if (!hD.has(id)) ev.push('Excluiu do histórico: ' + ((x.lead && x.lead.nome) || '—') + ' (' + x.consultor + ')'); });
-  const REUNIAO = { '': 'pendente', Sim: 'teve reunião', 'Não': 'no-show' };
+  const REUNIAO = { '': 'pendente', Sim: 'teve reunião', 'Não': 'no-show', 'Negociação direta': 'negociação direta' };
   // Campos que mudam sozinhos no dia a dia (Kanban, ficha): uma frase para cada; o resto vira "Editou"
   const DIA_A_DIA = ['status', 'realizada', 'movimentos', 'atualizadoEm', 'atualizadoPor'];
   hD.forEach(function (x, id) {
@@ -70,7 +70,7 @@ export function mudancasDistribuidor(antes, depois) {
     if (!a || JSON.stringify(a) === JSON.stringify(x)) return;
     const lead = ((x.lead && x.lead.nome) || '—') + (x.idLead ? ' (ID ' + x.idLead + ')' : '');
     if ((a.status || '') !== (x.status || '')) ev.push('Mudou o status de ' + lead + ': ' + (a.status || 'sem status') + ' → ' + (x.status || 'sem status'));
-    if ((a.realizada || '') !== (x.realizada || '')) ev.push('Marcou a reunião de ' + lead + ': ' + REUNIAO[x.realizada || ''] + (a.realizada ? ' (era ' + REUNIAO[a.realizada] + ')' : ''));
+    if ((a.realizada || '') !== (x.realizada || '')) ev.push('Marcou a reunião de ' + lead + ': ' + (REUNIAO[x.realizada || ''] || x.realizada) + (a.realizada ? ' (era ' + (REUNIAO[a.realizada] || a.realizada) + ')' : ''));
     const outros = Object.keys(Object.assign({}, a, x)).filter(function (k) { return DIA_A_DIA.indexOf(k) === -1 && JSON.stringify(a[k]) !== JSON.stringify(x[k]); });
     if (outros.length) {
       ev.push('Editou a distribuição de ' + lead +
@@ -99,6 +99,11 @@ export function mudancasDistribuidor(antes, depois) {
   });
   const ordem = function (l) { return (l || []).map(function (c) { return c.id; }).filter(function (id) { return porId(antes.consultores).has(id) && porId(depois.consultores).has(id); }).join(','); };
   if (ordem(antes.consultores) !== ordem(depois.consultores)) ev.push('Mudou a ordem do rodízio: ' + depois.consultores.map(function (c) { return c.nome; }).join(', '));
+  // Consultores externos (Gestão): o lead passado para eles não tem reunião
+  const ext = function (e) { return (e.externos || []).slice().sort(); };
+  const eA = ext(antes), eD = ext(depois);
+  eD.forEach(function (n) { if (eA.indexOf(n) === -1) ev.push('Marcou ' + n + ' como consultor externo'); });
+  eA.forEach(function (n) { if (eD.indexOf(n) === -1) ev.push('Tirou ' + n + ' dos consultores externos'); });
   [['redes', 'Rede Web'], ['marketing', 'Lead Marketing']].forEach(function (par) {
     if (JSON.stringify(antes[par[0]]) !== JSON.stringify(depois[par[0]])) {
       ev.push('Alterou a base ' + par[1] + ' (' + (antes[par[0]] || []).length + ' → ' + (depois[par[0]] || []).length + ' registros)');
