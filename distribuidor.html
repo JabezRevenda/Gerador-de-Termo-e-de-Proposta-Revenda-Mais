@@ -529,6 +529,83 @@ select.input { cursor: pointer; padding-right: 32px; }
 :root[data-tema="escuro"] .externo.is-on { background:rgba(16,160,144,.18); color:#3cc9b6; }
 .lv-ext { margin-left:6px; font-size:.68rem; font-weight:700; text-transform:uppercase; letter-spacing:.03em; color:#0b6e59; }
 :root[data-tema="escuro"] .lv-ext { color:#3cc9b6; }
+/* Indicadores. Internos e externos: azul e laranja (conferidos para daltonismo e contraste no claro e no escuro);
+   origem do lead: as mesmas cores de "Leads recebidos por vendedor" */
+.ind { --ind-int:#257de0; --ind-ext:#e0621f; --lv-web:#E8003D; --lv-mkt:#5b3aa6; --lv-ind:#0b8a6f; --lv-sem:#9aa0b3; }
+:root[data-tema="escuro"] .ind { --ind-int:#338ced; --ind-ext:#e76624; --lv-web:#ff4d78; --lv-mkt:#9a7bf0; --lv-ind:#10a090; --lv-sem:#6b7280; }
+.ind-filtros { display:flex; flex-wrap:wrap; align-items:flex-end; gap:12px 14px; margin-bottom:10px; }
+.ind-filtros .field { flex:1 1 170px; min-width:0; }
+.ind-filtros .ind-filtro--data { flex:0 1 165px; }
+.ind-periodos { flex:1 1 100%; flex-wrap:wrap; align-self:flex-start; }
+.ind-resumo { font-size:.85rem; color:var(--c-text-soft); margin:0 2px 18px; }
+.ind-secao { font-size:18px; font-weight:800; color:var(--text-heading, #111827); letter-spacing:-.01em; margin:22px 0 12px; }
+.ind-kpis { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; }
+@media (min-width:1024px) { .ind-kpis { grid-template-columns:repeat(3,minmax(0,1fr)); } }
+.ind-cor { display:inline-block; width:10px; height:10px; border-radius:3px; margin-right:7px; flex:none; }
+.ind-cor--int, .ind-chave--int { background:var(--ind-int); }
+.ind-cor--ext, .ind-chave--ext { background:var(--ind-ext); }
+.ind-grade { display:grid; grid-template-columns:minmax(0,1fr); gap:14px; margin-top:22px; }
+.ind-pilha { display:flex; flex-direction:column; gap:14px; min-width:0; }
+@media (min-width:1024px) { .ind-grade { grid-template-columns:minmax(0,1fr) minmax(0,1fr); } .ind-largo { grid-column:1 / -1; } }
+.ind-card__topo { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:6px 16px; margin-bottom:12px; }
+.ind-card__topo .card__title { margin-bottom:0; }
+.ind-legenda { margin:0; }
+.ind-chave { display:inline-block; width:10px; height:10px; border-radius:3px; flex:none; }
+.ind-split { display:flex; gap:2px; height:8px; margin:2px 0 14px; }
+.ind-split i { display:block; height:100%; min-width:3px; }
+.ind-split i:first-child { border-radius:99px 0 0 99px; } .ind-split i:last-child { border-radius:0 99px 99px 0; } .ind-split i:only-child { border-radius:99px; }
+.ind-split .lv-cor--mkt { background:var(--lv-mkt); } .ind-split .lv-cor--web { background:var(--lv-web); } .ind-split .lv-cor--ind { background:var(--lv-ind); } .ind-split .lv-cor--sem { background:var(--lv-sem); }
+.ind-nome { display:inline-flex; align-items:center; gap:8px; white-space:nowrap; }
+.ind-tabela .num { text-align:right; font-variant-numeric:tabular-nums; white-space:nowrap; }
+.ind-tabela tfoot td { font-weight:700; border-bottom:0; border-top:1px solid var(--border, #eceef2); }
+.ind-tabela td.ind-alerta { color:var(--alerta, #b45309); font-weight:700; }
+.ind-ordem { border:0; background:none; padding:0; font:inherit; color:inherit; cursor:pointer; white-space:nowrap; }
+.ind-ordem:hover { color:var(--text-heading, #111827); }
+th[aria-sort] .ind-ordem { color:var(--text-heading, #111827); font-weight:600; }
+th[aria-sort="descending"] .ind-ordem::after { content:' ↓'; }
+th[aria-sort="ascending"] .ind-ordem::after { content:' ↑'; }
+.ind-pe { margin:10px 0 0; font-size:.8rem; }
+.ind-pe:empty { display:none; }
+/* Colunas: leads por dia, semana ou mês */
+.ind-serie { display:grid; grid-template-columns:auto minmax(0,1fr); column-gap:8px; row-gap:6px; margin-top:22px; }
+.ind-serie__eixo { position:relative; height:200px; min-width:2ch; }
+.ind-serie__eixo span { position:absolute; right:0; transform:translateY(50%); font-size:11px; color:var(--text-muted, #6b7280); font-variant-numeric:tabular-nums; }
+.ind-serie__plot { position:relative; height:200px; border-bottom:1px solid var(--border, #eceef2); }
+.ind-serie__grade { position:absolute; left:0; right:0; height:1px; background:var(--border, #eceef2); }
+.ind-serie__cols { position:absolute; inset:0; display:flex; gap:2px; align-items:stretch; }
+.ind-col { flex:1 1 0; min-width:0; display:flex; align-items:flex-end; justify-content:center; border-radius:6px 6px 0 0; outline:none; }
+.ind-col:hover, .ind-col:focus-visible { background:color-mix(in srgb, var(--text-heading) 5%, transparent); }
+.ind-col:focus-visible { box-shadow:inset 0 0 0 2px var(--ind-int); }
+.ind-col__pilha { position:relative; width:min(24px, 72%); display:flex; flex-direction:column; gap:2px; min-height:3px; }
+.ind-col__pilha > i { display:block; min-height:1px; }
+.ind-col__pilha > i:first-of-type { border-radius:4px 4px 0 0; }
+.ind-col__ext { background:var(--ind-ext); } .ind-col__int { background:var(--ind-int); }
+.ind-col:hover .ind-col__pilha > i, .ind-col:focus-visible .ind-col__pilha > i { filter:brightness(1.12); }
+.ind-col__num { position:absolute; bottom:100%; left:50%; transform:translateX(-50%); margin-bottom:4px; font-size:12px; font-weight:600; color:var(--text-heading, #111827); white-space:nowrap; }
+.ind-serie__rots { display:flex; gap:2px; }
+.ind-serie__rots span { flex:1 1 0; min-width:0; text-align:center; font-size:11px; color:var(--text-dim, #9ca3af); white-space:nowrap; overflow:visible; display:flex; justify-content:center; }
+.ind-dica { position:absolute; top:-8px; transform:translate(-50%,-100%); z-index:5; width:max-content; max-width:260px; padding:10px 12px; border-radius:12px;
+  background:var(--bg-card, #fff); border:1px solid var(--border, #eceef2); box-shadow:var(--shadow-card-hover); font-size:12.5px; color:var(--text-muted, #6b7280); pointer-events:none; }
+.ind-dica p { margin:0; display:flex; align-items:center; gap:6px; line-height:1.6; }
+.ind-dica strong { color:var(--text-heading, #111827); font-size:13.5px; }
+.ind-dica .ind-chave { width:12px; height:3px; border-radius:2px; }
+.ind-dica__tit { font-weight:600; color:var(--text-heading, #111827); margin-bottom:2px!important; }
+.ind-dica__pe { margin-top:4px!important; padding-top:4px; border-top:1px solid var(--border, #eceef2); }
+.ind-ver-tabela { margin-top:12px; border:0; background:none; padding:0; font:600 13px var(--fonte, 'Poppins', sans-serif); color:#E8003D; cursor:pointer; }
+.ind-serie__tabela { margin-top:10px; }
+/* Barras horizontais de uma cor (status, canais) */
+.ind-barras { list-style:none; margin:0; padding:0; display:grid; grid-template-columns:minmax(90px, max-content) minmax(0,1fr) auto auto; gap:10px 12px; align-items:center; }
+.ind-barra { display:grid; grid-column:1 / -1; grid-template-columns:subgrid; align-items:center; font-size:13.5px; }
+.ind-barra__nome { color:var(--text-heading, #111827); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:190px; }
+.ind-barra__trilho { display:block; height:10px; }
+.ind-barra__trilho { display:flex; gap:2px; }
+.ind-barra__trilho i { display:block; height:100%; min-width:3px; }
+.ind-barra__trilho i:last-child { border-radius:0 4px 4px 0; }
+.ind-barra__int { background:var(--ind-int); } .ind-barra__ext { background:var(--ind-ext); }
+.ind-barra b { font-weight:600; font-variant-numeric:tabular-nums; text-align:right; color:var(--text-heading, #111827); }
+.ind-barra small { font-size:12px; color:var(--text-muted, #6b7280); font-variant-numeric:tabular-nums; text-align:right; min-width:4ch; }
+.ind-barra.is-zero .ind-barra__nome, .ind-barra.is-zero b { color:var(--text-dim, #9ca3af); }
+.ind-barras .empty { grid-column:1 / -1; }
 #histBody .t-strong, #dashRecent .t-strong { white-space: nowrap; }
 .link-cell { display: inline-flex; align-items: center; gap: 6px; font-weight: 600; white-space: nowrap; }
 .form-grid { display: grid; gap: 0 12px; grid-template-columns: 1fr; }
@@ -923,7 +1000,11 @@ html{scrollbar-gutter:stable}
   .next-chip__label{display:none!important}
   .brand{margin-right:12px!important}
 }
-/* Menu: Dashboard, Distribuir e Histórico em destaque; Bases, Conversão, Qualidade e Ajustes em "Gestão" */
+/* Seis itens no menu: botões um pouco mais estreitos até 1279 px, para o perfil caber na linha */
+@media (min-width:1024px) and (max-width:1279px){
+  [data-ferramenta="distribuidor"] .mainnav .mainnav__link{padding:0 12px!important}
+}
+/* Menu: Dashboard, Distribuir, CRM, Histórico e Indicadores em destaque; Bases, Conversão, Qualidade e Ajustes em "Gestão" */
 .mainnav__grupo{position:relative}
 .mainnav__mais{border:0;background:none;font:inherit;cursor:pointer;width:100%;text-align:left}
 .mainnav__mais.is-atual{background:rgba(232,0,61,.08)!important;color:#E8003D!important}
@@ -990,6 +1071,11 @@ a.dash-kpi:hover{box-shadow:0 2px 4px rgba(17,24,39,.05),0 14px 36px rgba(17,24,
 .dash-comp{order:4;align-self:flex-start;display:inline-block;margin-top:6px;font-size:11.5px;font-weight:600;color:var(--text-muted, #6b7280);background:var(--field, #f5f6f8);border-radius:999px;padding:2px 9px}
 .dash-comp.is-bom{color:var(--ok, #15803d);background:var(--ok-bg, #e7f6ec)}
 .dash-comp.is-ruim{color:var(--no, #b91c1c);background:var(--no-bg, #fde8ec)}
+[data-ferramenta="distribuidor"] .dash-kpi.ind-kpi--hero .kpi__value{font-size:56px!important}
+@media (max-width:519px){
+  [data-ferramenta="distribuidor"] .dash-kpi.ind-kpi .kpi__value{font-size:34px!important}
+  [data-ferramenta="distribuidor"] .dash-kpi.ind-kpi--hero .kpi__value{font-size:42px!important}
+}
 .dash-reun__grade{display:grid;grid-template-columns:minmax(0,1fr);gap:14px}
 @media (min-width:1024px){ .dash-reun__grade{grid-template-columns:minmax(0,1fr) minmax(0,1fr)} .dash-reun__largo{grid-column:1/-1} }
 .dash-reun__cab{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
@@ -1146,6 +1232,7 @@ a.dash-kpi:hover{box-shadow:0 2px 4px rgba(17,24,39,.05),0 14px 36px rgba(17,24,
         <li data-rm-precisa="distribuidor.distribuir"><a class="mainnav__link" href="#/distribuir" data-route="distribuir"><svg class="icon"><use href="#i-share"/></svg><span>Distribuir</span></a></li>
         <li><a class="mainnav__link" href="#/crm" data-route="crm"><svg class="icon"><use href="#i-colunas"/></svg><span>CRM</span></a></li>
         <li><a class="mainnav__link" href="#/historico" data-route="historico"><svg class="icon"><use href="#i-clock"/></svg><span>Histórico</span></a></li>
+        <li><a class="mainnav__link" href="#/indicadores" data-route="indicadores"><svg class="icon"><use href="#i-chart"/></svg><span>Indicadores</span></a></li>
         <li class="mainnav__grupo" id="navGrupo" data-rm-precisa="distribuidor.gestao">
           <button type="button" class="mainnav__link mainnav__mais" id="navMais" aria-expanded="false" aria-controls="navGestao"><svg class="icon"><use href="#i-gear"/></svg><span>Gestão</span><span class="badge badge--ponto" id="qualityDot" hidden></span><svg class="icon mainnav__seta" aria-hidden="true"><use href="#i-seta"/></svg></button>
           <ul class="mainnav__sub" id="navGestao">
@@ -1621,6 +1708,103 @@ a.dash-kpi:hover{box-shadow:0 2px 4px rgba(17,24,39,.05),0 14px 36px rgba(17,24,
       </div>
     </section>
 
+
+    <!-- ================= INDICADORES: os números da distribuição e das reuniões, para a gestão ================= -->
+    <section class="view ind" id="view-indicadores" data-view="indicadores" aria-labelledby="h-indicadores" hidden>
+      <div class="view__head">
+        <h1 class="view__title" id="h-indicadores"><svg class="icon"><use href="#i-chart"/></svg>Indicadores</h1>
+      </div>
+
+      <section class="card ind-filtros" aria-label="Filtros dos indicadores">
+        <div class="reunioes__abas ind-periodos" id="indPeriodos" role="group" aria-label="Período"></div>
+        <div class="field field--inline ind-filtro--data">
+          <label class="field__label" for="indDe">De</label>
+          <input class="input" id="indDe" type="date">
+        </div>
+        <div class="field field--inline ind-filtro--data">
+          <label class="field__label" for="indAte">Até</label>
+          <input class="input" id="indAte" type="date">
+        </div>
+        <div class="field field--inline">
+          <label class="field__label" for="indGrupo">Consultores</label>
+          <select class="input" id="indGrupo">
+            <option value="">Internos e externos</option>
+            <option value="int">Só internos</option>
+            <option value="ext">Só externos</option>
+          </select>
+        </div>
+        <div class="field field--inline">
+          <label class="field__label" for="indOrigem">Origem do lead</label>
+          <select class="input" id="indOrigem">
+            <option value="">Todas as origens</option>
+            <option value="Lead Marketing">Lead Marketing</option>
+            <option value="Lead Webmotors">Lead Webmotors</option>
+            <option value="Indicação">Indicação</option>
+            <option value="-">Sem origem</option>
+          </select>
+        </div>
+        <div class="field field--inline">
+          <label class="field__label" for="indSdr">SDR</label>
+          <select class="input" id="indSdr"></select>
+        </div>
+      </section>
+      <p class="ind-resumo" id="indResumo" aria-live="polite"></p>
+
+      <h2 class="ind-secao">Distribuição</h2>
+      <div class="ind-kpis" id="indKpisDist"></div>
+
+      <h2 class="ind-secao">Reuniões dos consultores internos</h2>
+      <p class="hint" id="indReunNota" hidden>Lead passado para consultor externo não tem reunião: ele só recebe o lead e faz a visita. Para ver as reuniões, escolha "Internos e externos" ou "Só internos".</p>
+      <div id="indReun">
+        <div class="ind-kpis" id="indKpisReun"></div>
+      </div>
+
+      <div class="ind-grade">
+        <article class="card">
+          <h2 class="card__title">Funil dos internos <small>do lead ao ganho</small></h2>
+          <div class="funil" id="indFunil"></div>
+        </article>
+        <div class="ind-pilha">
+          <article class="card">
+            <h2 class="card__title">Origem do lead <small>de onde vieram os leads do período</small></h2>
+            <div id="indOrigens"></div>
+          </article>
+          <article class="card">
+            <div class="ind-card__topo">
+              <h2 class="card__title">Status no CRM <small>como estão hoje os leads do período</small></h2>
+              <ul class="leads-vend__legenda ind-legenda">
+                <li><i class="ind-chave ind-chave--int" aria-hidden="true"></i>Internos</li>
+                <li><i class="ind-chave ind-chave--ext" aria-hidden="true"></i>Externos</li>
+              </ul>
+            </div>
+            <ul class="ind-barras" id="indStatus"></ul>
+          </article>
+        </div>
+        <article class="card ind-largo">
+          <div class="ind-card__topo">
+            <h2 class="card__title" id="indSerieTitulo">Leads distribuídos por dia</h2>
+            <ul class="leads-vend__legenda ind-legenda">
+              <li><i class="ind-chave ind-chave--int" aria-hidden="true"></i>Internos</li>
+              <li><i class="ind-chave ind-chave--ext" aria-hidden="true"></i>Externos</li>
+            </ul>
+          </div>
+          <div id="indSerie"></div>
+        </article>
+        <article class="card ind-largo">
+          <h2 class="card__title">Por consultor <small>clique no título da coluna para ordenar</small></h2>
+          <div id="indConsultores"></div>
+          <p class="hint ind-pe" id="indConsultoresPe"></p>
+        </article>
+        <article class="card ind-largo">
+          <h2 class="card__title">Por SDR <small>quem registrou o lead</small></h2>
+          <div id="indSdrs"></div>
+        </article>
+        <article class="card ind-largo">
+          <h2 class="card__title">Por canal <small>de onde o lead chegou e quanto virou venda</small></h2>
+          <div id="indCanais"></div>
+        </article>
+      </div>
+    </section>
 
     <!-- ================= CRM: Kanban por etapa e lista ================= -->
     <section class="view" id="view-crm" data-view="crm" aria-labelledby="h-crm" hidden>
@@ -3731,6 +3915,27 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
   };
 
   /* ---------- Dashboard ---------- */
+  /* Funil dos leads com reunião (consultores internos): o mesmo no Dashboard e em Indicadores.
+     t vem de Historico.contarReunioes; ganhos são os leads dos internos com status Ganho. */
+  const funilLinhas = (t, ganhos) => {
+    const pctDe = (v, de) => (de ? `${Math.round((v / de) * 100)}%` : '—');
+    const base = Math.max(1, t.leads);
+    const linha = (rotulo, valor, nota, cls = '') => h('div', { class: `funil__linha ${cls}` },
+      h('span', { text: rotulo }), h('b', { text: fmtNum(valor) }),
+      h('span', { class: 'funil__barra' }, h('i', { style: `width:${Math.min(100, (valor / base) * 100)}%` })),
+      nota ? h('small', { text: nota }) : null);
+    return [
+      linha('Leads conectados', t.leads, 'leads que deram retorno ao contato do SDR'),
+      linha('Demonstrações agendadas', t.agendadas, `${pctDe(t.agendadas, t.leads)} dos leads conectados`),
+      linha('Cliente compareceu', t.teve, `${pctDe(t.teve, t.agendadas)} das demonstrações`),
+      linha('Não compareceram (no-show)', t.noshow, `${pctDe(t.noshow, t.teve + t.noshow)} das respondidas`, 'is-no'),
+      linha('Negociação direta', t.direta, `${pctDe(t.direta, t.leads)} dos leads conectados, sem demonstração`, 'is-direta'),
+      linha('Fecharam (Ganho)', ganhos, `${pctDe(ganhos, t.teve + t.direta)} de quem compareceu ou negociou direto`, 'is-ganho'),
+      t.passados ? h('p', { class: 'funil__nota', text: `${contar(t.passados, 'lead passado', 'leads passados')} aos consultores externos ${t.passados === 1 ? 'fica' : 'ficam'} fora do funil: eles fazem a visita, sem reunião.` }) : null,
+      h('div', { class: 'funil__total' }, h('span', { text: 'Conversão do funil · leads conectados → ganhos' }), h('b', { text: t.leads ? `${(Math.round((ganhos / t.leads) * 1000) / 10).toLocaleString('pt-BR')}%` : '—' })),
+    ];
+  };
+
   const Dashboard = {
     render() {
       const st = Domain.stats();
@@ -3809,24 +4014,8 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
         kpi('Passados aos externos', fmtNum(t.passados), 'consultor externo faz a visita (sem reunião)', 'is-externo', comp(t.passados, a.passados)));
 
       // Funil do mês: quantos leads viraram demonstração, quantos vieram, quantos faltaram e quantos fecharam
-      {
-        const ganhos = doMes.filter((x) => Crm.etapa(x) === 'Ganho' && !passadoExterno(x)).length;   // o funil é dos leads com reunião
-        const pctDe = (v, de) => (de ? `${Math.round((v / de) * 100)}%` : '—');
-        const base = Math.max(1, t.leads);
-        const linha = (rotulo, valor, nota, cls = '') => h('div', { class: `funil__linha ${cls}` },
-          h('span', { text: rotulo }), h('b', { text: fmtNum(valor) }),
-          h('span', { class: 'funil__barra' }, h('i', { style: `width:${Math.min(100, (valor / base) * 100)}%` })),
-          nota ? h('small', { text: nota }) : null);
-        $('#dashFunil').replaceChildren(
-          linha('Leads conectados', t.leads, 'leads que deram retorno ao contato do SDR'),
-          linha('Demonstrações agendadas', t.agendadas, `${pctDe(t.agendadas, t.leads)} dos leads conectados`),
-          linha('Cliente compareceu', t.teve, `${pctDe(t.teve, t.agendadas)} das demonstrações`),
-          linha('Não compareceram (no-show)', t.noshow, `${pctDe(t.noshow, t.teve + t.noshow)} das respondidas`, 'is-no'),
-          linha('Negociação direta', t.direta, `${pctDe(t.direta, t.leads)} dos leads conectados, sem demonstração`, 'is-direta'),
-          linha('Fecharam (Ganho)', ganhos, `${pctDe(ganhos, t.teve + t.direta)} de quem compareceu ou negociou direto`, 'is-ganho'),
-          t.passados ? h('p', { class: 'funil__nota', text: `${contar(t.passados, 'lead passado', 'leads passados')} aos consultores externos ${t.passados === 1 ? 'fica' : 'ficam'} fora do funil: eles fazem a visita, sem reunião.` }) : null,
-          h('div', { class: 'funil__total' }, h('span', { text: 'Conversão do funil · leads conectados → ganhos' }), h('b', { text: t.leads ? `${(Math.round((ganhos / t.leads) * 1000) / 10).toLocaleString('pt-BR')}%` : '—' })));
-      }
+      const ganhos = doMes.filter((x) => Crm.etapa(x) === 'Ganho' && !passadoExterno(x)).length;   // o funil é dos leads com reunião
+      $('#dashFunil').replaceChildren(...funilLinhas(t, ganhos));
 
       // Agenda do dia: demonstrações de hoje (ou de amanhã) em ordem de horário; a próxima fica marcada
       const amanha = (() => { const x = new Date(); x.setDate(x.getDate() + 1); return localDateKey(x); })();
@@ -5608,6 +5797,412 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
     },
   };
 
+  /* ---------- Indicadores: os números da distribuição e das reuniões, para a gestão ----------
+     As mesmas regras do Dashboard e do Histórico:
+       - o período é o da data do lead; a comparação é com o período anterior do mesmo tamanho;
+       - pulo da fila não é lead: tem o próprio número e conta só pelo período e pelo grupo de consultores;
+       - lead de consultor externo só é passado (ele faz a visita): fica fora das reuniões (Historico.contarReunioes);
+       - ganho, perdido e em negociação são o status atual no CRM (Crm.etapa). */
+  const PERIODOS_IND = [['hoje', 'Hoje'], ['7d', '7 dias'], ['mes', 'Este mês'], ['mesAnt', 'Mês passado'], ['90d', '90 dias'], ['ano', 'Este ano']];
+  const Indicadores = {
+    periodo: 'mes',
+    ordem: { consultor: ['leads', -1], sdr: ['leads', -1], canal: ['leads', -1] },
+    verTabela: false,
+
+    init() {
+      const muda = () => Indicadores.render();
+      ['#indDe', '#indAte'].forEach((s) => $(s).addEventListener('change', () => { Indicadores.periodo = ''; muda(); }));
+      ['#indGrupo', '#indOrigem', '#indSdr'].forEach((s) => $(s).addEventListener('change', muda));
+      // A largura muda quantos rótulos cabem embaixo das colunas
+      window.addEventListener('resize', debounce(() => { if (Router.current === 'indicadores') Indicadores.render(); }, 250));
+    },
+
+    soma(k, dias) { const d = new Date(`${k}T12:00:00`); d.setDate(d.getDate() + dias); return localDateKey(d); },
+    dias(de, ate) { return Math.round((new Date(`${ate}T12:00:00`) - new Date(`${de}T12:00:00`)) / 864e5) + 1; },
+    diaDe(x) { return x.dataLead || localDateKey(new Date(x.data)); },
+
+    /** Período escolhido e o anterior, para comparar. */
+    intervalo() {
+      const hoje = localDateKey(new Date());
+      const soma = Indicadores.soma;
+      const y = +hoje.slice(0, 4), m = +hoje.slice(5, 7);
+      const dd = (n) => String(n).padStart(2, '0');
+      const ini = (yy, mm) => `${yy}-${dd(mm)}-01`;
+      const fimMes = (yy, mm) => localDateKey(new Date(yy, mm, 0));
+      const mesmoDia = (yy, mm) => `${yy}-${dd(mm)}-${dd(Math.min(+hoje.slice(8), +fimMes(yy, mm).slice(8)))}`;
+      const [pm, py] = m === 1 ? [12, y - 1] : [m - 1, y];
+      const [ppm, ppy] = pm === 1 ? [12, py - 1] : [pm - 1, py];
+      const mes = (mm) => MESES_NOME[mm - 1].toLowerCase();
+      switch (Indicadores.periodo) {
+        case 'hoje': return { de: hoje, ate: hoje, ant: [soma(hoje, -1), soma(hoje, -1)], vs: 'vs ontem' };
+        case '7d': return { de: soma(hoje, -6), ate: hoje, ant: [soma(hoje, -13), soma(hoje, -7)], vs: 'vs os 7 dias antes' };
+        case 'mes': return { de: ini(y, m), ate: hoje, ant: [ini(py, pm), mesmoDia(py, pm)], vs: `vs ${mes(pm)} no mesmo dia` };
+        case 'mesAnt': return { de: ini(py, pm), ate: fimMes(py, pm), ant: [ini(ppy, ppm), fimMes(ppy, ppm)], vs: `vs ${mes(ppm)}` };
+        case '90d': return { de: soma(hoje, -89), ate: hoje, ant: [soma(hoje, -179), soma(hoje, -90)], vs: 'vs os 90 dias antes' };
+        case 'ano': return { de: `${y}-01-01`, ate: hoje, ant: [`${y - 1}-01-01`, `${y - 1}${hoje.slice(4)}`], vs: `vs ${y - 1} no mesmo dia` };
+        default: {
+          let de = $('#indDe').value || hoje, ate = $('#indAte').value || hoje;
+          if (de > ate) [de, ate] = [ate, de];
+          const n = Indicadores.dias(de, ate);
+          return { de, ate, ant: [soma(de, -n), soma(de, -1)], vs: `vs os ${fmtNum(n)} ${n === 1 ? 'dia' : 'dias'} antes` };
+        }
+      }
+    },
+
+    fmtIntervalo(de, ate) {
+      const p = (k) => ({ d: +k.slice(8), m: MESES_NOME[+k.slice(5, 7) - 1].toLowerCase(), y: k.slice(0, 4) });
+      const A = p(de), B = p(ate);
+      const ano = (yy) => (yy === String(new Date().getFullYear()) ? '' : ` de ${yy}`);
+      if (de === ate) return `${A.d} de ${A.m}${ano(A.y)}`;
+      if (A.y === B.y && A.m === B.m) return `${A.d} a ${B.d} de ${B.m}${ano(B.y)}`;
+      if (A.y === B.y) return `${A.d} de ${A.m} a ${B.d} de ${B.m}${ano(B.y)}`;
+      return `${A.d} de ${A.m} de ${A.y} a ${B.d} de ${B.m} de ${B.y}`;
+    },
+
+    /** Leads e pulos do período, com os filtros de grupo, origem e SDR (os pulos só pelo grupo). */
+    filtrar(de, ate) {
+      const grupo = $('#indGrupo').value, origem = $('#indOrigem').value, sdr = $('#indSdr').value;
+      const leads = [], pulos = [];
+      Store.state.historico.forEach((x) => {
+        const d = Indicadores.diaDe(x);
+        if (d < de || d > ate) return;
+        if (x.origem === 'pulo') {
+          if ((grupo === 'ext' && !ehExterno(x.consultor)) || (grupo === 'int' && ehExterno(x.consultor))) return;
+          pulos.push(x);
+          return;
+        }
+        if ((grupo === 'int' && passadoExterno(x)) || (grupo === 'ext' && !passadoExterno(x))) return;
+        if (origem && origemLeadDe(x) !== (origem === '-' ? '' : origem)) return;
+        if (sdr && (x.sdr || '') !== (sdr === '-' ? '' : sdr)) return;
+        leads.push(x);
+      });
+      return { leads, pulos };
+    },
+
+    /** Os números de uma lista de leads (sem pulos). */
+    medir(leads) {
+      const c = Historico.contarReunioes(leads);
+      Object.assign(c, { total: leads.length, ganhos: 0, ganhosInt: 0, ganhosExt: 0, perdidos: 0, negociacao: 0 });
+      const dias = [];
+      leads.forEach((x) => {
+        const e = Crm.etapa(x);
+        if (e === 'Ganho') { c.ganhos++; if (passadoExterno(x)) c.ganhosExt++; else c.ganhosInt++; }
+        else if (e === 'Perdido') c.perdidos++;
+        else if (e === 'Em negociação') c.negociacao++;
+        if (x.demonstracao && !passadoExterno(x) && x.realizada !== 'Negociação direta') {
+          const d = Indicadores.dias(Indicadores.diaDe(x), x.demonstracao.slice(0, 10)) - 1;
+          if (d >= 0 && d <= 120) dias.push(d);
+        }
+      });
+      c.nDias = dias.length;
+      c.diasAteDemo = dias.length ? dias.reduce((a, b) => a + b, 0) / dias.length : null;
+      return c;
+    },
+
+    pct(v, de) { return de ? `${Math.round((v / de) * 100)}%` : '—'; },
+    pct1(v, de) { return de ? `${(Math.round((v / de) * 1000) / 10).toLocaleString('pt-BR')}%` : '—'; },
+
+    /** Diferença para o período anterior. sentido: 1 subir é bom, -1 descer é bom, 0 neutro. */
+    comp(atual, antes, vs, sentido = 1) {
+      if (!atual && !antes) return null;
+      const dif = atual - antes;
+      const cls = !dif || !sentido ? '' : (dif > 0) === (sentido > 0) ? 'is-bom' : 'is-ruim';
+      return h('span', { class: `dash-comp ${cls}`, text: `${dif > 0 ? '+' : ''}${fmtNum(dif)} ${vs}` });
+    },
+
+    kpi(titulo, valor, pe, { cls = '', comp = null, href = null, cor = null, dica = null } = {}) {
+      return h(href ? 'a' : 'article', { class: `card kpi dash-kpi ind-kpi ${cls}`, href, title: dica },
+        h('h3', { class: 'kpi__title' }, cor ? h('i', { class: `ind-cor ind-cor--${cor}`, 'aria-hidden': 'true' }) : null, titulo),
+        h('p', { class: 'kpi__value', text: valor }), h('p', { class: 'kpi__foot', text: pe }), comp);
+    },
+
+    opcoesSdr() {
+      const sel = $('#indSdr');
+      const atual = sel.value;
+      const nomes = uniqueSorted(Store.state.historico.filter((x) => x.origem !== 'pulo').map((x) => x.sdr));
+      sel.replaceChildren(h('option', { value: '', text: 'Todos os SDRs' }), ...nomes.map((n) => h('option', { value: n, text: n })), h('option', { value: '-', text: 'Sem SDR' }));
+      sel.value = [...sel.options].some((o) => o.value === atual) ? atual : '';
+    },
+
+    render() {
+      const I = Indicadores;
+      I.opcoesSdr();
+      const r = I.intervalo();
+      if (I.periodo) { $('#indDe').value = r.de; $('#indAte').value = r.ate; }
+      $('#indPeriodos').replaceChildren(...PERIODOS_IND.map(([v, rot]) => h('button', {
+        type: 'button', class: 'reunioes__aba', 'aria-pressed': String(I.periodo === v), onClick: () => { I.periodo = v; I.render(); } }, rot)));
+
+      const { leads, pulos } = I.filtrar(r.de, r.ate);
+      const ant = I.filtrar(r.ant[0], r.ant[1]);
+      const t = I.medir(leads), a = I.medir(ant.leads);
+      const filtros = ['#indGrupo', '#indOrigem', '#indSdr'].map((s) => $(s)).filter((el) => el.value).map((el) => el.selectedOptions[0].textContent);
+      $('#indResumo').textContent = `${I.fmtIntervalo(r.de, r.ate)}, pela data do lead · comparado com ${I.fmtIntervalo(r.ant[0], r.ant[1])}${filtros.length ? ` · ${filtros.join(' · ')}` : ''}`;
+
+      const { pct, pct1 } = I;
+      const C = (k, sentido = 1) => I.comp(t[k], a[k], r.vs, sentido);
+      const guardou = pulos.filter((x) => x.guardaVez).length;
+      // Distribuição
+      $('#indKpisDist').replaceChildren(
+        I.kpi('Leads distribuídos', fmtNum(t.total), t.total ? `${fmtNum(t.leads)} para internos · ${fmtNum(t.passados)} para externos` : 'nenhum lead no período', { cls: 'ind-kpi--hero', comp: C('total') }),
+        I.kpi('Para internos', fmtNum(t.leads), `${pct(t.leads, t.total)} dos leads · consultor faz a reunião`, { comp: C('leads', 0), cor: 'int' }),
+        I.kpi('Para externos', fmtNum(t.passados), `${pct(t.passados, t.total)} dos leads · passados para a visita`, { comp: C('passados', 0), cor: 'ext' }),
+        I.kpi('Ganhos (vendas)', fmtNum(t.ganhos), `conversão ${pct1(t.ganhos, t.total)} dos leads${t.ganhosExt ? ` · ${fmtNum(t.ganhosExt)} de externos` : ''}`, { cls: 'is-ok', comp: C('ganhos'), dica: 'Leads do período com status Ganho no CRM' }),
+        I.kpi('Perdidos', fmtNum(t.perdidos), `${pct(t.perdidos, t.total)} dos leads · ${fmtNum(t.negociacao)} em negociação`, { comp: C('perdidos', -1), dica: 'Leads do período com status Perdido no CRM' }),
+        I.kpi('Pulos da fila', fmtNum(pulos.length), pulos.length ? `não são leads · ${fmtNum(guardou)} ${guardou === 1 ? 'guardou' : 'guardaram'} a vez, ${fmtNum(pulos.length - guardou)} ${pulos.length - guardou === 1 ? 'perdeu' : 'perderam'}` : 'não são leads · nenhum pulo no período', { comp: I.comp(pulos.length, ant.pulos.length, r.vs, 0) }));
+
+      // Reuniões: só dos internos (o externo faz a visita)
+      const soExternos = $('#indGrupo').value === 'ext';
+      $('#indReun').hidden = soExternos;
+      $('#indReunNota').hidden = !soExternos;
+      const fmtDias = (v) => (v < 0.05 ? 'Mesmo dia' : `${(Math.round(v * 10) / 10).toLocaleString('pt-BR')} ${v === 1 ? 'dia' : 'dias'}`);
+      $('#indKpisReun').replaceChildren(
+        I.kpi('Agendadas', fmtNum(t.agendadas), `${pct(t.agendadas, t.leads)} dos leads internos${t.futuras ? ` · ${fmtNum(t.futuras)} ainda vão acontecer` : ''}`, { comp: C('agendadas'), dica: 'Taxa de agendamento: demonstrações marcadas ÷ leads dos internos' }),
+        I.kpi('Tiveram reunião', fmtNum(t.teve), `comparecimento ${pct(t.teve, t.teve + t.noshow)}`, { cls: 'is-ok', comp: C('teve'), dica: 'Comparecimento: teve ÷ (teve + no-show)' }),
+        I.kpi('No-show', fmtNum(t.noshow), `${pct(t.noshow, t.teve + t.noshow)} das respondidas`, { cls: 'is-no', comp: C('noshow', -1) }),
+        I.kpi('Negociação direta', fmtNum(t.direta), `${pct(t.direta, t.leads)} dos leads internos, sem demonstração`, { cls: 'is-direta', comp: C('direta') }),
+        I.kpi('A confirmar', fmtNum(t.aConfirmar), t.aConfirmar ? 'a demonstração já passou e ninguém marcou se teve' : 'tudo respondido', { cls: t.aConfirmar ? 'is-alerta' : '', href: '#/historico' }),
+        I.kpi('Tempo até a demonstração', t.diasAteDemo == null ? '—' : fmtDias(t.diasAteDemo), t.nDias ? `em média, da data do lead até a demonstração (${contar(t.nDias, 'demonstração', 'demonstrações')})` : 'nenhuma demonstração marcada no período'));
+      $('#indFunil').replaceChildren(...funilLinhas(t, t.ganhosInt));
+
+      I.origens(leads, t);
+      I.serie(leads, r.de, r.ate);
+      I.consultores(leads, pulos, t);
+      I.sdrs(leads, t);
+      I.status(leads);
+      I.canais(leads);
+    },
+
+    /** Origem do lead: barra fina com a divisão e a tabela com os números de cada origem. */
+    origens(leads, t) {
+      const I = Indicadores;
+      const cor = { 'Lead Marketing': 'mkt', 'Lead Webmotors': 'web', 'Indicação': 'ind', '': 'sem' };
+      const grupos = new Map(ORIGENS_LEAD.map((o) => [o, []]));
+      leads.forEach((x) => { const o = origemLeadDe(x); if (!grupos.has(o)) grupos.set(o, []); grupos.get(o).push(x); });
+      const linhas = [...grupos.entries()].filter(([o, l]) => o || l.length).map(([o, l]) => ({ o, n: l.length, c: I.medir(l) }));
+      if (!t.total) { $('#indOrigens').replaceChildren(h('p', { class: 'empty', text: 'Nenhum lead no período.' })); return; }
+      const barra = h('div', { class: 'ind-split', role: 'img', 'aria-label': linhas.filter((l) => l.n).map((l) => `${l.o || 'Sem origem'}: ${l.n} (${I.pct(l.n, t.total)})`).join(', ') },
+        ...linhas.filter((l) => l.n).map((l) => h('i', { class: `lv-cor--${cor[l.o] || 'sem'}`, style: `flex:${l.n}`, title: `${l.o || 'Sem origem'}: ${fmtNum(l.n)} (${I.pct(l.n, t.total)})` })));
+      const n = (v) => (v == null ? '—' : fmtNum(v));
+      $('#indOrigens').replaceChildren(barra, h('div', { class: 'table-wrap' }, h('table', { class: 'table table--compact ind-tabela' },
+        h('thead', {}, h('tr', {}, ...[['Origem'], ['Leads'], ['%', '% dos leads do período'], ['Externos', 'Passados para consultor externo'], ['Agend.', 'Demonstrações agendadas'], ['Ganhos'], ['Conv.', 'Conversão: ganhos ÷ leads']].map(([rot, dica], i) => h('th', { scope: 'col', class: i ? 'num' : '', title: dica || null, text: rot })))),
+        h('tbody', {}, ...linhas.map((l) => h('tr', {},
+          h('td', {}, h('span', { class: 'ind-nome' }, h('i', { class: `lv-cor lv-cor--${cor[l.o] || 'sem'}`, 'aria-hidden': 'true' }), l.o || 'Sem origem')),
+          h('td', { class: 'num', text: n(l.n) }), h('td', { class: 'num', text: I.pct(l.n, t.total) }), h('td', { class: 'num', text: n(l.c.passados) }),
+          h('td', { class: 'num', text: n(l.c.agendadas) }), h('td', { class: 'num', text: n(l.c.ganhos) }),
+          h('td', { class: 'num', text: I.pct1(l.c.ganhos, l.n) })))))));
+    },
+
+    /** Leads por dia (até 31 dias), por semana (até 120) ou por mês, em colunas internos + externos. */
+    serie(leads, de, ate) {
+      const I = Indicadores;
+      const n = I.dias(de, ate);
+      const passo = n <= 31 ? 'dia' : n <= 120 ? 'semana' : 'mes';
+      const baldes = [];
+      const dm = (k) => `${k.slice(8)}/${k.slice(5, 7)}`;
+      if (passo === 'dia') {
+        for (let k = de; k <= ate; k = I.soma(k, 1)) {
+          const sem = ['dom', 'seg', 'ter', 'qua', 'qui', 'sex', 'sáb'][new Date(`${k}T12:00:00`).getDay()];
+          baldes.push({ de: k, ate: k, rot: dm(k), nome: `${sem}, ${dm(k)}` });
+        }
+      } else if (passo === 'semana') {
+        const d0 = new Date(`${de}T12:00:00`); d0.setDate(d0.getDate() - ((d0.getDay() + 6) % 7));
+        for (let k = localDateKey(d0); k <= ate; k = I.soma(k, 7)) {
+          const b = { de: k < de ? de : k, ate: I.soma(k, 6) > ate ? ate : I.soma(k, 6) };
+          baldes.push({ ...b, rot: dm(b.de), nome: `${dm(b.de)} a ${dm(b.ate)}` });
+        }
+      } else {
+        for (let k = de.slice(0, 7); k <= ate.slice(0, 7);) {
+          const [yy, mm] = k.split('-').map(Number);
+          const fim = localDateKey(new Date(yy, mm, 0));
+          baldes.push({ de: `${k}-01` < de ? de : `${k}-01`, ate: fim > ate ? ate : fim, rot: `${MESES_NOME[mm - 1].slice(0, 3).toLowerCase()}/${String(yy).slice(2)}`, nome: `${MESES_NOME[mm - 1]} de ${yy}` });
+          k = mm === 12 ? `${yy + 1}-01` : `${yy}-${String(mm + 1).padStart(2, '0')}`;
+        }
+      }
+      const listas = baldes.map(() => []);
+      leads.forEach((x) => { const d = I.diaDe(x); const i = baldes.findIndex((b) => d >= b.de && d <= b.ate); if (i >= 0) listas[i].push(x); });
+      baldes.forEach((b, i) => { b.c = I.medir(listas[i]); });
+      $('#indSerieTitulo').textContent = `Leads distribuídos por ${passo === 'mes' ? 'mês' : passo}`;
+      const max = Math.max(0, ...baldes.map((b) => b.c.total));
+      const box = $('#indSerie');
+      if (!max) { box.replaceChildren(h('p', { class: 'empty', text: 'Nenhum lead no período.' })); return; }
+      // Escala limpa: 1, 2, 2,5, 4, 5 ou 10 vezes uma potência de 10
+      const pot = 10 ** Math.floor(Math.log10(max));
+      const topo = [1, 2, 2.5, 4, 5, 10].map((m) => m * pot).find((v) => v >= max && Number.isInteger(v)) || Math.ceil(max);
+      const ticks = Number.isInteger(topo / 2) ? [0, topo / 2, topo] : [0, topo];
+      const ultimo = baldes.length - 1;
+      const iMax = baldes.findIndex((b) => b.c.total === max);
+      const cada = Math.ceil(baldes.length / Math.max(3, Math.floor((box.clientWidth || 640) / 58)));   // rótulos sem encostar
+      const dica = h('div', { class: 'ind-dica', role: 'tooltip', hidden: true });
+      const mostra = (b, col) => {
+        const c = b.c;
+        dica.replaceChildren(
+          h('p', { class: 'ind-dica__tit', text: passo === 'dia' ? b.nome : passo === 'semana' ? `Semana ${b.nome}` : b.nome }),
+          h('p', {}, h('strong', { text: fmtNum(c.total) }), ` ${c.total === 1 ? 'lead' : 'leads'}`),
+          h('p', {}, h('i', { class: 'ind-chave ind-chave--int' }), h('strong', { text: fmtNum(c.leads) }), c.leads === 1 ? ' interno' : ' internos'),
+          h('p', {}, h('i', { class: 'ind-chave ind-chave--ext' }), h('strong', { text: fmtNum(c.passados) }), c.passados === 1 ? ' externo' : ' externos'),
+          h('p', { class: 'ind-dica__pe', text: `${contar(c.agendadas, 'agendada', 'agendadas')} · ${fmtNum(c.noshow)} no-show · ${fmtNum(c.direta)} neg. direta` }));
+        dica.hidden = false;
+        const pr = box.querySelector('.ind-serie__plot').getBoundingClientRect(), cr = col.getBoundingClientRect();
+        const x = cr.left - pr.left + cr.width / 2, meia = dica.offsetWidth / 2;
+        dica.style.left = `${Math.max(meia, Math.min(pr.width - meia, x))}px`;
+      };
+      const esconde = () => { dica.hidden = true; };
+      const cols = baldes.map((b, i) => {
+        const c = b.c;
+        const rotulo = c.total && (i === iMax || i === ultimo) ? h('span', { class: 'ind-col__num', text: fmtNum(c.total) }) : null;
+        const col = h('div', {
+          class: 'ind-col', tabindex: '0', role: 'img',
+          'aria-label': `${b.nome}: ${c.total} ${c.total === 1 ? 'lead' : 'leads'}, ${c.leads} internos, ${c.passados} externos`,
+        }, h('span', { class: 'ind-col__pilha', style: `height:${(c.total / topo) * 100}%` }, rotulo,
+          c.passados ? h('i', { class: 'ind-col__ext', style: `flex:${c.passados}` }) : null,
+          c.leads ? h('i', { class: 'ind-col__int', style: `flex:${c.leads}` }) : null));
+        col.addEventListener('pointerenter', () => mostra(b, col));
+        col.addEventListener('focus', () => mostra(b, col));
+        col.addEventListener('pointerleave', esconde);
+        col.addEventListener('blur', esconde);
+        return col;
+      });
+      const grafico = h('div', { class: 'ind-serie' },
+        h('div', { class: 'ind-serie__eixo', 'aria-hidden': 'true' }, ...ticks.map((v) => h('span', { style: `bottom:${(v / topo) * 100}%`, text: fmtNum(v) }))),
+        h('div', { class: 'ind-serie__plot' },
+          ...ticks.slice(1).map((v) => h('i', { class: 'ind-serie__grade', style: `bottom:${(v / topo) * 100}%` })),
+          h('div', { class: 'ind-serie__cols' }, ...cols), dica),
+        h('span'),
+        h('div', { class: 'ind-serie__rots', 'aria-hidden': 'true' }, ...baldes.map((b, i) => h('span', { text: (ultimo - i) % cada === 0 ? b.rot : '' }))));
+      const tabela = h('div', { class: 'table-wrap ind-serie__tabela', hidden: !I.verTabela }, h('table', { class: 'table table--compact ind-tabela' },
+        h('thead', {}, h('tr', {}, ...[passo === 'dia' ? 'Dia' : passo === 'semana' ? 'Semana' : 'Mês', 'Leads', 'Internos', 'Externos', 'Agendadas', 'Teve', 'No-show', 'Negociação direta', 'Ganhos'].map((rot, i) => h('th', { scope: 'col', class: i ? 'num' : '', text: rot })))),
+        h('tbody', {}, ...baldes.map((b) => h('tr', {}, h('td', { text: b.nome }), ...['total', 'leads', 'passados', 'agendadas', 'teve', 'noshow', 'direta', 'ganhos'].map((k) => h('td', { class: 'num', text: fmtNum(b.c[k]) })))))));
+      const botao = h('button', { type: 'button', class: 'ind-ver-tabela', 'aria-expanded': String(I.verTabela), onClick: () => {
+        I.verTabela = !I.verTabela; tabela.hidden = !I.verTabela; botao.setAttribute('aria-expanded', String(I.verTabela)); botao.textContent = I.verTabela ? 'Esconder a tabela' : 'Ver em tabela';
+      } }, I.verTabela ? 'Esconder a tabela' : 'Ver em tabela');
+      box.replaceChildren(grafico, botao, tabela);
+    },
+
+    /** Tabela que ordena ao clicar no título da coluna. */
+    tabela(id, colunas, linhas, total) {
+      const [k, dir] = Indicadores.ordem[id];
+      const col = colunas.find((c) => c.k === k) || colunas[1];
+      const val = (row) => (col.val ? col.val(row) : row[col.k]);
+      const ord = [...linhas].sort((p, q) => {
+        const x = val(p), y = val(q);
+        if (typeof x === 'string' || typeof y === 'string') return String(x || '').localeCompare(String(y || ''), 'pt-BR') * dir;
+        return ((x ?? -1) - (y ?? -1)) * dir || String(p.nome).localeCompare(String(q.nome), 'pt-BR');
+      });
+      const cel = (c, row) => h('td', { class: [c.num ? 'num' : '', c.cls ? c.cls(row) : ''].join(' ').trim() || null }, c.fmt ? c.fmt(row) : row[c.k]);
+      return h('div', { class: 'table-wrap' }, h('table', { class: 'table table--compact ind-tabela' },
+        h('thead', {}, h('tr', {}, ...colunas.map((c) => h('th', { scope: 'col', class: c.num ? 'num' : null, 'aria-sort': c.k === col.k ? (dir > 0 ? 'ascending' : 'descending') : null },
+          h('button', { type: 'button', class: 'ind-ordem', title: c.dica || `Ordenar por ${c.rot.toLowerCase()}`, onClick: () => {
+            Indicadores.ordem[id] = [c.k, c.k === col.k ? -dir : (c.num ? -1 : 1)];
+            Indicadores.render();
+          } }, c.rot))))),
+        h('tbody', {}, ...(ord.length ? ord.map((row) => h('tr', {}, ...colunas.map((c) => cel(c, row))))
+          : [h('tr', {}, h('td', { colspan: colunas.length, class: 'empty', text: 'Nenhum lead no período.' }))])),
+        total && ord.length ? h('tfoot', {}, h('tr', {}, ...colunas.map((c, i) => (i ? cel(c, total) : h('td', { text: 'Total' }))))) : null));
+    },
+
+    /** Linha de uma pessoa (consultor ou SDR) a partir dos leads dela. */
+    linha(nome, lista, extra = {}) {
+      const c = Indicadores.medir(lista);
+      return { nome, c, leads: c.total, internos: c.leads, passados: c.passados, agendadas: c.agendadas, teve: c.teve, noshow: c.noshow, direta: c.direta,
+        aConfirmar: c.aConfirmar, ganhos: c.ganhos, comp: c.comparecimento, conv: c.total ? c.ganhos / c.total : null,
+        taxaAg: c.leads ? c.agendadas / c.leads : null, ...extra };
+    },
+
+    consultores(leads, pulos, t) {
+      const I = Indicadores;
+      const grupos = new Map();
+      const pega = (nome) => { const k = norm(nome || '—'); if (!grupos.has(k)) grupos.set(k, { nome: nome || '—', leads: [], pulos: [] }); return grupos.get(k); };
+      leads.forEach((x) => pega(x.consultor).leads.push(x));
+      pulos.forEach((x) => pega(x.consultor).pulos.push(x));
+      const linhas = [...grupos.values()].map((g) => I.linha(g.nome, g.leads, { ext: ehExterno(g.nome), pulos: g.pulos.length, guardou: g.pulos.filter((x) => x.guardaVez).length }));
+      const total = I.linha('Total', leads, { pulos: pulos.length, guardou: pulos.filter((x) => x.guardaVez).length });
+      const n = (k) => (r) => (r.ext && r !== total ? '—' : fmtNum(r[k]));
+      const p = (k) => (r) => (r.ext && r !== total ? '—' : r[k] == null ? '—' : `${Math.round(r[k] * 100)}%`);
+      $('#indConsultores').replaceChildren(I.tabela('consultor', [
+        { k: 'nome', rot: 'Consultor', fmt: (r) => [r.nome, r.ext ? h('span', { class: 'lv-ext', text: 'externo' }) : null] },
+        { k: 'leads', rot: 'Leads', num: true, fmt: (r) => fmtNum(r.leads), dica: 'Leads recebidos no período (pulos não contam)' },
+        { k: 'agendadas', rot: 'Agendadas', num: true, fmt: n('agendadas') },
+        { k: 'teve', rot: 'Teve', num: true, fmt: n('teve') },
+        { k: 'noshow', rot: 'No-show', num: true, fmt: n('noshow') },
+        { k: 'direta', rot: 'Neg. direta', num: true, fmt: n('direta'), dica: 'Negociação direta, sem demonstração' },
+        { k: 'aConfirmar', rot: 'A confirmar', num: true, fmt: n('aConfirmar'), cls: (r) => (!r.ext && r.aConfirmar ? 'ind-alerta' : ''), dica: 'Demonstração já passou e ninguém marcou se teve' },
+        { k: 'comp', rot: 'Comparec.', num: true, fmt: p('comp'), dica: 'Comparecimento: teve ÷ (teve + no-show)' },
+        { k: 'ganhos', rot: 'Ganhos', num: true, fmt: (r) => fmtNum(r.ganhos) },
+        { k: 'conv', rot: 'Conversão', num: true, fmt: (r) => I.pct1(r.ganhos, r.leads), dica: 'Ganhos ÷ leads' },
+        { k: 'pulos', rot: 'Pulos', num: true, fmt: (r) => fmtNum(r.pulos), dica: 'Vezes que foi pulado na fila (não são leads)' },
+      ], linhas, total));
+      $('#indConsultoresPe').textContent = t.passados ? 'Consultor externo só recebe o lead (passado para a visita): ele não tem reunião, por isso as colunas de reunião ficam em branco.' : '';
+    },
+
+    sdrs(leads) {
+      const I = Indicadores;
+      const grupos = new Map();
+      leads.forEach((x) => { const k = x.sdr || 'Sem SDR'; if (!grupos.has(k)) grupos.set(k, []); grupos.get(k).push(x); });
+      const linhas = [...grupos.entries()].map(([nome, l]) => I.linha(nome, l));
+      const total = I.linha('Total', leads);
+      const p = (k) => (r) => (r[k] == null ? '—' : `${Math.round(r[k] * 100)}%`);
+      $('#indSdrs').replaceChildren(I.tabela('sdr', [
+        { k: 'nome', rot: 'SDR' },
+        { k: 'leads', rot: 'Leads', num: true, fmt: (r) => fmtNum(r.leads) },
+        { k: 'passados', rot: 'Para externos', num: true, fmt: (r) => fmtNum(r.passados) },
+        { k: 'agendadas', rot: 'Agendadas', num: true, fmt: (r) => fmtNum(r.agendadas) },
+        { k: 'taxaAg', rot: 'Taxa de agend.', num: true, fmt: p('taxaAg'), dica: 'Agendadas ÷ leads dos internos' },
+        { k: 'teve', rot: 'Teve', num: true, fmt: (r) => fmtNum(r.teve) },
+        { k: 'noshow', rot: 'No-show', num: true, fmt: (r) => fmtNum(r.noshow) },
+        { k: 'comp', rot: 'Comparec.', num: true, fmt: p('comp'), dica: 'Comparecimento: teve ÷ (teve + no-show)' },
+        { k: 'direta', rot: 'Neg. direta', num: true, fmt: (r) => fmtNum(r.direta) },
+        { k: 'ganhos', rot: 'Ganhos', num: true, fmt: (r) => fmtNum(r.ganhos) },
+        { k: 'conv', rot: 'Conversão', num: true, fmt: (r) => I.pct1(r.ganhos, r.leads) },
+      ], linhas, total));
+    },
+
+    /** Status atual no CRM dos leads do período, em barras internos + externos, na ordem do funil. */
+    status(leads) {
+      const el = $('#indStatus');
+      if (!leads.length) { el.replaceChildren(h('li', { class: 'empty', text: 'Nenhum lead no período.' })); return; }
+      const cont = new Map();
+      leads.forEach((x) => {
+        const e = Crm.etapa(x);
+        if (!cont.has(e)) cont.set(e, { int: 0, ext: 0 });
+        cont.get(e)[passadoExterno(x) ? 'ext' : 'int']++;
+      });
+      const ordem = [...ETAPAS.filter((e) => e.k).map((e) => e.k), ...[...cont.keys()].filter((k) => k && !ETAPAS.some((e) => e.k === k)).sort(), ...(cont.has('') ? [''] : [])];
+      const itens = ordem.map((k) => ({ nome: k || 'Sem status', ...(cont.get(k) || { int: 0, ext: 0 }) }));
+      const max = Math.max(1, ...itens.map((i) => i.int + i.ext));
+      el.replaceChildren(...itens.map((i) => {
+        const n = i.int + i.ext;
+        const desc = `${i.nome}: ${n} (${Indicadores.pct(n, leads.length)}) · ${i.int} ${i.int === 1 ? 'interno' : 'internos'}, ${i.ext} ${i.ext === 1 ? 'externo' : 'externos'}`;
+        return h('li', { class: `ind-barra${n ? '' : ' is-zero'}`, title: desc },
+          h('span', { class: 'ind-barra__nome', text: i.nome }),
+          h('span', { class: 'ind-barra__trilho', role: 'img', 'aria-label': desc },
+            i.int ? h('i', { class: 'ind-barra__int', style: `width:${(i.int / max) * 100}%` }) : null,
+            i.ext ? h('i', { class: 'ind-barra__ext', style: `width:${(i.ext / max) * 100}%` }) : null),
+          h('b', { text: fmtNum(n) }),
+          h('small', { text: Indicadores.pct(n, leads.length) }));
+      }));
+    },
+
+    /** Por canal: leads, quanto foi para externos, agendadas, ganhos e conversão. */
+    canais(leads) {
+      const I = Indicadores;
+      const grupos = new Map();
+      leads.forEach((x) => { const k = x.canal || 'Sem canal'; if (!grupos.has(k)) grupos.set(k, []); grupos.get(k).push(x); });
+      const linhas = [...grupos.entries()].map(([nome, l]) => I.linha(nome, l, { parte: leads.length ? l.length / leads.length : null }));
+      const total = I.linha('Total', leads, { parte: leads.length ? 1 : null });
+      $('#indCanais').replaceChildren(I.tabela('canal', [
+        { k: 'nome', rot: 'Canal' },
+        { k: 'leads', rot: 'Leads', num: true, fmt: (r) => fmtNum(r.leads) },
+        { k: 'parte', rot: '% dos leads', num: true, fmt: (r) => I.pct(r.leads, leads.length) },
+        { k: 'passados', rot: 'Para externos', num: true, fmt: (r) => fmtNum(r.passados) },
+        { k: 'agendadas', rot: 'Agendadas', num: true, fmt: (r) => fmtNum(r.agendadas) },
+        { k: 'teve', rot: 'Teve', num: true, fmt: (r) => fmtNum(r.teve) },
+        { k: 'noshow', rot: 'No-show', num: true, fmt: (r) => fmtNum(r.noshow) },
+        { k: 'ganhos', rot: 'Ganhos', num: true, fmt: (r) => fmtNum(r.ganhos) },
+        { k: 'conv', rot: 'Conversão', num: true, fmt: (r) => I.pct1(r.ganhos, r.leads), dica: 'Ganhos ÷ leads' },
+      ], linhas, total));
+    },
+  };
+
   /* ======================================================================
      6. ROTEADOR E INICIALIZAÇÃO
      ====================================================================== */
@@ -5618,6 +6213,7 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
     bases: { render: Bases.render, onRoute: Bases.onRoute, title: 'Bases de dados', precisa: 'distribuidor.gestao' },
     crm: { render: () => Crm.render(), title: 'CRM' },
     historico: { render: Historico.render, title: 'Histórico' },
+    indicadores: { render: Indicadores.render, title: 'Indicadores' },
     conversao: { render: () => window.ConversaoView && window.ConversaoView.render(), title: 'Conversão de leads', precisa: 'distribuidor.gestao' },
     qualidade: { render: Qualidade.render, title: 'Qualidade dos dados', precisa: 'distribuidor.gestao' },
     ajustes: { render: Ajustes.render, title: 'Ajustes', precisa: 'distribuidor.gestao' },
@@ -5694,6 +6290,7 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
     Bases.init();
     Historico.init();
     Crm.init();
+    Indicadores.init();
     Ajustes.init();
     Store.subscribe(Router.refresh);
     window.addEventListener('hashchange', Router.go);
