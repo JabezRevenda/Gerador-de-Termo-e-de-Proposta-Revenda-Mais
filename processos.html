@@ -150,6 +150,9 @@
   .faq.open .faq-q .num{background:var(--red);color:#fff}
   .faq-q .txt{flex:1;font-weight:600;font-size:14.5px;color:var(--text-heading, #111827)}
   .faq-q .tag{font-size:10.5px;color:var(--muted);background:var(--g1);padding:3px 9px;border-radius:20px;white-space:nowrap}
+  .faq-q a.tag-ir{cursor:pointer;text-decoration:none;transition:color .15s,background .15s}
+  .faq-q a.tag-ir:hover{color:var(--red)}
+  .faq-a .faq-ir{margin-top:12px;padding-top:10px;border-top:1px solid var(--g3);font-size:13px}
   .faq-q .plus{font-size:20px;color:var(--text-dim, #aaa);transition:transform .2s;width:18px;text-align:center}
   .faq.open .faq-q .plus{transform:rotate(45deg);color:var(--red)}
   .faq-a{display:none;padding:2px 20px 20px 62px;color:var(--text, #333);font-size:13.8px}
@@ -895,7 +898,27 @@ body.editing .nav-home:hover .nav-ed{display:inline-block}
 .fu-dores .chip{font-size:12px;padding:6px 12px;font-family:inherit}
 .fu-acoes{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
 .fu-acoes button{font-size:12.5px;padding:9px 16px}
-.fu-linha{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;margin:0 0 14px}
+.fu-linha{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px;margin:0 0 14px}
+.fu-cad{margin-top:16px;padding-top:14px;border-top:1px solid var(--border, #eceef2)}
+.fu-cad-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px 12px}
+.fu-cad-g label{display:flex;flex-direction:column;gap:5px;min-width:0}
+.fu-cad-t{font-size:12px;font-weight:600;color:var(--text-label, #444);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fu-cad-i{display:flex;align-items:center;height:40px;border:1px solid var(--border-input, #e5e7eb);border-radius:10px;background:var(--field, #f5f6f8);padding:0 4px 0 11px}
+.fu-cad-i:focus-within{border-color:var(--red, #E8003D);box-shadow:0 0 0 3px rgba(232,0,61,.12)}
+.fu-cad-i em{font-style:normal;font-size:13px;font-weight:600;color:var(--text-muted, #6b7280)}
+.fu-cad-i input{flex:1;min-width:0;border:0;background:transparent;font-family:inherit;font-size:14px;font-weight:600;color:var(--text-heading, #111827);padding:0 4px;height:100%;outline:none}
+:root[data-tema="escuro"] .fu-cad-i input{color-scheme:dark}
+.fu-cad-a{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:10px}
+.fu-cad-a button{font-size:12.5px;padding:8px 14px}
+.fu-cad-a button:disabled{opacity:.45;cursor:default;box-shadow:none}
+.fu-matl{display:flex;flex-wrap:wrap;align-items:flex-end;gap:8px 14px;margin:0 0 12px}
+.fu-matsel{display:flex;flex-direction:column;gap:5px;font-size:12px;font-weight:600;color:var(--text-label, #444);flex:1 1 280px;max-width:460px;min-width:0}
+.fu-matsel select{font-family:inherit;font-size:13.5px;font-weight:400;border:1px solid var(--border-input, #e5e7eb);border-radius:10px;padding:0 11px;background:var(--field, #f5f6f8);color:var(--text-heading, #111827);width:100%;min-width:0;height:40px}
+.fu-matsel select:focus{outline:none;border-color:var(--red, #E8003D);box-shadow:0 0 0 3px rgba(232,0,61,.12)}
+.fu-matl .fu-matver{text-decoration:none;font-size:12.5px;height:40px;display:inline-flex;align-items:center;padding:0 14px}
+.fu-mat-f{background:var(--field, #f5f6f8);border-radius:12px;padding:9px 11px}
+.fu-mat-f small{display:block;font-size:11px;font-weight:600;color:var(--text-muted, #6b7280);margin-bottom:2px}
+.fu-mat-f p{font-size:12.5px;font-style:italic}
 .fu-etapa{background:var(--bg-card, #fff);border:1px solid var(--border, #eceef2);border-radius:14px;padding:10px 12px;cursor:pointer;display:flex;flex-direction:column;gap:2px;text-decoration:none;min-width:0;transition:border-color .2s}
 .fu-etapa:hover{border-color:var(--text-heading, #111827)}
 .fu-etapa b{font-size:15px;color:var(--red, #E8003D);font-weight:700}
@@ -930,7 +953,7 @@ body.editing .nav-home:hover .nav-ed{display:inline-block}
 .fu-res:hover{border-color:var(--text-heading, #111827)}
 .fu-res b{font-size:12px;color:var(--red, #E8003D)}
 .fu-res span{font-size:13.5px;color:var(--text-heading, #111827);font-weight:600}
-@media (max-width:1100px){.fu-linha{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (max-width:1100px){.fu-linha{grid-template-columns:repeat(4,minmax(0,1fr))}}
 @media (max-width:860px){
   .fu-passo{grid-template-columns:minmax(0,1fr);gap:10px;padding:16px}
   .fu-dia{flex-direction:row;flex-wrap:wrap;align-items:baseline;gap:4px 10px}
@@ -1296,7 +1319,7 @@ Lembrando que essa é a proposta com os produtos e plano que possui hoje no sist
   ],
   faqs:[
     {q:'Quando devo iniciar o contato de renovação?', tag:'Contato', tut:'renovacao', a:`<p>Pelo menos <b>20 dias antes de virar o mês</b> em que o plano anual se encerra.</p>`},
-    {q:'Qual mensagem envio no primeiro contato?', tag:'Contato', a:`<p>Use o modelo de <b>1º contato de renovação</b>, na aba <a class="lnk" onclick="state.tab='tpl';render()">Modelos de mensagem</a>. Ele avisa que o plano anual se encerra, apresenta as opções (mensal ou renovar no anual com descontos maiores) e explica o benefício Platinum Santander.</p>`},
+    {q:'Qual mensagem envio no primeiro contato?', tag:'Contato', a:`<p>Use o modelo de <b>1º contato de renovação</b>, na aba <a class="lnk" onclick="abrirAba('renovacao-anual','tpl')">Modelos de mensagem</a>. Ele avisa que o plano anual se encerra, apresenta as opções (mensal ou renovar no anual com descontos maiores) e explica o benefício Platinum Santander.</p>`},
     {q:'E se o cliente não responder?', tag:'Contato', a:`<p>Envie o <b>2º contato</b>: avise que, ao virar o mês, o sistema vai gerar automaticamente um boleto de plano mensal com o <b>valor cheio da tabela atual</b>, caso o anual não tenha sido renovado.</p>`},
     {q:'O que acontece se a loja não renovar o plano anual?', tag:'Regras', a:`<p>Virando o mês, o sistema gera automaticamente um <b>boleto de plano mensal com o valor cheio da tabela atual</b>.</p><p>Tabela: <a class="lnk" href="https://revendamais.com.br/planos" target="_blank">revendamais.com.br/planos</a></p>`},
     {q:'Como funciona o desconto para cliente Platinum Santander?', tag:'Regras', a:`<p>Clientes <b>Platinum</b> no banco Santander podem pagar o sistema no mensal com <b>50% de desconto</b> na fatura, desde que sejam Platinum <b>todos os meses</b>.</p>
@@ -1305,7 +1328,7 @@ Lembrando que essa é a proposta com os produtos e plano que possui hoje no sist
     {q:'Onde confiro quanto a loja pagou no ano passado?', tag:'Proposta', tut:'renovacao', a:`<ol><li>Acesse <b>Menu › Administrativo › Revendas</b> e pesquise a loja.</li><li>Abra a aba <b>Produtos</b>.</li><li>Role a tela até a linha da última renovação, com o valor pago.</li></ol>`},
     {q:'Qual reajuste aplico na proposta?', tag:'Proposta', a:`<p>Sempre comece com <b>15% de reajuste</b> sobre o valor pago no ano anterior.</p><p>Se o cliente pedir desconto, baixe aos poucos até, no último caso, chegar ao mesmo valor do ano anterior:</p>
       <ul><li>1ª oferta: <b>+15%</b></li><li>Pediu desconto: <b>+10%</b></li><li>Pediu de novo: <b>+5%</b></li><li>Último caso: <b>mesmo valor do ano anterior</b></li></ul>`},
-    {q:'Como explico o reajuste para o cliente?', tag:'Proposta', a:`<p>Mostre o valor do plano na <b>tabela mensal atual</b> e compare com a proposta anual, deixando claro o desconto pela parceria. O reajuste se justifica porque serviços, infraestrutura, fornecedores, servidores e o mercado em geral subiram de preço.</p><p>Veja os dois modelos de proposta na aba <a class="lnk" onclick="state.tab='tpl';render()">Modelos de mensagem</a>.</p>`},
+    {q:'Como explico o reajuste para o cliente?', tag:'Proposta', a:`<p>Mostre o valor do plano na <b>tabela mensal atual</b> e compare com a proposta anual, deixando claro o desconto pela parceria. O reajuste se justifica porque serviços, infraestrutura, fornecedores, servidores e o mercado em geral subiram de preço.</p><p>Veja os dois modelos de proposta na aba <a class="lnk" onclick="abrirAba('renovacao-anual','tpl')">Modelos de mensagem</a>.</p>`},
     {q:'O cliente quer mudar o plano ou os adicionais na renovação. Posso?', tag:'Proposta', a:`<p>Sim. A proposta parte dos produtos e do plano que a loja tem hoje no sistema. Se o cliente quiser remover ou adicionar algo, ou alterar o plano, atualize a proposta.</p>`},
     {q:'Como gero o termo de renovação?', tag:'Termo', tut:'renovacao', a:`<p>Com a proposta aceita, gere o termo no <a class="lnk" href="/#hub/termo" target="_top">Hub Comercial › Renovação › Termo de Renovação</a> e envie para o cliente assinar.</p>`},
     {q:'Posso pedir a renovação ao financeiro antes do termo assinado?', tag:'Termo', a:`<p><b>Não.</b> Só com o termo assinado você pode solicitar a renovação ao financeiro.</p>`},
@@ -1338,7 +1361,7 @@ CONTENT['sites'] = {
   ],
   faqs:[
     {q:'Como solicito a confecção de um site?', tag:'Solicitação', tut:'confeccao', a:`<p>Abra o <a class="lnk" href="https://forms.cloud.microsoft/pages/responsepage.aspx?id=x185SkJhiEaV5KjBuOwF4ZCo0NlEd4lHjD_XNazBbXtUMTRZQUYwRDYyVVpPRUEwNU1HU0pCUUFXSS4u&amp;route=shorturl" target="_blank">formulário de Solicitações Comerciais</a> e selecione a opção <b>Confecção site TOP</b> ou <b>Confecção site SUPER</b>, conforme o modelo negociado.</p>`},
-    {q:'Quais modelos de site temos e quanto custam?', tag:'Modelos', a:`<ul><li><b>Modelo TOP:</b> R$ 2.000,00 (10x no cartão) ou R$ 1.500,00 à vista no Pix ou boleto.</li><li><b>Modelo SUPER:</b> R$ 4.200,00 (10x no cartão) ou R$ 3.500,00 à vista no Pix ou boleto.</li></ul><p>Veja a comparação completa na aba <a class="lnk" onclick="state.tab='models';render()">Modelos de site</a>.</p>`},
+    {q:'Quais modelos de site temos e quanto custam?', tag:'Modelos', a:`<ul><li><b>Modelo TOP:</b> R$ 2.000,00 (10x no cartão) ou R$ 1.500,00 à vista no Pix ou boleto.</li><li><b>Modelo SUPER:</b> R$ 4.200,00 (10x no cartão) ou R$ 3.500,00 à vista no Pix ou boleto.</li></ul><p>Veja a comparação completa na aba <a class="lnk" onclick="abrirAba('sites','models')">Modelos de site</a>.</p>`},
     {q:'Qual a diferença entre o modelo TOP e o SUPER?', tag:'Modelos', a:`<p>Os principais diferenciais do <b>SUPER</b> são:</p><ul><li>Banner rotativo</li><li>Vitrine de veículos na home</li><li>Filtros do estoque refinados</li><li>Layout moderno</li><li>Central do cliente para alterar informações como e-mail, telefone e banner</li></ul>`},
     {q:'Onde vejo exemplos de cada modelo para mostrar ao cliente?', tag:'Modelos', a:`<p><b>TOP:</b> <a class="lnk" href="https://site1.revendamais.com.br" target="_blank">site1.revendamais.com.br</a> e <a class="lnk" href="https://site2.revendamais.com.br" target="_blank">site2.revendamais.com.br</a></p><p><b>SUPER:</b> <a class="lnk" href="https://site3.revendamais.com.br" target="_blank">site3.revendamais.com.br</a> (cortesia), <a class="lnk" href="https://site4.revendamais.com.br" target="_blank">site4.revendamais.com.br</a>, <a class="lnk" href="https://site5.revendamais.com.br" target="_blank">site5.revendamais.com.br</a> e <a class="lnk" href="https://site6.revendamais.com.br" target="_blank">site6.revendamais.com.br</a> (pagos; o site6 é o novo modelo incorporado)</p>`},
     {q:'O que acontece depois que envio o formulário?', tag:'Aprovação', a:`<p>A equipe de suporte retorna no seu e-mail informando que a solicitação foi para a <b>fila de design</b>. Logo depois, eles enviam uma <b>prévia do site</b> para análise do lojista.</p>`},
@@ -1405,7 +1428,7 @@ CONTENT['variaveis'] = {
   faqs:[
     {q:'Quais variáveis compõem a minha meta?', tag:'Regras', a:`<ul><li><b>Vendas de novas contas:</b> peso de 40% na meta total</li><li><b>Renovações:</b> peso de 20% na meta total</li><li><b>Reuniões com a carteira:</b> peso de 20% na meta total</li></ul>`},
     {q:'O que conta como venda de nova conta?', tag:'Vendas', a:`<p>Todas as contas <b>novas</b> cadastradas no sistema pela equipe comercial, <b>independentemente do plano contratado</b>.</p><div class="box warn"><b class="h">Para fins de apuração</b>A conta precisa ser efetivamente nova e ter realizado o pagamento referente à negociação fechada com o representante.</div>`},
-    {q:'Como é calculada a minha meta de renovações?', tag:'Renovações', a:`<p>As renovações são contabilizadas a partir do atingimento de <b>80% da meta mensal de renovações</b>.</p><div class="box ex"><b class="h">Exemplo</b>Se existem 10 renovações previstas no mês, a meta considerada é de 8 renovações.</div><p>Faça a conta na aba <a class="lnk" onclick="state.tab='calc';render()">Simulador de renovações</a>.</p>`},
+    {q:'Como é calculada a minha meta de renovações?', tag:'Renovações', a:`<p>As renovações são contabilizadas a partir do atingimento de <b>80% da meta mensal de renovações</b>.</p><div class="box ex"><b class="h">Exemplo</b>Se existem 10 renovações previstas no mês, a meta considerada é de 8 renovações.</div><p>Faça a conta na aba <a class="lnk" onclick="abrirAba('variaveis','calc')">Simulador de renovações</a>.</p>`},
     {q:'Se a loja migrar para o plano Platinum, ela conta na meta?', tag:'Renovações', a:`<p><b>Não.</b> A loja que migra para o plano <b>PLATINUM</b> é excluída da base de contabilização.</p><div class="box ex"><b class="h">Exemplo</b>Havia 10 renovações previstas e 2 lojas optaram pelo Platinum. A nova base passa a ser 8, e a meta ajustada fica em 6,4 (arredondando para 6), que são 80% de 8.</div>`},
     {q:'Loja com pagamento mensal que renovou para o anual conta na meta?', tag:'Renovações', a:`<p><b>Não.</b> Lojas com pagamento mensal que renovam para um plano anual não são contabilizadas na meta.</p>`},
     {q:'Quais renovações entram na conta?', tag:'Renovações', a:`<p>Somente as renovações de contratos que estejam efetivamente <b>próximos do vencimento no mês vigente</b>.</p>`},
@@ -1580,13 +1603,13 @@ CONTENT['politica'] = {
     {q:'Para que serve a Tabela Operacional?', tag:'Tabelas', a:`<p>Para permitir flexibilidade comercial dentro dos limites aprovados, preservar a saúde financeira da empresa, garantir a margem de contribuição dos produtos e sustentar os objetivos de faturamento e crescimento.</p><div class="box warn"><b class="h">Atenção</b>A Tabela Operacional é de uso exclusivo do time comercial. Não compartilhe com o cliente.</div>`},
     {q:'Posso fechar abaixo da Tabela Operacional?', tag:'Alçada', a:`<p><b>Não.</b> Não são aprovadas negociações abaixo dos valores da Tabela Operacional. Somente a <b>Diretoria</b> pode aprovar condições especiais.</p>`},
     {q:'Posso oferecer o anual no valor do trimestral ou 2 mensalidades em vez de 3?', tag:'Alçada', a:`<p><b>Não.</b> Não são aprovadas negociações diferenciadas, como valor do anual no trimestral ou pagamento de 2 mensalidades em vez de 3.</p><div class="box tip"><b class="h">Regra</b>Benefícios como esses precisam ser previamente alinhados com o time comercial. Se não houver um informe da Diretoria ou da liderança, subentende-se que não deve ser feito.</div>`},
-    {q:'Quanto custa cada plano?', tag:'Planos', a:`<p>Veja os valores de cada plano (0.5, 1.0, 2.0, 3.0, NFe, Integrador e Hospedagem), na aba <a class="lnk" onclick="state.tab='tb-planos';render()">Planos</a>.</p>`},
+    {q:'Quanto custa cada plano?', tag:'Planos', a:`<p>Veja os valores de cada plano (0.5, 1.0, 2.0, 3.0, NFe, Integrador e Hospedagem), na aba <a class="lnk" onclick="abrirAba('politica','tb-planos')">Planos</a>.</p>`},
     {q:'No plano mensal, quantas mensalidades o cliente paga antecipado?', tag:'Planos', a:`<p>É obrigatório o pagamento antecipado das <b>3 primeiras mensalidades</b>.</p>`},
     {q:'Cliente que já tem conta ativa também paga 3 mensalidades?', tag:'Planos', a:`<p><b>Não.</b> Clientes que já possuem uma conta ativa no Revenda Mais estão dispensados dessa exigência na contratação de novas contas e podem ativar mediante o pagamento de <b>apenas 1 mensalidade</b>.</p><div class="box warn"><b class="h">Para aprovar</b>Registre no sistema o <b>ID</b> e o <b>CNPJ</b> da conta ativa vinculada ao cliente.</div>`},
     {q:'Quanto custa o plano Integrador?', tag:'Planos', a:`<ul><li><b>Mensal:</b> R$ 400,00 + taxa de adesão de R$ 1.000,00</li><li><b>Trimestral:</b> R$ 400,00 (3x = R$ 1.200,00), com taxa de adesão bonificada</li><li><b>Anual:</b> R$ 350,00 (12x = R$ 4.200,00), com taxa de adesão bonificada</li></ul><p><b>Inclui:</b> até 300 veículos, 1 CNPJ, 1 usuário e 5 portais.</p><div class="box tip"><b class="h">Tabela única</b>Este plano não tem Tabela Pública e Operacional: o valor é o mesmo.</div>`},
     {q:'Quanto custa o plano Hospedagem?', tag:'Planos', a:`<ul><li><b>Mensal:</b> R$ 300,00 + taxa de adesão de R$ 1.000,00, paga uma única vez</li><li><b>Trimestral:</b> R$ 300,00 (3x = R$ 900,00), sem taxa de adesão</li><li><b>Anual:</b> R$ 250,00 (12x = R$ 3.000,00), sem taxa de adesão</li></ul><p><b>Inclui:</b> até 300 veículos, 1 CNPJ e 1 usuário.</p><div class="box tip"><b class="h">Tabela única</b>Este plano não tem Tabela Pública e Operacional: o valor é o mesmo.</div>`},
     {q:'Qual a diferença entre os planos Integrador e Hospedagem e os demais?', tag:'Planos', a:`<p>Nos dois, a loja <b>apenas cadastra os veículos</b>:</p><ul><li><b>Integrador:</b> envia os veículos para os seus classificados de anúncios (até 5 portais)</li><li><b>Hospedagem:</b> envia os veículos para o seu site</li></ul><div class="box warn"><b class="h">Não estão incluídos</b>Entrada de estoque, saída de estoque e acompanhamento de lucro operacional do veículo, entre outros recursos de gestão.</div>`},
-    {q:'Quanto custam os produtos e serviços adicionais?', tag:'Adicionais', a:`<p>Veja a tabela completa, com Tabela Pública e Operacional, na aba <a class="lnk" onclick="state.tab='tb-adic';render()">Adicionais</a>.</p>`},
+    {q:'Quanto custam os produtos e serviços adicionais?', tag:'Adicionais', a:`<p>Veja a tabela completa, com Tabela Pública e Operacional, na aba <a class="lnk" onclick="abrirAba('politica','tb-adic')">Adicionais</a>.</p>`},
     {q:'Os custos da Assinatura Eletrônica podem ser negociados?', tag:'Adicionais', a:`<p>Os valores de <b>documento finalizado</b> (R$ 3,50), <b>envio via WhatsApp</b> (R$ 0,50) e <b>envio via SMS</b> (R$ 0,30) são custo operacional do produto e são iguais nas duas tabelas. A integração tem Tabela Pública de R$ 100,00 e Operacional de R$ 50,00.</p>`},
   ]
 };
@@ -1598,7 +1621,7 @@ CONTENT['adicionais'] = {
   defaultTab:'tb-adic',
   tbTabs:[{id:'tb-adic', label:'Tabela de valores', tables:[TB_ADIC, TB_ASS, TB_PLANOS[4]]}],
   faqs:[
-    {q:'Quais adicionais a loja pode contratar à parte?', tag:'Geral', a:`<p>CRM + WhatsApp, usuários adicionais, adicional de 50 veículos, integração adicional, CNPJ adicional, armazenamento, conciliação bancária, módulo de vistoria, Denatran, Consulta Veicular, Renave, descrição de anúncio com ChatGPT, Assinatura Eletrônica e o plano NFe.</p><p>Veja os valores na aba <a class="lnk" onclick="state.tab='tb-adic';render()">Tabela de valores</a>.</p>`},
+    {q:'Quais adicionais a loja pode contratar à parte?', tag:'Geral', a:`<p>CRM + WhatsApp, usuários adicionais, adicional de 50 veículos, integração adicional, CNPJ adicional, armazenamento, conciliação bancária, módulo de vistoria, Denatran, Consulta Veicular, Renave, descrição de anúncio com ChatGPT, Assinatura Eletrônica e o plano NFe.</p><p>Veja os valores na aba <a class="lnk" onclick="abrirAba('adicionais','tb-adic')">Tabela de valores</a>.</p>`},
     {q:'Quanto custa o CRM + WhatsApp?', tag:'CRM', a:`<p>Com <b>3 usuários</b>: Tabela Pública <b>R$ 500,00</b> e Operacional <b>R$ 350,00</b>, mais a taxa de setup de <b>R$ 390,00</b> nas duas.</p><p>Cada usuário adicional no CRM: <b>R$ 100,00</b>.</p>`},
     {q:'O que é a taxa de setup do CRM + WhatsApp?', tag:'CRM', a:`<p>É o valor de <b>R$ 390,00</b>, pago <b>uma única vez</b>, referente à configuração no Meta da loja.</p>`},
     {q:'Quanto custam os usuários adicionais?', tag:'Usuários', a:`<ul><li><b>Usuário adicional CRM:</b> R$ 100,00 por usuário (nas duas tabelas)</li><li><b>Com Chat Premium:</b> Pública R$ 80,00 · Operacional R$ 50,00</li><li><b>Sem Chat Premium:</b> Pública R$ 20,00 · Operacional: cortesia até 3 usuários</li></ul>`},
@@ -1660,7 +1683,7 @@ Ficamos à disposição para esclarecer qualquer dúvida. 🚀
     {q:'Posso preencher o agendamento pela loja?', tag:'Agendamento', a:`<p>Pode, mas se você preencher, vai precisar confirmar os dados do agendamento depois, o que gera <b>retrabalho</b>. O ideal é enviar o link e deixar a loja preencher.</p>`},
     {q:'Quanto custa o CRM com WhatsApp?', tag:'Valores', a:`<ul><li><b>R$ 500,00</b> com direito a <b>3 usuários</b></li><li>Cada usuário adicional: <b>R$ 100,00</b></li><li>Taxa de <b>setup de R$ 390,00</b>, referente à configuração no Meta da loja</li></ul><div class="box tip"><b class="h">Margem de negociação</b>Conforme a política de negociação, há margem para chegar até <b>R$ 350,00 para 3 usuários</b>.</div>`},
     {q:'O setup de R$ 390,00 pode ser isento?', tag:'Valores', a:`<p>Pelo Termo de Adesão, o setup de R$ 390,00 é <b>isento pela fidelidade contratada</b>. Se houver uma troca de número no futuro, é cobrado o valor integral do setup. Após o pagamento, o horário de configuração é agendado com o suporte.</p>`},
-    {q:'Como formalizo a contratação?', tag:'Valores', a:`<p>Com o <b>Termo de Adesão do CRM com WhatsApp</b>, disponível na aba Materiais deste módulo. No termo ficam o valor, a quantidade de usuários, o prazo, o valor do usuário adicional e o setup.</p><div class="box warn"><b class="h">Importante</b>O cliente declara estar ciente dos processos de cancelamento e de que não há estorno do valor.</div>`},
+    {q:'Como formalizo a contratação?', tag:'Valores', a:`<p>Com o <b>Termo de Adesão do CRM com WhatsApp</b>, disponível na aba <a class="lnk" onclick="abrirAba('crmwhats','mats')">Materiais</a> deste módulo. No termo ficam o valor, a quantidade de usuários, o prazo, o valor do usuário adicional e o setup.</p><div class="box warn"><b class="h">Importante</b>O cliente declara estar ciente dos processos de cancelamento e de que não há estorno do valor.</div>`},
     {q:'A Meta cobra pelas mensagens do WhatsApp?', tag:'Cobrança Meta', a:`<p><b>Sim.</b> Desde outubro de 2026, a Meta cobra pelas mensagens de atendimento enviadas pela API oficial do WhatsApp Business.</p><ul><li><b>1.000 mensagens gratuitas</b> por mês em cada número (franquia)</li><li>Depois da franquia, cobrança por mensagem: cerca de <b>R$ 0,035</b> por mensagem de serviço no Brasil</li></ul><div class="box warn"><b class="h">Atenção</b>O Revenda Mais não tem responsabilidade sobre as cobranças feitas pela Meta, que seguem a política de preços divulgada pela própria Meta.</div>`},
     {q:'Quais mensagens passam a ser cobradas?', tag:'Cobrança Meta', a:`<ul><li><b>Mensagens de serviço:</b> enviadas durante o atendimento por atendentes humanos ou por robôs e ferramentas de IA integradas</li><li><b>Mensagens de utilidade:</b> confirmação de compras, atualização de pedidos e notificações operacionais</li></ul><p>Usuários do WhatsApp comum e do aplicativo gratuito WhatsApp Business não são impactados.</p>`},
     {q:'O que é a coexistência?', tag:'Cobrança Meta', a:`<p>É um recurso oficial da Meta que permite usar o <b>mesmo número</b> no aplicativo WhatsApp Business (celular) e na API oficial ao mesmo tempo, com as conversas sincronizadas.</p><ul><li><b>Enviado pelo app:</b> mensagens do vendedor pelo celular continuam gratuitas</li><li><b>Enviado pela API:</b> robôs, IA e plataformas entram na franquia de 1.000/mês e depois pagam cerca de R$ 0,035 por mensagem</li></ul>`},
@@ -1704,7 +1727,7 @@ O que motivou a decisão de cancelar? Teve alguma dificuldade com o sistema, com
   ],
   faqs:[
     {q:'O cliente pediu para cancelar. Qual o primeiro passo?', tag:'Conversa', tut:'canc-proc', a:`<p><b>Entender o motivo</b> antes de passar o passo a passo. Converse com o cliente, entenda o que aconteceu e veja se é algo que dá para resolver.</p><div class="box warn"><b class="h">Atenção</b>Não envie o passo a passo logo de cara. O cancelamento é a última oportunidade de reter o cliente.</div>`},
-    {q:'Que perguntas fazer para entender o motivo?', tag:'Conversa', a:`<ul><li>O que motivou a decisão de cancelar?</li><li>Teve alguma dificuldade com o sistema ou com o atendimento?</li><li>O custo pesou?</li><li>Vai usar outra ferramenta? Qual?</li><li>O que precisaria mudar para continuar com a gente?</li></ul><p>Use o modelo na aba <a class="lnk" onclick="state.tab='tpl';render()">Modelos de mensagem</a>.</p>`},
+    {q:'Que perguntas fazer para entender o motivo?', tag:'Conversa', a:`<ul><li>O que motivou a decisão de cancelar?</li><li>Teve alguma dificuldade com o sistema ou com o atendimento?</li><li>O custo pesou?</li><li>Vai usar outra ferramenta? Qual?</li><li>O que precisaria mudar para continuar com a gente?</li></ul><p>Use o modelo na aba <a class="lnk" onclick="abrirAba('cancelamento','tpl')">Modelos de mensagem</a>.</p>`},
     {q:'O motivo é algo que dá para resolver. O que fazer?', tag:'Conversa', a:`<p>Apresente a solução antes de seguir com o cancelamento. Por exemplo: treinamento para quem tem dificuldade de uso, mostrar um recurso que o cliente não conhecia ou ajustar o plano à realidade da loja.</p>`},
     {q:'Preciso registrar o motivo do cancelamento?', tag:'Registro', a:`<p><b>Sim.</b> Registre no CRM o <b>motivo real</b>, sem respostas genéricas como “preço” ou “sem interesse”. Essa informação ajuda a empresa a evitar novos cancelamentos.</p>`},
     {q:'Como o cliente faz o cancelamento?', tag:'Passo a passo', tut:'canc-proc', a:`<ol><li>Acessa o Revenda Mais com a sua senha</li><li>Vai em <b>MENU › Conf. Gerais › Minhas Faturas</b></li><li>Clica no botão vermelho <b>CANCELAR ASSINATURA</b> e segue o processo</li></ol>`},
@@ -1716,7 +1739,7 @@ if(CONTENT['sites']){ const S=CONTENT['sites'];
   S.tbTabs=[{id:'tb-sites', label:'Comparativo dos modelos', tables:[{id:'sites-comp', plain:true, title:'Recursos por modelo', cols:['Recurso','Básico','Top','Super'], rows:[
     ['Layout responsivo','✓','✓','✓'],['Adequado à LGPD','✓','✓','✓'],['Fotos ilimitadas','✓','✓','✓'],['Pesquisa inteligente','✓','✓','✓'],['Conversa pelo WhatsApp','—','✓','✓'],
     ['Pesquisa Search on Typing®','—','—','✓'],['Tecnologia PWA','—','—','✓'],['Painel administrativo','—','—','✓'],['Anúncios com áudio','—','—','✓'],['Veículos relacionados','—','—','✓'],['Filtros múltiplos','—','—','✓'],['Banner gerenciável','—','—','✓'],['Multilojas','—','—','✓']],
-    note:'Fonte: Guia de Sucesso dos sites (e-book da equipe comercial, disponível em Materiais).'}]}];
+    note:'Fonte: Guia de Sucesso dos sites (e-book da equipe comercial, disponível na aba <a class="lnk" onclick="abrirAba(\'sites\',\'mats\')">Materiais</a>).'}]}];
   S.htmlTabs=[{id:'arg', label:'Argumentos de venda', html:`<div class="pb-args">
     <div class="pb-arg"><b>Hospedagem na AWS</b><p>Uma das nuvens mais confiáveis e seguras do mundo, com backup, redundância e alta disponibilidade.</p></div>
     <div class="pb-arg"><b>Fotos em CDN</b><p>As fotos ficam numa rede de entrega de conteúdo, que reduz o tempo de carregamento das páginas.</p></div>
@@ -1745,9 +1768,9 @@ if(CONTENT['sites']){ const S=CONTENT['sites'];
     <div class="pb-item"><span class="pb-n">7</span><div><b>Footer (rodapé)</b><p>Logo, links, redes sociais e menus, conforme o modelo.</p></div></div></div>
     <p class="flow-hint">Os sites também têm URL amigável e sitemap disponível. São desenvolvidos em HTML (a parte visual) e PHP (a parte dinâmica, que alimenta o site com os veículos).</p>`}];
   S.faqs.splice(3,0,
-    {q:'Existe um modelo de site mais simples que o TOP?', tag:'Modelos', a:`<p>Sim, o <b>Site Básico</b>. Ele tem layout responsivo, adequação à LGPD, fotos ilimitadas e pesquisa inteligente, mas não tem conversa pelo WhatsApp nem os recursos exclusivos do Super. Veja a aba <a class="lnk" onclick="state.tab='tb-sites';render()">Comparativo dos modelos</a>.</p><div class="box tip"><b class="h">Uso comercial</b>O guia sugere oferecer o site mais simples como bonificação para a loja que fecha o sistema e está começando.</div>`},
+    {q:'Existe um modelo de site mais simples que o TOP?', tag:'Modelos', a:`<p>Sim, o <b>Site Básico</b>. Ele tem layout responsivo, adequação à LGPD, fotos ilimitadas e pesquisa inteligente, mas não tem conversa pelo WhatsApp nem os recursos exclusivos do Super. Veja a aba <a class="lnk" onclick="abrirAba('sites','tb-sites')">Comparativo dos modelos</a>.</p><div class="box tip"><b class="h">Uso comercial</b>O guia sugere oferecer o site mais simples como bonificação para a loja que fecha o sistema e está começando.</div>`},
     {q:'Por que o site é importante para a revenda?', tag:'Argumentos', a:`<p>O site é o novo cartão de visita da loja: as pessoas pesquisam on-line antes de ir até a loja física, e o site vira uma vitrine virtual. Ele amplia o alcance para clientes de fora da região, transmite segurança (mostra que é uma loja de verdade, com carros reais) e destaca a revenda da concorrência.</p>`},
-    {q:'Quais são os diferenciais dos sites Revenda Mais?', tag:'Argumentos', a:`<ul><li>Hospedagem na AWS, com backup, redundância e alta disponibilidade</li><li>Fotos em CDN, que carregam mais rápido</li><li>Otimizados para SEO e para celular</li><li>Código enxuto, sem plugins desnecessários</li><li>Integração com o estoque: vendeu no sistema, sai do site</li><li>SSL grátis (https) e adequação à LGPD</li></ul><p>Veja mais na aba <a class="lnk" onclick="state.tab='arg';render()">Argumentos de venda</a>.</p>`},
+    {q:'Quais são os diferenciais dos sites Revenda Mais?', tag:'Argumentos', a:`<ul><li>Hospedagem na AWS, com backup, redundância e alta disponibilidade</li><li>Fotos em CDN, que carregam mais rápido</li><li>Otimizados para SEO e para celular</li><li>Código enxuto, sem plugins desnecessários</li><li>Integração com o estoque: vendeu no sistema, sai do site</li><li>SSL grátis (https) e adequação à LGPD</li></ul><p>Veja mais na aba <a class="lnk" onclick="abrirAba('sites','arg')">Argumentos de venda</a>.</p>`},
     {q:'O cliente prefere fazer o site numa plataforma gratuita. O que responder?', tag:'Argumentos', a:`<p>Sites gratuitos não têm os recursos para um bom posicionamento no Google nem para atrair leads qualificados: são simples, pouco personalizáveis, sem recursos de segurança e sem especialistas por trás. O site fica genérico e não adequado ao segmento automotivo.</p>`},
     {q:'Qual modelo oferecer para uma loja que está começando?', tag:'Argumentos', a:`<p>Vá aos poucos. Para loja sem experiência em marketing digital, talvez não seja o momento do Super. Ofereça o site mais simples (inclusive como bonificação no fechamento do sistema), acompanhe a loja e proponha o upgrade quando ela estiver colhendo resultado.</p>`},
     {q:'Quais páginas o site tem?', tag:'Páginas', a:`<p>Home, Resultado de busca, Detalhe do veículo, Financiamento, Avaliação, Empresa e Contato. As páginas de Consignação e Pedido já existem e podem ser solicitadas. Páginas personalizadas, como landing pages, são orçadas à parte.</p>`},
@@ -2310,7 +2333,7 @@ const NAV_GROUPS=[{id:'dirt',t:'Diretoria',items:['dec']},{id:'tre',t:'Treinamen
 function navCfg(){ let c={}; try{ c=JSON.parse(img('cfg:nav')||'{}')||{}; }catch(e){} c.grp=c.grp||{}; c.ord=c.ord||[]; c.pages=c.pages||{}; return c; }
 function grpOf(v){ const c=navCfg(); if(c.grp[v]&&NAV_GROUPS.some(g=>g.id===c.grp[v])) return c.grp[v]; return (NAV_GROUPS.find(g=>g.items.includes(v))||NAV_GROUPS[0]).id; }
 function topOrder(){ const c=navCfg(), def=NAV_GROUPS.flatMap(g=>g.items).concat([...TOP_PG]); const o=c.ord.filter(v=>TOP_DEF[v]); def.forEach(v=>{ if(!o.includes(v)) o.push(v); }); return o; }
-function renderTop(){ syncPaginas(); const L=getL(), E=state.edit, cnt={dec:decMinhas().length, res:getRes().length, sim:Object.values(SIMS()).reduce((a,s)=>a+s.qs.length,0), cfg:0, dir:getD().length, novo:getO().secs.reduce((a,s)=>a+s.vids.length,0), lib:L.mats.length, prod:L.prods.length, obj:L.objs.length, pol:faqsOf('politica').length, fu:FU_TR.length*FU_DIAS.length};
+function renderTop(){ syncPaginas(); const L=getL(), E=state.edit, cnt={dec:decMinhas().length, res:getRes().length, sim:Object.values(SIMS()).reduce((a,s)=>a+s.qs.length,0), cfg:0, dir:getD().length, novo:getO().secs.reduce((a,s)=>a+s.vids.length,0), lib:L.mats.length, prod:L.prods.length, obj:L.objs.length, pol:faqsOf('politica').length, fu:FU_TR.length*FU_PASSOS.length};
   const vis=v=>NOV?(v==='novo'||NOV.inc.includes(v)):((v!=='cfg'&&v!=='res')||E), ord=topOrder();
   const pgEd=v=>E&&!NOV&&TOP_PG.has(v)?`<button class="nav-ed" title="Renomear página" onclick="event.stopPropagation();paginaRenomear('${v}')">✎</button><button class="nav-ed nav-del" title="Remover página" onclick="event.stopPropagation();paginaExcluir('${v}')">🗑</button>`:'';
   const grpHTML=g=>{ const its=ord.filter(v=>grpOf(v)===g.id&&vis(v)), add=E&&!NOV&&!g.editOnly; if(!its.length&&!add) return '';
@@ -2573,238 +2596,188 @@ function renderObj(){
     : pbTab(tab)}`;
 }
 /* ---------- FOLLOW-UP: trilha de mensagens depois da proposta (padrão, CRM, Gestão e Nota Fiscal, IA e Renave) ---------- */
-const FU_DIAS=[0,3,7,12,18,25];
-const FU_BASE=[
- ['Envio da proposta','Alinhar os próximos passos.','WhatsApp, junto com o PDF da proposta'],
- ['Conteúdo de valor','Mostrar que você continua ajudando.','WhatsApp'],
- ['Caso real','Reduzir o risco percebido.','WhatsApp'],
- ['Conteúdo da dor','Atacar a principal dor mapeada.','WhatsApp ou e-mail'],
- ['Quebra de silêncio','Descobrir se ainda existe oportunidade.','WhatsApp. Sem resposta em 24 horas, ligue'],
- ['Encerramento elegante','Gerar resposta sem ser agressivo.','WhatsApp'],
+// Os sete contatos e os dias padrão. O id é a chave dos textos editados (fu.<trilha>.<id>.msg): não muda se um contato entrar no meio
+const FU_PASSOS=[
+ {id:'envio', dia:0, t:'Envio da proposta', obj:'Alinhar os próximos passos.', canal:'WhatsApp, junto com o PDF da proposta'},
+ {id:'valor', dia:3, t:'Conteúdo de valor', obj:'Mostrar que você continua ajudando.', canal:'WhatsApp'},
+ {id:'retorno', dia:6, t:'Retorno da proposta', obj:'Saber o que o cliente achou e destravar as dúvidas.', canal:'WhatsApp. Sem resposta até o dia seguinte, ligue'},
+ {id:'caso', dia:10, t:'Caso real', obj:'Reduzir o risco percebido.', canal:'WhatsApp'},
+ {id:'dor', dia:14, t:'Conteúdo da dor', obj:'Atacar a principal dor mapeada.', canal:'WhatsApp ou e-mail'},
+ {id:'silencio', dia:19, t:'Quebra de silêncio', obj:'Descobrir se ainda existe oportunidade.', canal:'WhatsApp. Sem resposta em 24 horas, ligue'},
+ {id:'fim', dia:25, t:'Encerramento', obj:'Fechar o ciclo e deixar a porta aberta.', canal:'WhatsApp'},
 ];
+const FU_DIA_MAX=120;
 const FU_RM='https://revendamais.com.br';
-const FU_SILENCIO=extra=>`Olá, [Nome]!
+const FU_RETORNO=extra=>`Oi, [Nome], tudo bem?
 
-Faz alguns dias que conversamos sobre a proposta e imaginei que sua rotina possa estar corrida.
+Conseguiu dar uma olhada na proposta com calma? Queria saber o que você achou.
 
-Queria entender se:
+Se ficou alguma dúvida ou alguma coisa que não encaixou pra loja, me fala que a gente ajusta junto.${extra?'\n\n'+extra:''}
 
-✅ O projeto continua em avaliação;
+Fica melhor eu te ligar hoje ou amanhã?`;
+const FU_SILENCIO=extra=>`Oi, [Nome]! Tudo bem por aí?
 
-✅ Ficou para um momento futuro;
+Sei que a rotina da loja é corrida, então vou ser direto: você ainda está avaliando a proposta, ficou pra mais pra frente ou vocês decidiram por outro caminho?
 
-✅ Ou se decidiram seguir por outro caminho.
+Pode me responder com uma palavra mesmo, sem problema nenhum.${extra?'\n\n'+extra:''}`;
+const FU_FIM=tema=>`Oi, [Nome]!
 
-${extra?extra+' ':''}Independentemente da resposta, me ajuda bastante ter um direcionamento para organizar meus próximos passos.
+Como não consegui falar com você nos últimos dias, vou parar de te mandar mensagem sobre a proposta, pra não ficar enchendo.
 
-Obrigado!`;
-const FU_FIM=tema=>`Olá, [Nome]!
+${tema?'Se '+tema+' voltar a ser prioridade':'Se o assunto voltar a ser prioridade'} aí na loja, é só me chamar aqui que a gente retoma de onde parou.
 
-Como não consegui retorno nos últimos contatos, vou encerrar o acompanhamento desta oportunidade para não ficar te incomodando.
-
-${tema?'Caso '+tema+' volte a ser prioridade no futuro':'Caso o tema volte a ser prioridade no futuro'}, será um prazer retomar nossa conversa.
-
-Enquanto isso, continuarei compartilhando conteúdos e novidades que possam ajudar sua operação.
-
-Desejo muito sucesso para você e para toda a equipe.
-
-Abraço!`;
-const FU_DICA_SIL='Pergunta com opções facilita a resposta: o lojista só precisa escolher uma. Qualquer resposta é melhor que o silêncio; veja em Boas práticas o que fazer com cada uma.';
+Abraço e boas vendas!`;
+const FU_DICA_RET='Aqui é para pedir o retorno mesmo, sem rodeio, mas com ajuda junto: tirar dúvida, ajustar a proposta ou ligar. Se ele disser que ainda não viu, combine dia e horário para olharem juntos. Em Boas práticas tem o que fazer com cada resposta.';
+const FU_DICA_SIL='A pergunta já traz as opções, então ele só escolhe uma. Qualquer resposta é melhor que o silêncio; em Boas práticas tem o que fazer com cada uma.';
 const FU_DICA_FIM='Cumpra o que disse: pare a trilha, registre o motivo da perda no CRM e programe uma retomada em 90 dias. Se ele responder, retome de onde a conversa parou, sem recomeçar a apresentação.';
 const FU_TR=[
  {id:'geral', n:'Trilha padrão',
   d:'Serve para qualquer proposta. Use quando a dor do cliente não é de um produto só ou quando ainda não sabe qual trilha seguir.',
   dores:['o controle dos leads e das negociações','o retrabalho entre o sistema, a nota e o Renave','o controle do financeiro e da margem dos carros','o atendimento dos leads fora do horário'],
-  passos:[
-   {msg:`Olá, [Nome]!
+  passos:{
+   envio:{msg:`Oi, [Nome], tudo bem?
 
-Conforme conversamos, acabei de encaminhar a proposta.
+Te mandei a proposta aqui em cima. Montei pensando no que você me contou sobre [Dor].
 
-Com base nos desafios que você comentou sobre [Dor], acredito que a solução pode gerar um ganho relevante para a operação da loja.
-
-Reservei minha agenda para te ligar no dia [Data] e entender suas impressões. Caso tenha qualquer dúvida antes disso, pode me chamar.
+Dia [Data] te ligo pra gente conversar sobre ela com calma. Se aparecer alguma dúvida antes, pode me chamar aqui mesmo.
 
 Abraço!`, dica:'Mande no mesmo dia da reunião, junto com o PDF. Use a dor com as palavras do lojista e a data que vocês combinaram na call. Já deixe os próximos contatos na agenda do CRM (botão Copiar agenda).'},
-   {msg:`Olá, [Nome]!
+   valor:{mats:['oquerenave','whats','indicadores','planestoque'], msg:`Oi, [Nome]!
 
-Lembrei da nossa conversa e encontrei um conteúdo que pode ser útil para sua operação.
+Lembrei da nossa conversa e achei uma leitura que tem a ver com a sua loja:
 
-🔗 Artigo: "O que é o RENAVE?"
-${FU_RM}/blog/o-que-e-renave-registro-nacional-de-veiculos-em-estoque/
+[Material]
 
-Muitas revendas ainda estão ajustando seus processos para atender às exigências do programa e o material explica de forma bastante prática os impactos na rotina da loja.
+É rapidinho. Depois me fala o que achou?`, dica:'Escolha o material pela dor do cliente, na lista acima da mensagem. Neste contato não fale de preço nem cobre a proposta: é só para ajudar.'},
+   retorno:{msg:FU_RETORNO(''), dica:FU_DICA_RET},
+   caso:{mats:['teca','fj','jovens','federal'], msg:`Oi, [Nome]!
 
-Depois me diga o que achou.
+Queria te mostrar a história de uma loja que passou por algo parecido com o que você me contou:
 
-Abraço!`, dica:'Troque o artigo por um que combine com a dor do cliente (aba Conteúdos para enviar). Neste contato não fale de preço nem cobre resposta da proposta.'},
-   {msg:`Olá, [Nome]!
+[Material]
 
-Queria compartilhar um cenário que vi recentemente.
+Lembrei de você na hora.`, dica:'Se você acompanhou um caso de verdade, de uma loja parecida em porte e dor, conte o seu no lugar. Não invente números. Sem um caso seu, escolha a história publicada que mais se parece com o cliente.'},
+   dor:{mats:['indicadores','funil','gestaofin','iaatend'], msg:`Oi, [Nome]!
 
-Uma revenda que atendemos tinha dificuldade em controlar leads e acompanhar negociações.
+Lembra que você me falou sobre [Dor]? Separei esse material, que mostra como outras lojas resolveram isso:
 
-Após estruturar o processo comercial dentro do sistema, a equipe passou a ter visibilidade completa do funil e diminuiu bastante as perdas por falta de acompanhamento.
+[Material]
 
-Na nossa conversa identifiquei um desafio parecido na sua operação e achei que esse exemplo pudesse fazer sentido.
-
-Como está sua análise da proposta?`, dica:'Conte um caso que você acompanhou de verdade, de uma loja parecida em porte e dor. Não invente números. Sem um caso seu, use uma das histórias de sucesso publicadas (aba Conteúdos para enviar).'},
-   {msg:`Olá, [Nome]!
-
-Encontrei este material que aborda exatamente um dos temas que discutimos na nossa reunião:
-
-[Link]
-
-Achei interessante porque traz algumas práticas que outras revendas estão adotando para resolver esse desafio.
-
-Quando tiver oportunidade de analisar, me conte sua opinião.`, dica:'Escolha o material pela dor anotada no primeiro contato, no campo Material do follow-up 4, e ele entra no lugar do [Link]. Se a dor é de um produto só, a trilha do produto já traz o conteúdo certo.'},
-   {msg:FU_SILENCIO(''), dica:FU_DICA_SIL},
-   {msg:FU_FIM(''), dica:FU_DICA_FIM},
-  ]},
+Se quiser, te mostro em 10 minutinhos como isso fica no sistema. Que dia é melhor pra você?`, dica:'Escolha o material pela dor anotada no primeiro contato. Se a dor é de um produto só, a trilha do produto já traz os conteúdos certos.'},
+   silencio:{msg:FU_SILENCIO('Se ainda estiver avaliando, te ligo 5 minutinhos pra tirar qualquer dúvida.'), dica:FU_DICA_SIL},
+   fim:{msg:FU_FIM(''), dica:FU_DICA_FIM},
+  }},
  {id:'crm', n:'CRM',
   d:'Para propostas do CRM com WhatsApp: lojas que perdem lead entre os portais, o WhatsApp e os vendedores, ou que não enxergam o funil.',
   dores:['o controle dos leads dos portais','o tempo de resposta da equipe','o acompanhamento das negociações','o pós-venda com a carteira de clientes'],
   nota:'<div class="box tip"><b class="h">Argumento que pesa</b>Uma venda paga o ano: o lucro médio de um carro cobre a assinatura do CRM. Basta o sistema salvar uma venda perdida por falta de retorno.</div>',
-  passos:[
-   {msg:`Olá, [Nome]!
+  passos:{
+   envio:{msg:`Oi, [Nome], tudo bem?
 
-Conforme conversamos, acabei de encaminhar a proposta do CRM.
+Te mandei a proposta do CRM aqui em cima.
 
-Com base no que você comentou sobre [Dor], acredito que o CRM pode gerar um ganho relevante para a loja: os leads dos portais e do WhatsApp chegam num só lugar, são distribuídos para a equipe e você enxerga em que etapa está cada negociação.
+Resumindo o que a gente conversou sobre [Dor]: os leads dos portais e do WhatsApp caem num lugar só, vão direto pro vendedor da vez e você vê em que pé está cada negociação, sem precisar ficar perguntando pra equipe.
 
-Reservei minha agenda para te ligar no dia [Data] e entender suas impressões. Caso tenha qualquer dúvida antes disso, pode me chamar.
+Dia [Data] te ligo pra gente ver isso com calma. Qualquer dúvida antes, me chama aqui.`, dica:'Na reunião, anote quantos leads a loja recebe por mês e em quanto tempo responde hoje. Esses números ajudam nos próximos contatos e na hora de mostrar o retorno.'},
+   valor:{mats:['whats','crmblog','funil','planleads'], msg:`Oi, [Nome]!
 
-Abraço!`, dica:'Na reunião, anote quantos leads a loja recebe por mês e em quanto tempo responde hoje. Esses números ajudam nos próximos contatos e na hora de mostrar o retorno.'},
-   {msg:`Olá, [Nome]!
+Vi esse material e lembrei da nossa conversa:
 
-Lembrei da nossa conversa e encontrei um conteúdo que pode ser útil para sua operação.
+[Material]
 
-🔗 Artigo: "CRM para lojas de carros: use ao máximo essa tecnologia"
-${FU_RM}/blog/crm-para-lojas-de-carros-use-essa-tecnologia/
+Tem coisa ali que dá pra colocar em prática na loja já, mesmo antes de qualquer sistema. Depois me conta o que achou.`, dica:'Se a dor era pós-venda ou carteira parada, escolha o artigo de fidelização e cite os leads automáticos do CRM: pós-venda, aniversário de compra e fim de financiamento.'},
+   retorno:{msg:FU_RETORNO('Se ajudar, te mostro de novo a tela do funil, do jeito que a sua equipe trabalha.'), dica:FU_DICA_RET},
+   caso:{mats:['fj','federal','teca'], msg:`Oi, [Nome]!
 
-Ele mostra como organizar os leads que chegam dos portais e como transformar a carteira de clientes em novas vendas, por exemplo sabendo quando o financiamento de um cliente está perto de acabar.
+Queria te mostrar como uma loja parecida com a sua organizou isso:
 
-Depois me diga o que achou.
+[Material]
 
-Abraço!`, dica:'Se a dor era pós-venda ou carteira parada, cite os leads automáticos do CRM: pós-venda, aniversário de compra e término de financiamento.'},
-   {msg:`Olá, [Nome]!
+Lembrei de você pelo que você me falou sobre [Dor].`, dica:'A FJ mostra o histórico do cliente guardado mesmo quando o vendedor muda. Se você conhece um caso real de uma loja parecida, conte o seu, sem número inventado: se não tiver o dado, conte o que mudou na rotina da equipe.'},
+   dor:{mats:['iaatend','funil','fideliza','planleads'], msg:`Oi, [Nome]!
 
-Queria compartilhar um cenário que vi recentemente.
+Lembra que você me falou sobre [Dor]? Esse material fala exatamente disso:
 
-Uma revenda que atendemos tinha dificuldade em controlar leads e acompanhar negociações.
+[Material]
 
-Após estruturar o processo comercial dentro do CRM, com os leads distribuídos para a equipe e o funil em Kanban, a gestão passou a ter visibilidade completa das negociações e diminuiu bastante as perdas por falta de acompanhamento.
-
-Na nossa conversa identifiquei um desafio parecido na sua operação e achei que esse exemplo pudesse fazer sentido.
-
-Como está sua análise da proposta?`, dica:'Troque pelo caso real que você conhece, de uma loja parecida. Não invente números: se não tiver o dado, conte o que mudou na rotina da equipe.'},
-   {msg:`Olá, [Nome]!
-
-Encontrei este material que aborda exatamente um dos temas que discutimos na nossa reunião: o tempo de resposta aos leads.
-
-🔗 ${FU_RM}/blog/como-usar-inteligencia-artificial-para-atender-leads-loja-de-veiculos/
-
-Um dado que chama atenção: lead respondido em até 1 minuto converte 23%. Depois de 24 horas, só 1%. No CRM, a regra de tempo de resposta mostra os leads parados e permite resgatá-los.
-
-Quando tiver oportunidade de analisar, me conte sua opinião.`, dica:'O artigo fala de IA fazendo follow-up, o que a IA SDR não faz: se o cliente perguntar, deixe isso claro. Se a dor era carteira de clientes, troque pela página do CRM (leads automáticos); se era controle, pela planilha de gestão de leads.'},
-   {msg:FU_SILENCIO('Se ajudar, consigo te mostrar em 10 minutos como ficaria o funil da sua loja no Kanban.'), dica:FU_DICA_SIL},
-   {msg:FU_FIM('o controle dos leads'), dica:FU_DICA_FIM},
-  ]},
+No CRM, o lead parado aparece pra você antes de esfriar, e dá pra resgatar na hora. Se quiser, te mostro em 10 minutinhos.`, dica:'O artigo de IA no atendimento fala de IA fazendo follow-up, o que a IA SDR não faz: se o cliente perguntar, deixe isso claro. Se a dor era carteira de clientes, escolha o artigo de fidelização; se era controle, a planilha de gestão de leads.'},
+   silencio:{msg:FU_SILENCIO('Se ainda estiver avaliando, te mostro em 10 minutos como ficaria o funil da sua loja.'), dica:FU_DICA_SIL},
+   fim:{msg:FU_FIM('o controle dos leads'), dica:FU_DICA_FIM},
+  }},
  {id:'gestao', n:'Gestão e Nota Fiscal',
-  d:'Para propostas do sistema de gestão e da emissão de NF-e: lojas que controlam em planilha ou caderno, lançam a mesma informação duas vezes ou dependem de outro sistema para a nota.',
-  dores:['a emissão das notas fiscais','o retrabalho de lançar tudo duas vezes','a margem real de cada carro','o controle do financeiro em planilha'],
-  nota:'<div class="box tip"><b class="h">Prazo que ajuda no follow-up</b>Pela Reforma Tributária, lojas do Simples Nacional e MEI precisam informar IBS e CBS na NF-e até 04/01/2027 (Lucro Presumido e Lucro Real já precisam desde 03/08/2026). Confirme a data antes de citar.</div><div class="box warn"><b class="h">Não prometa o que o plano não tem</b>O plano de gestão tem configuração passo a passo, treinamento e 90 dias de acompanhamento com grupo no WhatsApp. O plano só de nota fiscal não tem esse onboarding.</div>',
-  passos:[
-   {msg:`Olá, [Nome]!
+  d:'Para propostas do sistema de gestão e da emissão de NF-e: lojas que controlam no caderno ou na planilha, fazem contrato na mão ou lançam a mesma coisa duas vezes. Fale da facilidade do dia a dia: o carro é cadastrado uma vez e dali sai o resto.',
+  dores:['o tempo que perde fazendo contrato e procuração na mão','o lucro de cada carro','o controle do estoque na planilha','anunciar o mesmo carro em vários portais','a emissão das notas fiscais'],
+  nota:'<div class="box tip"><b class="h">O que o lojista sente no dia a dia</b>Cadastrou o carro uma vez: dali saem o anúncio nos portais, o contrato e a procuração na hora da venda e a nota fiscal. Ele vê quanto o carro custou, o lucro estimado e há quantos dias está parado. Fale disso antes de falar de imposto.</div><div class="box warn"><b class="h">Não prometa o que a proposta não tem</b>A assinatura eletrônica é adicional (integração mais custo por documento): só cite se estiver na proposta. O plano de gestão tem configuração passo a passo, treinamento e 90 dias de acompanhamento com grupo no WhatsApp; o plano só de nota fiscal não tem esse onboarding.</div>',
+  passos:{
+   envio:{msg:`Oi, [Nome], tudo bem?
 
-Conforme conversamos, acabei de encaminhar a proposta.
+Te mandei a proposta aqui em cima.
 
-Com base no que você comentou sobre [Dor], acredito que a solução pode gerar um ganho relevante para a loja: a nota fiscal sai direto do sistema e o estoque, o financeiro e as vendas ficam no mesmo lugar, sem lançar a mesma informação duas vezes.
+Pelo que você me contou sobre [Dor], acho que vai mudar bastante o seu dia a dia: você cadastra o carro uma vez e dali sai tudo. O anúncio vai pros portais, o contrato e a procuração saem prontos na hora da venda e a nota sai do mesmo cadastro, sem digitar nada de novo.
 
-Reservei minha agenda para te ligar no dia [Data] e entender suas impressões. Se quiser, posso incluir o seu contador nessa conversa para tirar as dúvidas da parte fiscal.
+Dia [Data] te ligo pra gente conversar. Se quiser, chama o seu contador também, que eu já tiro as dúvidas da parte fiscal com ele.`, dica:'Fale da rotina, não do módulo: “o contrato sai pronto”, “a nota sai do cadastro do carro”, “anuncia em todos os portais de uma vez”. O contador costuma decidir junto: oferecer a conversa com ele já no primeiro contato evita o “vou ver com o contador” lá na frente (objeção 7).'},
+   valor:{mats:['planestoque','margem','controlevendas','manual'], msg:`Oi, [Nome]!
 
-Abraço!`, dica:'O contador costuma decidir junto. Oferecer a conversa com ele já no primeiro contato evita o “vou ver com o contador” lá na frente (objeção 7).'},
-   {msg:`Olá, [Nome]!
+Lembrei de você quando vi esse material:
 
-Lembrei da nossa conversa e separei um conteúdo que vale a atenção agora: a Reforma Tributária mudou a NF-e. Os campos de IBS e CBS já são obrigatórios para as lojas do Lucro Presumido e do Lucro Real, e as do Simples Nacional e MEI têm até 4 de janeiro de 2027 para se adequar.
+[Material]
 
-🔗 Artigo: "IBS e CBS na NF-e: o que muda pra loja de veículos em 2026"
-${FU_RM}/blog/reforma-tributaria-nfe-ibs-cbs/
+Mesmo antes de decidir qualquer coisa, já ajuda a organizar a loja. E dá pra ter uma ideia do trabalho que o sistema faz sozinho.`, dica:'A planilha é um presente para quem controla no caderno: organiza hoje e mostra, na prática, o trabalho que o sistema tira da loja. Para quem quer entender o lucro de cada carro, escolha o artigo de margem.'},
+   retorno:{msg:FU_RETORNO('Se quiser, te mostro na tela como sai o contrato de uma venda, do começo ao fim.'), dica:FU_DICA_RET},
+   caso:{mats:['dipivel','jovens','condor','federal','teca'], msg:`Oi, [Nome]!
 
-O artigo explica de forma bem prática o que muda na nota. Vale até mostrar para o seu contador.
+Olha que legal o que uma loja parecida com a sua contou pra gente:
 
-Depois me diga o que achou.
+[Material]
 
-Abraço!`, dica:'Confira as datas antes de enviar: prazos da Reforma Tributária podem mudar. Depois de 04/01/2027, troque pelo trecho de NF-e da cartilha do Renave (aba Conteúdos para enviar).'},
-   {msg:`Olá, [Nome]!
+Lembrei de você pelo que você me falou sobre [Dor].`, dica:'A Dipivel mostra a facilidade na hora da venda: contrato e procuração saindo prontos. Para quem controla custo no papel, escolha a Jovens Car; para quem tinha alguém só para emitir nota, a Condor; para quem anuncia em muitos portais, a Federal Car.'},
+   dor:{mats:['margem','gestaofin','nfeauto','nfeguia','planestoque'], msg:`Oi, [Nome]!
 
-Queria compartilhar a história de uma revenda que atendemos, a Condor Veículos, de Brasília.
+Lembra que você me falou sobre [Dor]? Separei esse material, que fala exatamente disso:
 
-Eles têm duas lojas e cerca de 100 carros em estoque. Antes, o sistema era engessado e havia até um funcionário dedicado só a emitir nota fiscal. Hoje a nota sai direto do sistema, o estoque das duas lojas é integrado e o Gabriel, o dono, acompanha tudo até pelo celular.
+[Material]
 
-🔗 ${FU_RM}/historias-de-sucesso/condor-veiculos/
-
-Na nossa conversa identifiquei um desafio parecido na sua operação e achei que esse exemplo pudesse fazer sentido.
-
-Como está sua análise da proposta?`, dica:'Para loja que ainda controla no caderno ou no Excel, use a história da Teca Automóveis; para quem quer acompanhar a loja de longe, a da Betel Veículos (aba Conteúdos para enviar).'},
-   {msg:`Olá, [Nome]!
-
-Encontrei este material que aborda exatamente um dos temas que discutimos na nossa reunião: a nota fiscal na revenda de veículos.
-
-🔗 ${FU_RM}/material/cartilha-renave/#nfe
-
-Ele explica a nota de entrada, a de saída e a da consignação, e lista os erros que mais travam a nota: CFOP trocado, chassi ou placa diferentes do cadastro e alíquota de ICMS errada.
-
-Quando tiver oportunidade de analisar, me conte sua opinião. Se fizer sentido, marco 15 minutos com você e o seu contador para mostrar como a nota sai pelo sistema.`, dica:'Se a dor era margem, custo do carro ou caixa, troque pela história da Teca Automóveis ou pela planilha de gestão financeira (aba Conteúdos para enviar).'},
-   {msg:FU_SILENCIO('Se a dúvida estiver na parte fiscal, posso conversar direto com o seu contador.'), dica:FU_DICA_SIL},
-   {msg:FU_FIM('a nota fiscal ou a gestão da loja'), dica:FU_DICA_FIM},
-  ]},
+No sistema isso já vem pronto: você lança as despesas do carro e ele mostra quanto custou, quanto você deve lucrar e há quantos dias ele está parado. Se quiser, te mostro em 10 minutinhos.`, dica:'Se a dor era nota fiscal, escolha o artigo sobre automatizar a emissão ou o guia de NF-e. A Reforma Tributária (IBS e CBS) é reforço, não o argumento principal: confira os prazos antes de citar.'},
+   silencio:{msg:FU_SILENCIO('Se o receio for trocar de sistema, fica tranquilo: nos primeiros 90 dias a gente acompanha a implantação junto com a sua equipe.'), dica:FU_DICA_SIL+' Os 90 dias de acompanhamento são do plano de gestão: na proposta só de nota fiscal, tire essa frase.'},
+   fim:{msg:FU_FIM('a organização da loja'), dica:FU_DICA_FIM},
+  }},
  {id:'ia', n:'IA',
   d:'Para propostas da IA SDR, o agente que faz a primeira conversa com os leads no WhatsApp, 24 horas por dia, e entrega o lead qualificado ao vendedor.',
   dores:['os leads que chegam fora do horário','o tempo que os vendedores gastam no primeiro atendimento','o tamanho da equipe para atender todos os leads'],
   nota:'<div class="box warn"><b class="h">Antes de mandar</b>A IA SDR exige o CRM com WhatsApp configurado. Ela faz a primeira conversa e passa o lead ao vendedor; não faz follow-up, envio em massa, nem atende as oportunidades automáticas da carteira. Não prometa o que ela não faz.</div>',
-  passos:[
-   {msg:`Olá, [Nome]!
+  passos:{
+   envio:{msg:`Oi, [Nome], tudo bem?
 
-Conforme conversamos, acabei de encaminhar a proposta.
+Te mandei a proposta da IA SDR aqui em cima.
 
-Com base no que você comentou sobre [Dor], acredito que a IA SDR pode gerar um ganho relevante para a loja: todo lead que chega no WhatsApp é atendido em até 2 minutos, inclusive à noite e no fim de semana, e o vendedor recebe o resumo com o carro de interesse, a troca e a forma de pagamento.
+Pelo que você me contou sobre [Dor]: com ela, todo lead que chama no WhatsApp é respondido em até 2 minutos, até de madrugada e no domingo. Quando o vendedor pega o atendimento, já recebe o resumo com o carro que o cliente quer, se tem troca e como pretende pagar.
 
-Reservei minha agenda para te ligar no dia [Data] e entender suas impressões. Caso tenha qualquer dúvida antes disso, pode me chamar.
+Dia [Data] te ligo pra gente conversar. Qualquer dúvida antes, me chama.`, dica:'Se a loja ainda não tem o CRM com WhatsApp, a proposta precisa incluir os dois. Confirme isso antes de enviar.'},
+   valor:{mats:['sdrxia','sdr','iaatend','iasdr'], msg:`Oi, [Nome]!
 
-Abraço!`, dica:'Se a loja ainda não tem o CRM com WhatsApp, a proposta precisa incluir os dois. Confirme isso antes de enviar.'},
-   {msg:`Olá, [Nome]!
+Separei uma leitura rápida sobre atendimento de lead que tem tudo a ver com a nossa conversa:
 
-Lembrei da nossa conversa e encontrei um conteúdo que ajuda a pensar no atendimento da loja: um comparativo entre SDR humano e IA, com tempo de resposta, custo e disponibilidade.
+[Material]
 
-🔗 Artigo: "SDR humano ou IA para loja de veículos? 5 pontos para decidir"
-${FU_RM}/blog/sdr-humano-ou-ia-comparativo/
+Depois me fala o que achou?`, dica:'O comparativo é bom para o lojista que tem receio de a IA tomar o lugar do vendedor: a conclusão é que um não substitui o outro. Traz pesquisas de tempo de resposta com a fonte.'},
+   retorno:{msg:FU_RETORNO('Se quiser ver ela funcionando antes, te mostro uma conversa de teste.'), dica:FU_DICA_RET},
+   caso:{t:'Tirar o receio', msg:`Oi, [Nome]!
 
-A conclusão é que um não substitui o outro: a IA faz a primeira conversa e o vendedor entra para negociar e fechar.
+Uma dúvida que quase todo lojista me faz sobre a IA: “e se ela falar besteira pro meu cliente?”
 
-Depois me diga o que achou.
+Ela só responde com o que está cadastrado no seu estoque: preço, km, opcionais e se o carro ainda está disponível. Não inventa informação e não muda condição de negócio. E você escolhe o horário que ela atende, por exemplo só à noite e no fim de semana.
 
-Abraço!`, dica:'Bom para o lojista que tem receio de a IA tomar o lugar do vendedor. O artigo traz pesquisas de tempo de resposta com a fonte.'},
-   {t:'Tirar o receio', msg:`Olá, [Nome]!
+No fim, o vendedor recebe o resumo no CRM e assume a conversa. Isso era uma preocupação sua também?`, dica:'Se o lojista quiser ver funcionando, ofereça mostrar uma conversa de teste. Depois de ativada, a própria loja testa na aba Testar Agente.'},
+   dor:{mats:['iasdrblog','iaatend','iasdr'], msg:`Oi, [Nome]!
 
-Uma dúvida que ouço bastante dos lojistas sobre IA é: "e se ela falar alguma coisa errada para o meu cliente?"
+Lembra do que você me falou sobre [Dor]? Esse material mostra direitinho como funciona:
 
-A IA SDR responde só com o que está cadastrado no seu estoque: preço, quilometragem, opcionais e disponibilidade. Ela não inventa informação e não muda condição comercial. E você escolhe os horários em que ela atende, por exemplo só à noite e no fim de semana.
+[Material]
 
-No fim da conversa, o vendedor recebe o resumo do lead no CRM e assume a negociação.
-
-Como está sua análise da proposta?`, dica:'Se o lojista quiser ver funcionando, ofereça mostrar uma conversa de teste. Depois de ativada, a própria loja testa na aba Testar Agente.'},
-   {msg:`Olá, [Nome]!
-
-Encontrei este material que fala exatamente de um dos pontos da nossa reunião: o lead que manda mensagem às 22h e, quando a equipe responde no dia seguinte, já esfriou.
-
-🔗 ${FU_RM}/blog/ia-sdr-qualificacao-leads-veiculos/
-
-Ele mostra, passo a passo, como a IA SDR atende esse cliente na hora e entrega o resumo pronto para o vendedor.
-
-Quando tiver oportunidade de analisar, me conte sua opinião.`, dica:'Quer reforçar com número? Lead respondido em até 1 minuto converte 23%; depois de 24 horas, 1% (artigo “IA no atendimento de leads”, na aba Conteúdos para enviar).'},
-   {msg:FU_SILENCIO('Se ajudar, consigo te mostrar em 10 minutos como a IA conversa com um lead.'), dica:FU_DICA_SIL},
-   {msg:FU_FIM('o atendimento dos leads fora do horário'), dica:FU_DICA_FIM},
-  ]},
+É bem o caso do cliente que chama às 22h e, quando alguém responde no outro dia, já comprou em outro lugar.`, dica:'Quer reforçar com número? Escolha o artigo de IA no atendimento: lead respondido em até 1 minuto converte 23%; depois de 24 horas, 1%. Ele fala de IA fazendo follow-up, o que a IA SDR não faz.'},
+   silencio:{msg:FU_SILENCIO('Se ajudar, te mostro em 10 minutos uma conversa da IA com um lead.'), dica:FU_DICA_SIL},
+   fim:{msg:FU_FIM('o atendimento dos leads'), dica:FU_DICA_FIM},
+  }},
  {id:'renave', n:'Renave',
   d:'Para propostas de nota fiscal com a integração ao Renave: lojas que ainda estão se adequando ou que cadastram o carro de novo na plataforma da integradora.',
   dores:['o retrabalho de cadastrar o carro duas vezes','a escolha da integradora do Renave','a consignação no Renave','o risco de travar o financiamento dos carros'],
@@ -2818,96 +2791,110 @@ Quando tiver oportunidade de analisar, me conte sua opinião.`, dica:'Quer refor
 <li><b>O Renave não substitui</b> a NF-e, o ATPV-e nem o Detran: ele controla a entrada e a saída do estoque.</li>
 <li><b>Certificado A1</b>: clientes Revenda Mais têm condição especial (confira o valor vigente na cartilha).</li>
 </ul><p class="flow-hint">Fonte: <a class="lnk" href="${FU_RM}/material/cartilha-renave/" target="_blank" rel="noopener">Cartilha RENAVE 2026</a>. Datas e regras podem ser atualizadas pelo Contran, pela Senatran e pelos Detrans: confira antes de citar.</p></div>`,
-  passos:[
-   {msg:`Olá, [Nome]!
+  passos:{
+   envio:{msg:`Oi, [Nome], tudo bem?
 
-Conforme conversamos, acabei de encaminhar a proposta.
+Te mandei a proposta aqui em cima.
 
-Com base no que você comentou sobre [Dor], acredito que a solução pode gerar um ganho relevante para a loja: a nota de entrada e a de saída saem do mesmo cadastro do carro e seguem para a integradora do Renave sem digitar de novo.
+Sobre o que você me falou de [Dor]: com o sistema, a nota de entrada e a de saída saem do cadastro do carro e os dados vão direto pra integradora do Renave. Ninguém precisa digitar tudo de novo na outra plataforma.
 
-Reservei minha agenda para te ligar no dia [Data] e entender suas impressões. Caso tenha qualquer dúvida antes disso, pode me chamar.
+Dia [Data] te ligo pra gente conversar com calma. Qualquer dúvida antes, me chama.`, dica:'Deixe claro os dois papéis: a integradora registra o carro no Renave; o Revenda Mais emite a nota e manda os dados para ela (objeção 11). Descoberto só na hora do preço, vira surpresa ruim.'},
+   valor:{mats:['cartilha','oquerenave','checklist'], msg:`Oi, [Nome]!
 
-Abraço!`, dica:'Deixe claro os dois papéis: a integradora registra o carro no Renave; o Revenda Mais emite a nota e manda os dados para ela (objeção 11). Descoberto só na hora do preço, vira surpresa ruim.'},
-   {msg:`Olá, [Nome]!
+Separei um material que ajuda bastante com o Renave:
 
-Lembrei da nossa conversa e separei um material que pode ajudar bastante: a Cartilha RENAVE 2026, com o que mudou na Resolução CONTRAN nº 1.026/2026, o passo a passo do credenciamento, a nota fiscal, a consignação e um checklist de adequação para a loja.
+[Material]
 
-🔗 ${FU_RM}/material/cartilha-renave/
+Dá pra ir seguindo com calma. Se travar em alguma parte, me chama que eu te ajudo.`, dica:'Se a loja ainda não começou o credenciamento, escolha o checklist e lembre do CNAE: quem tem só o 7490-1/04 não consegue se credenciar como revenda.'},
+   retorno:{msg:FU_RETORNO('Se a dúvida for sobre a integradora, te explico em 5 minutos como ela conversa com o sistema.'), dica:FU_DICA_RET},
+   caso:{t:'Tirar o receio', msg:`Oi, [Nome]!
 
-Ela é bem prática e dá para seguir item por item. Depois me diga o que achou.
+Uma coisa que muita loja tem me perguntado: “vou ficar preso a uma empresa de Renave só?”
 
-Abraço!`, dica:'Se a loja ainda não começou o credenciamento, aponte o checklist da cartilha e o CNAE: quem tem só o 7490-1/04 não consegue se credenciar como revenda.'},
-   {t:'Tirar o receio', msg:`Olá, [Nome]!
+Não. O Revenda Mais é integrado com as principais integradoras autorizadas (Renave Connect, Renave Fácil, Data Stock, WebRenave e Renave Zero), e você escolhe a que preferir. Como a nota sai com os dados do carro que já estão no sistema, também diminui muito aquele erro de chassi ou placa diferente que trava a validação.
 
-Uma preocupação que tenho ouvido bastante das revendas é ficar presa a uma única empresa de Renave.
+Era essa a sua dúvida também?`, dica:'Concorrente que conecta com uma integradora só obriga uma “venda casada” (argumento “Várias empresas de Renave”, em Objeções de vendas).'},
+   dor:{mats:['faqrenave','consignota','nfe','cartilha'], msg:`Oi, [Nome]!
 
-Com o Revenda Mais você escolhe: o sistema é integrado às principais integradoras autorizadas (Renave Connect, Renave Fácil, Data Stock, WebRenave e Renave Zero). E a nota sai com os dados do carro já cadastrados, o que evita a divergência de chassi, placa ou valor que costuma travar a validação do estoque.
+Lembra das dúvidas sobre [Dor] que apareceram na nossa conversa? Esse material responde boa parte delas:
 
-São mais de 5.000 lojas usando o Revenda Mais, e o nosso suporte acompanha lojistas de todo o Brasil na transição para o Renave.
+[Material]
 
-Como está sua análise da proposta?`, dica:'Concorrente que conecta com uma integradora só obriga uma “venda casada” (argumento “Várias empresas de Renave”, em Objeções de vendas).'},
-   {msg:`Olá, [Nome]!
-
-Encontrei este material que responde algumas das dúvidas que surgiram na nossa reunião: um FAQ com 48 perguntas sobre o novo RENAVE, de credenciamento, financiamento, consignação, cadastro e nota fiscal.
-
-🔗 ${FU_RM}/material/faq-novo-renave-para-revendas-de-veiculos/
-
-Um ponto que vale a atenção: sem o registro correto no Renave, o financiamento e o consórcio do veículo ficam travados.
-
-Quando tiver oportunidade de analisar, me conte sua opinião.`, dica:'Se a dor era consignação, lembre que o carro consignado precisa de contrato eletrônico registrado no Renave e de NF-e de entrada com CFOP 1.917 antes de ser vendido.'},
-   {msg:FU_SILENCIO('Como o Renave já é obrigatório em todo o país, quanto antes a nota estiver integrada, menos retrabalho no dia a dia.'), dica:FU_DICA_SIL},
-   {msg:FU_FIM('a adequação ao Renave'), dica:FU_DICA_FIM},
-  ]},
+Só um ponto que vale atenção: sem o registro certo no Renave, o financiamento e o consórcio do carro ficam travados.`, dica:'Se a dor era consignação, escolha o artigo do carro consignado e lembre que ele precisa de contrato eletrônico registrado no Renave e de NF-e de entrada com CFOP 1.917 antes de ser vendido.'},
+   silencio:{msg:FU_SILENCIO('Como o Renave já é obrigatório no país todo, quanto antes a nota estiver integrada, menos retrabalho no dia a dia.'), dica:FU_DICA_SIL},
+   fim:{msg:FU_FIM('a adequação ao Renave'), dica:FU_DICA_FIM},
+  }},
 ];
+// Materiais públicos do site. f é a frase que entra na mensagem no lugar do [Material], antes do link
 const FU_MAT=[
  {n:'Renave', itens:[
-  {id:'cartilha', t:'Cartilha RENAVE 2026', u:FU_RM+'/material/cartilha-renave/', d:'O guia completo: o que mudou, prazos, credenciamento, nota fiscal, consignação e checklist de adequação. Para quem ainda está se adequando.'},
-  {id:'faqrenave', t:'FAQ do novo RENAVE (48 perguntas)', u:FU_RM+'/material/faq-novo-renave-para-revendas-de-veiculos/', d:'Perguntas e respostas sobre credenciamento, financiamento, consignação, cadastro e nota fiscal. Para dúvidas pontuais.'},
-  {id:'oquerenave', t:'O que é RENAVE? (artigo)', u:FU_RM+'/blog/o-que-e-renave-registro-nacional-de-veiculos-em-estoque/', d:'O básico e o novo cronograma, em linguagem simples. Bom primeiro conteúdo para quem ainda não conhece o tema.'},
-  {id:'checklist', t:'Checklist de adequação (cartilha)', u:FU_RM+'/material/cartilha-renave/#checklist', d:'Os passos do credenciamento e da operação, item por item. Para quem quer saber por onde começar.'},
+  {id:'cartilha', t:'Cartilha RENAVE 2026', u:FU_RM+'/material/cartilha-renave/', d:'O guia completo: o que mudou, prazos, credenciamento, nota fiscal, consignação e checklist de adequação. Para quem ainda está se adequando.', f:'É a Cartilha do Renave 2026: o que mudou, como fazer o credenciamento, a parte da nota e um checklist pra loja ir seguindo.'},
+  {id:'faqrenave', t:'FAQ do novo RENAVE (48 perguntas)', u:FU_RM+'/material/faq-novo-renave-para-revendas-de-veiculos/', d:'Perguntas e respostas sobre credenciamento, financiamento, consignação, cadastro e nota fiscal. Para dúvidas pontuais.', f:'São 48 perguntas e respostas sobre o novo Renave: credenciamento, financiamento, consignação, cadastro e nota.'},
+  {id:'oquerenave', t:'O que é RENAVE? (artigo)', u:FU_RM+'/blog/o-que-e-renave-registro-nacional-de-veiculos-em-estoque/', d:'O básico e o novo cronograma, em linguagem simples. Bom primeiro conteúdo para quem ainda não conhece o tema.', f:'É um artigo curto que explica o Renave em linguagem simples, com o novo cronograma.'},
+  {id:'checklist', t:'Checklist de adequação (cartilha)', u:FU_RM+'/material/cartilha-renave/#checklist', d:'Os passos do credenciamento e da operação, item por item. Para quem quer saber por onde começar.', f:'É o checklist da cartilha do Renave: o passo a passo do credenciamento e da operação, item por item.'},
+  {id:'consignota', t:'Carro consignado precisa de nota? (artigo)', u:FU_RM+'/blog/veiculo-consignado-necessita-de-emissao-de-nota/', d:'A nota do carro consignado na entrada, na venda, na compra e na devolução. Para a dúvida de consignação.', f:'É um artigo que explica a nota do carro consignado: na entrada, na venda e na devolução.'},
  ]},
- {n:'Nota fiscal e gestão', itens:[
-  {id:'ibscbs', t:'IBS e CBS na NF-e: o que muda em 2026 (artigo)', u:FU_RM+'/blog/reforma-tributaria-nfe-ibs-cbs/', d:'A Reforma Tributária na nota da loja e os prazos por regime: Simples Nacional e MEI até 04/01/2027.'},
-  {id:'nfe', t:'NF-e na revenda de veículos (cartilha)', u:FU_RM+'/material/cartilha-renave/#nfe', d:'Nota de entrada, de saída e de consignação, e os erros que mais travam a nota.'},
-  {id:'emissor', t:'Emissor de nota fiscal (página do produto)', u:FU_RM+'/emissor-de-nota-fiscal-eletronica/', d:'Apresenta a emissão de NF-e do Revenda Mais. Para quem quer ver o produto antes da ligação.'},
-  {id:'planfin', t:'Planilha de gestão financeira (gratuita)', u:FU_RM+'/materiais-gratuitos/planilha-de-gestao-financeira/', d:'Um presente para quem controla o caixa no caderno. Mostra na prática o trabalho que o sistema tira da loja.'},
+ {n:'Gestão e nota fiscal', itens:[
+  {id:'gestao', t:'Gestão para revenda (página do produto)', u:FU_RM+'/gestao-para-revenda-de-veiculos/', d:'Estoque, vendas, financeiro, contratos, NF-e e Renave numa página. Para quem quer ver o produto antes da ligação.', f:'É a página do sistema de gestão: dá pra ver o estoque, o financeiro, os contratos e a nota funcionando.'},
+  {id:'planestoque', t:'Planilha de controle de estoque (gratuita)', u:FU_RM+'/materiais-gratuitos/planilha-de-controle-de-estoque/', d:'Custo, margem e organização do pátio. Um presente para quem ainda controla no caderno e não sabe quanto o estoque está custando.', f:'É uma planilha de controle de estoque, de graça, pra você ver o custo e a margem de cada carro.'},
+  {id:'margem', t:'Como calcular a margem de lucro da loja (artigo)', u:FU_RM+'/blog/como-calcular-a-margem-de-lucro-de-uma-loja-de-veiculos/', d:'O que entra na margem de cada carro e os erros mais comuns no cálculo. Para a dor de não saber quanto cada carro deu.', f:'É um artigo curto sobre como calcular a margem de cada carro, com os erros que mais comem o lucro.'},
+  {id:'controlevendas', t:'Como fazer o controle de vendas (artigo)', u:FU_RM+'/blog/como-fazer-o-controle-de-vendas-em-lojas-de-veiculos/', d:'Quatro passos para controlar as vendas, com margem e comissão. Para quem só sabe o resultado do mês quando fecha o caixa.', f:'É um artigo com 4 passos pra controlar as vendas da loja, com margem e comissão.'},
+  {id:'gestaofin', t:'Gestão financeira para lojas de veículos (artigo)', u:FU_RM+'/blog/gestao-financeira-para-lojas-de-veiculos/', d:'Entradas e saídas, onde cortar, giro do estoque e a parte fiscal. Para quem controla o financeiro em planilha.', f:'É um artigo sobre o financeiro da loja: entradas e saídas, onde cortar gasto e o giro do estoque.'},
+  {id:'manual', t:'Manual da organização financeira e administrativa (e-book)', u:FU_RM+'/materiais-gratuitos/manual-da-organizacao-financeira-e-administrativa/', d:'E-book gratuito para organizar as finanças e a administração da loja.', f:'É um e-book gratuito pra organizar o financeiro e a parte administrativa da loja.'},
+  {id:'consig', t:'Modelo de contrato de consignação (gratuito)', u:FU_RM+'/materiais-gratuitos/modelo-de-contrato-de-consignacao/', d:'Contrato pronto para baixar e editar. Para a loja que trabalha com consignado e ainda faz o contrato na mão. No Renave, o consignado também precisa do contrato eletrônico registrado.', f:'É um modelo de contrato de consignação pronto, pra baixar e usar na loja.'},
+  {id:'nfeauto', t:'Por que automatizar a emissão de notas (artigo)', u:FU_RM+'/blog/automatizar-a-emissao-de-notas-fiscais-em-loja-de-carros/', d:'As vantagens e a hora certa de parar de emitir a nota à mão.', f:'É um artigo sobre emitir a nota direto do sistema, sem digitar tudo de novo.'},
+  {id:'nfeguia', t:'Guia de emissão de NF-e para loja de usados (artigo)', u:FU_RM+'/blog/guia-emissao-de-nf-e-para-loja-de-veiculos-usados/', d:'Como a NF-e funciona na revenda, a diferença para a NFC-e e por que emitir por um sistema.', f:'É um guia sobre a nota fiscal na revenda de usados: como funciona e o que dá pra simplificar.'},
+  {id:'nfe', t:'NF-e na revenda de veículos (cartilha)', u:FU_RM+'/material/cartilha-renave/#nfe', d:'Nota de entrada, de saída e de consignação, e os erros que mais travam a nota.', f:'É o trecho da cartilha que explica a nota de entrada, a de saída e a da consignação, e os erros que mais travam a nota.'},
+  {id:'emissor', t:'Emissor de nota fiscal (página do produto)', u:FU_RM+'/emissor-de-nota-fiscal-eletronica/', d:'Apresenta a emissão de NF-e do Revenda Mais. Para quem quer ver o produto antes da ligação.', f:'É a página do emissor de nota do Revenda Mais, pra você ver como funciona.'},
+  {id:'ibscbs', t:'IBS e CBS na NF-e: o que muda em 2026 (artigo)', u:FU_RM+'/blog/reforma-tributaria-nfe-ibs-cbs/', d:'A Reforma Tributária na nota da loja e os prazos por regime: Simples Nacional e MEI até 04/01/2027.', f:'É um artigo sobre o que muda na nota com a Reforma Tributária (IBS e CBS) e os prazos de cada regime.'},
+  {id:'planfin', t:'Planilha de gestão financeira (gratuita)', u:FU_RM+'/materiais-gratuitos/planilha-de-gestao-financeira/', d:'Um presente para quem controla o caixa no caderno. Mostra na prática o trabalho que o sistema tira da loja.', f:'É uma planilha de gestão financeira, de graça, pra organizar o caixa da loja.'},
  ]},
  {n:'CRM e leads', itens:[
-  {id:'crm', t:'CRM para loja de carros (página do produto)', u:FU_RM+'/crm-para-loja-de-carros/', d:'WhatsApp pela API oficial, funil em Kanban e leads automáticos de pós-venda, aniversário de compra e fim de financiamento.'},
-  {id:'crmblog', t:'CRM para lojas de carros: use ao máximo (artigo)', u:FU_RM+'/blog/crm-para-lojas-de-carros-use-essa-tecnologia/', d:'Como o CRM organiza os leads dos portais e transforma a carteira de clientes em novas vendas.'},
-  {id:'planleads', t:'Planilha de gestão de leads (gratuita)', u:FU_RM+'/materiais-gratuitos/planilha-gestao-leads-loja-de-veiculos/', d:'Contatos, agenda de follow-up e prioridades. Para quem ainda não vai fechar: organiza hoje e mostra o limite do controle manual.'},
-  {id:'erros', t:'5 erros na gestão de clientes (artigo)', u:FU_RM+'/blog/5-erros-na-gestao-de-clientes-que-voce-deve-evitar/', d:'Pós-venda, relacionamento e venda recorrente. Para a dor de carteira de clientes parada.'},
+  {id:'whats', t:'WhatsApp na venda de carros (artigo)', u:FU_RM+'/blog/whatsapp-na-venda-de-carros/', d:'Dicas práticas de atendimento pelo WhatsApp, catálogo e resposta fora do horário. Bom primeiro conteúdo para qualquer loja.', f:'É um artigo com dicas práticas pra vender mais pelo WhatsApp. Dá pra aplicar na loja já.'},
+  {id:'crm', t:'CRM para loja de carros (página do produto)', u:FU_RM+'/crm-para-loja-de-carros/', d:'WhatsApp pela API oficial, funil em Kanban e leads automáticos de pós-venda, aniversário de compra e fim de financiamento.', f:'É a página do CRM: WhatsApp oficial, funil em Kanban e os leads automáticos de pós-venda.'},
+  {id:'crmblog', t:'CRM para lojas de carros: use ao máximo (artigo)', u:FU_RM+'/blog/crm-para-lojas-de-carros-use-essa-tecnologia/', d:'Como o CRM organiza os leads dos portais e transforma a carteira de clientes em novas vendas.', f:'É um artigo sobre como organizar os leads dos portais e transformar a carteira de clientes em venda nova.'},
+  {id:'funil', t:'Funil de vendas para loja de veículos (artigo)', u:FU_RM+'/blog/funil-de-vendas-para-loja-de-veiculos/', d:'As etapas do funil e como acompanhar cada cliente. Para a dor de não saber em que pé está cada negociação.', f:'É um artigo que explica o funil de vendas da loja, etapa por etapa, e como acompanhar cada cliente.'},
+  {id:'indicadores', t:'Indicadores de desempenho da revenda (artigo)', u:FU_RM+'/blog/indicadores-de-desempenho-para-revendas-de-veiculos/', d:'Os números que vale acompanhar na loja e como juntar tudo num lugar só. Bom para qualquer dor de controle.', f:'É um artigo sobre os números que vale acompanhar na loja e como ter tudo num lugar só.'},
+  {id:'fideliza', t:'Como fidelizar clientes de seminovos (artigo)', u:FU_RM+'/blog/como-fidelizar-clientes-em-lojas-de-veiculos-seminovos/', d:'Cinco dicas de relacionamento e como o CRM ajuda a manter o contato. Para a dor de carteira parada.', f:'É um artigo com 5 dicas pra fazer o cliente voltar a comprar na loja.'},
+  {id:'planleads', t:'Planilha de gestão de leads (gratuita)', u:FU_RM+'/materiais-gratuitos/planilha-gestao-leads-loja-de-veiculos/', d:'Contatos, agenda de follow-up e prioridades. Para quem ainda não vai fechar: organiza hoje e mostra o limite do controle manual.', f:'É uma planilha de gestão de leads, de graça: contatos, agenda de retorno e prioridades.'},
+  {id:'planclientes', t:'Planilha de controle de clientes (gratuita)', u:FU_RM+'/materiais-gratuitos/planilha-de-controle-de-clientes/', d:'Cadastro e contatos organizados. Também mostra, na prática, o limite do controle manual.', f:'É uma planilha de controle de clientes, de graça, pra organizar o cadastro e os contatos.'},
+  {id:'erros', t:'5 erros na gestão de clientes (artigo)', u:FU_RM+'/blog/5-erros-na-gestao-de-clientes-que-voce-deve-evitar/', d:'Pós-venda, relacionamento e venda recorrente. Para a dor de carteira de clientes parada.', f:'É um artigo sobre 5 erros na gestão de clientes que fazem a loja perder venda.'},
  ]},
  {n:'IA', itens:[
-  {id:'iasdr', t:'IA SDR (página do produto)', u:FU_RM+'/ia-sdr/', d:'Como a IA atende no WhatsApp em até 2 minutos, com o estoque real, e entrega o resumo do lead ao vendedor.'},
-  {id:'iasdrblog', t:'IA SDR para loja de veículos (artigo)', u:FU_RM+'/blog/ia-sdr-qualificacao-leads-veiculos/', d:'O lead das 22h que esfria até a manhã seguinte e as etapas da qualificação feita pela IA.'},
-  {id:'sdrxia', t:'SDR humano ou IA? 5 pontos para decidir (artigo)', u:FU_RM+'/blog/sdr-humano-ou-ia-comparativo/', d:'Comparativo com pesquisas de tempo de resposta. Para quem tem receio de a IA substituir o vendedor.'},
-  {id:'iaatend', t:'IA no atendimento de leads (artigo)', u:FU_RM+'/blog/como-usar-inteligencia-artificial-para-atender-leads-loja-de-veiculos/', d:'Traz a conversão por tempo de resposta: 23% em até 1 minuto, 1% depois de 24 horas. Atenção: fala de IA fazendo follow-up, o que a IA SDR não faz.'},
+  {id:'iasdr', t:'IA SDR (página do produto)', u:FU_RM+'/ia-sdr/', d:'Como a IA atende no WhatsApp em até 2 minutos, com o estoque real, e entrega o resumo do lead ao vendedor.', f:'É a página da IA SDR: ela responde no WhatsApp em até 2 minutos, com o estoque real, e passa o resumo pro vendedor.'},
+  {id:'iasdrblog', t:'IA SDR para loja de veículos (artigo)', u:FU_RM+'/blog/ia-sdr-qualificacao-leads-veiculos/', d:'O lead das 22h que esfria até a manhã seguinte e as etapas da qualificação feita pela IA.', f:'É um artigo que mostra, passo a passo, como a IA atende o lead das 22h e entrega ele pronto pro vendedor.'},
+  {id:'sdrxia', t:'SDR humano ou IA? 5 pontos para decidir (artigo)', u:FU_RM+'/blog/sdr-humano-ou-ia-comparativo/', d:'Comparativo com pesquisas de tempo de resposta. Para quem tem receio de a IA substituir o vendedor.', f:'É um comparativo entre SDR humano e IA: tempo de resposta, custo e disponibilidade.'},
+  {id:'sdr', t:'O que faz um SDR em loja de veículos (artigo)', u:FU_RM+'/blog/sdr-em-loja-de-veiculos-o-que-faz-esse-profissional/', d:'A função do SDR, a resposta rápida e a qualificação. Para o lojista que ainda não sabe o que é um SDR.', f:'É um artigo que explica o que faz um SDR na loja e por que responder rápido faz tanta diferença.'},
+  {id:'iaatend', t:'IA no atendimento de leads (artigo)', u:FU_RM+'/blog/como-usar-inteligencia-artificial-para-atender-leads-loja-de-veiculos/', d:'Traz a conversão por tempo de resposta: 23% em até 1 minuto, 1% depois de 24 horas. Atenção: fala de IA fazendo follow-up, o que a IA SDR não faz.', f:'É um artigo sobre atendimento de lead com um dado que impressiona: respondido em até 1 minuto, converte 23%; depois de 24 horas, só 1%.'},
  ]},
  {n:'Histórias de sucesso', itens:[
-  {id:'condor', t:'Condor Veículos, Brasília (DF)', u:FU_RM+'/historias-de-sucesso/condor-veiculos/', d:'Duas lojas e cerca de 100 carros. Tinha um funcionário só para emitir nota; hoje a nota sai do sistema e o dono acompanha as duas lojas pelo celular.'},
-  {id:'teca', t:'Teca Automóveis', u:FU_RM+'/historias-de-sucesso/teca-automoveis/', d:'Saiu do caderno e do Excel, integrou mais de 10 portais e passou a ver custo, dias em estoque e rentabilidade de cada carro.'},
-  {id:'betel', t:'Betel Veículos, Londrina (PR)', u:FU_RM+'/historias-de-sucesso/betel-veiculos-londrina/', d:'Trocou a caderneta pela gestão de qualquer lugar, com permissões por função e um site que virou a principal ferramenta de vendas.'},
-  {id:'federal', t:'Federal Car, Campo Grande (MS)', u:FU_RM+'/historias-de-sucesso/federal-car/', d:'Cliente desde 2016, com duas lojas: anuncia em todos os portais de uma vez e controla débitos e documentação de cada carro.'},
-  {id:'todas', t:'Todas as histórias de sucesso', u:FU_RM+'/historias-de-sucesso/', d:'Para escolher um caso da mesma região ou do mesmo porte do cliente.'},
+  {id:'dipivel', t:'Dipivel Multimarcas, Curitiba (PR)', u:FU_RM+'/historias-de-sucesso/dipivel-multimarcas/', d:'Na hora da venda, os dados do carro já estão no sistema: faz a saída e já sai o contrato de venda e as procurações. Para a dor de papelada e contrato.', f:'Na Dipivel, de Curitiba, o Diego conta que na hora da venda os dados do carro já estão salvos: ele só faz a saída, coloca os dados da negociação e já sai o contrato de venda e as procurações. Se entrou carro na troca, fica guardado pra vender depois.'},
+  {id:'jovens', t:'Jovens Car Multimarcas, Curitiba (PR)', u:FU_RM+'/historias-de-sucesso/jovens-car-multimarcas/', d:'O dono controlava os custos no papel e de cabeça até o estoque crescer. Hoje vê o lucro estimado, o custo e os dias em estoque de cada carro.', f:'O David, da Jovens Car, de Curitiba, controlava tudo no papel e de cabeça até o estoque crescer. Hoje ele fala: “O sistema diz a estimativa de quanto vou lucrar, quanto o carro me custou, quantos dias o carro ficou no estoque. É muito mais fácil cuidar do dinheiro.”'},
+  {id:'fj', t:'FJ Multimarcas, Curitiba (PR)', u:FU_RM+'/historias-de-sucesso/fj-multimarcas/', d:'Dois irmãos, mais de 15 anos de mercado. Todo o histórico do cliente, da primeira ligação ao financiamento, fica no sistema, mesmo quando o vendedor muda.', f:'A FJ Multimarcas, de Curitiba, guarda no sistema todo o histórico do cliente, da primeira ligação até o financiamento. Se o vendedor muda, a negociação não se perde.'},
+  {id:'condor', t:'Condor Veículos, Brasília (DF)', u:FU_RM+'/historias-de-sucesso/condor-veiculos/', d:'Duas lojas e cerca de 100 carros. Tinha um funcionário só para emitir nota; hoje a nota sai do sistema e o dono acompanha as duas lojas pelo celular.', f:'A Condor Veículos, de Brasília, tem duas lojas e uns 100 carros. Antes tinha um funcionário só pra emitir nota; hoje a nota sai do sistema e o Gabriel, o dono, acompanha as duas lojas até pelo celular.'},
+  {id:'teca', t:'Teca Automóveis', u:FU_RM+'/historias-de-sucesso/teca-automoveis/', d:'Saiu do caderno e do Excel, integrou mais de 10 portais e passou a ver custo, dias em estoque e rentabilidade de cada carro.', f:'A Teca Automóveis saiu do caderno e do Excel, anuncia em mais de 10 portais e hoje vê o custo, os dias em estoque e quanto cada carro rendeu.'},
+  {id:'betel', t:'Betel Veículos, Londrina (PR)', u:FU_RM+'/historias-de-sucesso/betel-veiculos-londrina/', d:'Trocou a caderneta pela gestão de qualquer lugar, com permissões por função e um site que virou a principal ferramenta de vendas.', f:'A Betel Veículos, de Londrina, trocou a caderneta por um sistema que dá pra acompanhar de qualquer lugar, e o site virou a principal ferramenta de vendas da loja.'},
+  {id:'federal', t:'Federal Car, Campo Grande (MS)', u:FU_RM+'/historias-de-sucesso/federal-car/', d:'Cliente desde 2016, com duas lojas: anuncia em todos os portais de uma vez e controla débitos e documentação de cada carro.', f:'A Federal Car, de Campo Grande, é cliente desde 2016: anuncia em todos os portais de uma vez e controla débito e documentação de cada carro.'},
+  {id:'todas', t:'Todas as histórias de sucesso', u:FU_RM+'/historias-de-sucesso/', d:'Para escolher um caso da mesma região ou do mesmo porte do cliente.', f:'São histórias de lojas que usam o Revenda Mais. Dá pra achar uma parecida com a sua.'},
  ]},
 ];
 const FU_ANTES=[
  ['Saia da reunião com dia e hora','Combine a data da ligação antes de desligar. É ela que entra no campo Data da ligação e no primeiro follow-up.'],
  ['Anote a dor com as palavras do lojista','Ela entra no campo Dor e guia a escolha dos conteúdos. “Perco lead no fim de semana” vale mais que “atendimento”.'],
  ['Mande a proposta em PDF no mesmo dia','O follow-up 1 vai junto com o PDF, enquanto a conversa está fresca.'],
- ['Agende os seis contatos','Use Copiar agenda e crie as tarefas no CRM. Follow-up que depende de memória não acontece.'],
+ ['Agende os contatos','Ajuste os dias se precisar, use Copiar agenda e crie as tarefas no CRM. Follow-up que depende de memória não acontece.'],
  ['Escolha a trilha pela dor mais forte','Proposta com mais de um produto: siga a trilha da dor principal e use os conteúdos das outras como reforço.'],
 ];
 const FU_REGRAS=[
- ['Todo contato entrega algo novo','Conteúdo, caso, resposta ou condição. “Conseguiu ver a proposta?” sozinho só cobra.'],
+ ['Todo contato tem um motivo','Conteúdo, caso, resposta ou o pedido de retorno com ajuda junto: tirar dúvida, ajustar, ligar. “Conseguiu ver a proposta?” sozinho só cobra.'],
  ['Personalize sempre','Nome, dor e um detalhe da conversa. Mensagem genérica parece disparo em massa.'],
  ['Curto no WhatsApp','Poucas linhas e uma pergunta por mensagem. Assunto longo vira ligação.'],
  ['Alterne os canais','WhatsApp para conteúdo, ligação na data combinada, e-mail para formalizar proposta e condição.'],
  ['Respeite a rotina da loja','Prefira dias úteis em horário comercial. No sábado o lojista costuma estar no pátio.'],
  ['Termine com uma pergunta simples','Que dê para responder em uma linha, de preferência com opções.'],
  ['Registre tudo no CRM','Cada contato, resposta e motivo de perda. É o que permite retomar a conversa meses depois.'],
- ['Pare quando disser que vai parar','Depois do encerramento, não mande um sétimo contato. Volte só com um motivo novo.'],
+ ['Pare quando disser que vai parar','Depois do encerramento, não mande mais nada da trilha. Volte só com um motivo novo.'],
+ ['Escreva como você fala','Frases curtas, “te mandei”, “pra”, sem palavra de e-mail formal nem lista com emoji. Leia em voz alta antes de mandar: se parece robô, reescreva.'],
 ];
 const FU_RESP=[
  ['“Ainda estou analisando”','Pergunte o que falta para decidir e combine uma data. Continue a trilha a partir do próximo contato.',''],
@@ -2918,6 +2905,7 @@ const FU_RESP=[
  ['“Ficou para depois”','Pergunte quando faz sentido retomar e o que precisa acontecer até lá. Registre a data no CRM e pare a trilha.',''],
  ['“Fechamos com outra empresa”','Agradeça, pergunte o motivo e registre como motivo de perda. Deixe a porta aberta, sem falar mal do concorrente.',''],
  ['“Pode fechar”','Mande no mesmo dia o que falta: dados para o termo e link de pagamento. Diga o que acontece nos próximos 30 minutos.',''],
+ ['“Ainda não consegui ver”','Combine dia e horário para olharem juntos, em 10 minutos, por telefone ou vídeo. Assim você explica o que importa e já tira as dúvidas.',''],
 ];
 const FU_NAO=[
  ['“Só passando para saber se viu a proposta”','Sem nada novo, a mensagem só cobra, e o lojista aprende a ignorar.'],
@@ -2939,45 +2927,68 @@ function fuIso(d){ return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,
 function fuData(s){ const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(s||''); return m?new Date(+m[1],+m[2]-1,+m[3]):null; }
 function fuV(){ if(!state.fuV) state.fuV={envio:fuIso(new Date())}; return state.fuV; }
 function fuTr(){ return FU_TR.find(x=>x.id===(state.fuTab||'geral')); }
+/* cadência: a do time (salva no Modo edição) ou a dos contatos; cada proposta pode ajustar a sua */
+function fuDiasOk(a){ return Array.isArray(a)&&a.length===FU_PASSOS.length&&a[0]===0&&a.every((n,i)=>Number.isInteger(n)&&n<=FU_DIA_MAX&&(!i||n>a[i-1])); }
+function fuDiasPadrao(){ try{ const a=JSON.parse(img('cfg:fu.dias')||'null'); if(fuDiasOk(a)) return a; }catch(e){} return FU_PASSOS.map(s=>s.dia); }
+function fuDias(){ const a=fuV().dias; return fuDiasOk(a)?a:fuDiasPadrao(); }
 /* dia de cada contato a partir do envio da proposta; o que cai no fim de semana passa para segunda */
 function fuDia(n){ const d=fuData(fuV().envio)||new Date(); d.setDate(d.getDate()+n); let mov=false; if(n) while(d.getDay()===0||d.getDay()===6){ d.setDate(d.getDate()+1); mov=true; } return {d,mov}; }
 function fuValor(k){ const v=(fuV()[k]||'').trim(); if(!v) return ''; if(k==='data'){ const d=fuData(v); return d?fuDdmm(d)+' ('+FU_SEM_L[d.getDay()]+')':v; } return v; }
-/* troca [Nome], [Dor], [Data] e [Link] pelo que a pessoa preencheu (o que falta fica marcado em vermelho) */
-function fuPreencher(h){ const C={Nome:'nome',Dor:'dor',Data:'data',Link:'link'};
-  return h.replace(/(?:<span class="var">)?\[(Nome|Dor|Data|Link)\](?:<\/span>)?/g,(m,k)=>{ const v=fuValor(C[k]); return v?`<span class="var ok">${esc(v)}</span>`:`<span class="var">[${k}]</span>`; }); }
-function fuTitulo(tr,i){ return strip(txt('fu.'+tr.id+'.'+i+'.t',tr.passos[i].t||FU_BASE[i][0])).trim(); }
-function fuLinhaHTML(tr){ return FU_DIAS.map((n,i)=>{ const {d}=fuDia(n); return `<a class="fu-etapa" onclick="fuIr(${i})"><b>${n?'D+'+n:'D0'}</b><span>${fuTitulo(tr,i)}</span><small>${FU_SEM[d.getDay()]}, ${fuDdmm(d)}</small></a>`; }).join(''); }
-function fuPassoHTML(tr,i){ const p=tr.passos[i], b=FU_BASE[i], n=FU_DIAS[i], k='fu.'+tr.id+'.'+i, E=state.edit, {d,mov}=fuDia(n);
-  const corpo=T('pre',k+'.msg',fmtTpl(p.msg),`id="fu-${tr.id}-${i}" class="fu-msg"`);
+/* materiais: o escolhido no contato ou o primeiro sugerido pela trilha */
+function fuMat(id){ for(const g of FU_MAT){ const m=g.itens.find(x=>x.id===id); if(m) return m; } return null; }
+function fuMatEscolhido(tr,s){ const p=tr.passos[s.id]||{}; return fuMat((fuV().mat||{})[tr.id+'.'+s.id])||fuMat((p.mats||[])[0]); }
+function fuMatTexto(m){ return desesc(strip(txt('fu.mat.'+m.id+'.f',m.f||m.t))).replace(/\s+/g,' ').trim()+'\n'+m.u; }
+/* troca [Nome], [Dor], [Data] e [Material] pelo que a pessoa preencheu (o que falta fica marcado em vermelho). [Link] põe só o endereço */
+function fuPreencher(h,m){ const C={Nome:'nome',Dor:'dor',Data:'data'};
+  return h.replace(/(?:<span class="var">)?\[(Nome|Dor|Data|Material|Link)\](?:<\/span>)?/g,(x,k)=>{
+    if(k==='Material'||k==='Link') return m?`<span class="var ok">${esc(k==='Link'?m.u:fuMatTexto(m))}</span>`:`<span class="var">[${k}]</span>`;
+    const v=fuValor(C[k]); return v?`<span class="var ok">${esc(v)}</span>`:`<span class="var">[${k}]</span>`; }); }
+function fuTitulo(tr,i){ const s=FU_PASSOS[i], p=tr.passos[s.id]||{}; return strip(txt('fu.'+tr.id+'.'+s.id+'.t',p.t||s.t)).trim(); }
+function fuTemMat(tr,s){ return /\[(Material|Link)\]/.test(strip(txt('fu.'+tr.id+'.'+s.id+'.msg',(tr.passos[s.id]||{}).msg||''))); }
+function fuLinhaHTML(tr){ const D=fuDias(); return FU_PASSOS.map((s,i)=>{ const n=D[i], {d}=fuDia(n); return `<a class="fu-etapa" onclick="fuIr(${i})"><b>${n?'D+'+n:'D0'}</b><span>${fuTitulo(tr,i)}</span><small>${FU_SEM[d.getDay()]}, ${fuDdmm(d)}</small></a>`; }).join(''); }
+function fuMatSelHTML(tr,s,i){ const p=tr.passos[s.id]||{}, sug=(p.mats||[]).map(fuMat).filter(Boolean), ids=new Set(sug.map(m=>m.id)), at=fuMatEscolhido(tr,s);
+  const op=m=>`<option value="${m.id}"${at&&at.id===m.id?' selected':''}>${esc(m.t)}</option>`;
+  return `<label class="fu-matsel"><span>Material deste contato</span><select data-fumat="${i}" onchange="fuMatTrocar(this,${i})">${at?'':'<option value="" selected>Escolha um material</option>'}${sug.length?`<optgroup label="Sugeridos para ${esc(tr.n)}">${sug.map(op).join('')}</optgroup>`:''}${FU_MAT.map(g=>{ const r=g.itens.filter(m=>!ids.has(m.id)); return r.length?`<optgroup label="${esc(g.n)}">${r.map(op).join('')}</optgroup>`:''; }).join('')}</select></label>${at?`<a class="mat-open fu-matver" href="${esc(at.u)}" target="_blank" rel="noopener">Abrir o material ↗</a>`:''}`; }
+function fuPassoHTML(tr,i){ const s=FU_PASSOS[i], p=tr.passos[s.id]||{}, n=fuDias()[i], k='fu.'+tr.id+'.'+s.id, E=state.edit, {d,mov}=fuDia(n), temMat=fuTemMat(tr,s);
+  const corpo=T('pre',k+'.msg',fmtTpl(p.msg||''),`id="fu-${tr.id}-${s.id}" class="fu-msg"`);
   return `<div class="fu-passo" id="fu-p-${i}">
     <div class="fu-dia"><b>${n?'D+'+n:'D0'}</b><span>${FU_SEM[d.getDay()]}, ${fuDdmm(d)}</span>${mov?'<em>Caiu no fim de semana: foi para segunda</em>':''}</div>
     <div class="fu-corpo">
-      <div class="fu-top"><small>Follow-up ${i+1}</small>${T('h3',k+'.t',p.t||b[0])}</div>
-      <div class="fu-meta"><span><b>Objetivo:</b> ${T('span',k+'.obj',p.obj||b[1])}</span><span><b>Canal:</b> ${T('span',k+'.canal',p.canal||b[2])}</span></div>
-      <div class="fu-caixa">${E?corpo:fuPreencher(corpo)}<button class="btn-copy" onclick="fuCopiarMsg('fu-${tr.id}-${i}',this)">Copiar mensagem</button></div>
-      <div class="fu-dica"><div class="obj-l">Como fazer</div>${T('div',k+'.dica',p.dica)}</div>
+      <div class="fu-top"><small>Follow-up ${i+1}</small>${T('h3',k+'.t',p.t||s.t)}</div>
+      <div class="fu-meta"><span><b>Objetivo:</b> ${T('span',k+'.obj',p.obj||s.obj)}</span><span><b>Canal:</b> ${T('span',k+'.canal',p.canal||s.canal)}</span></div>
+      ${temMat?`<div class="fu-matl">${fuMatSelHTML(tr,s,i)}</div>`:''}
+      <div class="fu-caixa">${E?corpo:fuPreencher(corpo,temMat?fuMatEscolhido(tr,s):null)}<button class="btn-copy" onclick="fuCopiarMsg('fu-${tr.id}-${s.id}',this)">Copiar mensagem</button></div>
+      <div class="fu-dica"><div class="obj-l">Como fazer</div>${T('div',k+'.dica',p.dica||'')}</div>
     </div></div>`; }
-function fuTrilhaHTML(tr){ const V=fuV(), k='fu.'+tr.id;
-  const opt=FU_MAT.map(g=>`<optgroup label="${esc(g.n)}">${g.itens.map(m=>`<option value="${esc(m.u)}"${V.link===m.u?' selected':''}>${esc(m.t)}</option>`).join('')}</optgroup>`).join('');
+function fuCadAcoesHTML(){ const orig=FU_PASSOS.map(s=>s.dia), time=fuDiasPadrao().join()!==orig.join();
+  return `<button class="btn-sec" data-cadvolta onclick="fuCadPadrao()"${fuCadPropria()?'':' disabled'}>Voltar aos dias padrão</button>${state.edit?`<button class="btn-sec" onclick="fuCadSalvar()">Salvar como padrão do time</button>${time?`<button class="btn-sec" onclick="fuCadOriginal()">Voltar aos dias originais (${orig.slice(1).map(n=>'D+'+n).join(', ')})</button>`:''}`:''}`; }
+function fuCadPropria(){ const a=fuV().dias; return fuDiasOk(a)&&a.join()!==fuDiasPadrao().join(); }
+function fuCadHTML(tr){ const D=fuDias();
+  return `<div class="fu-cad">
+    <div class="fu-campos-h"><b>Dias de cada contato</b><span>Contados a partir do envio da proposta. O que cair no fim de semana passa para segunda.</span></div>
+    <div class="fu-cad-g">${FU_PASSOS.map((s,i)=>{ if(!i) return ''; const t=esc(fuTitulo(tr,i)); return `<label><span class="fu-cad-t" title="${t}">${i+1}. ${t}</span><span class="fu-cad-i"><em>D+</em><input type="number" inputmode="numeric" min="1" max="${FU_DIA_MAX}" step="1" value="${D[i]}" data-cad="${i}" onfocus="fuCadFoco(this)" oninput="fuCadDigitar(this)" onchange="fuCad(this)" aria-label="${t}: dias depois do envio"></span></label>`; }).join('')}</div>
+    <div class="fu-cad-a" id="fuCadA">${fuCadAcoesHTML()}</div>
+  </div>`; }
+function fuTrilhaHTML(tr){ const V=fuV(), k='fu.'+tr.id, N=FU_PASSOS.length;
   return `${T('p',k+'.d',tr.d,'class="pb-intro"')}
     ${tr.nota?T('div',k+'.nota',tr.nota,'class="fu-nota"'):''}
-    ${state.edit?'<div class="box tip"><b class="h">Modo edição</b>As mensagens aparecem com os campos entre colchetes. Mantenha [Nome], [Dor], [Data] e [Link] onde o preenchimento automático deve entrar.</div>':''}
+    ${state.edit?'<div class="box tip"><b class="h">Modo edição</b>As mensagens aparecem com os campos entre colchetes. Mantenha [Nome], [Dor], [Data] e [Material] onde o preenchimento automático deve entrar: o [Material] vira a frase e o link do material escolhido no contato. Os dias padrão do time se ajustam em Dias de cada contato.</div>':''}
     <div class="fu-campos">
-      <div class="fu-campos-h"><b>Dados do cliente</b><span>Preencha uma vez: as seis mensagens já saem com o nome, a dor e a data.</span></div>
+      <div class="fu-campos-h"><b>Dados do cliente</b><span>Preencha uma vez: as ${N} mensagens já saem com o nome, a dor e a data.</span></div>
       <div class="fu-grid">
         <label>Nome do cliente<input data-fu="nome" value="${esc(V.nome||'')}" placeholder="Ex.: Carlos" autocomplete="off" oninput="fuCampo(this)"></label>
         <label>Dor que ele contou na reunião<input data-fu="dor" value="${esc(V.dor||'')}" placeholder="Ex.: ${esc(tr.dores[0])}" autocomplete="off" oninput="fuCampo(this)"></label>
         <label>Data da ligação combinada<input type="date" data-fu="data" value="${esc(V.data||'')}" onchange="fuCampo(this)"></label>
         <label>Envio da proposta (D0)<input type="date" data-fu="envio" value="${esc(V.envio||'')}" onchange="fuCampo(this)"></label>
-        ${tr.passos.some(p=>p.msg.includes('[Link]'))?`<label>Material do follow-up 4<select data-fu="link" onchange="fuCampo(this)"><option value="">Escolha pela dor</option>${opt}</select></label>`:''}
       </div>
       <div class="fu-dores"><span>Dores comuns:</span>${tr.dores.map(x=>`<button type="button" class="chip" onclick="fuDor(this)">${esc(x)}</button>`).join('')}</div>
+      ${fuCadHTML(tr)}
       <div class="fu-acoes"><button class="btn-copy" onclick="fuAgenda(this)">Copiar agenda</button><button class="btn-sec" onclick="fuLimpar()">Limpar dados</button></div>
     </div>
     <div class="fu-linha" id="fuLinha">${fuLinhaHTML(tr)}</div>
-    <div class="fu-passos" id="fuPassos">${FU_DIAS.map((n,i)=>fuPassoHTML(tr,i)).join('')}</div>`; }
-function fuMatHTML(){ return `${T('p','fu.mat.intro','Materiais públicos do site do Revenda Mais. Escolha pela dor do cliente, abra para conferir antes de mandar e copie o link para a mensagem.','class="pb-intro"')}
-  ${FU_MAT.map((g,gi)=>`<div class="section-title"${gi?' style="margin-top:22px"':''}>${esc(g.n)}</div><div class="fu-mats">${g.itens.map(m=>`<div class="fu-mat"><b>${esc(m.t)}</b>${T('p','fu.mat.'+m.id+'.d',m.d)}<div class="fu-mat-a"><a class="mat-open" href="${esc(m.u)}" target="_blank" rel="noopener">Abrir</a><button class="btn-copy" onclick="fuCopiar('${esc(m.u)}',this)">Copiar link</button></div></div>`).join('')}</div>`).join('')}`; }
+    <div class="fu-passos" id="fuPassos">${FU_PASSOS.map((s,i)=>fuPassoHTML(tr,i)).join('')}</div>`; }
+function fuMatHTML(){ return `${T('p','fu.mat.intro2','Materiais públicos do site do Revenda Mais. Nas trilhas, cada contato com material tem a lista para escolher; aqui você confere o conteúdo antes de mandar. Em “Na mensagem” está a frase que entra antes do link.','class="pb-intro"')}
+  ${FU_MAT.map((g,gi)=>`<div class="section-title"${gi?' style="margin-top:22px"':''}>${esc(g.n)}</div><div class="fu-mats">${g.itens.map(m=>`<div class="fu-mat"><b>${esc(m.t)}</b>${T('p','fu.mat.'+m.id+'.d',m.d)}<div class="fu-mat-f"><small>Na mensagem</small>${T('p','fu.mat.'+m.id+'.f',m.f||'')}</div><div class="fu-mat-a"><a class="mat-open" href="${esc(m.u)}" target="_blank" rel="noopener">Abrir</a><button class="btn-copy" onclick="fuCopiar('${esc(m.u)}',this)">Copiar link</button></div></div>`).join('')}</div>`).join('')}`; }
 function fuBoasHTML(){ const k='fu.bp';
   return `${T('p',k+'.intro','O que vale para qualquer trilha: como preparar o follow-up, como escrever e o que fazer quando o cliente responde.','class="pb-intro"')}
     <div class="section-title">Antes do primeiro follow-up</div>${pbList(k+'.a',FU_ANTES,'pb-steps')}
@@ -2988,36 +2999,56 @@ function fuBoasHTML(){ const k='fu.bp';
     <div class="section-title" style="margin-top:26px">O que não fazer</div>${pbList(k+'.n',FU_NAO,'pb-steps pb-errs')}
     <div class="section-title" style="margin-top:26px">Depois do encerramento</div>${pbList(k+'.d',FU_DEPOIS,'pb-steps')}`; }
 function renderFu(){
-  const tab=state.fuTab||'geral', tr=FU_TR.find(x=>x.id===tab);
+  const tab=state.fuTab||'geral', tr=FU_TR.find(x=>x.id===tab), N=FU_PASSOS.length, P=fuDiasPadrao();
   const tabs=FU_TR.map(x=>[x.id,x.n]).concat([['mat','Conteúdos para enviar'],['boas','Boas práticas']]);
   $('#view').innerHTML=`<div class="crumb"><a onclick="go('home')">Visão geral</a> / Follow-up</div>
-    <div class="t-head"><div><div class="eyebrow">Trilha de follow-up</div>${T('h1','fu.title','Follow-up depois da proposta')}${T('p','fu.lead','Seis contatos em 25 dias, cada um com um objetivo, até ter um sim ou um não claro. Escolha a trilha do produto, preencha os dados do cliente e copie a mensagem pronta.','class="lead"')}</div>
-    <div class="rule"><div class="q">“</div><div class="t"><small>Regra de ouro</small>${T('b','fu.rule.b','Todo follow-up entrega algo novo.')}${T('p','fu.rule.p','Um conteúdo, um caso, uma resposta. Nunca só “conseguiu ver a proposta?”.')}</div></div></div>
-    <div class="pb-stats">${[[FU_DIAS.length,'contatos por proposta'],[FU_DIAS[FU_DIAS.length-1],'dias do envio ao encerramento'],[FU_TR.length,'trilhas por produto'],[FU_TR.length*FU_DIAS.length,'mensagens prontas']].map((s,i)=>`<div class="pb-stat ${i===3?'hl':''}"><b>${s[0]}</b><span>${s[1]}</span></div>`).join('')}</div>
+    <div class="t-head"><div><div class="eyebrow">Trilha de follow-up</div>${T('h1','fu.title','Follow-up depois da proposta')}${T('p','fu.lead7',`${N} contatos em ${P[N-1]} dias, cada um com um objetivo, até ter um sim ou um não claro. Escolha a trilha do produto, preencha os dados do cliente e copie a mensagem pronta. Os dias dá para ajustar em cada proposta.`,'class="lead"')}</div>
+    <div class="rule"><div class="q">“</div><div class="t"><small>Regra de ouro</small>${T('b','fu.regra.b','Todo follow-up tem um motivo.')}${T('p','fu.regra.p','Um conteúdo, um caso ou um pedido de retorno com ajuda junto. Nunca só “conseguiu ver a proposta?” e mais nada.')}</div></div></div>
+    <div class="pb-stats">${[[N,'contatos por proposta'],[P[N-1],'dias do envio ao encerramento'],[FU_TR.length,'trilhas por produto'],[FU_TR.length*N,'mensagens prontas']].map((s,i)=>`<div class="pb-stat ${i===3?'hl':''}"><b>${s[0]}</b><span>${s[1]}</span></div>`).join('')}</div>
     <div class="tabs">${tabs.map(([k,l])=>`<div class="tab ${tab===k?'active':''}" onclick="state.fuTab='${k}';render()">${l}</div>`).join('')}</div>
     ${tr?fuTrilhaHTML(tr):tab==='mat'?fuMatHTML():fuBoasHTML()}`;
 }
 /* campos: atualiza só a linha do tempo e as mensagens, para não perder o foco do campo */
-function fuAtualizar(){ const tr=fuTr(); if(!tr) return; const l=$('#fuLinha'), p=$('#fuPassos'); if(l) l.innerHTML=fuLinhaHTML(tr); if(p) p.innerHTML=FU_DIAS.map((n,i)=>fuPassoHTML(tr,i)).join(''); }
+function fuAtualizar(){ const tr=fuTr(); if(!tr) return; const l=$('#fuLinha'), p=$('#fuPassos'); if(l) l.innerHTML=fuLinhaHTML(tr); if(p) p.innerHTML=FU_PASSOS.map((s,i)=>fuPassoHTML(tr,i)).join(''); }
 function fuCampo(el){ fuV()[el.dataset.fu]=el.value; fuAtualizar(); }
 function fuDor(btn){ const v=btn.textContent.trim(), el=document.querySelector('[data-fu="dor"]'); fuV().dor=v; if(el) el.value=v; fuAtualizar(); }
+function fuMatTrocar(sel,i){ const tr=fuTr(), s=FU_PASSOS[i]; if(!tr||!sel.value) return; (fuV().mat=fuV().mat||{})[tr.id+'.'+s.id]=sel.value;
+  const el=document.getElementById('fu-p-'+i); if(!el) return; el.outerHTML=fuPassoHTML(tr,i); const ns=document.querySelector(`#fu-p-${i} select[data-fumat]`); if(ns) ns.focus({preventScroll:true}); }
+/* um contato nunca vem antes do anterior: o que vem depois é empurrado junto. Vale enquanto digita (a partir dos dias de quando
+   entrou no campo), e ao sair só corrige o que ficou fora da ordem: sair do campo não redesenha nada no meio de um clique */
+function fuCadFoco(el){ el.dataset.base=JSON.stringify(fuDias()); }
+function fuCadBase(el){ try{ const a=JSON.parse(el.dataset.base||'null'); if(fuDiasOk(a)) return a; }catch(e){} return fuDias(); }
+function fuCadEmpurrar(base,i,v){ const D=base.slice(); D[i]=v; for(let j=i+1;j<D.length;j++) if(D[j]<=D[j-1]) D[j]=D[j-1]+1; return D; }
+function fuCadDigitar(el){ const i=+el.dataset.cad, B=fuCadBase(el), v=parseInt(el.value,10);
+  if(!Number.isFinite(v)||v<=B[i-1]||v>FU_DIA_MAX-(B.length-1-i)) return; fuCadAplicar(fuCadEmpurrar(B,i,v)); }
+function fuCad(el){ const i=+el.dataset.cad, B=fuCadBase(el), N=B.length; let v=parseInt(el.value,10);
+  if(!Number.isFinite(v)) v=fuDias()[i];
+  const max=FU_DIA_MAX-(N-1-i); if(v>max){ v=max; toast('Até D+'+FU_DIA_MAX+' no último contato.'); }
+  if(v<=B[i-1]){ v=B[i-1]+1; toast('Cada contato vem depois do anterior: ficou D+'+v+'.'); }
+  el.value=v; fuCadAplicar(fuCadEmpurrar(B,i,v)); el.dataset.base=JSON.stringify(fuDias()); }
+function fuCadAplicar(D){ const mudou=D.join()!==fuDias().join(); fuV().dias=D; fuCadSync(); if(mudou) fuAtualizar(); }
+function fuCadSync(){ const D=fuDias(), f=document.activeElement; document.querySelectorAll('[data-cad]').forEach(x=>{ if(x!==f||+x.value!==D[+x.dataset.cad]) x.value=D[+x.dataset.cad]; });
+  const v=document.querySelector('[data-cadvolta]'); if(v) v.disabled=!fuCadPropria(); }
+function fuCadPadrao(){ delete fuV().dias; fuCadSync(); fuAtualizar(); toast('Dias padrão de volta'); }
+function fuCadSalvar(){ const D=fuDias(); USER['cfg:fu.dias']=JSON.stringify(D); DB.put('cfg:fu.dias',USER['cfg:fu.dias']); delete fuV().dias; render(); toast('Dias salvos como padrão do time ✓'); }
+function fuCadOriginal(){ USER['cfg:fu.dias']=''; DB.put('cfg:fu.dias',''); delete fuV().dias; render(); toast('Dias originais de volta'); }
 function fuLimpar(){ state.fuV=null; render(); toast('Dados do cliente limpos'); }
 function fuIr(i){ const el=document.getElementById('fu-p-'+i); if(el) el.scrollIntoView({behavior:'smooth',block:'start'}); }
 function fuCopiar(t,btn){ const l=btn.textContent, done=()=>{btn.textContent='Copiado ✓';btn.classList.add('ok');setTimeout(()=>{btn.textContent=l;btn.classList.remove('ok')},1600)};
   if(navigator.clipboard&&navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(done,()=>fallbackCopy(t,done)); else fallbackCopy(t,done); }
 function fuCopiarMsg(id,btn){ const el=document.getElementById(id); if(el) fuCopiar(el.innerText.replace(/\n{3,}/g,'\n\n').trim(),btn); }
-function fuAgenda(btn){ const tr=fuTr(), V=fuV();
-  const linhas=FU_DIAS.map((n,i)=>{ const {d}=fuDia(n); return `${n?'D+'+n:'D0'} · ${FU_SEM[d.getDay()]}, ${fuDdmm(d)} · Follow-up ${i+1}: ${fuTitulo(tr,i)}`; });
+function fuAgenda(btn){ const tr=fuTr(), V=fuV(), D=fuDias();
+  const linhas=FU_PASSOS.map((s,i)=>{ const n=D[i], {d}=fuDia(n); return `${n?'D+'+n:'D0'} · ${FU_SEM[d.getDay()]}, ${fuDdmm(d)} · Follow-up ${i+1}: ${fuTitulo(tr,i)}`; });
   fuCopiar(`Follow-up${V.nome?' · '+V.nome.trim():''} · ${tr.n}\n`+linhas.join('\n'),btn); }
 function fuObj(id){ go('obj'); setTimeout(()=>{ const q=document.querySelector(`[data-tk="obj.${id}.q"]`), f=q&&q.closest('.faq'); if(f){ f.classList.add('open'); f.scrollIntoView({behavior:'smooth',block:'center'}); } },80); }
 function fuAbrir(tab,i){ state.fuTab=tab; go('fu'); setTimeout(()=>fuIr(i),80); }
-/* busca do topo: mensagens das trilhas */
+/* busca do topo: mensagens das trilhas e materiais */
 function fuBusca(q){ const r=[], ws=q.split(/\s+/);
-  FU_TR.forEach(tr=>tr.passos.forEach((p,i)=>{ const k='fu.'+tr.id+'.'+i;
-    const hay=norm(strip(txt(k+'.t',p.t||FU_BASE[i][0])+' '+txt(k+'.obj',p.obj||FU_BASE[i][1])+' '+txt(k+'.msg',p.msg)+' '+txt(k+'.dica',p.dica))+' '+tr.n+' follow-up follow up followup mensagem');
+  FU_TR.forEach(tr=>FU_PASSOS.forEach((s,i)=>{ const p=tr.passos[s.id]||{}, k='fu.'+tr.id+'.'+s.id;
+    const hay=norm(strip(txt(k+'.t',p.t||s.t)+' '+txt(k+'.obj',p.obj||s.obj)+' '+txt(k+'.msg',p.msg||'')+' '+txt(k+'.dica',p.dica||''))+' '+tr.n+' follow-up follow up followup mensagem');
     if(ws.every(w=>hay.includes(w))) r.push({tr,i}); }));
   return r; }
-function fuBuscaHTML(q){ const r=fuBusca(q); return r.length?`<div class="section-title" style="margin-top:24px">Follow-up (${r.length})</div><div class="fu-busca">${r.map(({tr,i})=>`<a class="fu-res" onclick="fuAbrir('${tr.id}',${i})"><b>${esc(tr.n)} · ${FU_DIAS[i]?'D+'+FU_DIAS[i]:'D0'}</b><span>Follow-up ${i+1}: ${fuTitulo(tr,i)}</span></a>`).join('')}</div>`:''; }
+function fuBuscaHTML(q){ const r=fuBusca(q), P=fuDiasPadrao(); return r.length?`<div class="section-title" style="margin-top:24px">Follow-up (${r.length})</div><div class="fu-busca">${r.map(({tr,i})=>`<a class="fu-res" onclick="fuAbrir('${tr.id}',${i})"><b>${esc(tr.n)} · ${P[i]?'D+'+P[i]:'D0'}</b><span>Follow-up ${i+1}: ${fuTitulo(tr,i)}</span></a>`).join('')}</div>`:''; }
 /* materiais do módulo dentro dos tópicos */
 const modMats = mid => getL().mats.filter(m=>m.mod===mid);
 
@@ -3034,7 +3065,7 @@ function renderHome(){
       <div class="stat"><div class="n">${topicsDone}</div><div class="l">tópicos publicados</div></div>
     </div>
     ${(()=>{ const u=decOrdem(decMinhas())[0]; return u?`<div class="dec-aviso" onclick="go('dec')"><span class="dec-aviso-ic">${ICO.dec}</span><div><small>Diretoria · ${decData(u.data)}</small><b>${strip(txt('dec.'+u.id+'.t',u.t))}</b></div><span class="dec-aviso-ver">Ler</span></div>`:''; })()}
-    <div class="quick">${[['dec','📣','Decisões e diretrizes','Decisões da diretoria e novas formas comerciais',decMinhas().length],['tut','🎬','Tutoriais','Vídeos passo a passo de cada ferramenta',TUT_DEF.length],['novo','🎓','Sou novo','Trilha de vídeos para quem está chegando',getO().secs.reduce((a,s)=>a+s.vids.length,0)],['lib','📚','Materiais','Arquivos e artigos de apoio',getL().mats.length],['prod','📦','Produtos','Portfólio e benefícios',getL().prods.length],['obj','💬','Objeções de vendas','O que o cliente diz e como responder',getL().objs.length],['fu','📤','Follow-up','Mensagens prontas para depois da proposta',FU_TR.length*FU_DIAS.length],['pol','📋','Política Comercial','Tabelas de preço e regras de alçada',faqsOf('politica').length],['dir','🔗','Direcionamentos','Formulários, ferramentas e links úteis',getD().length],['sim','📝','Simulados','Política, processos e fundamentos',Object.values(SIMS()).reduce((a,s)=>a+s.qs.length,0)]].map(([v,ic,n,d,c])=>`<div class="qk" onclick="go('${v}')"><div class="qk-ic">${ic}</div><div><b>${n}</b><span>${d}</span></div><span class="pill ${c?'ok':'wip'}">${c||'Em breve'}</span></div>`).join('')}</div>
+    <div class="quick">${[['dec','📣','Decisões e diretrizes','Decisões da diretoria e novas formas comerciais',decMinhas().length],['tut','🎬','Tutoriais','Vídeos passo a passo de cada ferramenta',TUT_DEF.length],['novo','🎓','Sou novo','Trilha de vídeos para quem está chegando',getO().secs.reduce((a,s)=>a+s.vids.length,0)],['lib','📚','Materiais','Arquivos e artigos de apoio',getL().mats.length],['prod','📦','Produtos','Portfólio e benefícios',getL().prods.length],['obj','💬','Objeções de vendas','O que o cliente diz e como responder',getL().objs.length],['fu','📤','Follow-up','Mensagens prontas para depois da proposta',FU_TR.length*FU_PASSOS.length],['pol','📋','Política Comercial','Tabelas de preço e regras de alçada',faqsOf('politica').length],['dir','🔗','Direcionamentos','Formulários, ferramentas e links úteis',getD().length],['sim','📝','Simulados','Política, processos e fundamentos',Object.values(SIMS()).reduce((a,s)=>a+s.qs.length,0)]].map(([v,ic,n,d,c])=>`<div class="qk" onclick="go('${v}')"><div class="qk-ic">${ic}</div><div><b>${n}</b><span>${d}</span></div><span class="pill ${c?'ok':'wip'}">${c||'Em breve'}</span></div>`).join('')}</div>
     <div class="section-title">Módulos</div>
     <div class="grid">${MODULES.map(m=>{
       const c=modCount(m);
@@ -3054,8 +3085,8 @@ function renderWip(m,t){
 
 function faqHTML(list, showTopic){
   return list.map((f,i)=>`<div class="faq" onclick="this.classList.toggle('open')">
-    <div class="faq-q"><span class="num">${i+1}</span>${T('span',f._k+'.q',f.q,`class="txt" onclick="if(state.edit){event.stopPropagation();this.closest('.faq').classList.add('open')}"`)}${showTopic?`<span class="tag">${showTopic(f)}</span>`:(f.tag?`<span class="tag">${f.tag}</span>`:'')}${state.edit?`<button class="row-del" title="Remover pergunta" onclick="event.stopPropagation();delFaq('${f._k.split('.faq')[0]}','${f._k}')">🗑</button>`:''}<span class="plus">+</span></div>
-    <div class="faq-a" onclick="event.stopPropagation()">${T('div',f._k+'.a',f.a.trim())}${f.steps?stepsHTML(f.steps,'faq'):''}${f.tut?`<p style="margin-top:10px"><a style="color:var(--red);font-weight:600;cursor:pointer" onclick="openTut('${f.tut}')">→ Ver passo a passo com prints</a></p>`:''}</div></div>`).join('');
+    <div class="faq-q"><span class="num">${i+1}</span>${T('span',f._k+'.q',f.q,`class="txt" onclick="if(state.edit){event.stopPropagation();this.closest('.faq').classList.add('open')}"`)}${showTopic?(f._t?`<a class="tag tag-ir" title="Abrir na página" onclick="event.stopPropagation();abrirPergunta('${f._t.id}','${f._k}')">${showTopic(f)}</a>`:`<span class="tag">${showTopic(f)}</span>`):(f.tag?`<span class="tag">${f.tag}</span>`:'')}${state.edit?`<button class="row-del" title="Remover pergunta" onclick="event.stopPropagation();delFaq('${f._k.split('.faq')[0]}','${f._k}')">🗑</button>`:''}<span class="plus">+</span></div>
+    <div class="faq-a" onclick="event.stopPropagation()">${T('div',f._k+'.a',f.a.trim())}${f.steps?stepsHTML(f.steps,'faq'):''}${f.tut?`<p style="margin-top:10px"><a style="color:var(--red);font-weight:600;cursor:pointer" onclick="openTut('${f.tut}')">→ Ver passo a passo com prints</a></p>`:''}${showTopic&&f._t?`<p class="faq-ir"><a class="lnk" onclick="abrirPergunta('${f._t.id}','${f._k}')">Ver na página ${TN(f._t)} ›</a></p>`:''}</div></div>`).join('');
 }
 
 function isHidden(k,s){ const f=img('hide:'+k); if(f==='1') return true; if(f==='0') return false; return !!s.opt; }
@@ -3063,7 +3094,10 @@ function setFlag(k,v){ USER['hide:'+k]=v; DB.put('hide:'+k,v); rerender(); }
 /* ---------- TEXTOS EDITÁVEIS ---------- */
 const DEF={};
 function txt(k,d){ const v=img('txt:'+k); return v ? (v===' '?'':v) : d; }
-function T(tag,k,d,attrs){ DEF[k]=d; const v=comImagens(txt(k,d)), hasLink=/<a[\s>]/i.test(v), rico=ehRico(tag,k,attrs), ed=state.edit&&(!hasLink||rico);
+// Links internos salvos antes ("state.tab='x';render()") só trocavam a aba da tela aberta: na busca, não levavam a lugar nenhum
+function linksLegado(v,k){ if(v.indexOf('state.tab=')<0) return v; const dono=String(k).includes('.faq')?String(k).split('.faq')[0]:(state.view==='pol'?'politica':state.view);
+  return v.replace(/onclick="state\.tab='([\w:-]+)';\s*render\(\)"/g,(m,a)=>`onclick="abrirAba('${dono}','${a}')"`); }
+function T(tag,k,d,attrs){ DEF[k]=d; const v=linksLegado(comImagens(txt(k,d)),k), hasLink=/<a[\s>]/i.test(v), rico=ehRico(tag,k,attrs), ed=state.edit&&(!hasLink||rico);
   return `<${tag} ${attrs||''} data-tk="${k}"${rico?' data-rico="1"':''}${ed?' contenteditable="true" spellcheck="true"':''}${hasLink&&!ed?' data-link="1"':''}>${v}</${tag}>`+(state.edit&&hasLink&&!ed?lkTools(k,v):'')+(state.edit&&!hasLink&&!rico&&/\.(x|a)$/.test(k)?`<div class="lk-tools solo" onclick="event.stopPropagation()">${lkAddBtn(k)}</div>`:''); }
 /* ---------- LINKS: incluir / remover ---------- */
 const esc = s => String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
@@ -3333,7 +3367,11 @@ function abaDoc(dono,id){ const k=dono+'.aba.'+id;
   return T('div',k,'','class="doc" data-ph="'+(state.edit?'Escreva aqui. Selecione o texto para usar a barra: títulos, listas, destaques, links, imagens e tabelas. Atalhos: # título, - lista, 1. lista numerada.':'')+'"'); }
 function regraAlternar(dono){ const c=abasCfg(dono); c.semRegra=!c.semRegra; abasSalvar(dono,c); }
 function pgTools(dono,regra){ return state.edit?`<div class="pg-tools"><button class="btn-sec" onclick="regraAlternar('${dono}')">${regra?'Ocultar o quadro de destaque':'Mostrar o quadro de destaque'}</button></div>`:''; }
-function abrirAba(dono,k){ go(dono==='politica'?'pol':dono); if(k){ state.tab=k; state.tabAuto=false; } render(); }
+// Abre a página dona e a aba pedida, de qualquer lugar (busca, outra página, link de uma resposta). Aba que não existe: a página abre na primeira
+// Da busca para a pergunta no lugar dela: página dona, aba de perguntas, pergunta aberta e na tela
+function abrirPergunta(dono,fk){ abrirAba(dono,'faq'); const q=document.querySelector(`#view [data-tk="${fk}.q"]`), c=q&&q.closest('.faq'); if(!c) return;
+  c.classList.add('open'); c.scrollIntoView({block:'center'}); }
+function abrirAba(dono,k){ const v=dono==='politica'?'pol':dono; if(!qEdSair(()=>abrirAba(dono,k))) return; go(v); if(k&&state.view===v){ state.tab=k; state.tabAuto=false; render(); } }
 function buscaAbas(q){ const ws=q.split(/\s+/), out=[];
   new Set(Object.keys(IMAGES).concat(Object.keys(USER))).forEach(key=>{ const m=key.match(/^cfg:abas:(.+)$/); if(!m) return; const dono=m[1]; let nome='';
     if(dono==='politica'){ if(NOV&&!NOV.inc.includes('pol')) return; nome='Política Comercial'; }
