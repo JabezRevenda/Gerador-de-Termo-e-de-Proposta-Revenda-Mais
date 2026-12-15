@@ -982,6 +982,12 @@ body.editing .nav-home:hover .nav-ed{display:inline-block}
 .fu-res b{font-size:12px;color:var(--red, #E8003D)}
 .fu-res span{font-size:13.5px;color:var(--text-heading, #111827);font-weight:600}
 @media (max-width:1100px){.fu-linha{grid-template-columns:repeat(4,minmax(0,1fr))}}
+/* Follow-up SDR: as mesmas peças do Follow-up (fu-campos, fu-passo, fu-caixa), com a contagem nas abas */
+.fs-n{display:inline-grid;place-items:center;min-width:20px;height:18px;margin-left:7px;padding:0 6px;border-radius:999px;font-size:11px;font-weight:700;background:color-mix(in srgb,var(--text-heading, #111827) 9%,transparent);color:var(--text-label, #444)}
+.tab.active .fs-n{background:var(--red, #E8003D);color:#fff}
+.tab:focus-visible{outline:2px solid var(--red, #E8003D);outline-offset:2px}
+.fs-dica{margin-top:10px;font-size:12.5px;color:var(--text-muted, #6b7280)}
+.fu-linha.fs-linha{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
 @media (max-width:860px){
   .fu-passo{grid-template-columns:minmax(0,1fr);gap:10px;padding:16px}
   .fu-dia{flex-direction:row;flex-wrap:wrap;align-items:baseline;gap:4px 10px}
@@ -2356,14 +2362,17 @@ const ICO={
  res:SVG('<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>'),
  cfg:SVG('<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>'),
  fu:SVG('<path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/>'),
+ fusdr:SVG('<path d="M14 9a2 2 0 0 1-2 2H6l-4 4V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2z"/><path d="M18 9h2a2 2 0 0 1 2 2v11l-4-4h-6a2 2 0 0 1-2-2v-1"/>'),
  dor:SVG('<path d="M9 18h6M10 22h4"/><path d="M12 2a7 7 0 0 0-4 12.7c.6.5 1 1.3 1 2.1V18h6v-1.2c0-.8.4-1.6 1-2.1A7 7 0 0 0 12 2z"/>'),
 };
-const TOP_DEF={dec:'Decisões e diretrizes',tut:'Tutoriais',res:'Resultados',novo:'Sou novo',sim:'Simulados',prod:'Produtos',pol:'Política Comercial',obj:'Objeções de vendas',fu:'Follow-up',dor:'Dor × Solução',lib:'Materiais',dir:'Direcionamentos',cfg:'Configuração geral'};
-const NAV_GROUPS=[{id:'dirt',t:'Diretoria',items:['dec']},{id:'tre',t:'Treinamento',items:['tut','novo','sim']},{id:'ven',t:'Vendas',items:['prod','pol','obj','fu','dor']},{id:'apo',t:'Apoio',items:['lib','dir']},{id:'adm',t:'Administração',items:['res','cfg'],editOnly:true}];
+const TOP_DEF={dec:'Decisões e diretrizes',tut:'Tutoriais',res:'Resultados',novo:'Sou novo',sim:'Simulados',prod:'Produtos',pol:'Política Comercial',obj:'Objeções de vendas',fu:'Follow-up',fusdr:'Follow-up SDR',dor:'Dor × Solução',lib:'Materiais',dir:'Direcionamentos',cfg:'Configuração geral'};
+const NAV_GROUPS=[{id:'dirt',t:'Diretoria',items:['dec']},{id:'tre',t:'Treinamento',items:['tut','novo','sim']},{id:'ven',t:'Vendas',items:['prod','pol','obj','fu','fusdr','dor']},{id:'apo',t:'Apoio',items:['lib','dir']},{id:'adm',t:'Administração',items:['res','cfg'],editOnly:true}];
 function navCfg(){ let c={}; try{ c=JSON.parse(img('cfg:nav')||'{}')||{}; }catch(e){} c.grp=c.grp||{}; c.ord=c.ord||[]; c.pages=c.pages||{}; return c; }
 function grpOf(v){ const c=navCfg(); if(c.grp[v]&&NAV_GROUPS.some(g=>g.id===c.grp[v])) return c.grp[v]; return (NAV_GROUPS.find(g=>g.items.includes(v))||NAV_GROUPS[0]).id; }
-function topOrder(){ const c=navCfg(), def=NAV_GROUPS.flatMap(g=>g.items).concat([...TOP_PG]); const o=c.ord.filter(v=>TOP_DEF[v]); def.forEach(v=>{ if(!o.includes(v)) o.push(v); }); return o; }
-function renderTop(){ syncPaginas(); const L=getL(), E=state.edit, cnt={dec:decMinhas().length, res:getRes().length, sim:Object.values(SIMS()).reduce((a,s)=>a+s.qs.length,0), cfg:0, dir:getD().length, novo:getO().secs.reduce((a,s)=>a+s.vids.length,0), lib:L.mats.length, prod:L.prods.length, obj:L.objs.length, pol:faqsOf('politica').length, fu:FU_TR.length*FU_PASSOS.length, dor:L.dores.length};
+function topOrder(){ const c=navCfg(), def=NAV_GROUPS.flatMap(g=>g.items).concat([...TOP_PG]); const o=c.ord.filter(v=>TOP_DEF[v]);
+  /* item que ainda não está na ordem salva (aba nova) entra logo depois do anterior dele na lista padrão */
+  def.forEach((v,i)=>{ if(o.includes(v)) return; const ant=def.slice(0,i).reverse().find(x=>o.includes(x)); o.splice(ant?o.indexOf(ant)+1:o.length,0,v); }); return o; }
+function renderTop(){ syncPaginas(); const L=getL(), E=state.edit, cnt={dec:decMinhas().length, res:getRes().length, sim:Object.values(SIMS()).reduce((a,s)=>a+s.qs.length,0), cfg:0, dir:getD().length, novo:getO().secs.reduce((a,s)=>a+s.vids.length,0), lib:L.mats.length, prod:L.prods.length, obj:L.objs.length, pol:faqsOf('politica').length, fu:FU_TR.length*FU_PASSOS.length, fusdr:FS_N(), dor:L.dores.length};
   const vis=v=>NOV?(v==='novo'||NOV.inc.includes(v)):((v!=='cfg'&&v!=='res')||E), ord=topOrder();
   const pgEd=v=>E&&!NOV&&TOP_PG.has(v)?`<button class="nav-ed" title="Renomear página" onclick="event.stopPropagation();paginaRenomear('${v}')">✎</button><button class="nav-ed nav-del" title="Remover página" onclick="event.stopPropagation();paginaExcluir('${v}')">🗑</button>`:'';
   const grpHTML=g=>{ const its=ord.filter(v=>grpOf(v)===g.id&&vis(v)), add=E&&!NOV&&!g.editOnly; if(!its.length&&!add) return '';
@@ -2394,6 +2403,7 @@ function render(){
   if(v==='prod') return renderProd();
   if(v==='obj') return renderObj();
   if(v==='fu') return renderFu();
+  if(v==='fusdr') return renderFsdr();
   if(v==='dor') return renderDor();
   if(v==='novo') return renderOnb();
   if(v==='dir') return renderDir();
@@ -3149,6 +3159,164 @@ function fuBusca(q){ const r=[], ws=q.split(/\s+/);
     if(ws.every(w=>hay.includes(w))) r.push({tr,i}); }));
   return r; }
 function fuBuscaHTML(q){ const r=fuBusca(q), P=fuDiasPadrao(); return r.length?`<div class="section-title" style="margin-top:24px">Follow-up (${r.length})</div><div class="fu-busca">${r.map(({tr,i})=>`<a class="fu-res" onclick="fuAbrir('${tr.id}',${i})"><b>${esc(tr.n)} · ${P[i]?'D+'+P[i]:'D0'}</b><span>Follow-up ${i+1}: ${fuTitulo(tr,i)}</span></a>`).join('')}</div>`:''; }
+/* ---------- Follow-up SDR: mensagens prontas do SDR por situação do lead (WhatsApp) ----------
+   Nas mensagens, [Nome], [Comercial], [SDR] e a saudação entram sozinhos: [Saudação] começa a frase ("Bom dia")
+   e [saudação] fica no meio ("Olá, bom dia"). Quem edita muda os textos pelo modo edição (txt:fs.<aba>.<id>.msg, .t, .tag). */
+const FS_TR=[
+ {id:'rec', n:'Recebeu demonstração', cad:'Biaresgate',
+  d:'O lead <b>já viu o sistema</b> com um comercial e ficou sem retorno. Cadência <b>Biaresgate</b>: retome, tente de novo e, se precisar, entenda o motivo.',
+  msgs:[
+   {id:'m1', tag:'Abertura', t:'Modelo 1', msg:`Olá [Nome], como vão as coisas na loja? Sou a [SDR] da Revenda Mais 👋🏻
+
+Há um tempo vocês receberam a apresentação do nosso sistema gerencial para loja de veículos e também dos websites através de um dos nossos comerciais, gostaria de retomar esse contato e ver o que faltou para fecharmos essa bela parceria? 🔥
+
+Estamos com algumas condições especiais esse mês 🔥`},
+   {id:'m2', tag:'Abertura alternativa', t:'Modelo 2', msg:`[Saudação] [Nome], tudo bem?
+
+Eu sou a [SDR] da Revenda Mais, eu vi que você estava em contato com o [Comercial], ele te apresentou o sistema, mas ainda não teve retorno, gostaria de retomar esse contato e ver o que faltou para fecharmos essa bela parceria?
+
+Estamos com algumas condições especiais esse mês 😊`},
+   {id:'t2', tag:'2ª tentativa', t:'Segunda tentativa', msg:`Olá, [saudação] [Nome], tudo bem?
+
+Consegue nos dar um retorno? Estamos com condições especiais esse final do mês! Caso não tenha interesse vamos finalizar nosso contato 😊`},
+   {id:'diag', tag:'Diagnóstico', t:'Sem retorno para o comercial', msg:`Oi, tudo bem? 😊
+
+Aqui é a [SDR] da Revenda Mais.
+
+Estou entrando em contato para entender melhor sua decisão após a demonstração.
+
+Foi mais questão de:
+• Preço fora do orçamento?
+• Entendimento sobre os benefícios do sistema?
+• Algum outro motivo específico, por exemplo: irá deixar para o outro mês?
+
+Fique à vontade para me detalhar o motivo exato do por quê não avançamos. 🙌🏽`},
+  ]},
+ {id:'nao', n:'Não recebeu demonstração', cad:'Biaresgate',
+  d:'O lead <b>pediu contato mas não viu a demo</b> (imprevisto ou falta à reunião). Cadência <b>Biaresgate</b>: reagende e acompanhe até o encerramento.',
+  msgs:[
+   {id:'m1', tag:'Abertura', t:'Modelo 1', msg:`Olá, tudo bem? Sou a [SDR] da Revenda Mais 👋🏻!
+
+Há um tempo você encaminhou uma solicitação de contato com interesse em conhecer nossas soluções, acredito que você possa ter tido algum imprevisto e não conseguiu comparecer na demonstração 🙁.
+
+Mas fique tranquilo, estou aqui para agendarmos uma nova demonstração 😃 e aproveitando nesse mês temos condições especiais na contratação do nosso sistema 🔥
+
+Só me responder com "SIM" que irei agendar sua demonstração.`},
+   {id:'m2', tag:'Abertura alternativa', t:'Modelo 2', msg:`Olá, [Nome]! Tudo bem?
+
+Sou a [SDR], da Revenda Mais. Você solicitou contato com interesse no nosso sistema de gestão para lojas de veículos. Podemos agendar uma reunião para te mostrar como ele funciona na prática e tirar suas dúvidas? 😊`},
+   {id:'falta', tag:'Faltou à demo', t:'Faltou demo', msg:`Olá, tudo bem?
+
+Verifiquei que não foi possível comparecer à reunião de demonstração agendada com nosso especialista. Gostaríamos de saber se deseja dar continuidade.
+
+Nossos especialistas reservam um horário exclusivo para cada cliente, por isso precisamos que o agendamento seja feito conforme a sua disponibilidade. Caso tenha interesse, pode nos informar um dia e horário em que consiga participar?`},
+   {id:'t2', tag:'2ª tentativa', t:'Segunda tentativa', msg:`Olá, [saudação] [Nome], tudo bem?
+
+Consegue nos dar um retorno? Estamos com condições especiais esse mês!`},
+   {id:'ult', tag:'Última tentativa', t:'Última tentativa', msg:`Oiii, [Nome]!
+
+Poderia, por gentileza, nos dar um retorno sobre o processo ou nos informar se pretendem dar continuidade à contratação?
+
+Caso não haja mais interesse, pedimos apenas que nos avisem para que possamos encerrar o contato. Assim, evitamos novas mensagens ou tentativas de ligação. 🙃`},
+   {id:'ext', tag:'Prospecção externa', t:'Externo prospecção', msg:`[Saudação], [Nome]!
+
+Aqui é a [SDR], da Revenda Mais. Estou entrando em contato para dar continuidade ao atendimento iniciado com o [Comercial] e apresentar melhor nossas soluções.
+
+Nosso especialista pode agendar e realizar uma visita? Tenho certeza de que podemos construir uma excelente parceria.
+
+Aproveito para informar que estamos com condições especiais neste mês 😊`},
+  ]},
+ {id:'limbo', n:'Limbo', cad:'Bialimbo',
+  d:'O lead <b>pediu contato e ainda não foi trabalhado</b>. Cadência <b>Bialimbo</b>: apresente a Revenda Mais e descubra a necessidade.',
+  msgs:[
+   {id:'m1', tag:'Abertura', t:'Modelo 1', msg:`Olá [Nome], tudo bem? 👋
+
+Aqui é a [SDR], da Revenda Mais. Recebi sua solicitação de contato para conhecer nossas soluções para lojas de veículos 😊
+
+Há mais de 20 anos ajudamos lojistas em todo o Brasil a melhorar a gestão e aumentar as vendas.
+
+Para eu te apresentar algo bem direcionado, pode me contar rapidamente o que você está buscando melhorar de processo na sua rotina diária? Assim nós conseguimos apresentar na prática como o sistema funciona 😊`},
+   {id:'m2', tag:'Abertura alternativa', t:'Modelo 2', msg:`Olá [Nome], tudo bem contigo?
+
+Sou a [SDR], da Revenda Mais. Você pediu contato com interesse em nossas soluções. 😊
+
+Estamos há mais de 20 anos ajudando lojistas na gestão e organização, facilitando o dia a dia corrido da loja!
+
+Podemos agendar uma reunião rápida pra te apresentar as soluções conforme sua necessidade atual?`},
+   {id:'t2', tag:'2ª tentativa', t:'Segunda tentativa', msg:`Olá, [saudação] [Nome], tudo bem?
+
+Consegue nos dar um retorno? Estamos com condições especiais esse final do mês!`},
+  ]},
+];
+const FS_N=()=>FS_TR.reduce((a,t)=>a+t.msgs.length,0);
+const FS_SDR_KEY='rm_fusdr_sdr';   // o nome do SDR fica neste navegador; o do cliente e o do comercial, só na tela
+/* campo de cada marcação e o nome dele no aviso "Faltam preencher" */
+const FS_CAMPO={Nome:['nome','Nome do cliente'], Comercial:['comercial','Comercial'], SDR:['sdr','Seu nome (SDR)']};
+function fsV(){ if(!state.fsV){ let sdr=''; try{ sdr=localStorage.getItem(FS_SDR_KEY)||''; }catch(e){}
+    if(!sdr&&NO_SITE){ const u=RM.sessao&&RM.sessao.usuario; if(u&&u.nome) sdr=String(u.nome).trim().split(/\s+/)[0]; }
+    state.fsV={nome:'', comercial:'', sdr, saud:'auto'}; }
+  return state.fsV; }
+function fsTr(){ return FS_TR.find(x=>x.id===(state.fsTab||'rec'))||FS_TR[0]; }
+function fsSaud(){ const s=fsV().saud; if(s&&s!=='auto') return s; const h=new Date().getHours(); return h<12?'Bom dia':h<18?'Boa tarde':'Boa noite'; }
+function fsValor(k){ if(k==='Saudação') return fsSaud(); if(k==='saudação') return fsSaud().toLowerCase(); const c=FS_CAMPO[k]; return c?(fsV()[c[0]]||'').trim():null; }
+function fsTitulo(tr,m){ return strip(txt('fs.'+tr.id+'.'+m.id+'.t',m.t)).trim(); }   // texto em HTML (com &amp;): vai direto na página
+function fsMsgTxt(tr,m){ return strip(txt('fs.'+tr.id+'.'+m.id+'.msg',m.msg)); }
+/* o que falta preencher numa lista de mensagens (nomes dos campos, sem repetir) */
+function fsFaltam(tr,ms){ const f=[]; ms.forEach(m=>{ (fsMsgTxt(tr,m).match(/\[(Nome|Comercial|SDR)\]/g)||[]).forEach(x=>{ const k=x.slice(1,-1), n=FS_CAMPO[k][1]; if(!fsValor(k)&&!f.includes(n)) f.push(n); }); }); return f; }
+/* troca as marcações pelo que foi preenchido; o que falta fica em vermelho */
+function fsPreencher(h){ return h.replace(/(?:<span class="var">)?\[(Nome|Comercial|SDR|Saudação|saudação)\](?:<\/span>)?/g,(x,k)=>{ const v=fsValor(k); return v?`<span class="var ok">${esc(v)}</span>`:`<span class="var">[${k}]</span>`; }); }
+function fsLinhaHTML(tr){ return tr.msgs.map((m,i)=>`<a class="fu-etapa" onclick="fsIr(${i})"><b>${i+1}</b><span>${fsTitulo(tr,m)}</span><small>${strip(txt('fs.'+tr.id+'.'+m.id+'.tag',m.tag)).trim()}</small></a>`).join(''); }
+function fsPassoHTML(tr,m,i){ const k='fs.'+tr.id+'.'+m.id, E=state.edit, corpo=T('pre',k+'.msg',fmtTpl(m.msg),`id="fs-${tr.id}-${m.id}" class="fu-msg"`);
+  return `<div class="fu-passo" id="fs-p-${i}">
+    <div class="fu-dia"><b>${i+1}</b>${T('span',k+'.tag',m.tag)}</div>
+    <div class="fu-corpo">
+      <div class="fu-top"><small>${esc(tr.n)} · Cadência ${esc(tr.cad)}</small>${T('h3',k+'.t',m.t)}</div>
+      <div class="fu-meta"><span><b>Canal:</b> WhatsApp</span></div>
+      <div class="fu-caixa">${E?corpo:fsPreencher(corpo)}<button class="btn-copy" onclick="fsCopiarMsg('${tr.id}','${m.id}',this)">Copiar mensagem</button></div>
+    </div></div>`; }
+function fsDicaTexto(tr){ const f=fsFaltam(tr,tr.msgs); return f.length?'Faltam preencher: '+f.join(', ')+'.':'Tudo preenchido. É só copiar e colar no WhatsApp.'; }
+function renderFsdr(){
+  const tr=fsTr(), V=fsV(), E=state.edit, N=FS_N();
+  $('#view').innerHTML=`<div class="crumb"><a onclick="go('home')">Visão geral</a> / Follow-up SDR</div>
+    <div class="t-head"><div><div class="eyebrow">Trilha de follow-up · SDR</div>${T('h1','fs.title','Follow-up do SDR')}${T('p','fs.lead','Escolha a aba conforme a situação do lead, preencha os dados do cliente uma vez e copie a mensagem pronta para colar no WhatsApp. Nome, comercial e saudação já entram sozinhos.','class="lead"')}</div>
+    <div class="rule"><div class="q">“</div><div class="t"><small>Regra de ouro</small>${T('b','fs.regra.b','Uma situação, uma aba, uma mensagem por vez.')}${T('p','fs.regra.p','Comece pelo modelo 1. Se não houver resposta, siga para a segunda tentativa e, por último, para a mensagem de encerramento.')}</div></div></div>
+    <div class="pb-stats">${[[FS_TR.length,'abas por situação do lead'],[3,'campos para preencher'],[3,'tentativas até o encerramento'],[N,'mensagens prontas']].map((s,i)=>`<div class="pb-stat ${i===3?'hl':''}"><b>${s[0]}</b><span>${s[1]}</span></div>`).join('')}</div>
+    <div class="tabs" role="tablist">${FS_TR.map(x=>`<div class="tab ${x===tr?'active':''}" role="tab" aria-selected="${x===tr}" tabindex="0" onclick="fsAba('${x.id}')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();fsAba('${x.id}')}">${esc(x.n)}<span class="fs-n">${x.msgs.length}</span></div>`).join('')}</div>
+    ${T('p','fs.'+tr.id+'.d',tr.d,'class="pb-intro"')}
+    ${E?'<div class="box tip"><b class="h">Modo edição</b>As mensagens aparecem com os campos entre colchetes. Mantenha [Nome], [Comercial], [SDR], [Saudação] (começo da frase, “Bom dia”) e [saudação] (no meio, “bom dia”) onde o preenchimento automático deve entrar.</div>':''}
+    <div class="fu-campos">
+      <div class="fu-campos-h"><b>Dados do cliente</b><span>Preencha uma vez: as mensagens já saem com o nome, o comercial e a saudação.</span></div>
+      <div class="fu-grid">
+        <label>Nome do cliente<input data-fs="nome" value="${esc(V.nome)}" placeholder="Ex.: Carlos" autocomplete="off" oninput="fsCampo(this)"></label>
+        <label>Comercial que fez a demo / contato<input data-fs="comercial" value="${esc(V.comercial)}" placeholder="Ex.: Thyago" autocomplete="off" oninput="fsCampo(this)"></label>
+        <label>Seu nome (SDR)<input data-fs="sdr" value="${esc(V.sdr)}" placeholder="Ex.: Beatriz" autocomplete="off" oninput="fsCampo(this)"></label>
+        <label>Saudação<select data-fs="saud" onchange="fsCampo(this)">${[['auto','Automática (pelo horário)'],['Bom dia','Bom dia'],['Boa tarde','Boa tarde'],['Boa noite','Boa noite']].map(([v,l])=>`<option value="${v}"${V.saud===v?' selected':''}>${l}</option>`).join('')}</select></label>
+      </div>
+      <p class="fs-dica" id="fsDica" aria-live="polite">${esc(fsDicaTexto(tr))}</p>
+      <div class="fu-acoes"><button class="btn-copy" onclick="fsCopiarTudo(this)">Copiar toda a sequência</button><button class="btn-sec" onclick="fsLimpar()">Limpar dados</button></div>
+    </div>
+    <div class="fu-linha fs-linha" id="fsLinha">${fsLinhaHTML(tr)}</div>
+    <div class="fu-passos" id="fsPassos">${tr.msgs.map((m,i)=>fsPassoHTML(tr,m,i)).join('')}</div>`;
+}
+function fsAba(id){ state.fsTab=id; render(); }
+/* campos: atualiza só as mensagens e o aviso, para não perder o foco do campo */
+function fsAtualizar(){ const tr=fsTr(), p=$('#fsPassos'), d=$('#fsDica'); if(p) p.innerHTML=tr.msgs.map((m,i)=>fsPassoHTML(tr,m,i)).join(''); if(d) d.textContent=fsDicaTexto(tr); }
+function fsCampo(el){ const k=el.dataset.fs; fsV()[k]=el.value; if(k==='sdr'){ try{ localStorage.setItem(FS_SDR_KEY,el.value.trim()); }catch(e){} } fsAtualizar(); }
+function fsLimpar(){ const V=fsV(); V.nome=''; V.comercial=''; render(); toast('Dados do cliente limpos'); }
+function fsIr(i){ const el=document.getElementById('fs-p-'+i); if(el) el.scrollIntoView({behavior:'smooth',block:'start'}); }
+function fsTexto(tr,m){ const el=document.getElementById('fs-'+tr.id+'-'+m.id); return el?el.innerText.replace(/\n{3,}/g,'\n\n').trim():''; }
+function fsCopiarMsg(tid,mid,btn){ const tr=FS_TR.find(x=>x.id===tid), m=tr&&tr.msgs.find(x=>x.id===mid); if(!m) return; const f=fsFaltam(tr,[m]);
+  fuCopiar(fsTexto(tr,m),btn); if(f.length) toast('Copiado, mas falta preencher: '+f.join(', ')); }
+function fsCopiarTudo(btn){ const tr=fsTr(), f=fsFaltam(tr,tr.msgs);
+  fuCopiar(tr.msgs.map((m,i)=>`${i+1}. ${desesc(fsTitulo(tr,m)).replace(/\s+/g,' ')}\n${fsTexto(tr,m)}`).join('\n\n———\n\n'),btn); toast(f.length?'Sequência copiada, mas falta preencher: '+f.join(', '):'Sequência da aba copiada'); }
+function fsAbrir(tab,i){ state.fsTab=tab; go('fusdr'); setTimeout(()=>fsIr(i),80); }
+/* busca do topo: as mensagens de todas as abas */
+function fsBusca(q){ const r=[], ws=q.split(/\s+/);
+  FS_TR.forEach(tr=>tr.msgs.forEach((m,i)=>{ const k='fs.'+tr.id+'.'+m.id;
+    const hay=norm(strip(txt(k+'.t',m.t)+' '+txt(k+'.tag',m.tag)+' '+txt(k+'.msg',m.msg))+' '+tr.n+' '+tr.cad+' follow-up follow up followup sdr mensagem whatsapp');
+    if(ws.every(w=>hay.includes(w))) r.push({tr,m,i}); }));
+  return r; }
+function fsBuscaHTML(q){ if(NOV) return ''; const r=fsBusca(q); return r.length?`<div class="section-title" style="margin-top:24px">Follow-up SDR (${r.length})</div><div class="fu-busca">${r.map(({tr,m,i})=>`<a class="fu-res" onclick="fsAbrir('${tr.id}',${i})"><b>${esc(tr.n)} · ${strip(txt('fs.'+tr.id+'.'+m.id+'.tag',m.tag)).trim()}</b><span>${i+1}. ${fsTitulo(tr,m)}</span></a>`).join('')}</div>`:''; }
 /* materiais do módulo dentro dos tópicos */
 const modMats = mid => getL().mats.filter(m=>m.mod===mid);
 
@@ -3165,7 +3333,7 @@ function renderHome(){
       <div class="stat"><div class="n">${topicsDone}</div><div class="l">tópicos publicados</div></div>
     </div>
     ${(()=>{ const u=decOrdem(decMinhas())[0]; return u?`<div class="dec-aviso" onclick="go('dec')"><span class="dec-aviso-ic">${ICO.dec}</span><div><small>Diretoria · ${decData(u.data)}</small><b>${strip(txt('dec.'+u.id+'.t',u.t))}</b></div><span class="dec-aviso-ver">Ler</span></div>`:''; })()}
-    <div class="quick">${[['dec','📣','Decisões e diretrizes','Decisões da diretoria e novas formas comerciais',decMinhas().length],['tut','🎬','Tutoriais','Vídeos passo a passo de cada ferramenta',TUT_DEF.length],['novo','🎓','Sou novo','Trilha de vídeos para quem está chegando',getO().secs.reduce((a,s)=>a+s.vids.length,0)],['lib','📚','Materiais','Arquivos e artigos de apoio',getL().mats.length],['prod','📦','Produtos','Portfólio e benefícios',getL().prods.length],['obj','💬','Objeções de vendas','O que o cliente diz e como responder',getL().objs.length],['fu','📤','Follow-up','Mensagens prontas para depois da proposta',FU_TR.length*FU_PASSOS.length],['dor','🎯','Dor × Solução','A dor do cliente e o que resolve',getL().dores.length],['pol','📋','Política Comercial','Tabelas de preço e regras de alçada',faqsOf('politica').length],['dir','🔗','Direcionamentos','Formulários, ferramentas e links úteis',getD().length],['sim','📝','Simulados','Política, processos e fundamentos',Object.values(SIMS()).reduce((a,s)=>a+s.qs.length,0)]].map(([v,ic,n,d,c])=>`<div class="qk" onclick="go('${v}')"><div class="qk-ic">${ic}</div><div><b>${n}</b><span>${d}</span></div><span class="pill ${c?'ok':'wip'}">${c||'Em breve'}</span></div>`).join('')}</div>
+    <div class="quick">${[['dec','📣','Decisões e diretrizes','Decisões da diretoria e novas formas comerciais',decMinhas().length],['tut','🎬','Tutoriais','Vídeos passo a passo de cada ferramenta',TUT_DEF.length],['novo','🎓','Sou novo','Trilha de vídeos para quem está chegando',getO().secs.reduce((a,s)=>a+s.vids.length,0)],['lib','📚','Materiais','Arquivos e artigos de apoio',getL().mats.length],['prod','📦','Produtos','Portfólio e benefícios',getL().prods.length],['obj','💬','Objeções de vendas','O que o cliente diz e como responder',getL().objs.length],['fu','📤','Follow-up','Mensagens prontas para depois da proposta',FU_TR.length*FU_PASSOS.length],['fusdr','📲','Follow-up SDR','Mensagens do SDR por situação do lead',FS_N()],['dor','🎯','Dor × Solução','A dor do cliente e o que resolve',getL().dores.length],['pol','📋','Política Comercial','Tabelas de preço e regras de alçada',faqsOf('politica').length],['dir','🔗','Direcionamentos','Formulários, ferramentas e links úteis',getD().length],['sim','📝','Simulados','Política, processos e fundamentos',Object.values(SIMS()).reduce((a,s)=>a+s.qs.length,0)]].map(([v,ic,n,d,c])=>`<div class="qk" onclick="go('${v}')"><div class="qk-ic">${ic}</div><div><b>${n}</b><span>${d}</span></div><span class="pill ${c?'ok':'wip'}">${c||'Em breve'}</span></div>`).join('')}</div>
     <div class="section-title">Módulos</div>
     <div class="grid">${MODULES.map(m=>{
       const c=modCount(m);
@@ -3878,7 +4046,7 @@ $('#q').addEventListener('input', e=>{
        const dc=decMinhas().filter(x=>{ const hay=norm(strip(txt('dec.'+x.id+'.t',x.t))+' '+strip(txt('dec.'+x.id+'.x',x.x))+' '+(x.r||[]).join(' ')+' '+(x.area||'')+' '+(x.tipo||'')+' decisao diretriz diretoria comunicado'); return q.split(/\s+/).every(w=>hay.includes(w)); });
        const ds=dorVer()?getL().dores.filter(d=>{ const D=DOR_DEF[d.id]||{}, k='dor.'+d.id; const hay=norm(strip(['dor','q','prod','sol','obs'].map(c=>txt(k+'.'+c,D[c]?esc(D[c]):'')).join(' ')+' '+txt(k+'.ben',D.ben?ul(D.ben.map(esc)):''))+' '+dorCat(d.id)+' dor solucao'); return q.split(/\s+/).every(w=>hay.includes(w)); }):[];
        const dr=getD().filter(x=>{ const hay=norm(strip(txt('dir.'+x.id+'.n',x.n))+' '+strip(txt('dir.'+x.id+'.d',x.d||''))+' '+x.grp+' formulario link direcionamento'); return q.split(/\s+/).every(w=>hay.includes(w)); });
-       return buscaAbasHTML(buscaAbas(q))+(dc.length?`<div class="section-title" style="margin-top:24px">📣 Decisões e diretrizes (${dc.length})</div><div class="dec-lista">${dc.map(decCard).join('')}</div>`:'')+(dr.length?`<div class="section-title" style="margin-top:24px">🔗 Direcionamentos (${dr.length})</div><div class="dgrid">${dr.map(dirCard).join('')}</div>`:'')+(ob.length?`<div class="section-title" style="margin-top:24px">💬 Objeções de vendas (${ob.length})</div>${objHTML(ob,false)}`:'')+(ds.length?`<div class="section-title" style="margin-top:24px">🎯 Dor × Solução (${ds.length})</div><div class="dor-mx">${ds.map(dorLinha).join('')}</div>`:'')+(mt.length?`<div class="section-title" style="margin-top:24px">📚 Materiais (${mt.length})</div>${matList(mt)}`:'')+fuBuscaHTML(q); })()}`;
+       return buscaAbasHTML(buscaAbas(q))+(dc.length?`<div class="section-title" style="margin-top:24px">📣 Decisões e diretrizes (${dc.length})</div><div class="dec-lista">${dc.map(decCard).join('')}</div>`:'')+(dr.length?`<div class="section-title" style="margin-top:24px">🔗 Direcionamentos (${dr.length})</div><div class="dgrid">${dr.map(dirCard).join('')}</div>`:'')+(ob.length?`<div class="section-title" style="margin-top:24px">💬 Objeções de vendas (${ob.length})</div>${objHTML(ob,false)}`:'')+(ds.length?`<div class="section-title" style="margin-top:24px">🎯 Dor × Solução (${ds.length})</div><div class="dor-mx">${ds.map(dorLinha).join('')}</div>`:'')+(mt.length?`<div class="section-title" style="margin-top:24px">📚 Materiais (${mt.length})</div>${matList(mt)}`:'')+fuBuscaHTML(q)+fsBuscaHTML(q); })()}`;
   if(res.length===1) document.querySelector('.faq').classList.add('open');
 });
 
