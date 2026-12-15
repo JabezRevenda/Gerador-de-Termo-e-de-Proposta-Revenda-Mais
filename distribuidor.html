@@ -1198,6 +1198,19 @@ html:not([data-rm-pode~="distribuidor.distribuir"]) a.next-chip{pointer-events:n
 .dash-kpi.is-no .kpi__value{color:var(--no, #b91c1c)!important}
 .dash-kpi.is-alerta .kpi__value{color:var(--alerta, #b45309)!important}
 a.dash-kpi:hover{box-shadow:0 2px 4px rgba(17,24,39,.05),0 14px 36px rgba(17,24,39,.09)!important}
+/* Número que abre o Histórico com os leads dele (caixas, barras de status e linhas do funil) */
+.kpi__ir{position:absolute;top:18px;right:18px;display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--field, #f5f6f8);color:var(--text-muted, #6b7280);transition:background .15s,color .15s}
+.kpi__ir .icon{width:16px;height:16px}
+a.dash-kpi:hover .kpi__ir,a.dash-kpi:focus-visible .kpi__ir{background:#E8003D;color:#fff}
+a.dash-kpi:focus-visible,a.funil__linha:focus-visible,.ind-barra__ir:focus-visible{outline:2px solid #E8003D;outline-offset:2px}
+a.dash-kpi .kpi__title{padding-right:40px}
+.ind-barra{position:relative}
+.ind-barra__ir{position:absolute;inset:-6px -8px;border-radius:10px}
+.ind-barra:has(> .ind-barra__ir:hover){background:var(--bg-hover, #f3f4f6);box-shadow:0 0 0 6px var(--bg-hover, #f3f4f6);border-radius:6px}
+.ind-barra:has(> .ind-barra__ir:hover) .ind-barra__nome{color:#E8003D;text-decoration:underline}
+a.funil__linha{text-decoration:none;color:inherit;border-radius:12px;margin:0 -10px;padding:9px 10px;transition:background .15s}
+a.funil__linha:hover{background:var(--bg-hover, #f3f4f6)}
+a.funil__linha:hover > span:first-child{text-decoration:underline}
 .dash-comp{order:4;align-self:flex-start;display:inline-block;margin-top:6px;font-size:11.5px;font-weight:600;color:var(--text-muted, #6b7280);background:var(--field, #f5f6f8);border-radius:999px;padding:2px 9px}
 .dash-comp.is-bom{color:var(--ok, #15803d);background:var(--ok-bg, #e7f6ec)}
 .dash-comp.is-ruim{color:var(--no, #b91c1c);background:var(--no-bg, #fde8ec)}
@@ -1337,6 +1350,7 @@ a.dash-kpi:hover{box-shadow:0 2px 4px rgba(17,24,39,.05),0 14px 36px rgba(17,24,
     <symbol id="i-trend" viewBox="0 0 24 24"><path d="M3 17l6-6 4 4 8-8M15 7h6v6"/></symbol>
     <symbol id="i-play" viewBox="0 0 24 24"><path d="M7 5l12 7-12 7z"/></symbol>
     <symbol id="i-seta" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></symbol>
+    <symbol id="i-ir" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
     <symbol id="i-sliders" viewBox="0 0 24 24"><path d="M4 6h10M4 12h4M12 12h8M4 18h12"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></symbol>
     <symbol id="i-grid" viewBox="0 0 24 24"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/></symbol>
     <symbol id="i-colunas" viewBox="0 0 24 24"><rect x="3.5" y="4" width="5" height="16" rx="1.5"/><rect x="10" y="4" width="5" height="11" rx="1.5"/><rect x="16.5" y="4" width="5" height="7" rx="1.5"/></symbol>
@@ -4055,20 +4069,26 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
   /* ---------- Dashboard ---------- */
   /* Funil dos leads com reunião (consultores internos): o mesmo no Dashboard e em Indicadores.
      t vem de Historico.contarReunioes; ganhos são os leads dos internos com status Ganho. */
-  const funilLinhas = (t, ganhos) => {
+  /** A seta das caixas que abrem o Histórico (o texto escondido diz para onde vai). */
+  const kpiIr = () => [h('span', { class: 'kpi__ir', 'aria-hidden': 'true' }, icon('ir')), h('span', { class: 'sr-only', text: ' (ver os leads no Histórico)' })];
+  /* ir(filtros do Histórico, número): endereço do Histórico com esses leads, ou null (sem link) */
+  const funilLinhas = (t, ganhos, ir = () => null) => {
     const pctDe = (v, de) => (de ? `${Math.round((v / de) * 100)}%` : '—');
     const base = Math.max(1, t.leads);
-    const linha = (rotulo, valor, nota, cls = '') => h('div', { class: `funil__linha ${cls}` },
-      h('span', { text: rotulo }), h('b', { text: fmtNum(valor) }),
-      h('span', { class: 'funil__barra' }, h('i', { style: `width:${Math.min(100, (valor / base) * 100)}%` })),
-      nota ? h('small', { text: nota }) : null);
+    const linha = (rotulo, valor, nota, cls = '', filtro = null) => {
+      const href = filtro ? ir(filtro, valor) : null;
+      return h(href ? 'a' : 'div', { class: `funil__linha ${cls}`, href, title: href ? `Ver ${contar(valor, 'o lead', 'os leads')} no Histórico` : null },
+        h('span', { text: rotulo }), h('b', { text: fmtNum(valor) }),
+        h('span', { class: 'funil__barra' }, h('i', { style: `width:${Math.min(100, (valor / base) * 100)}%` })),
+        nota ? h('small', { text: nota }) : null);
+    };
     return [
-      linha('Leads conectados', t.leads, 'leads que deram retorno ao contato do SDR'),
-      linha('Demonstrações agendadas', t.agendadas, `${pctDe(t.agendadas, t.leads)} dos leads conectados`),
-      linha('Cliente compareceu', t.teve, `${pctDe(t.teve, t.agendadas)} das demonstrações`),
-      linha('Não compareceram (no-show)', t.noshow, `${pctDe(t.noshow, t.teve + t.noshow)} das respondidas`, 'is-no'),
-      linha('Negociação direta', t.direta, `${pctDe(t.direta, t.leads)} dos leads conectados, sem demonstração`, 'is-direta'),
-      linha('Fecharam (Ganho)', ganhos, `${pctDe(ganhos, t.teve + t.direta)} de quem compareceu ou negociou direto`, 'is-ganho'),
+      linha('Leads conectados', t.leads, 'leads que deram retorno ao contato do SDR', '', { tipo: 'int', pulos: 'nao' }),
+      linha('Demonstrações agendadas', t.agendadas, `${pctDe(t.agendadas, t.leads)} dos leads conectados`, '', { agendamento: 'sim' }),
+      linha('Cliente compareceu', t.teve, `${pctDe(t.teve, t.agendadas)} das demonstrações`, '', { reuniao: 'teve' }),
+      linha('Não compareceram (no-show)', t.noshow, `${pctDe(t.noshow, t.teve + t.noshow)} das respondidas`, 'is-no', { reuniao: 'noshow' }),
+      linha('Negociação direta', t.direta, `${pctDe(t.direta, t.leads)} dos leads conectados, sem demonstração`, 'is-direta', { reuniao: 'direta' }),
+      linha('Fecharam (Ganho)', ganhos, `${pctDe(ganhos, t.teve + t.direta)} de quem compareceu ou negociou direto`, 'is-ganho', { tipo: 'int', status: 'Ganho' }),
       t.passados ? h('p', { class: 'funil__nota', text: `${contar(t.passados, 'lead passado', 'leads passados')} aos consultores externos ${t.passados === 1 ? 'fica' : 'ficam'} fora do funil: eles fazem a visita, sem reunião.` }) : null,
       h('div', { class: 'funil__total' }, h('span', { text: 'Conversão do funil · leads conectados → ganhos' }), h('b', { text: t.leads ? `${(Math.round((ganhos / t.leads) * 1000) / 10).toLocaleString('pt-BR')}%` : '—' })),
     ];
@@ -4141,19 +4161,22 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
       };
       const pct = (v) => (v == null ? '—' : `${Math.round(v * 100)}%`);
       const taxaNo = t.teve + t.noshow ? t.noshow / (t.teve + t.noshow) : null;
-      const kpi = (titulo, valor, pe, cls = '', extra = null, href = null) => h(href ? 'a' : 'article', { class: `card kpi dash-kpi ${cls}`, href },
-        h('h3', { class: 'kpi__title', text: titulo }), h('p', { class: 'kpi__value', text: valor }), h('p', { class: 'kpi__foot', text: pe }), extra);
+      // Cada número abre o Histórico com os leads dele: o mês inteiro pela data do lead e o filtro do número
+      const fimMes = localDateKey(new Date(+mes.slice(0, 4), +mes.slice(5, 7), 0));
+      const ir = (filtro, n) => (n ? `#/historico?${new URLSearchParams({ de: `${mes}-01`, ate: fimMes, ...filtro })}` : null);
+      const kpi = (titulo, valor, pe, cls = '', extra = null, href = null) => h(href ? 'a' : 'article', { class: `card kpi dash-kpi ${cls}`, href, title: href ? 'Ver esses leads no Histórico' : null },
+        h('h3', { class: 'kpi__title', text: titulo }), h('p', { class: 'kpi__value', text: valor }), h('p', { class: 'kpi__foot', text: pe }), extra, href ? kpiIr() : null);
       $('#dashReunKpis').replaceChildren(
-        kpi('Agendadas', fmtNum(t.agendadas), t.futuras ? `${fmtNum(t.futuras)} ainda vão acontecer` : `de ${fmtNum(t.leads)} leads no mês`, '', comp(t.agendadas, a.agendadas)),
-        kpi('Tiveram reunião', fmtNum(t.teve), `comparecimento ${pct(t.comparecimento)}`, 'is-ok', comp(t.teve, a.teve)),
-        kpi('No-show', fmtNum(t.noshow), `taxa ${pct(taxaNo)} das respondidas`, 'is-no', comp(t.noshow, a.noshow, true)),
-        kpi('Negociação direta', fmtNum(t.direta), 'foram direto para a negociação, sem demonstração', 'is-direta', comp(t.direta, a.direta)),
-        kpi('A confirmar', fmtNum(t.aConfirmar), t.aConfirmar ? 'já passaram e ninguém marcou' : 'tudo respondido', t.aConfirmar ? 'is-alerta' : '', null, `#/historico?reuniao=confirmar&de=${mes}-01&ate=${hoje}`),
-        kpi('Passados aos externos', fmtNum(t.passados), 'consultor externo faz a visita (sem reunião)', 'is-externo', comp(t.passados, a.passados)));
+        kpi('Agendadas', fmtNum(t.agendadas), t.futuras ? `${fmtNum(t.futuras)} ainda vão acontecer` : `de ${fmtNum(t.leads)} leads no mês`, '', comp(t.agendadas, a.agendadas), ir({ agendamento: 'sim' }, t.agendadas)),
+        kpi('Tiveram reunião', fmtNum(t.teve), `comparecimento ${pct(t.comparecimento)}`, 'is-ok', comp(t.teve, a.teve), ir({ reuniao: 'teve' }, t.teve)),
+        kpi('No-show', fmtNum(t.noshow), `taxa ${pct(taxaNo)} das respondidas`, 'is-no', comp(t.noshow, a.noshow, true), ir({ reuniao: 'noshow' }, t.noshow)),
+        kpi('Negociação direta', fmtNum(t.direta), 'foram direto para a negociação, sem demonstração', 'is-direta', comp(t.direta, a.direta), ir({ reuniao: 'direta' }, t.direta)),
+        kpi('A confirmar', fmtNum(t.aConfirmar), t.aConfirmar ? 'já passaram e ninguém marcou' : 'tudo respondido', t.aConfirmar ? 'is-alerta' : '', null, ir({ reuniao: 'confirmar' }, t.aConfirmar)),
+        kpi('Passados aos externos', fmtNum(t.passados), 'consultor externo faz a visita (sem reunião)', 'is-externo', comp(t.passados, a.passados), ir({ reuniao: 'externo' }, t.passados)));
 
       // Funil do mês: quantos leads viraram demonstração, quantos vieram, quantos faltaram e quantos fecharam
       const ganhos = doMes.filter((x) => Crm.etapa(x) === 'Ganho' && !passadoExterno(x)).length;   // o funil é dos leads com reunião
-      $('#dashFunil').replaceChildren(...funilLinhas(t, ganhos));
+      $('#dashFunil').replaceChildren(...funilLinhas(t, ganhos, ir));
 
       // Agenda do dia: demonstrações de hoje (ou de amanhã) em ordem de horário; a próxima fica marcada
       const amanha = (() => { const x = new Date(); x.setDate(x.getDate() + 1); return localDateKey(x); })();
@@ -5284,7 +5307,7 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
     f: null,                 // filtros: período (de, ate, rapido, pela) e as opções marcadas em cada filtro (sel)
     aberto: '',              // o filtro com a lista aberta
 
-    filtroVazio() { return { de: '', ate: '', rapido: '', pela: 'lead', sel: Object.fromEntries(FILTROS_HIST.map((d) => [d.k, new Set()])) }; },
+    filtroVazio() { return { de: '', ate: '', rapido: '', pela: 'lead', semPulos: false, sel: Object.fromEntries(FILTROS_HIST.map((d) => [d.k, new Set()])) }; },
 
     init() {
       Historico.f = Historico.filtroVazio();
@@ -5331,6 +5354,7 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
     /** O registro passa nos filtros? menos: deixa um filtro de fora (para contar as opções dele). */
     passa(x, f = Historico.f, menos = '') {
       const pulo = x.origem === 'pulo';
+      if (pulo && f.semPulos) return false;   // "Só leads": vem dos números dos Indicadores e do Dashboard
       for (const d of FILTROS_HIST) {
         const sel = f.sel[d.k];
         if (d.k === menos || !sel.size) continue;
@@ -5558,6 +5582,8 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
         const vals = [...f.sel[d.k]].sort((a, b) => pos(a) - pos(b));
         itens.push({ k: d.k, nome: d.nome, valor: juntarOu(vals.map((v) => (ops.find((o) => o.v === v) || { rotulo: v }).rotulo)) });
       });
+      // Com filtro de campo do lead os pulos já saem; sem ele, o chip diz que a lista é só de leads
+      if (f.semPulos && !FILTROS_HIST.some((d) => d.lead && f.sel[d.k].size) && (!f.sel.origem.size || f.sel.origem.has('pulo'))) itens.push({ k: 'pulos', nome: 'Só leads', valor: 'sem os pulos da fila' });
       const q = $('#histSearch').value.trim();
       if (q) itens.push({ k: 'busca', nome: 'Busca', valor: `“${q}”` });
       return itens;
@@ -5576,6 +5602,7 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
       Historico.fecharPainel();
       if (k === 'periodo') Object.assign(Historico.f, { de: '', ate: '', rapido: '', pela: 'lead' });
       else if (k === 'busca') $('#histSearch').value = '';
+      else if (k === 'pulos') Historico.f.semPulos = false;
       else Historico.f.sel[k].clear();
       Historico.mudou();
       ($('#histAtivos .rel-ativo') || $('#histSearch')).focus();
@@ -5588,14 +5615,16 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
       $('#histSearch').focus();
     },
 
-    /** Atalhos de outras telas: #/historico?reuniao=confirmar&de=...&ate=... (vírgula separa várias opções). */
+    /** Atalhos de outras telas: #/historico?reuniao=confirmar&de=...&ate=... (vírgula separa várias opções;
+     *  pulos=nao deixa só os leads). Os números do Dashboard e dos Indicadores abrem por aqui. */
     onRoute(params) {
-      const chaves = ['de', 'ate', 'pela', ...FILTROS_HIST.map((d) => d.k)];
+      const chaves = ['de', 'ate', 'pela', 'pulos', ...FILTROS_HIST.map((d) => d.k)];
       if (![...params.keys()].some((k) => chaves.includes(k))) return;
       const f = Historico.filtroVazio();
       FILTROS_HIST.forEach((d) => { (params.get(d.k) || '').split(',').filter(Boolean).forEach((v) => f.sel[d.k].add(v)); });
       ['de', 'ate'].forEach((c) => { if (isValidDay(params.get(c) || '')) f[c] = params.get(c); });
       if (params.get('pela') === 'demo') f.pela = 'demo';
+      if (params.get('pulos') === 'nao') f.semPulos = true;
       Historico.f = f;
       $('#histSearch').value = '';
       history.replaceState(null, '', '#/historico');   // os filtros ficam na tela; o endereço volta ao normal
@@ -6784,13 +6813,14 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
       return c;
     },
 
-    /** Endereço do Histórico com o período e os filtros desta tela (e mais os do número clicado). */
-    linkHistorico(r, extra = {}) {
+    /** Endereço do Histórico com o período e os filtros desta tela (e mais os do número clicado).
+     *  soGrupo: para os pulos, que só contam pelo período e pelo grupo (origem e SDR são do lead). */
+    linkHistorico(r, extra = {}, soGrupo = false) {
       const grupo = $('#indGrupo').value, origem = $('#indOrigem').value, sdr = $('#indSdr').value;
       const p = new URLSearchParams({ ...extra, de: r.de, ate: r.ate });
-      if (grupo) p.set('tipo', grupo);
-      if (origem) p.set('origem', origem);
-      if (sdr) p.set('sdr', sdr);
+      if (grupo && !extra.tipo) p.set('tipo', grupo);
+      if (!soGrupo && origem) p.set('origem', origem);
+      if (!soGrupo && sdr) p.set('sdr', sdr);
       return `#/historico?${p}`;
     },
 
@@ -6806,9 +6836,9 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
     },
 
     kpi(titulo, valor, pe, { cls = '', comp = null, href = null, cor = null, dica = null } = {}) {
-      return h(href ? 'a' : 'article', { class: `card kpi dash-kpi ind-kpi ${cls}`, href, title: dica },
+      return h(href ? 'a' : 'article', { class: `card kpi dash-kpi ind-kpi ${cls}`, href, title: href ? `${dica ? `${dica}. ` : ''}Clique para ver esses leads no Histórico` : dica },
         h('h3', { class: 'kpi__title' }, cor ? h('i', { class: `ind-cor ind-cor--${cor}`, 'aria-hidden': 'true' }) : null, titulo),
-        h('p', { class: 'kpi__value', text: valor }), h('p', { class: 'kpi__foot', text: pe }), comp);
+        h('p', { class: 'kpi__value', text: valor }), h('p', { class: 'kpi__foot', text: pe }), comp, href ? kpiIr() : null);
     },
 
     opcoesSdr() {
@@ -6836,14 +6866,16 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
       const { pct, pct1 } = I;
       const C = (k, sentido = 1) => I.comp(t[k], a[k], r.vs, sentido);
       const guardou = pulos.filter((x) => x.guardaVez).length;
+      // Cada número abre o Histórico com os leads dele (número zero não abre)
+      const ir = (filtro, n, soGrupo = false) => (n ? I.linkHistorico(r, filtro, soGrupo) : null);
       // Distribuição
       $('#indKpisDist').replaceChildren(
-        I.kpi('Leads distribuídos', fmtNum(t.total), t.total ? `${fmtNum(t.leads)} para internos · ${fmtNum(t.passados)} para externos` : 'nenhum lead no período', { cls: 'ind-kpi--hero', comp: C('total') }),
-        I.kpi('Para internos', fmtNum(t.leads), `${pct(t.leads, t.total)} dos leads · consultor faz a reunião`, { comp: C('leads', 0), cor: 'int' }),
-        I.kpi('Para externos', fmtNum(t.passados), `${pct(t.passados, t.total)} dos leads · passados para a visita`, { comp: C('passados', 0), cor: 'ext' }),
-        I.kpi('Ganhos (vendas)', fmtNum(t.ganhos), `conversão ${pct1(t.ganhos, t.total)} dos leads${t.ganhosExt ? ` · ${fmtNum(t.ganhosExt)} de externos` : ''}`, { cls: 'is-ok', comp: C('ganhos'), dica: 'Leads do período com status Ganho no CRM' }),
-        I.kpi('Perdidos', fmtNum(t.perdidos), `${pct(t.perdidos, t.total)} dos leads · ${fmtNum(t.negociacao)} em negociação`, { comp: C('perdidos', -1), dica: 'Leads do período com status Perdido no CRM' }),
-        I.kpi('Pulos da fila', fmtNum(pulos.length), pulos.length ? `não são leads · ${fmtNum(guardou)} ${guardou === 1 ? 'guardou' : 'guardaram'} a vez, ${fmtNum(pulos.length - guardou)} ${pulos.length - guardou === 1 ? 'perdeu' : 'perderam'}` : 'não são leads · nenhum pulo no período', { comp: I.comp(pulos.length, ant.pulos.length, r.vs, 0) }));
+        I.kpi('Leads distribuídos', fmtNum(t.total), t.total ? `${fmtNum(t.leads)} para internos · ${fmtNum(t.passados)} para externos` : 'nenhum lead no período', { cls: 'ind-kpi--hero', comp: C('total'), href: ir({ pulos: 'nao' }, t.total) }),
+        I.kpi('Para internos', fmtNum(t.leads), `${pct(t.leads, t.total)} dos leads · consultor faz a reunião`, { comp: C('leads', 0), cor: 'int', href: ir({ tipo: 'int', pulos: 'nao' }, t.leads) }),
+        I.kpi('Para externos', fmtNum(t.passados), `${pct(t.passados, t.total)} dos leads · passados para a visita`, { comp: C('passados', 0), cor: 'ext', href: ir({ reuniao: 'externo' }, t.passados) }),
+        I.kpi('Ganhos (vendas)', fmtNum(t.ganhos), `conversão ${pct1(t.ganhos, t.total)} dos leads${t.ganhosExt ? ` · ${fmtNum(t.ganhosExt)} de externos` : ''}`, { cls: 'is-ok', comp: C('ganhos'), dica: 'Leads do período com status Ganho no CRM', href: ir({ status: 'Ganho' }, t.ganhos) }),
+        I.kpi('Perdidos', fmtNum(t.perdidos), `${pct(t.perdidos, t.total)} dos leads · ${fmtNum(t.negociacao)} em negociação`, { comp: C('perdidos', -1), dica: 'Leads do período com status Perdido no CRM', href: ir({ status: 'Perdido' }, t.perdidos) }),
+        I.kpi('Pulos da fila', fmtNum(pulos.length), pulos.length ? `não são leads · ${fmtNum(guardou)} ${guardou === 1 ? 'guardou' : 'guardaram'} a vez, ${fmtNum(pulos.length - guardou)} ${pulos.length - guardou === 1 ? 'perdeu' : 'perderam'}` : 'não são leads · nenhum pulo no período', { comp: I.comp(pulos.length, ant.pulos.length, r.vs, 0), href: ir({ origem: 'pulo' }, pulos.length, true) }));
 
       // Reuniões: só dos internos (o externo faz a visita)
       const soExternos = $('#indGrupo').value === 'ext';
@@ -6851,19 +6883,19 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
       $('#indReunNota').hidden = !soExternos;
       const fmtDias = (v) => (v < 0.05 ? 'Mesmo dia' : `${(Math.round(v * 10) / 10).toLocaleString('pt-BR')} ${v === 1 ? 'dia' : 'dias'}`);
       $('#indKpisReun').replaceChildren(
-        I.kpi('Agendadas', fmtNum(t.agendadas), `${pct(t.agendadas, t.leads)} dos leads internos${t.futuras ? ` · ${fmtNum(t.futuras)} ainda vão acontecer` : ''}`, { comp: C('agendadas'), dica: 'Taxa de agendamento: demonstrações marcadas ÷ leads dos internos' }),
-        I.kpi('Tiveram reunião', fmtNum(t.teve), `comparecimento ${pct(t.teve, t.teve + t.noshow)}`, { cls: 'is-ok', comp: C('teve'), dica: 'Comparecimento: teve ÷ (teve + no-show)' }),
-        I.kpi('No-show', fmtNum(t.noshow), `${pct(t.noshow, t.teve + t.noshow)} das respondidas`, { cls: 'is-no', comp: C('noshow', -1) }),
-        I.kpi('Negociação direta', fmtNum(t.direta), `${pct(t.direta, t.leads)} dos leads internos, sem demonstração`, { cls: 'is-direta', comp: C('direta') }),
-        I.kpi('A confirmar', fmtNum(t.aConfirmar), t.aConfirmar ? 'a demonstração já passou e ninguém marcou se teve' : 'tudo respondido', { cls: t.aConfirmar ? 'is-alerta' : '', href: I.linkHistorico(r, { reuniao: 'confirmar' }) }),
+        I.kpi('Agendadas', fmtNum(t.agendadas), `${pct(t.agendadas, t.leads)} dos leads internos${t.futuras ? ` · ${fmtNum(t.futuras)} ainda vão acontecer` : ''}`, { comp: C('agendadas'), dica: 'Taxa de agendamento: demonstrações marcadas ÷ leads dos internos', href: ir({ agendamento: 'sim' }, t.agendadas) }),
+        I.kpi('Tiveram reunião', fmtNum(t.teve), `comparecimento ${pct(t.teve, t.teve + t.noshow)}`, { cls: 'is-ok', comp: C('teve'), dica: 'Comparecimento: teve ÷ (teve + no-show)', href: ir({ reuniao: 'teve' }, t.teve) }),
+        I.kpi('No-show', fmtNum(t.noshow), `${pct(t.noshow, t.teve + t.noshow)} das respondidas`, { cls: 'is-no', comp: C('noshow', -1), href: ir({ reuniao: 'noshow' }, t.noshow) }),
+        I.kpi('Negociação direta', fmtNum(t.direta), `${pct(t.direta, t.leads)} dos leads internos, sem demonstração`, { cls: 'is-direta', comp: C('direta'), href: ir({ reuniao: 'direta' }, t.direta) }),
+        I.kpi('A confirmar', fmtNum(t.aConfirmar), t.aConfirmar ? 'a demonstração já passou e ninguém marcou se teve' : 'tudo respondido', { cls: t.aConfirmar ? 'is-alerta' : '', href: ir({ reuniao: 'confirmar' }, t.aConfirmar) }),
         I.kpi('Tempo até a demonstração', t.diasAteDemo == null ? '—' : fmtDias(t.diasAteDemo), t.nDias ? `em média, da data do lead até a demonstração (${contar(t.nDias, 'demonstração', 'demonstrações')})` : 'nenhuma demonstração marcada no período'));
-      $('#indFunil').replaceChildren(...funilLinhas(t, t.ganhosInt));
+      $('#indFunil').replaceChildren(...funilLinhas(t, t.ganhosInt, ir));
 
       I.origens(leads, t);
       I.serie(leads, r.de, r.ate);
       I.consultores(leads, pulos, t);
       I.sdrs(leads, t);
-      I.status(leads);
+      I.status(leads, r);
       I.canais(leads);
     },
 
@@ -7052,7 +7084,7 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
     },
 
     /** Status atual no CRM dos leads do período, em barras internos + externos, na ordem do funil. */
-    status(leads) {
+    status(leads, r) {
       const el = $('#indStatus');
       if (!leads.length) { el.replaceChildren(h('li', { class: 'empty', text: 'Nenhum lead no período.' })); return; }
       const cont = new Map();
@@ -7062,7 +7094,7 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
         cont.get(e)[passadoExterno(x) ? 'ext' : 'int']++;
       });
       const ordem = [...ETAPAS.filter((e) => e.k).map((e) => e.k), ...[...cont.keys()].filter((k) => k && !ETAPAS.some((e) => e.k === k)).sort(), ...(cont.has('') ? [''] : [])];
-      const itens = ordem.map((k) => ({ nome: k || 'Sem status', ...(cont.get(k) || { int: 0, ext: 0 }) }));
+      const itens = ordem.map((k) => ({ k, nome: k || 'Sem status', ...(cont.get(k) || { int: 0, ext: 0 }) }));
       const max = Math.max(1, ...itens.map((i) => i.int + i.ext));
       el.replaceChildren(...itens.map((i) => {
         const n = i.int + i.ext;
@@ -7073,7 +7105,9 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
             i.int ? h('i', { class: 'ind-barra__int', style: `width:${(i.int / max) * 100}%` }) : null,
             i.ext ? h('i', { class: 'ind-barra__ext', style: `width:${(i.ext / max) * 100}%` }) : null),
           h('b', { text: fmtNum(n) }),
-          h('small', { text: Indicadores.pct(n, leads.length) }));
+          h('small', { text: Indicadores.pct(n, leads.length) }),
+          // A barra inteira abre o Histórico com os leads desse status
+          n ? h('a', { class: 'ind-barra__ir', href: Indicadores.linkHistorico(r, { status: i.k || '-' }), 'aria-label': `Ver no Histórico: ${desc}` }) : null);
       }));
     },
 
