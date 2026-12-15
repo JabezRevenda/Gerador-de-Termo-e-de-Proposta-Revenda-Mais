@@ -347,9 +347,34 @@
   .prod-ben ul{list-style:none} .prod-ben li{padding:3px 0 3px 22px;position:relative;font-size:13.5px}
   .prod-ben li:before{content:"✓";position:absolute;left:2px;color:var(--red);font-weight:800}
   .prod-price{font-weight:700;color:var(--text-heading, #111827)}
-  .dor .prod-desc{margin-top:2px}
-  .dor-q{color:var(--text-heading, #111827)}
-  .dor .dor-conf{margin:16px 0 0}
+  /* Dor × Solução: a dor (fundo vermelho claro) à esquerda, a seta e o que o Revenda Mais entrega à direita */
+  .dor-g{margin-top:26px}
+  .dor-gh{display:flex;align-items:center;gap:10px;font-size:16px;font-weight:800;color:var(--text-heading, #111827);letter-spacing:-.2px;margin:0 0 12px}
+  .dor-gh:after{content:"";flex:1;height:1px;background:var(--border, #e5e7eb)}
+  .dor-n{display:inline-grid;place-items:center;min-width:24px;height:22px;padding:0 7px;border-radius:999px;background:var(--red);color:#fff;font-size:11.5px;font-weight:700;letter-spacing:0}
+  .dor-mx{display:flex;flex-direction:column;gap:12px}
+  .dor-mx-h,.dor-mx-r{display:grid;grid-template-columns:minmax(0,1fr) 44px minmax(0,1.25fr)}
+  .dor-mx-h{margin-top:22px;font-size:11px;font-weight:800;letter-spacing:1.4px;text-transform:uppercase}
+  .dor-mx-h span:first-child{padding-left:24px;color:var(--red)} .dor-mx-h span:last-child{padding-left:24px;color:var(--text-heading, #111827)}
+  .dor-mx-r{background:var(--bg-card, #fff);border:1px solid var(--border, #e5e7eb);border-radius:18px;box-shadow:var(--shadow-card);overflow:hidden}
+  .dor-mx-d{padding:20px 22px 20px 24px;background:var(--no-bg, #fde8ec);box-shadow:inset 4px 0 0 var(--red)}
+  .dor-mx-d h3{font-size:17px;font-weight:800;color:var(--text-heading, #111827);letter-spacing:-.2px;line-height:1.3}
+  .dor-mx-l{font-size:10.5px;font-weight:800;letter-spacing:1.3px;text-transform:uppercase;color:var(--red);margin:14px 0 5px}
+  .dor-mx-q{font-size:14px;color:var(--text-heading, #111827);font-style:italic;font-weight:500}
+  .dor-mx-seta{display:grid;place-items:center;color:#fff;margin-left:-22px;margin-right:-22px;z-index:1}
+  .dor-mx-seta svg{width:34px;height:34px;padding:8px;stroke-width:2.4;border-radius:50%;background:var(--red);box-shadow:0 0 0 4px var(--bg-card, #fff),0 6px 16px rgba(232,0,61,.28)}
+  .dor-mx-s{padding:20px 24px}
+  .dor-mx-prod{display:inline-block;padding:4px 12px;border-radius:999px;background:var(--text-heading, #111827);color:var(--bg-card, #fff);font-size:12.5px;font-weight:700;margin-bottom:10px}
+  .dor-mx-sol{font-size:14px;color:var(--text-heading, #111827);font-weight:500;margin-bottom:8px}
+  .dor-mx-ben li{color:var(--text, #1f2937)}
+  .dor-mx-l--tip{color:var(--text-muted, #6b7280);margin-top:12px}
+  .dor-mx-obs{font-size:13px;color:var(--text-label, #4b5563)}
+  @media (max-width:900px){
+    .dor-mx-h{display:none}
+    .dor-mx-r{grid-template-columns:minmax(0,1fr)}
+    .dor-mx-d{box-shadow:inset 0 4px 0 var(--red)}
+    .dor-mx-seta{margin:-18px 0;height:36px}.dor-mx-seta svg{transform:rotate(90deg)}
+  }
   .obj-l{font-size:10.5px;font-weight:700;letter-spacing:1.4px;text-transform:uppercase;color:var(--red);margin-bottom:6px}
   .obj-l.tip{color:var(--muted);margin-top:14px}
   .obj-tip{font-size:13px;color:var(--text-muted, #555)}
@@ -2602,30 +2627,37 @@ function renderProd(){
     ${E?`<button class="add-row" onclick="prodAdd()">＋ Adicionar produto</button>`:''}`;
 }
 
-/* dor × solução: os cards seguem os dos produtos (prod-grid / prod) */
+/* dor × solução: cada dor numa linha, a dor à esquerda e o que o Revenda Mais entrega à direita */
 const dorCat = id => strip(txt('dor.'+id+'.m',(DOR_DEF[id]||{}).m||'Geral')).trim()||'Geral';
 const dorVer = () => !NOV||NOV.inc.includes('dor');
+/* ordem dos módulos (filtros e grupos); os que não estão aqui vêm depois, na ordem da lista */
+const DOR_ORDEM=['Gestão','Clientes','Financeiro','Integrador','Avaliação','CRM','IA SDR'];
+const dorChave = c => c.normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().trim();
+const dorCats = L => { const v=[...new Set(L.dores.map(d=>dorCat(d.id)))], o=DOR_ORDEM.map(dorChave), pos=c=>{ const i=o.indexOf(dorChave(c)); return i<0?o.length+v.indexOf(c):i; }; return v.sort((x,y)=>pos(x)-pos(y)); };
 function dorAdd(){ const L=getL(); const id=uid('d'); L.dores.push({id}); saveL(L); setTimeout(()=>{ const el=document.querySelector(`[data-tk="dor.${id}.dor"]`); if(el){ el.scrollIntoView({block:'center'}); el.focus(); document.execCommand('selectAll',false,null); } },60); }
 async function dorDel(id){ if(!(await Dlg.confirmar({titulo:'Remover esta dor?', texto:`${dlgNome(txt('dor.'+id+'.dor',(DOR_DEF[id]||{}).dor||'Nova dor'))} sai do Dor × Solução, com a solução e os benefícios.`, ok:'Remover dor'}))) return; const L=getL(); L.dores=L.dores.filter(x=>x.id!==id); saveL(L); }
 function dorMove(id,dir){ const L=getL(); moveIn(L.dores,id,dir); saveL(L); }
-function dorCard(d){ const k='dor.'+d.id, D=DOR_DEF[d.id]||{}, E=state.edit;
-  const tem=c=>!!strip(txt(k+'.'+c,D[c]?esc(D[c]):'')).trim();
-  return `<div class="prod dor">
-    <div class="prod-top">${T('span',k+'.m',esc(D.m||'Módulo'),'class="prod-cat"')}${E?`<span class="prod-tools">${ordBtns('dorMove',d.id)}<button class="row-del" title="Remover" onclick="dorDel('${d.id}')">🗑</button></span>`:''}</div>
-    ${T('h3',k+'.dor',esc(D.dor||'Nova dor'))}
-    <div class="mdl-sec">Pergunta para o cliente</div>${T('p',k+'.q',esc(D.q||'Uma pergunta que faz o cliente falar da dor.'),'class="dor-q"')}
-    <div class="mdl-sec">Solução</div>${T('p',k+'.prod',esc(D.prod||'Produto'),'class="prod-price"')}${T('p',k+'.sol',esc(D.sol||'O que o Revenda Mais entrega para resolver.'),'class="prod-desc"')}
-    <div class="mdl-sec">Principais benefícios</div>${T('div',k+'.ben',D.ben?ul(D.ben.map(esc)):'<ul><li>Benefício 1</li><li>Benefício 2</li></ul>','class="prod-ben"')}
-    ${tem('obs')||E?`<div class="mdl-sec">Bom saber</div>${T('p',k+'.obs',D.obs?esc(D.obs):'','class="prod-desc" data-ph="'+(E?'O que o produto não faz ou um cuidado na conversa (opcional)':'')+'"')}`:''}
-    ${tem('nota')||E?`<div class="box warn dor-conf"><b class="h">Conferir</b>${T('span',k+'.nota',D.nota?esc(D.nota):'','data-ph="'+(E?'O que falta confirmar com o time de produto (opcional; sem texto, o aviso some)':'')+'"')}</div>`:''}</div>`; }
+/* textos padrão de cada campo (o que vale enquanto ninguém editou) */
+const DOR_PH={m:'Módulo', dor:'Nova dor', q:'Uma pergunta que faz o cliente falar da dor.', prod:'Produto', sol:'O que o Revenda Mais entrega para resolver.', obs:''};
+const dorF=(id,c)=>{ const D=DOR_DEF[id]||{}; return c==='ben'?(D.ben?ul(D.ben.map(esc)):'<ul><li>Benefício 1</li><li>Benefício 2</li></ul>'):(D[c]?esc(D[c]):DOR_PH[c]||''); };
+const dorTxt=(id,c)=>desesc(strip(txt('dor.'+id+'.'+c,dorF(id,c)))).replace(/\s+/g,' ').trim();
+const DOR_SETA=SVG('<path d="M5 12h14M13 6l6 6-6 6"/>');
+function dorLinha(d){ const k='dor.'+d.id, E=state.edit;
+  return `<div class="dor-mx-r">
+    <div class="dor-mx-d">${E?`<div class="prod-top">${T('span',k+'.m',dorF(d.id,'m'),'class="prod-cat"')}<span class="prod-tools">${ordBtns('dorMove',d.id)}<button class="row-del" title="Remover" onclick="dorDel('${d.id}')">🗑</button></span></div>`:''}${T('h3',k+'.dor',dorF(d.id,'dor'))}<div class="dor-mx-l">Pergunte ao cliente</div>${T('p',k+'.q',dorF(d.id,'q'),'class="dor-mx-q"')}</div>
+    <div class="dor-mx-seta" aria-hidden="true">${DOR_SETA}</div>
+    <div class="dor-mx-s">${T('p',k+'.prod',dorF(d.id,'prod'),'class="dor-mx-prod"')}${T('p',k+'.sol',dorF(d.id,'sol'),'class="dor-mx-sol"')}${T('div',k+'.ben',dorF(d.id,'ben'),'class="prod-ben dor-mx-ben"')}${dorTxt(d.id,'obs')||E?`<div class="dor-mx-l dor-mx-l--tip">Bom saber</div>${T('p',k+'.obs',dorF(d.id,'obs'),'class="dor-mx-obs" data-ph="'+(E?'O que o produto não faz ou um cuidado na conversa (opcional)':'')+'"')}`:''}</div></div>`; }
+
 function renderDor(){
-  const L=getL(), E=state.edit, f=state.dorFilter||'';
-  const cats=[...new Set(L.dores.map(d=>dorCat(d.id)))], list=L.dores.filter(d=>!f||dorCat(d.id)===f);
+  const L=getL(), E=state.edit, cats=dorCats(L), f=cats.includes(state.dorFilter)?state.dorFilter:'';
+  const list=L.dores.filter(d=>!f||dorCat(d.id)===f);
+  const grupos=(f?[f]:cats).map(c=>[c,list.filter(d=>dorCat(d.id)===c)]).filter(g=>g[1].length);
+  const corpo=!list.length?`<div class="wip-box"><div class="ic">🎯</div><h3>Nenhuma dor ainda</h3><p>${E?'Clique em "Adicionar dor" para criar a primeira.':'As dores e as soluções vão aparecer aqui.'}</p></div>`
+    :`<div class="dor-mx-h" aria-hidden="true"><span>A dor do cliente</span><span></span><span>O que o Revenda Mais entrega</span></div>`+grupos.map(([c,l])=>`<section class="dor-g"><h2 class="dor-gh">${esc(c)}<span class="dor-n">${l.length}</span></h2><div class="dor-mx">${l.map(dorLinha).join('')}</div></section>`).join('');
   $('#view').innerHTML=`<div class="crumb"><a onclick="go('home')">Visão geral</a> / Dor × Solução</div>
     <div class="t-head"><div><div class="eyebrow">Follow-up</div>${T('h1','dor.title','Dor × Solução')}${T('p','dor.lead','A dor que o cliente traz no follow-up e o que o Revenda Mais entrega para resolver, com os principais benefícios para usar na conversa.','class="lead"')}</div></div>
     ${cats.length>1?`<div class="chips"><span class="chip ${!f?'on':''}" onclick="state.dorFilter='';render()">Todas (${L.dores.length})</span>${cats.map(c=>`<span class="chip ${f===c?'on':''}" data-c="${esc(c)}" onclick="state.dorFilter=this.dataset.c;render()">${esc(c)} (${L.dores.filter(d=>dorCat(d.id)===c).length})</span>`).join('')}</div>`:''}
-    ${list.length?`<div class="prod-grid">${list.map(dorCard).join('')}</div>`
-      :`<div class="wip-box"><div class="ic">🎯</div><h3>Nenhuma dor ainda</h3><p>${E?'Clique em "Adicionar dor" para criar o primeiro card.':'As dores e as soluções vão aparecer aqui.'}</p></div>`}
+    ${corpo}
     ${E?`<button class="add-row" onclick="dorAdd()">＋ Adicionar dor</button>`:''}`;
 }
 
@@ -3846,7 +3878,7 @@ $('#q').addEventListener('input', e=>{
        const dc=decMinhas().filter(x=>{ const hay=norm(strip(txt('dec.'+x.id+'.t',x.t))+' '+strip(txt('dec.'+x.id+'.x',x.x))+' '+(x.r||[]).join(' ')+' '+(x.area||'')+' '+(x.tipo||'')+' decisao diretriz diretoria comunicado'); return q.split(/\s+/).every(w=>hay.includes(w)); });
        const ds=dorVer()?getL().dores.filter(d=>{ const D=DOR_DEF[d.id]||{}, k='dor.'+d.id; const hay=norm(strip(['dor','q','prod','sol','obs'].map(c=>txt(k+'.'+c,D[c]?esc(D[c]):'')).join(' ')+' '+txt(k+'.ben',D.ben?ul(D.ben.map(esc)):''))+' '+dorCat(d.id)+' dor solucao'); return q.split(/\s+/).every(w=>hay.includes(w)); }):[];
        const dr=getD().filter(x=>{ const hay=norm(strip(txt('dir.'+x.id+'.n',x.n))+' '+strip(txt('dir.'+x.id+'.d',x.d||''))+' '+x.grp+' formulario link direcionamento'); return q.split(/\s+/).every(w=>hay.includes(w)); });
-       return buscaAbasHTML(buscaAbas(q))+(dc.length?`<div class="section-title" style="margin-top:24px">📣 Decisões e diretrizes (${dc.length})</div><div class="dec-lista">${dc.map(decCard).join('')}</div>`:'')+(dr.length?`<div class="section-title" style="margin-top:24px">🔗 Direcionamentos (${dr.length})</div><div class="dgrid">${dr.map(dirCard).join('')}</div>`:'')+(ob.length?`<div class="section-title" style="margin-top:24px">💬 Objeções de vendas (${ob.length})</div>${objHTML(ob,false)}`:'')+(ds.length?`<div class="section-title" style="margin-top:24px">🎯 Dor × Solução (${ds.length})</div><div class="prod-grid">${ds.map(dorCard).join('')}</div>`:'')+(mt.length?`<div class="section-title" style="margin-top:24px">📚 Materiais (${mt.length})</div>${matList(mt)}`:'')+fuBuscaHTML(q); })()}`;
+       return buscaAbasHTML(buscaAbas(q))+(dc.length?`<div class="section-title" style="margin-top:24px">📣 Decisões e diretrizes (${dc.length})</div><div class="dec-lista">${dc.map(decCard).join('')}</div>`:'')+(dr.length?`<div class="section-title" style="margin-top:24px">🔗 Direcionamentos (${dr.length})</div><div class="dgrid">${dr.map(dirCard).join('')}</div>`:'')+(ob.length?`<div class="section-title" style="margin-top:24px">💬 Objeções de vendas (${ob.length})</div>${objHTML(ob,false)}`:'')+(ds.length?`<div class="section-title" style="margin-top:24px">🎯 Dor × Solução (${ds.length})</div><div class="dor-mx">${ds.map(dorLinha).join('')}</div>`:'')+(mt.length?`<div class="section-title" style="margin-top:24px">📚 Materiais (${mt.length})</div>${matList(mt)}`:'')+fuBuscaHTML(q); })()}`;
   if(res.length===1) document.querySelector('.faq').classList.add('open');
 });
 
