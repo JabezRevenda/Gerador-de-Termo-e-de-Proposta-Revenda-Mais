@@ -1049,6 +1049,113 @@ html:not([data-rm-pode~="distribuidor.distribuir"]) a.next-chip{pointer-events:n
 .hist-chip:hover{border-color:rgba(232,0,61,.4)}
 .hist-chip[aria-pressed="true"]{background:rgba(232,0,61,.08);border-color:rgba(232,0,61,.4)}
 .hist-chip[aria-pressed="true"] strong{color:#E8003D}
+/* Histórico: filtros com várias opções, relatórios prontos e a janela de exportação com prévia */
+.hist-toolbar{align-items:center}
+.rel-filtros{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px}
+.rel-filtro{position:relative;max-width:100%}
+.rel-filtro__btn{display:inline-flex;align-items:center;gap:6px;min-height:38px;max-width:100%;border:1.5px solid transparent;background:var(--field, #f5f6f8);color:var(--text-label, #4b5563);border-radius:12px;padding:0 10px 0 12px;font:500 13.5px var(--fonte, 'Poppins', sans-serif);cursor:pointer;white-space:nowrap;transition:background .2s,border-color .2s}
+.rel-filtro__btn:hover{background:var(--bg-hover, #f3f4f6)}
+.rel-filtro__btn:focus-visible{outline:none;box-shadow:0 0 0 3px rgba(232,0,61,.3)}
+.rel-filtro__btn > span{overflow:hidden;text-overflow:ellipsis;max-width:240px}
+.rel-filtro__btn b{font-weight:600}
+.rel-filtro__btn .icon{width:15px;height:15px;flex:none}
+.rel-filtro__btn .rel-filtro__seta{width:14px;height:14px;opacity:.7;transition:transform .2s}
+.rel-filtro__btn[aria-expanded="true"]{border-color:rgba(232,0,61,.45);background:var(--bg-card, #fff)}
+.rel-filtro__btn[aria-expanded="true"] .rel-filtro__seta{transform:rotate(180deg)}
+.rel-filtro__btn.is-on{background:var(--red-light, rgba(232,0,61,.08));color:var(--red, #E8003D)}
+.rel-filtro__n{display:inline-grid;place-items:center;min-width:20px;height:20px;padding:0 6px;border-radius:99px;background:var(--red, #E8003D);color:#fff;font-size:11.5px;font-weight:700}
+.rel-painel{position:absolute;z-index:30;top:calc(100% + 6px);left:0;width:310px;max-width:calc(100vw - 28px);background:var(--bg-card, #fff);border:1px solid var(--border, #eceef2);border-radius:16px;box-shadow:0 2px 4px rgba(17,24,39,.06),0 16px 40px rgba(17,24,39,.16);padding:10px;animation:fade .15s}
+.rel-painel__topo{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:2px 4px 6px}
+.rel-painel__titulo{font:600 13.5px var(--fonte, 'Poppins', sans-serif);color:var(--text-heading, #111827)}
+.rel-painel__dica{margin:0 4px 8px;font-size:12px;line-height:1.4;color:var(--text-muted, #6b7280)}
+.rel-painel__busca{margin:0 0 6px}
+.rel-painel__busca .input{min-height:38px;padding:6px 12px}
+.rel-painel__lista{display:flex;flex-direction:column;gap:1px;max-height:300px;overflow:auto}
+.rel-painel__vazio{margin:6px 8px;font-size:13px;color:var(--text-muted, #6b7280)}
+.rel-opcao{display:flex;align-items:flex-start;gap:10px;padding:7px 8px;border-radius:10px;cursor:pointer;font-size:14px;line-height:1.35;color:var(--text, #1f2937)}
+.rel-opcao:hover{background:var(--bg-hover, #f3f4f6)}
+.rel-opcao input{margin:2px 0 0;width:16px;height:16px;accent-color:var(--red, #E8003D);flex:none}
+.rel-opcao__txt{min-width:0}
+.rel-opcao small{display:block;color:var(--text-muted, #6b7280);font-size:12px}
+.rel-opcao__n{margin-left:auto;padding-left:8px;color:var(--text-dim, #9ca3af);font-size:12.5px;font-variant-numeric:tabular-nums}
+.rel-opcao.is-zero{color:var(--text-dim, #9ca3af)}
+.rel-link{border:0;background:none;padding:5px 8px;font:600 12.5px var(--fonte, 'Poppins', sans-serif);color:var(--red, #E8003D);cursor:pointer;border-radius:8px;white-space:nowrap}
+.rel-link:hover{background:var(--red-light, rgba(232,0,61,.08))}
+.rel-link:disabled{color:var(--text-dim, #9ca3af);cursor:default;background:none}
+.rel-rapidos{display:flex;flex-wrap:wrap;gap:6px;margin:0 4px 10px}
+.rel-rapido{border:1px solid var(--border, #eceef2);background:var(--bg-card, #fff);border-radius:99px;padding:5px 11px;font:500 12.5px var(--fonte, 'Poppins', sans-serif);color:var(--text-label, #4b5563);cursor:pointer}
+.rel-rapido:hover{border-color:rgba(232,0,61,.4)}
+.rel-rapido[aria-pressed="true"]{background:var(--red-light, rgba(232,0,61,.08));border-color:rgba(232,0,61,.4);color:var(--red, #E8003D)}
+.rel-datas{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 4px 10px}
+.rel-datas .field{margin:0}
+.rel-datas .input{min-height:40px;padding:6px 10px}
+.rel-pela{border-top:1px solid var(--border, #eceef2);padding-top:8px}
+.rel-pela .rel-painel__dica{margin-bottom:2px}
+.rel-prontos{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:0 0 12px}
+.rel-prontos__rotulo{font:600 12.5px var(--fonte, 'Poppins', sans-serif);color:var(--text-muted, #6b7280);margin-right:4px}
+.rel-pronto{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--border, #eceef2);background:var(--bg-card, #fff);border-radius:99px;padding:5px 12px;font:500 13px var(--fonte, 'Poppins', sans-serif);color:var(--text-label, #4b5563);cursor:pointer;transition:border-color .2s,background .2s}
+.rel-pronto:hover{border-color:rgba(232,0,61,.4)}
+.rel-pronto b{font-weight:700;color:var(--text-heading, #111827);font-variant-numeric:tabular-nums}
+.rel-pronto.is-zero b{color:var(--text-dim, #9ca3af)}
+.rel-pronto[aria-pressed="true"]{background:var(--red, #E8003D);border-color:var(--red, #E8003D);color:#fff}
+.rel-pronto[aria-pressed="true"] b{color:#fff}
+.rel-ativos{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:0 0 14px;padding:8px 10px;border-radius:14px;background:var(--field, #f5f6f8)}
+.rel-ativos__rotulo{font:600 12.5px var(--fonte, 'Poppins', sans-serif);color:var(--text-muted, #6b7280);margin:0 2px}
+.rel-ativo{display:inline-flex;align-items:center;gap:4px;max-width:100%;border:0;background:var(--bg-card, #fff);border-radius:99px;padding:4px 6px 4px 11px;font:500 12.5px var(--fonte, 'Poppins', sans-serif);color:var(--text, #1f2937);cursor:pointer}
+.rel-ativo span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rel-ativo .icon{width:14px;height:14px;color:var(--text-muted, #6b7280);flex:none}
+.rel-ativo:hover .icon{color:var(--red, #E8003D)}
+.rel-ativos > .rel-link{margin-left:auto}
+@media (max-width:559px){
+  /* Celular: os relatórios prontos numa linha que rola para o lado, dentro do cartão */
+  .rel-prontos{flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px;margin-right:-4px;scrollbar-width:thin}
+  .rel-prontos > *{flex:none}
+  .rel-painel{width:calc(100vw - 28px)}
+}
+@media (min-width:560px){ .modal__dialog.modal__dialog--largo{max-width:min(1000px, calc(100vw - 40px))} }
+.rel-exp{display:flex;flex-direction:column;gap:16px;padding-bottom:4px}
+.rel-exp__topo{display:flex;flex-direction:column;gap:8px}
+.rel-exp__total{margin:0;font:800 28px var(--fonte, 'Poppins', sans-serif);letter-spacing:-.02em;color:var(--text-heading, #111827)!important}
+.rel-exp__total small{margin-left:6px;font:500 14px var(--fonte, 'Poppins', sans-serif);letter-spacing:0;color:var(--text-muted, #6b7280)}
+.rel-exp__filtros{display:flex;flex-wrap:wrap;gap:6px}
+.rel-exp__filtro{background:var(--field, #f5f6f8);border-radius:99px;padding:4px 11px;font-size:12.5px;color:var(--text-label, #4b5563)}
+.rel-exp__filtro b{font-weight:600;color:var(--text-heading, #111827)}
+.rel-exp__nums{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:8px}
+.rel-exp__num{background:var(--field, #f5f6f8);border-radius:12px;padding:8px 12px}
+.rel-exp__num span{display:block;font-size:12px;color:var(--text-muted, #6b7280)}
+.rel-exp__num b{font:700 19px var(--fonte, 'Poppins', sans-serif);color:var(--text-heading, #111827);font-variant-numeric:tabular-nums}
+.rel-exp__opcoes{display:flex;flex-wrap:wrap;gap:14px 28px;align-items:flex-start;padding:14px 0;border-top:1px solid var(--border, #eceef2);border-bottom:1px solid var(--border, #eceef2)}
+.rel-exp__grupo{min-width:0}
+.rel-exp__grupo--colunas{flex:1 1 320px}
+.rel-exp__rotulo{display:block;margin:0 0 6px;font:600 13px var(--fonte, 'Poppins', sans-serif);color:var(--text-label, #4b5563)}
+.rel-segmento{display:inline-flex;gap:4px;background:var(--segmento, #e8e9ed);border-radius:12px;padding:3px}
+.rel-segmento button{border:0;background:transparent;border-radius:9px;padding:7px 14px;font:600 13px var(--fonte, 'Poppins', sans-serif);color:var(--text-muted, #6b7280);cursor:pointer}
+.rel-segmento button[aria-pressed="true"]{background:var(--bg-card, #fff);color:var(--red, #E8003D);box-shadow:0 1px 2px rgba(17,24,39,.06)}
+.rel-segmento button:disabled{opacity:.5;cursor:not-allowed}
+.rel-check{display:flex;align-items:flex-start;gap:8px;margin-top:10px;font-size:13.5px;color:var(--text, #1f2937);cursor:pointer}
+.rel-check input{margin:3px 0 0;width:16px;height:16px;accent-color:var(--red, #E8003D);flex:none}
+.rel-check.is-off{opacity:.5;cursor:not-allowed}
+.rel-colunas summary{display:inline-flex;align-items:center;gap:6px;cursor:pointer;font:600 13px var(--fonte, 'Poppins', sans-serif);color:var(--text-label, #4b5563);list-style:none}
+.rel-colunas summary::-webkit-details-marker{display:none}
+.rel-colunas summary .icon{width:14px;height:14px;transition:transform .2s}
+.rel-colunas[open] summary .icon{transform:rotate(180deg)}
+.rel-colunas__acoes{display:flex;flex-wrap:wrap;gap:4px;margin:8px 0 4px}
+.rel-colunas__grade{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:0 10px}
+.rel-colunas__grade .rel-opcao{padding:5px 6px;font-size:13px}
+.rel-exp__previa-topo{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:4px 12px;margin:0 0 8px}
+.rel-exp__previa-topo h3{margin:0;font:600 14px var(--fonte, 'Poppins', sans-serif);color:var(--text-heading, #111827)}
+.rel-exp__previa-topo span,.rel-exp__arquivo{font-size:12.5px;color:var(--text-muted, #6b7280)!important}
+.rel-previa{position:relative;overflow:auto;max-height:320px;border:1px solid var(--border, #eceef2);border-radius:14px}
+.rel-previa table{border-collapse:collapse;min-width:100%;font-size:12.5px}
+.rel-previa th{position:sticky;top:0;z-index:1;background:var(--bg-card-header, #f8f9fa);text-align:left;font-weight:600;color:var(--text-muted, #6b7280);padding:8px 10px;white-space:nowrap;border-bottom:1px solid var(--border, #eceef2)}
+.rel-previa td{max-width:220px;padding:7px 10px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--text, #1f2937);border-bottom:1px solid var(--border, #eceef2)}
+.rel-previa tr:last-child td{border-bottom:0}
+.rel-previa__vazio{margin:0;padding:18px;text-align:center;font-size:13.5px}
+.rel-abas{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 0}
+.rel-aba{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--border, #eceef2);border-radius:8px;padding:3px 9px;font-size:12px;color:var(--text-label, #4b5563)}
+.rel-aba b{font-weight:600;color:var(--text-heading, #111827)}
+.rel-exp__arquivo{margin:8px 0 0!important;word-break:break-all}
+.rel-exp__arquivo code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px;color:var(--text-label, #4b5563)}
 /* Dashboard: card "Por onde chegaram no mês" (três números num card) */
 .kpi-origens{order:2;display:flex;flex-direction:column;gap:6px;width:100%;margin-top:2px}
 .kpi-origem{display:flex;align-items:baseline;justify-content:space-between;gap:10px;font-size:13px;color:var(--text-muted, #6b7280)}
@@ -1641,52 +1748,21 @@ a.dash-kpi:hover{box-shadow:0 2px 4px rgba(17,24,39,.05),0 14px 36px rgba(17,24,
         <h1 class="view__title" id="h-historico"><svg class="icon"><use href="#i-clock"/></svg>Histórico de distribuições</h1>
       </div>
       <div class="card">
-        <div class="toolbar">
+        <div class="toolbar hist-toolbar">
           <div class="toolbar__search">
             <label class="sr-only" for="histSearch">Pesquisar no histórico</label>
             <svg class="icon"><use href="#i-search"/></svg>
             <input class="input" id="histSearch" type="search" placeholder="ID do lead, lead, telefone, local, link…" maxlength="80">
           </div>
-          <label class="sr-only" for="histOrigin">Origem do lead</label>
-          <select class="input" id="histOrigin">
-            <option value="">Todas as origens</option>
-            <option value="Lead Marketing">Lead Marketing</option>
-            <option value="Lead Webmotors">Lead Webmotors</option>
-            <option value="Indicação">Indicação</option>
-            <option value="-">Sem origem</option>
-            <option value="pulo">Pulos da fila (não são leads)</option>
-          </select>
-          <label class="sr-only" for="histConsult">Consultor</label>
-          <select class="input" id="histConsult"></select>
-          <label class="sr-only" for="histCanal">Canal</label>
-          <select class="input" id="histCanal"></select>
-          <label class="sr-only" for="histSdr">SDR</label>
-          <select class="input" id="histSdr"></select>
-          <label class="sr-only" for="histStatus">Status</label>
-          <select class="input" id="histStatus"></select>
-          <label class="sr-only" for="histRealizada">Realizada</label>
-          <select class="input" id="histRealizada">
-            <option value="">Demonstração: todas</option>
-            <option value="Sim">Teve reunião</option>
-            <option value="Não">No-show</option>
-            <option value="Negociação direta">Negociação direta</option>
-            <option value="pendente">Realizada: Pendente</option>
-            <option value="externo">Passado para externo</option>
-          </select>
-          <div class="field field--inline">
-            <label class="field__label" for="histFrom">Data de</label>
-            <input class="input" id="histFrom" type="date">
-          </div>
-          <div class="field field--inline">
-            <label class="field__label" for="histTo">Até</label>
-            <input class="input" id="histTo" type="date">
-          </div>
           <div class="toolbar__actions">
-            <button class="btn btn--ghost" type="button" id="btnHistXlsx"><svg class="icon"><use href="#i-download"/></svg>Excel</button>
-            <button class="btn btn--ghost" type="button" id="btnHistExport"><svg class="icon"><use href="#i-download"/></svg>CSV</button>
-            <button class="btn btn--danger-ghost" type="button" id="btnHistClear" data-rm-precisa="distribuidor.gestao"><svg class="icon"><use href="#i-trash"/></svg>Limpar</button>
+            <button class="btn btn--accent" type="button" id="btnHistExport"><svg class="icon"><use href="#i-download"/></svg>Exportar relatório</button>
+            <button class="btn btn--danger-ghost" type="button" id="btnHistClear" data-rm-precisa="distribuidor.gestao" title="Apaga todo o histórico para a equipe"><svg class="icon"><use href="#i-trash"/></svg>Apagar histórico</button>
           </div>
         </div>
+        <!-- Filtros: em cada um dá para marcar mais de uma opção (vale qualquer uma); entre filtros, valem todos juntos -->
+        <div class="rel-filtros" id="histFiltros" role="group" aria-label="Filtros do histórico"></div>
+        <div class="rel-prontos" id="histProntos" role="group" aria-label="Relatórios prontos"></div>
+        <div class="rel-ativos" id="histAtivos" aria-live="polite" hidden></div>
         <section class="reunioes" id="histReunioes" hidden aria-label="Reuniões e no-show"></section>
         <div class="hist-chips" id="histChips" hidden></div>
         <div class="table-wrap" id="histResumo" hidden>
@@ -3546,15 +3622,17 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
     lastFocus: null,
     onClose: null,
 
-    open({ title, body, actions = [], onClose = null }) {
+    open({ title, body, actions = [], onClose = null, largo = false }) {
       const modal = $('#modal');
       Modal.lastFocus = document.activeElement;
       Modal.onClose = onClose;
+      $('.modal__dialog', modal).classList.toggle('modal__dialog--largo', largo);   // largo: a prévia da exportação
       $('#modalTitle').textContent = title;
       $('#modalBody').replaceChildren(...[].concat(body));
       const foot = $('#modalFoot');
       foot.replaceChildren(...actions.map((a) => h('button', {
         type: a.submit ? 'submit' : 'button',
+        id: a.id || null,
         form: a.submit || null,
         class: `btn ${a.variant || 'btn--ghost'}`,
         onClick: a.submit ? null : async () => { if ((await a.onClick?.()) !== false) Modal.close(); },
@@ -3888,11 +3966,6 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
       if (!url) return '—';
       return h('a', { class: 'link-cell', href: url, target: '_blank', rel: 'noopener noreferrer', title: url }, icon('link'), 'Abrir');
     },
-
-    /** Linha no formato da planilha (8 colunas) + colunas do distribuidor. */
-    exportHeader: () => [...CAMPOS_PLANILHA.map((c) => c.label), 'Origem do lead', 'Campanha', 'Lead / loja', 'CNPJ', 'Telefone', 'E-mail', 'Consultor', 'Distribuição', 'Local', 'Rede', 'Estado', 'Distribuído em', 'Observação', 'Registrado por', 'E-mail de quem registrou', 'Telefone de quem registrou'],
-    exportRow: (x) => [x.idLead || '', fmtDay(x.dataLead), x.canal || '', fmtLocalDT(x.demonstracao), passadoExterno(x) ? 'Passado (externo)' : x.realizada || '', x.sdr || '', x.status || '', x.linkReuniao || '',
-      origemLeadDe(x), x.campanha || '', x.lead.nome, x.lead.cnpj || '', x.lead.telefone, x.lead.email, x.consultor, [ORIGENS[x.origem] || x.origem, vezTexto(x)].filter(Boolean).join(' · '), x.local, x.rede, x.estado, fmtDateTime(x.data), x.obs, x.por || '', x.porEmail || '', x.porFone || ''],
   };
 
   /* ======================================================================
@@ -4010,7 +4083,7 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
         kpi('Tiveram reunião', fmtNum(t.teve), `comparecimento ${pct(t.comparecimento)}`, 'is-ok', comp(t.teve, a.teve)),
         kpi('No-show', fmtNum(t.noshow), `taxa ${pct(taxaNo)} das respondidas`, 'is-no', comp(t.noshow, a.noshow, true)),
         kpi('Negociação direta', fmtNum(t.direta), 'foram direto para a negociação, sem demonstração', 'is-direta', comp(t.direta, a.direta)),
-        kpi('A confirmar', fmtNum(t.aConfirmar), t.aConfirmar ? 'já passaram e ninguém marcou' : 'tudo respondido', t.aConfirmar ? 'is-alerta' : '', null, '#/historico'),
+        kpi('A confirmar', fmtNum(t.aConfirmar), t.aConfirmar ? 'já passaram e ninguém marcou' : 'tudo respondido', t.aConfirmar ? 'is-alerta' : '', null, `#/historico?reuniao=confirmar&de=${mes}-01&ate=${hoje}`),
         kpi('Passados aos externos', fmtNum(t.passados), 'consultor externo faz a visita (sem reunião)', 'is-externo', comp(t.passados, a.passados)));
 
       // Funil do mês: quantos leads viraram demonstração, quantos vieram, quantos faltaram e quantos fecharam
@@ -5034,75 +5107,437 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
   };
 
   /* ---------- Histórico ---------- */
+  /* ---------- Histórico: filtros, relatórios prontos e exportação ----------
+     Em cada filtro dá para marcar mais de uma opção (vale qualquer uma delas); entre filtros, valem todos juntos.
+     Agendamento e reunião seguem Historico.reuniaoDe, a mesma regra de contarReunioes (Histórico, Dashboard e
+     Indicadores); o status é a coluna do CRM (Crm.etapa). Pulo da fila não é lead: some com qualquer filtro de
+     campo do lead (lead: true) e aparece sozinho pela origem "Pulos da fila". */
+  const SITUACAO_REUNIAO = {
+    teve: ['Teve reunião', 'Marcado como teve'],
+    noshow: ['No-show', 'Marcado como não compareceu'],
+    confirmar: ['A confirmar', 'A demonstração já passou e ninguém marcou se teve'],
+    futura: ['Ainda vai acontecer', 'Demonstração marcada para depois de agora'],
+    sem: ['Sem reunião marcada', 'Sem demonstração e sem resposta'],
+    direta: ['Negociação direta', 'Foi direto para a negociação, sem demonstração'],
+    externo: ['Passado para externo', 'Consultor externo: o lead só é passado, ele faz a visita'],
+  };
+  const leadsDoHistorico = () => Store.state.historico.filter((x) => x.origem !== 'pulo');
+  const comVazio = (vals, vazio, temVazio) => [...vals.map((v) => ({ v, rotulo: v })), ...(temVazio ? [{ v: '-', rotulo: vazio }] : [])];
+  const juntarOu = (l) => (l.length < 2 ? l.join('') : `${l.slice(0, -1).join(', ')} ou ${l[l.length - 1]}`);
+  const FILTROS_HIST = [
+    { k: 'tipo', nome: 'Tipo de consultor',
+      opcoes: () => [{ v: 'int', rotulo: 'Internos', dica: 'Fazem a demonstração' }, { v: 'ext', rotulo: 'Externos', dica: 'Recebem o lead e fazem a visita' }],
+      valor: (x) => (ehExterno(x.consultor) ? 'ext' : 'int') },
+    { k: 'consultor', nome: 'Consultor',
+      opcoes: () => uniqueSorted(Store.state.historico.map((x) => x.consultor)).map((n) => ({ v: n, rotulo: n, dica: ehExterno(n) ? 'Externo' : '' })),
+      valor: (x) => x.consultor },
+    { k: 'origem', nome: 'Origem do lead',
+      opcoes: () => [...ORIGENS_LEAD.map((v) => ({ v, rotulo: v })), { v: '-', rotulo: 'Sem origem' }, { v: 'pulo', rotulo: 'Pulos da fila', dica: 'Não são leads: só mexem na vez' }],
+      valor: (x) => (x.origem === 'pulo' ? 'pulo' : origemLeadDe(x) || '-') },
+    { k: 'canal', nome: 'Canal', lead: true,
+      opcoes: () => {
+        const l = leadsDoHistorico();
+        const canais = uniqueSorted(l.map((x) => x.canal)).sort((a, b) => (CANAIS.indexOf(a) + 1 || 99) - (CANAIS.indexOf(b) + 1 || 99));
+        return comVazio(canais, 'Sem canal', l.some((x) => !x.canal));
+      },
+      valor: (x) => x.canal || '-' },
+    { k: 'sdr', nome: 'SDR', lead: true,
+      opcoes: () => { const l = leadsDoHistorico(); return comVazio(uniqueSorted([...Store.state.sdrs.map((y) => y.nome), ...l.map((x) => x.sdr)]), 'Sem SDR', l.some((x) => !x.sdr)); },
+      valor: (x) => x.sdr || '-' },
+    { k: 'status', nome: 'Status no CRM', lead: true,
+      opcoes: () => {
+        const extras = uniqueSorted(leadsDoHistorico().map((x) => Crm.etapa(x)).filter((e) => e && !ETAPAS.some((et) => et.k === e)));
+        return [...ETAPAS.map((et) => ({ v: et.k || '-', rotulo: et.nome || et.k })), ...extras.map((v) => ({ v, rotulo: v, dica: 'Status fora da lista' }))];
+      },
+      valor: (x) => Crm.etapa(x) || '-' },
+    { k: 'agendamento', nome: 'Agendamento', lead: true,
+      dica: 'Se a demonstração foi marcada, qualquer que seja o status no CRM agora. Consultor externo não tem reunião: só os internos têm agendamento.',
+      opcoes: () => [{ v: 'sim', rotulo: 'Teve agendamento', dica: 'Teve reunião, no-show, a confirmar ou ainda vai acontecer' },
+        { v: 'nao', rotulo: 'Não teve agendamento', dica: 'Sem reunião marcada, negociação direta ou passado para externo' }],
+      valor: (x) => (Historico.agendou(x) ? 'sim' : 'nao') },
+    { k: 'reuniao', nome: 'Reunião', lead: true,
+      dica: 'Como está a reunião do lead agora. Cada lead fica em uma só.',
+      opcoes: () => Object.entries(SITUACAO_REUNIAO).map(([v, [rotulo, dica]]) => ({ v, rotulo, dica })),
+      valor: (x) => Historico.reuniaoDe(x) },
+  ];
+  const FILTRO_HIST = Object.fromEntries(FILTROS_HIST.map((d) => [d.k, d]));
+  /* Relatórios prontos: cada um troca os filtros de campo (o período e a busca continuam); clicar de novo tira. */
+  const PRONTOS_HIST = [
+    { id: 'ganhos', rotulo: 'Ganhos', sel: { status: ['Ganho'] }, dica: 'Status Ganho no CRM' },
+    { id: 'perdidos', rotulo: 'Perdidos', sel: { status: ['Perdido'] }, dica: 'Status Perdido no CRM' },
+    { id: 'em-negociacao', rotulo: 'Em negociação', sel: { status: ['Em negociação'] }, dica: 'Status Em negociação no CRM' },
+    { id: 'status-demonstracao-agendada', rotulo: 'Status Demonstração agendada', sel: { status: ['Demonstração agendada'] }, dica: 'Os que estão agora na coluna Demonstração agendada do CRM' },
+    { id: 'tiveram-agendamento', rotulo: 'Tiveram agendamento', sel: { agendamento: ['sim'] }, dica: 'Todos com demonstração marcada, qualquer que seja o status agora (só os internos têm reunião)' },
+    { id: 'internos-demonstracao-agendada', rotulo: 'Internos em Demonstração agendada', sel: { tipo: ['int'], status: ['Demonstração agendada'] }, dica: 'Leads dos consultores internos que estão agora no status Demonstração agendada do CRM' },
+    { id: 'tiveram-reuniao', rotulo: 'Tiveram reunião', sel: { reuniao: ['teve'] }, dica: 'Marcados como teve reunião' },
+    { id: 'no-show', rotulo: 'No-show', sel: { reuniao: ['noshow'] }, dica: 'Marcados como não compareceu' },
+    { id: 'a-confirmar', rotulo: 'A confirmar', sel: { reuniao: ['confirmar'] }, dica: 'A demonstração já passou e ninguém marcou se teve' },
+    { id: 'passados-aos-externos', rotulo: 'Passados aos externos', sel: { tipo: ['ext'] }, dica: 'Leads dos consultores externos (sem reunião: eles fazem a visita)' },
+  ];
+  const PERIODOS_HIST = [['hoje', 'Hoje'], ['7d', 'Últimos 7 dias'], ['mes', 'Este mês'], ['mesAnt', 'Mês passado'], ['90d', 'Últimos 90 dias'], ['ano', 'Este ano']];
+  /* Colunas da exportação: as 8 da planilha de controle, na mesma ordem, depois as do Distribuidor e, no fim, o tipo
+     do consultor, se teve agendamento e a situação da reunião (as mesmas regras dos filtros). Coluna nova entra no fim,
+     para as planilhas que já leem as colunas pela posição continuarem certas. */
+  const COLUNAS_EXPORT = [
+    { id: 'idLead', rotulo: 'ID do lead', planilha: true, v: (x) => x.idLead || '' },
+    { id: 'dataLead', rotulo: 'Data', planilha: true, v: (x) => fmtDay(x.dataLead) },
+    { id: 'canal', rotulo: 'Canal', planilha: true, v: (x) => x.canal || '' },
+    { id: 'demonstracao', rotulo: 'Demonstração', planilha: true, v: (x) => fmtLocalDT(x.demonstracao) },
+    { id: 'realizada', rotulo: 'Realizada', planilha: true, v: (x) => (passadoExterno(x) ? 'Passado (externo)' : x.realizada || '') },
+    { id: 'sdr', rotulo: 'SDR', planilha: true, v: (x) => x.sdr || '' },
+    { id: 'status', rotulo: 'Status', planilha: true, v: (x) => x.status || '' },
+    { id: 'linkReuniao', rotulo: 'Link da reunião', planilha: true, v: (x) => x.linkReuniao || '' },
+    { id: 'origemLead', rotulo: 'Origem do lead', v: (x) => origemLeadDe(x) },
+    { id: 'campanha', rotulo: 'Campanha', v: (x) => x.campanha || '' },
+    { id: 'lead', rotulo: 'Lead / loja', v: (x) => x.lead.nome },
+    { id: 'cnpj', rotulo: 'CNPJ', v: (x) => x.lead.cnpj || '' },
+    { id: 'telefone', rotulo: 'Telefone', v: (x) => x.lead.telefone || '' },
+    { id: 'email', rotulo: 'E-mail', v: (x) => x.lead.email || '' },
+    { id: 'consultor', rotulo: 'Consultor', v: (x) => x.consultor },
+    { id: 'distribuicao', rotulo: 'Distribuição', v: (x) => [ORIGENS[x.origem] || x.origem, vezTexto(x)].filter(Boolean).join(' · ') },
+    { id: 'local', rotulo: 'Local', v: (x) => x.local || '' },
+    { id: 'rede', rotulo: 'Rede', v: (x) => x.rede || '' },
+    { id: 'estado', rotulo: 'Estado', v: (x) => x.estado || '' },
+    { id: 'distribuidoEm', rotulo: 'Distribuído em', v: (x) => fmtDateTime(x.data) },
+    { id: 'obs', rotulo: 'Observação', v: (x) => x.obs || '' },
+    { id: 'por', rotulo: 'Registrado por', v: (x) => x.por || '' },
+    { id: 'porEmail', rotulo: 'E-mail de quem registrou', v: (x) => x.porEmail || '' },
+    { id: 'porFone', rotulo: 'Telefone de quem registrou', v: (x) => x.porFone || '' },
+    { id: 'tipo', rotulo: 'Tipo de consultor', v: (x) => (ehExterno(x.consultor) ? 'Externo' : 'Interno') },
+    { id: 'agendamento', rotulo: 'Teve agendamento', v: (x) => (Historico.agendou(x) ? 'Sim' : 'Não') },
+    { id: 'situacao', rotulo: 'Situação da reunião', v: (x) => (SITUACAO_REUNIAO[Historico.reuniaoDe(x)] || [''])[0] },
+  ];
+  /* "Resumida": o que a gestão costuma pedir num relatório de etapa */
+  const COLUNAS_RESUMIDA = ['idLead', 'dataLead', 'lead', 'consultor', 'tipo', 'sdr', 'canal', 'origemLead', 'status', 'demonstracao', 'agendamento', 'situacao'];
+
   const Historico = {
     page: 1,
     reunioesPor: 'consultor',
     reunioesAberto: false,   // a tabela por consultor/SDR fica fechada até a pessoa abrir
+    f: null,                 // filtros: período (de, ate, rapido, pela) e as opções marcadas em cada filtro (sel)
+    aberto: '',              // o filtro com a lista aberta
+
+    filtroVazio() { return { de: '', ate: '', rapido: '', pela: 'lead', sel: Object.fromEntries(FILTROS_HIST.map((d) => [d.k, new Set()])) }; },
 
     init() {
-      const rerender = () => { Historico.page = 1; Historico.render(); };
-      $('#histSearch').addEventListener('input', debounce(rerender, 150));
-      ['#histOrigin', '#histConsult', '#histCanal', '#histSdr', '#histStatus', '#histRealizada', '#histFrom', '#histTo']
-        .forEach((s) => $(s).addEventListener('change', rerender));
-      $('#btnHistExport').addEventListener('click', Historico.exportCSV);
-      $('#btnHistXlsx').addEventListener('click', Historico.exportXLSX);
+      Historico.f = Historico.filtroVazio();
+      $('#histSearch').addEventListener('input', debounce(() => Historico.mudou(), 150));
+      $('#btnHistExport').addEventListener('click', () => Relatorio.abrir());
       $('#btnHistClear').addEventListener('click', Historico.clear);
+      Historico.montarFiltros();
     },
 
-    filtered() {
+    mudou() { Historico.page = 1; Historico.render(); },
+
+    /** Situação da reunião do lead, uma só: teve, noshow, confirmar, futura, sem, direta ou externo ('' no pulo).
+     *  É a regra de contarReunioes: agendada = teve, no-show, a confirmar ou ainda vai acontecer. */
+    reuniaoDe(x, agora = Date.now()) {
+      if (x.origem === 'pulo') return '';
+      if (passadoExterno(x)) return 'externo';
+      if (x.realizada === 'Negociação direta') return 'direta';
+      if (!x.demonstracao && !x.realizada) return 'sem';
+      if (x.realizada === 'Sim') return 'teve';
+      if (x.realizada === 'Não') return 'noshow';
+      return x.demonstracao && new Date(x.demonstracao).getTime() > agora ? 'futura' : 'confirmar';
+    },
+    agendou(x) { return ['teve', 'noshow', 'confirmar', 'futura'].includes(Historico.reuniaoDe(x)); },
+
+    /** Dia que conta no período: a data do lead (a dos antigos é a da distribuição) ou a da demonstração. */
+    diaDe(x, pela = 'lead') {
+      if (pela === 'demo') return x.demonstracao ? x.demonstracao.slice(0, 10) : '';
+      return x.dataLead || localDateKey(new Date(x.data));
+    },
+    periodoRapido(k) {
+      const hoje = localDateKey(new Date()), soma = Indicadores.soma;
+      const y = +hoje.slice(0, 4), m = +hoje.slice(5, 7);
+      const ini = (yy, mm) => `${yy}-${String(mm).padStart(2, '0')}-01`;
+      const fimMes = (yy, mm) => localDateKey(new Date(yy, mm, 0));
+      const [py, pm] = m === 1 ? [y - 1, 12] : [y, m - 1];
+      return ({ hoje: [hoje, hoje], '7d': [soma(hoje, -6), hoje], mes: [ini(y, m), fimMes(y, m)], mesAnt: [ini(py, pm), fimMes(py, pm)],
+        '90d': [soma(hoje, -89), hoje], ano: [`${y}-01-01`, `${y}-12-31`] })[k];
+    },
+    textoPeriodo(f = Historico.f) {
+      const nome = (PERIODOS_HIST.find(([k]) => k === f.rapido) || [])[1];
+      const datas = f.de && f.ate ? (f.de === f.ate ? fmtDay(f.de) : `${fmtDay(f.de)} a ${fmtDay(f.ate)}`) : f.de ? `desde ${fmtDay(f.de)}` : f.ate ? `até ${fmtDay(f.ate)}` : '';
+      return nome ? `${nome} (${datas})` : datas;
+    },
+
+    /** O registro passa nos filtros? menos: deixa um filtro de fora (para contar as opções dele). */
+    passa(x, f = Historico.f, menos = '') {
+      const pulo = x.origem === 'pulo';
+      for (const d of FILTROS_HIST) {
+        const sel = f.sel[d.k];
+        if (d.k === menos || !sel.size) continue;
+        if ((pulo && d.lead) || !sel.has(d.valor(x))) return false;   // pulo não é lead: sai com filtro de campo do lead
+      }
+      if (f.de || f.ate) {
+        const dia = Historico.diaDe(x, f.pela);
+        if (!dia || (f.de && dia < f.de) || (f.ate && dia > f.ate)) return false;
+      }
+      return true;
+    },
+
+    /** A busca por palavras (todas precisam aparecer no registro). */
+    busca() {
       const q = norm($('#histSearch').value);
-      const origem = $('#histOrigin').value;
-      const consultor = $('#histConsult').value;
-      const from = $('#histFrom').value;
-      const to = $('#histTo').value;
-      const canal = $('#histCanal').value;
-      const sdr = $('#histSdr').value;
-      const status = $('#histStatus').value;
-      const realizada = $('#histRealizada').value;
       const tokens = q ? q.split(' ') : [];
-      return Store.state.historico.filter((x) => {
-        if (origem === 'pulo') { if (x.origem !== 'pulo') return false; }
-        else if (origem && (x.origem === 'pulo' || origemLeadDe(x) !== (origem === '-' ? '' : origem))) return false;
-        if (x.origem === 'pulo' && (canal || sdr || status || realizada)) return false;   // pulo não é lead: sai quando o filtro é de campo do lead
-        if (consultor && x.consultor !== consultor) return false;
-        if (canal && (x.canal || '') !== canal) return false;
-        if (sdr && (x.sdr || '') !== sdr) return false;
-        if (status && (x.status || '') !== status) return false;
-        if (realizada === 'externo') { if (!passadoExterno(x)) return false; }
-        else if (realizada && (passadoExterno(x) || (realizada === 'pendente' ? !!x.realizada : x.realizada !== realizada))) return false;
-        // Período pela coluna "Data" da planilha (ou data da distribuição em registros antigos)
-        const day = x.dataLead || localDateKey(new Date(x.data));
-        if (from && day < from) return false;
-        if (to && day > to) return false;
-        if (!tokens.length) return true;
+      if (!tokens.length) return () => true;
+      return (x) => {
         const hay = norm(`${x.idLead || ''} ${x.lead.nome} ${x.lead.telefone} ${onlyDigits(x.lead.telefone)} ${x.lead.email} ${x.lead.cnpj || ''} ${onlyDigits(x.lead.cnpj)} ${x.local} ${x.consultor} ${x.obs} ${x.por || ''} ${x.porEmail || ''} ${x.canal || ''} ${x.campanha || ''} ${x.sdr || ''} ${x.status || ''} ${x.linkReuniao || ''} ${origemLeadDe(x)} ${ORIGENS[x.origem] || ''} ${vezTexto(x)}`);
         return tokens.every((t) => hay.includes(t));
+      };
+    },
+
+    filtered(f = Historico.f) {
+      const achou = Historico.busca();
+      return Store.state.historico.filter((x) => Historico.passa(x, f) && achou(x));
+    },
+
+    /* --- Barra de filtros: um botão por filtro; a lista abre embaixo, com quantos leads ficam em cada opção --- */
+    montarFiltros() {
+      const botao = (k) => {
+        const b = h('button', { type: 'button', class: 'rel-filtro__btn', id: `histF-${k}`, 'aria-expanded': 'false', 'aria-controls': `histP-${k}` });
+        b.addEventListener('click', () => (Historico.aberto === k ? Historico.fecharPainel() : Historico.abrirPainel(k)));
+        return h('div', { class: 'rel-filtro', dataset: { k } }, b);
+      };
+      $('#histFiltros').replaceChildren(botao('periodo'), ...FILTROS_HIST.map((d) => botao(d.k)));
+      // Fecha ao clicar fora (composedPath: a opção clicada pode ter sido refeita) e com Esc
+      document.addEventListener('click', (e) => {
+        if (Historico.aberto && !e.composedPath().some((n) => n.classList && n.classList.contains('rel-filtro'))) Historico.fecharPainel();
+      });
+      document.addEventListener('keydown', (e) => {
+        if (e.key !== 'Escape' || !Historico.aberto) return;
+        const k = Historico.aberto;
+        Historico.fecharPainel();
+        $(`#histF-${k}`)?.focus();
       });
     },
 
-    render() {
-      const sel = $('#histConsult');
-      const current = sel.value;
-      const names = uniqueSorted(Store.state.historico.map((x) => x.consultor));
-      sel.replaceChildren(h('option', { value: '', text: 'Todos os consultores' }), ...names.map((n) => h('option', { value: n, text: n })));
-      sel.value = names.includes(current) ? current : '';
-      const fillFilter = (id, label, key) => {
-        const el = $(id);
-        const cur = el.value;
-        const vals = uniqueSorted(Store.state.historico.map((x) => x[key] || ''));
-        el.replaceChildren(h('option', { value: '', text: label }), ...vals.map((v) => h('option', { value: v, text: v })));
-        el.value = vals.includes(cur) ? cur : '';
+    /** Texto dos botões: o nome do filtro, a opção escolhida ou quantas foram marcadas. */
+    rotulos() {
+      const f = Historico.f;
+      const pinta = (k, nome, escolhido, n, ic) => {
+        const b = $(`#histF-${k}`);
+        b.classList.toggle('is-on', n > 0);
+        b.replaceChildren(...[ic ? icon(ic) : null,
+          h('span', {}, nome, escolhido ? ': ' : null, escolhido ? h('b', { text: escolhido }) : null),
+          n > 1 ? h('span', { class: 'rel-filtro__n', title: `${n} opções marcadas` }, String(n), h('span', { class: 'sr-only', text: ' marcadas' })) : null,
+          icon('seta', 'icon rel-filtro__seta')].filter(Boolean));
       };
-      fillFilter('#histCanal', 'Todos os canais', 'canal');
-      {
-        const el = $('#histSdr');
-        const cur = el.value;
-        const vals = uniqueSorted([...Store.state.sdrs.map((s) => s.nome), ...Store.state.historico.map((x) => x.sdr || '')]);
-        el.replaceChildren(h('option', { value: '', text: 'Todos os SDRs' }), ...vals.map((v) => h('option', { value: v, text: v })));
-        el.value = vals.includes(cur) ? cur : '';
-      }
-      fillFilter('#histStatus', 'Todos os status', 'status');
+      const per = !!(f.de || f.ate);
+      pinta('periodo', per && f.pela === 'demo' ? 'Demonstração' : 'Período',
+        per ? (PERIODOS_HIST.find(([k]) => k === f.rapido) || [])[1] || Historico.textoPeriodo(f) : '', per ? 1 : 0, 'calendar');
+      FILTROS_HIST.forEach((d) => {
+        const sel = f.sel[d.k];
+        pinta(d.k, d.nome, sel.size === 1 ? (d.opcoes().find((o) => o.v === [...sel][0]) || { rotulo: [...sel][0] }).rotulo : '', sel.size);
+      });
+    },
 
+    abrirPainel(k) {
+      Historico.fecharPainel();
+      const caixa = $(`#histFiltros .rel-filtro[data-k="${k}"]`);
+      const nome = k === 'periodo' ? 'Período' : FILTRO_HIST[k].nome;
+      const painel = h('div', { class: 'rel-painel', id: `histP-${k}`, role: 'group', 'aria-label': `Filtro: ${nome}` });
+      if (k === 'periodo') Historico.painelPeriodo(painel); else Historico.painelLista(painel, FILTRO_HIST[k]);
+      caixa.append(painel);
+      Historico.aberto = k;
+      $(`#histF-${k}`).setAttribute('aria-expanded', 'true');
+      Historico.atualizarPainel();
+      // A lista não passa da borda da tela
+      const sobra = window.innerWidth - 12 - painel.getBoundingClientRect().right;
+      if (sobra < 0) painel.style.left = `${Math.max(sobra, 12 - caixa.getBoundingClientRect().left)}px`;
+      $('.rel-painel__busca input, .rel-opcao input, .rel-rapido', painel)?.focus();
+    },
+
+    fecharPainel() {
+      const k = Historico.aberto;
+      if (!k) return;
+      $(`#histP-${k}`)?.remove();
+      $(`#histF-${k}`)?.setAttribute('aria-expanded', 'false');
+      Historico.aberto = '';
+    },
+
+    painelLista(painel, d) {
+      const sel = Historico.f.sel[d.k];
+      const opcoes = d.opcoes();
+      const lista = h('div', { class: 'rel-painel__lista' }, ...opcoes.map((o) => {
+        const cb = h('input', { type: 'checkbox', value: o.v, checked: sel.has(o.v) });
+        cb.addEventListener('change', () => { if (cb.checked) sel.add(o.v); else sel.delete(o.v); Historico.mudou(); });
+        return h('label', { class: 'rel-opcao', dataset: { v: o.v, busca: norm(o.rotulo) } }, cb,
+          h('span', { class: 'rel-opcao__txt' }, o.rotulo, o.dica ? h('small', { text: o.dica }) : null),
+          h('span', { class: 'rel-opcao__n', title: 'Leads com essa opção, com os outros filtros como estão' }));
+      }));
+      let busca = null;
+      if (opcoes.length > 8) {
+        busca = h('input', { class: 'input', type: 'search', placeholder: 'Procurar na lista', 'aria-label': `Procurar em ${d.nome}`, maxlength: 40 });
+        busca.addEventListener('input', () => {
+          const t = norm(busca.value);
+          $$('.rel-opcao', lista).forEach((l) => { l.hidden = !!t && !l.dataset.busca.includes(t); });
+        });
+      }
+      appendChildren(painel, [
+        h('div', { class: 'rel-painel__topo' }, h('span', { class: 'rel-painel__titulo', text: d.nome }),
+          h('button', { type: 'button', class: 'rel-link', onClick: () => { sel.clear(); Historico.mudou(); } }, 'Limpar')),
+        d.dica ? h('p', { class: 'rel-painel__dica', text: d.dica }) : null,
+        busca ? h('div', { class: 'rel-painel__busca' }, busca) : null,
+        opcoes.length ? lista : h('p', { class: 'rel-painel__vazio', text: 'Nada para escolher ainda.' })]);
+    },
+
+    painelPeriodo(painel) {
+      const f = Historico.f;
+      const de = h('input', { class: 'input', type: 'date', id: 'histDe', value: f.de });
+      const ate = h('input', { class: 'input', type: 'date', id: 'histAte', value: f.ate });
+      const datas = () => {
+        f.de = isValidDay(de.value) ? de.value : '';
+        f.ate = isValidDay(ate.value) ? ate.value : '';
+        if (f.de && f.ate && f.de > f.ate) [f.de, f.ate] = [f.ate, f.de];
+        f.rapido = '';
+        Historico.mudou();
+      };
+      de.addEventListener('change', datas);
+      ate.addEventListener('change', datas);
+      const pela = (v, rotulo, dica) => {
+        const r = h('input', { type: 'radio', name: 'histPela', value: v, checked: f.pela === v });
+        r.addEventListener('change', () => { f.pela = v; Historico.mudou(); });
+        return h('label', { class: 'rel-opcao' }, r, h('span', { class: 'rel-opcao__txt' }, rotulo, h('small', { text: dica })));
+      };
+      painel.append(
+        h('div', { class: 'rel-painel__topo' }, h('span', { class: 'rel-painel__titulo', text: 'Período' }),
+          h('button', { type: 'button', class: 'rel-link', onClick: () => { Object.assign(f, { de: '', ate: '', rapido: '', pela: 'lead' }); Historico.mudou(); } }, 'Limpar')),
+        h('div', { class: 'rel-rapidos', role: 'group', 'aria-label': 'Períodos prontos' }, ...PERIODOS_HIST.map(([k, rotulo]) => h('button', {
+          type: 'button', class: 'rel-rapido', dataset: { k },
+          onClick: () => {
+            if (f.rapido === k) Object.assign(f, { de: '', ate: '', rapido: '' });
+            else { [f.de, f.ate] = Historico.periodoRapido(k); f.rapido = k; }
+            Historico.mudou();
+          } }, rotulo))),
+        h('div', { class: 'rel-datas' },
+          h('div', { class: 'field' }, h('label', { class: 'field__label', for: 'histDe', text: 'De' }), de),
+          h('div', { class: 'field' }, h('label', { class: 'field__label', for: 'histAte', text: 'Até' }), ate)),
+        h('div', { class: 'rel-pela', role: 'radiogroup', 'aria-label': 'Contar o período pela' },
+          h('p', { class: 'rel-painel__dica', text: 'Contar o período pela' }),
+          pela('lead', 'Data do lead', 'A coluna Data da planilha'),
+          pela('demo', 'Data da demonstração', 'Só entram os leads com demonstração marcada')));
+    },
+
+    /** Deixa a lista aberta igual aos filtros: marcações, Limpar e quantos leads ficam em cada opção. */
+    atualizarPainel() {
+      const k = Historico.aberto;
+      const painel = k && $(`#histP-${k}`);
+      if (!painel) return;
+      const f = Historico.f;
+      if (k === 'periodo') {
+        $$('.rel-rapido', painel).forEach((b) => b.setAttribute('aria-pressed', String(f.rapido === b.dataset.k)));
+        ['de', 'ate'].forEach((c) => { const el = $(c === 'de' ? '#histDe' : '#histAte', painel); if (document.activeElement !== el) el.value = f[c]; });
+        $$('input[name="histPela"]', painel).forEach((r) => { r.checked = r.value === f.pela; });
+        $('.rel-painel__topo .rel-link', painel).disabled = !f.de && !f.ate && f.pela === 'lead';
+        return;
+      }
+      const d = FILTRO_HIST[k], sel = f.sel[k];
+      // Contam só os leads (os pulos, só na opção "Pulos da fila"), com os outros filtros e a busca como estão
+      const conta = new Map(), achou = Historico.busca();
+      Store.state.historico.forEach((x) => {
+        if (x.origem === 'pulo' && k !== 'origem') return;
+        if (!Historico.passa(x, f, k) || !achou(x)) return;
+        const v = d.valor(x);
+        conta.set(v, (conta.get(v) || 0) + 1);
+      });
+      $$('.rel-opcao', painel).forEach((l) => {
+        const n = conta.get(l.dataset.v) || 0;
+        $('.rel-opcao__n', l).textContent = fmtNum(n);
+        l.classList.toggle('is-zero', !n);
+        $('input', l).checked = sel.has(l.dataset.v);
+      });
+      $('.rel-painel__topo .rel-link', painel).disabled = !sel.size;
+    },
+
+    /* --- Relatórios prontos e filtros em uso --- */
+    /** O relatório pronto que está valendo (os filtros de campo iguais aos dele), ou ''. */
+    prontoAtivo(f = Historico.f) {
+      const p = PRONTOS_HIST.find((pr) => FILTROS_HIST.every((d) => {
+        const quer = pr.sel[d.k] || [], tem = f.sel[d.k];
+        return tem.size === quer.length && quer.every((v) => tem.has(v));
+      }));
+      return p ? p.id : '';
+    },
+    /** Os filtros com os de campo trocados pelos do relatório pronto (p null: sem filtros de campo). */
+    comPronto(p, f = Historico.f) {
+      return { ...f, sel: Object.fromEntries(FILTROS_HIST.map((d) => [d.k, new Set(p ? p.sel[d.k] || [] : [])])) };
+    },
+    usarPronto(p) {
+      Historico.fecharPainel();
+      Historico.f = Historico.comPronto(Historico.prontoAtivo() === p.id ? null : p);
+      Historico.mudou();
+      $(`#histProntos [data-id="${p.id}"]`)?.focus();
+    },
+    renderProntos() {
+      const achou = Historico.busca(), ativo = Historico.prontoAtivo();
+      $('#histProntos').replaceChildren(h('span', { class: 'rel-prontos__rotulo', text: 'Relatórios prontos' }), ...PRONTOS_HIST.map((p) => {
+        const f = Historico.comPronto(p);
+        const n = Store.state.historico.reduce((s, x) => s + (x.origem !== 'pulo' && Historico.passa(x, f) && achou(x) ? 1 : 0), 0);
+        const on = ativo === p.id;
+        return h('button', { type: 'button', class: `rel-pronto${n ? '' : ' is-zero'}`, 'aria-pressed': String(on), dataset: { id: p.id },
+          title: `${p.dica}. ${on ? 'Clique de novo para tirar.' : 'Troca os filtros; o período e a busca continuam.'}`, onClick: () => Historico.usarPronto(p) },
+        p.rotulo, h('b', { text: fmtNum(n) }));
+      }));
+    },
+
+    /** Os filtros em uso, em palavras: nos chips em cima da lista, na prévia e na aba Resumo do Excel. */
+    descrever(f = Historico.f) {
+      const itens = [];
+      if (f.de || f.ate) itens.push({ k: 'periodo', nome: f.pela === 'demo' ? 'Data da demonstração' : 'Data do lead', valor: Historico.textoPeriodo(f) });
+      FILTROS_HIST.forEach((d) => {
+        if (!f.sel[d.k].size) return;
+        const ops = d.opcoes(), pos = (v) => ops.findIndex((o) => o.v === v) + 1 || 999;
+        const vals = [...f.sel[d.k]].sort((a, b) => pos(a) - pos(b));
+        itens.push({ k: d.k, nome: d.nome, valor: juntarOu(vals.map((v) => (ops.find((o) => o.v === v) || { rotulo: v }).rotulo)) });
+      });
+      const q = $('#histSearch').value.trim();
+      if (q) itens.push({ k: 'busca', nome: 'Busca', valor: `“${q}”` });
+      return itens;
+    },
+    renderAtivos() {
+      const itens = Historico.descrever();
+      const box = $('#histAtivos');
+      box.hidden = !itens.length;
+      box.replaceChildren(...(!itens.length ? [] : [
+        h('span', { class: 'rel-ativos__rotulo', text: 'Filtrando por' }),
+        ...itens.map((it) => h('button', { type: 'button', class: 'rel-ativo', dataset: { k: it.k }, title: 'Tirar este filtro', 'aria-label': `Tirar o filtro ${it.nome}: ${it.valor}`, onClick: () => Historico.tirar(it.k) },
+          h('span', { text: `${it.nome}: ${it.valor}` }), icon('x'))),
+        h('button', { type: 'button', class: 'rel-link', onClick: () => Historico.limparFiltros() }, 'Limpar filtros')]));
+    },
+    tirar(k) {
+      Historico.fecharPainel();
+      if (k === 'periodo') Object.assign(Historico.f, { de: '', ate: '', rapido: '', pela: 'lead' });
+      else if (k === 'busca') $('#histSearch').value = '';
+      else Historico.f.sel[k].clear();
+      Historico.mudou();
+      ($('#histAtivos .rel-ativo') || $('#histSearch')).focus();
+    },
+    limparFiltros() {
+      Historico.fecharPainel();
+      Historico.f = Historico.filtroVazio();
+      $('#histSearch').value = '';
+      Historico.mudou();
+      $('#histSearch').focus();
+    },
+
+    /** Atalhos de outras telas: #/historico?reuniao=confirmar&de=...&ate=... (vírgula separa várias opções). */
+    onRoute(params) {
+      const chaves = ['de', 'ate', 'pela', ...FILTROS_HIST.map((d) => d.k)];
+      if (![...params.keys()].some((k) => chaves.includes(k))) return;
+      const f = Historico.filtroVazio();
+      FILTROS_HIST.forEach((d) => { (params.get(d.k) || '').split(',').filter(Boolean).forEach((v) => f.sel[d.k].add(v)); });
+      ['de', 'ate'].forEach((c) => { if (isValidDay(params.get(c) || '')) f[c] = params.get(c); });
+      if (params.get('pela') === 'demo') f.pela = 'demo';
+      Historico.f = f;
+      $('#histSearch').value = '';
+      history.replaceState(null, '', '#/historico');   // os filtros ficam na tela; o endereço volta ao normal
+      Historico.mudou();
+    },
+
+    render() {
+      Historico.rotulos();
       const rows = Historico.filtered();
       const total = Store.state.historico.length;
       const pages = Math.max(1, Math.ceil(rows.length / PAGE_SIZE));
@@ -5118,7 +5553,9 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
           : `${fmtNum(rLeads)} de ${contar(totLeads, 'lead distribuído', 'leads distribuídos')}${rPulos ? ` · ${contar(rPulos, 'pulo', 'pulos')} da fila` : ''}`);
       $('#btnHistClear').disabled = total === 0;
       $('#btnHistExport').disabled = rows.length === 0;
-      $('#btnHistXlsx').disabled = rows.length === 0;
+      Historico.renderProntos();
+      Historico.renderAtivos();
+      Historico.atualizarPainel();
 
       $('#histBody').replaceChildren(...(slice.length ? slice.map((x) => h('tr', {},
         // Editar logo no começo da linha: abre o formulário com todos os campos do lead
@@ -5183,10 +5620,10 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
 
     /** Etiquetas em cima: cada consultor com o número de recebidos (clicar filtra). */
     renderChips(resumo) {
-      const filtro = $('#histConsult').value;
+      const sel = Historico.f.sel.consultor;
       $('#histChips').replaceChildren(...resumo.map(([nome, t]) => h('button', {
-        type: 'button', class: 'hist-chip', 'aria-pressed': String(filtro === nome), title: filtro === nome ? 'Mostrar todos' : `Só os leads de ${nome}`,
-        onClick: () => { $('#histConsult').value = filtro === nome ? '' : nome; Historico.page = 1; Historico.render(); },
+        type: 'button', class: 'hist-chip', 'aria-pressed': String(sel.has(nome)), title: sel.has(nome) ? `Tirar ${nome} do filtro` : `Filtrar pelos leads de ${nome}`,
+        onClick: () => { if (sel.has(nome)) sel.delete(nome); else sel.add(nome); Historico.mudou(); },
       }, h('strong', { text: nome }), h('span', { text: `${fmtNum(t.leads)} ${t.leads === 1 ? 'recebido' : 'recebidos'}` }),
         t.pulos ? h('small', { text: `${t.pulos} ${t.pulos === 1 ? 'pulo' : 'pulos'}` }) : null)));
     },
@@ -5207,17 +5644,14 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
     contarReunioes(lista) {
       const agora = Date.now();
       const c = { leads: 0, agendadas: 0, teve: 0, noshow: 0, direta: 0, aConfirmar: 0, futuras: 0, passados: 0 };
+      const agendada = { teve: 'teve', noshow: 'noshow', futura: 'futuras', confirmar: 'aConfirmar' };
       lista.forEach((x) => {
-        if (x.origem === 'pulo') return;
-        if (passadoExterno(x)) { c.passados++; return; }   // externo: só passado, sem reunião
+        const r = Historico.reuniaoDe(x, agora);   // a mesma regra dos filtros Agendamento e Reunião
+        if (!r) return;                                   // pulo não é lead
+        if (r === 'externo') { c.passados++; return; }    // externo: só passado, sem reunião
         c.leads++;
-        if (x.realizada === 'Negociação direta') { c.direta++; return; }   // sem demonstração
-        if (!x.demonstracao && !x.realizada) return;
-        c.agendadas++;
-        if (x.realizada === 'Sim') c.teve++;
-        else if (x.realizada === 'Não') c.noshow++;
-        else if (x.demonstracao && new Date(x.demonstracao).getTime() > agora) c.futuras++;
-        else c.aConfirmar++;
+        if (r === 'direta') c.direta++;                   // sem demonstração
+        else if (agendada[r]) { c.agendadas++; c[agendada[r]]++; }
       });
       c.comparecimento = c.teve + c.noshow ? c.teve / (c.teve + c.noshow) : null;
       return c;
@@ -5258,7 +5692,7 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
             h('td', {}, h('strong', { text: nome })), h('td', { text: fmtNum(c.leads) }), h('td', { text: fmtNum(c.agendadas) }),
             h('td', { text: fmtNum(c.teve) }), h('td', { class: c.noshow ? 'reunioes__no' : '', text: fmtNum(c.noshow) }), h('td', { text: fmtNum(c.direta) }),
             h('td', { class: c.aConfirmar ? 'reunioes__alerta' : '', text: fmtNum(c.aConfirmar) }), h('td', { text: pct(c.comparecimento) })))))),
-        h('p', { class: 'hint', text: 'Cada lead conta uma vez, pelo que está registrado agora. Pulos não entram, nem os leads passados aos consultores externos (sem reunião: eles fazem a visita). Período pela data do lead, o mesmo dos filtros acima.' }));
+        h('p', { class: 'hint', text: 'Cada lead conta uma vez, pelo que está registrado agora. Pulos não entram, nem os leads passados aos consultores externos (sem reunião: eles fazem a visita). Valem os filtros acima, com o período pela data do lead (ou da demonstração, se escolhido).' }));
     },
 
     /** Ficha do lead: tudo o que foi registrado, com atalho para editar. */
@@ -5426,35 +5860,212 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
     /** Pulos da fila em tabela própria (não são leads): quem, quando, se guardou a vez e o motivo. */
     pulosHeader: () => ['Consultor', 'Pulado em', 'Vez', 'Motivo', 'Registrado por'],
     pulosRow: (x) => [x.consultor, fmtDateTime(x.data), x.guardaVez ? (x.devolveVez ? 'Continua com a vez guardada' : 'Guardou a vez') : x.devolveVez ? 'Perdeu a vez guardada' : 'Perdeu a vez', x.obs || '', x.por || ''],
+  };
 
-    exportCSV() {
-      const filtrados = Historico.filtered();
-      const leads = filtrados.filter((x) => x.origem !== 'pulo'), pulos = filtrados.filter((x) => x.origem === 'pulo');
-      // Só os leads; se o filtro for só de pulos, sai a tabela de pulos
-      const rows = leads.length || !pulos.length ? [LeadFields.exportHeader(), ...leads.map(LeadFields.exportRow)] : [Historico.pulosHeader(), ...pulos.map(Historico.pulosRow)];
-      download(`historico-distribuicao-${localDateKey(new Date())}.csv`, toCSV(rows), 'text/csv;charset=utf-8');
-      Toast.show(leads.length || !pulos.length
-        ? `${contar(leads.length, 'lead exportado', 'leads exportados')}.${pulos.length ? ' Os pulos da fila não entram no CSV (estão no Excel, na aba Pulos da fila).' : ''}`
-        : `${contar(pulos.length, 'pulo exportado', 'pulos exportados')}.`);
+  /* ---------- Exportar relatório: prévia, formato, colunas e abas ----------
+     Sai exatamente o que está nos filtros do Histórico. CSV no padrão do Excel em português (";" e BOM), só os
+     leads (com só pulos, a tabela de pulos). Excel: Planilha1 com os leads (o layout da planilha de controle),
+     uma aba por status no CRM se marcado, Pulos da fila e Resumo (filtros e números). As escolhas ficam lembradas. */
+  const Relatorio = {
+    formato: 'csv',
+    porStatus: false,
+    sem: new Set(),          // colunas desmarcadas (coluna nova já vem marcada)
+
+    pref(chave, padrao) { try { const v = localStorage.getItem(`rm_dist_rel_${chave}`); return v == null ? padrao : JSON.parse(v); } catch { return padrao; } },
+    guardar(chave, v) { try { localStorage.setItem(`rm_dist_rel_${chave}`, JSON.stringify(v)); } catch { /* vale só nesta visita */ } },
+    carregar() {
+      Relatorio.formato = window.XLSX && Relatorio.pref('formato', 'csv') === 'xlsx' ? 'xlsx' : 'csv';
+      Relatorio.porStatus = Relatorio.pref('porStatus', false) === true;
+      const sem = Relatorio.pref('semColunas', []);
+      Relatorio.sem = new Set(Array.isArray(sem) ? sem.filter((id) => COLUNAS_EXPORT.some((c) => c.id === id)) : []);
+    },
+    colunas() { return COLUNAS_EXPORT.filter((c) => !Relatorio.sem.has(c.id)); },
+
+    /** Leads por status no CRM, na ordem das colunas do CRM. */
+    porEtapa(leads) {
+      const m = new Map();
+      leads.forEach((x) => { const e = Crm.etapa(x); if (!m.has(e)) m.set(e, []); m.get(e).push(x); });
+      const ordem = (k) => { const i = ETAPAS.findIndex((et) => et.k === k); return i < 0 ? 99 : i; };
+      return [...m.entries()].sort((a, b) => ordem(a[0]) - ordem(b[0]) || a[0].localeCompare(b[0], 'pt-BR'));
     },
 
-    /** Excel no layout da planilha de controle: as 8 colunas na mesma ordem, seguidas dos dados da distribuição. */
-    exportXLSX() {
-      if (!window.XLSX) { Toast.show('Exportação para Excel indisponível neste arquivo. Use o CSV.', 'error'); return; }
-      const seguro = (v) => { const s = String(v ?? ''); return /^[=+\-@]/.test(s) ? `'${s}` : s; };   // neutraliza fórmulas
+    arquivo(R, fmt) {
+      const { de, ate } = R.f;
+      const quando = de || ate ? (de && ate && de !== ate ? `${de}_a_${ate}` : de || ate) : localDateKey(new Date());
+      return `relatorio-${R.nome}-${quando}.${fmt}`;
+    },
+
+    abrir() {
+      const linhas = Historico.filtered();
+      if (!linhas.length) return;
+      Historico.fecharPainel();
+      Relatorio.carregar();
+      const pronto = PRONTOS_HIST.find((p) => p.id === Historico.prontoAtivo());
+      const R = { leads: linhas.filter((x) => x.origem !== 'pulo'), pulos: linhas.filter((x) => x.origem === 'pulo'),
+        filtros: Historico.descrever(), f: { ...Historico.f } };
+      R.nome = pronto ? pronto.id : !R.leads.length ? 'pulos-da-fila' : 'leads';
+      const t = Historico.contarReunioes(R.leads);
+      const etapas = Relatorio.porEtapa(R.leads);
+      const doStatus = (k) => (etapas.find(([e]) => e === k) || [0, []])[1].length;
+      const num = (rotulo, v) => h('div', { class: 'rel-exp__num' }, h('span', { text: rotulo }), h('b', { text: fmtNum(v) }));
+
+      const topo = h('div', { class: 'rel-exp__topo' },
+        h('p', { class: 'rel-exp__total' }, fmtNum(R.leads.length),
+          h('small', { text: `${R.leads.length === 1 ? 'lead' : 'leads'}${R.pulos.length ? ` · ${contar(R.pulos.length, 'pulo', 'pulos')} da fila (não são leads)` : ''}` })),
+        h('div', { class: 'rel-exp__filtros' }, ...(R.filtros.length
+          ? R.filtros.map((it) => h('span', { class: 'rel-exp__filtro' }, `${it.nome}: `, h('b', { text: it.valor })))
+          : [h('span', { class: 'rel-exp__filtro', text: 'Sem filtros: todo o histórico' })])),
+        R.leads.length ? h('div', { class: 'rel-exp__nums' },
+          num('Teve agendamento', t.agendadas), num('Teve reunião', t.teve), num('No-show', t.noshow), num('A confirmar', t.aConfirmar),
+          num('Negociação direta', t.direta), num('Ganhos', doStatus('Ganho')), num('Perdidos', doStatus('Perdido')),
+          t.passados ? num('Passados aos externos', t.passados) : null) : null);
+
+      // Formato
+      const seg = h('div', { class: 'rel-segmento', role: 'group', 'aria-label': 'Formato do arquivo' },
+        ...[['csv', 'CSV'], ['xlsx', 'Excel (.xlsx)']].map(([v, rotulo]) => h('button', {
+          type: 'button', dataset: { v }, disabled: v === 'xlsx' && !window.XLSX, title: v === 'xlsx' && !window.XLSX ? 'Excel indisponível neste arquivo' : null,
+          onClick: () => { Relatorio.formato = v; Relatorio.guardar('formato', v); atualizar(); } }, rotulo)));
+      const dicaFmt = h('p', { class: 'rel-painel__dica', style: 'margin:8px 0 0' });
+      const abasCb = h('input', { type: 'checkbox', checked: Relatorio.porStatus });
+      abasCb.addEventListener('change', () => { Relatorio.porStatus = abasCb.checked; Relatorio.guardar('porStatus', abasCb.checked); atualizar(); });
+      const abasLbl = h('label', { class: 'rel-check' }, abasCb, h('span', {}, 'Uma aba para cada status no CRM', h('small', { class: 'rel-painel__dica', style: 'display:block;margin:0', text: 'Além da Planilha1 com todos: Ganho, Perdido, Em negociação...' })));
+
+      // Colunas
+      const colunas = COLUNAS_EXPORT.map((c) => {
+        const cb = h('input', { type: 'checkbox', checked: !Relatorio.sem.has(c.id) });
+        cb.addEventListener('change', () => { if (cb.checked) Relatorio.sem.delete(c.id); else Relatorio.sem.add(c.id); Relatorio.guardar('semColunas', [...Relatorio.sem]); atualizar(); });
+        return h('label', { class: 'rel-opcao', dataset: { id: c.id } }, cb, h('span', { class: 'rel-opcao__txt', text: c.rotulo }));
+      });
+      const marcar = (ids) => {
+        Relatorio.sem = new Set(COLUNAS_EXPORT.filter((c) => !ids.includes(c.id)).map((c) => c.id));
+        Relatorio.guardar('semColunas', [...Relatorio.sem]);
+        colunas.forEach((l) => { $('input', l).checked = !Relatorio.sem.has(l.dataset.id); });
+        atualizar();
+      };
+      const resumoCol = h('span');
+      const det = h('details', { class: 'rel-colunas' }, h('summary', {}, resumoCol, icon('seta')),
+        h('div', { class: 'rel-colunas__acoes' },
+          h('button', { type: 'button', class: 'rel-link', onClick: () => marcar(COLUNAS_EXPORT.map((c) => c.id)) }, 'Todas'),
+          h('button', { type: 'button', class: 'rel-link', onClick: () => marcar(COLUNAS_RESUMIDA) }, 'Resumida'),
+          h('button', { type: 'button', class: 'rel-link', onClick: () => marcar(COLUNAS_EXPORT.filter((c) => c.planilha).map((c) => c.id)) }, 'Só as 8 da planilha de controle')),
+        h('div', { class: 'rel-colunas__grade' }, ...colunas));
+
+      const previa = h('div');
+      const corpo = h('div', { class: 'rel-exp' }, topo,
+        h('div', { class: 'rel-exp__opcoes' },
+          h('div', { class: 'rel-exp__grupo' }, h('span', { class: 'rel-exp__rotulo', text: 'Formato' }), seg, dicaFmt, abasLbl),
+          h('div', { class: 'rel-exp__grupo rel-exp__grupo--colunas' }, h('span', { class: 'rel-exp__rotulo', text: 'Colunas' }), det)),
+        previa);
+
+      const atualizar = () => {
+        const fmt = Relatorio.formato, cols = Relatorio.colunas();
+        $$('button', seg).forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.v === fmt)));
+        dicaFmt.textContent = fmt === 'csv' ? 'Uma tabela só, com ponto e vírgula: abre direto no Excel e no Google Planilhas.' : 'Planilha com abas: os leads, os pulos da fila e um resumo com os filtros e os números.';
+        abasCb.disabled = fmt !== 'xlsx';
+        abasLbl.classList.toggle('is-off', fmt !== 'xlsx');
+        resumoCol.textContent = `${cols.length} de ${COLUNAS_EXPORT.length} colunas`;
+        previa.replaceChildren(...Relatorio.previa(R, cols, fmt).filter(Boolean));
+        const b = $('#relBaixar');
+        if (b) { b.replaceChildren(icon('download'), fmt === 'xlsx' ? 'Baixar Excel' : 'Baixar CSV'); b.disabled = !cols.length; }
+      };
+      Modal.open({ title: 'Exportar relatório', body: corpo, largo: true,
+        actions: [{ label: 'Cancelar' }, { id: 'relBaixar', label: 'Baixar', variant: 'btn--accent', icon: 'download', onClick: () => Relatorio.baixar(R) }] });
+      atualizar();
+    },
+
+    /** Prévia: as primeiras linhas, com as colunas escolhidas, as abas do Excel e o nome do arquivo. */
+    previa(R, cols, fmt) {
+      const soPulos = !R.leads.length && R.pulos.length;
+      const cab = soPulos ? Historico.pulosHeader() : cols.map((c) => c.rotulo);
+      const total = soPulos ? R.pulos.length : R.leads.length;
+      const linhas = (soPulos ? R.pulos.slice(0, 8).map(Historico.pulosRow) : R.leads.slice(0, 8).map((x) => cols.map((c) => c.v(x))));
+      const tabela = !cab.length ? h('p', { class: 'rel-previa__vazio', text: 'Escolha pelo menos uma coluna.' })
+        : !total ? h('p', { class: 'rel-previa__vazio', text: 'Nenhum lead com esses filtros: o arquivo sai só com os títulos das colunas.' })
+          : h('table', {}, h('thead', {}, h('tr', {}, ...cab.map((c) => h('th', { scope: 'col', text: c })))),
+            h('tbody', {}, ...linhas.map((r) => h('tr', {}, ...r.map((v) => h('td', { title: String(v ?? ''), text: String(v ?? '') }))))));
+      const abas = [['Planilha1', R.leads.length], ...(Relatorio.porStatus ? Relatorio.porEtapa(R.leads).map(([e, l]) => [Crm.nome(e), l.length]) : []),
+        ...(R.pulos.length ? [['Pulos da fila', R.pulos.length]] : []), ['Resumo', null]];
+      return [
+        h('div', { class: 'rel-exp__previa-topo' }, h('h3', { text: 'Prévia' }),
+          h('span', { text: total > 8 ? `primeiras 8 de ${fmtNum(total)} linhas` : `${contar(total, 'linha', 'linhas')}` })),
+        h('div', { class: 'rel-previa' }, tabela),
+        fmt === 'xlsx' ? h('div', { class: 'rel-abas', 'aria-label': 'Abas do arquivo' }, ...abas.map(([nome, n]) => h('span', { class: 'rel-aba' }, nome, n == null ? null : h('b', { text: fmtNum(n) }))))
+          : R.leads.length && R.pulos.length ? h('p', { class: 'rel-exp__arquivo', text: `Os ${contar(R.pulos.length, 'pulo', 'pulos')} da fila não entram no CSV (no Excel vão numa aba à parte).` }) : null,
+        h('p', { class: 'rel-exp__arquivo' }, 'Arquivo: ', h('code', { text: Relatorio.arquivo(R, fmt) })),
+      ];
+    },
+
+    /** Planilha "Resumo" do Excel: quando, quem, os filtros e os números do relatório. */
+    resumo(R) {
+      const t = Historico.contarReunioes(R.leads);
+      const quem = Perfil.get()?.nome || '';
+      return [
+        ['Relatório do Distribuidor de Leads'],
+        ['Gerado em', fmtDateTime(new Date().toISOString())],
+        ...(quem ? [['Gerado por', quem]] : []),
+        [],
+        ['Filtros'],
+        ...(R.filtros.length ? R.filtros.map((it) => [it.nome, it.valor]) : [['Nenhum', 'todo o histórico']]),
+        [],
+        ['Números', 'Quantidade'],
+        ['Leads no relatório', R.leads.length],
+        ['Teve agendamento', t.agendadas],
+        ['Teve reunião', t.teve],
+        ['No-show', t.noshow],
+        ['A confirmar', t.aConfirmar],
+        ['Ainda vai acontecer', t.futuras],
+        ['Negociação direta', t.direta],
+        ['Passados aos externos', t.passados],
+        ['Pulos da fila (não são leads)', R.pulos.length],
+        [],
+        ['Status no CRM', 'Leads'],
+        ...Relatorio.porEtapa(R.leads).map(([e, l]) => [Crm.nome(e), l.length]),
+        [],
+        ['Como conta', 'Cada lead conta uma vez, pelo que está registrado agora. Teve agendamento: a demonstração foi marcada (teve reunião, no-show, a confirmar ou ainda vai acontecer). Lead de consultor externo não tem reunião: ele faz a visita.'],
+      ];
+    },
+
+    baixar(R) {
+      const cols = Relatorio.colunas();
+      if (!cols.length) { Toast.show('Escolha pelo menos uma coluna.', 'error'); return false; }
+      const nome = Relatorio.arquivo(R, Relatorio.formato);
+      const tabela = (lista) => [cols.map((c) => c.rotulo), ...lista.map((x) => cols.map((c) => c.v(x)))];
+      const pulos = () => [Historico.pulosHeader(), ...R.pulos.map(Historico.pulosRow)];
+      if (Relatorio.formato === 'csv') {
+        // Só os leads; se o filtro for só de pulos, sai a tabela de pulos
+        download(nome, toCSV(R.leads.length || !R.pulos.length ? tabela(R.leads) : pulos()), 'text/csv;charset=utf-8');
+        Toast.show(R.leads.length || !R.pulos.length
+          ? `${contar(R.leads.length, 'lead exportado', 'leads exportados')}.${R.pulos.length ? ' Os pulos da fila não entram no CSV (estão no Excel, na aba Pulos da fila).' : ''}`
+          : `${contar(R.pulos.length, 'pulo exportado', 'pulos exportados')}.`);
+        return true;
+      }
+      const X = window.XLSX;
+      if (!X) { Toast.show('Exportação para Excel indisponível neste arquivo. Use o CSV.', 'error'); return false; }
+      const seguro = (v) => { if (typeof v === 'number') return v; const s = String(v ?? ''); return /^[=+\-@]/.test(s) ? `'${s}` : s; };   // neutraliza fórmulas
       const aba = (rows) => {
-        const ws = window.XLSX.utils.aoa_to_sheet(rows);
-        ws['!cols'] = rows[0].map((hd, i) => ({ wch: Math.min(45, Math.max(hd.length, ...rows.slice(1).map((r) => String(r[i]).length)) + 2) }));
+        const limpas = rows.map((r) => r.map(seguro));
+        const ws = X.utils.aoa_to_sheet(limpas);
+        const n = limpas.reduce((m, r) => Math.max(m, r.length), 0);
+        ws['!cols'] = Array.from({ length: n }, (_, i) => ({ wch: Math.min(60, limpas.reduce((m, r) => Math.max(m, String(r[i] ?? '').length), 6) + 2) }));
         return ws;
       };
-      const filtrados = Historico.filtered();
-      const leads = filtrados.filter((x) => x.origem !== 'pulo'), pulos = filtrados.filter((x) => x.origem === 'pulo');
-      const wb = window.XLSX.utils.book_new();
-      // Planilha1: só os leads, no layout da planilha de controle. Os pulos da fila vão numa aba à parte.
-      window.XLSX.utils.book_append_sheet(wb, aba([LeadFields.exportHeader(), ...leads.map((x) => LeadFields.exportRow(x).map(seguro))]), 'Planilha1');
-      if (pulos.length) window.XLSX.utils.book_append_sheet(wb, aba([Historico.pulosHeader(), ...pulos.map((x) => Historico.pulosRow(x).map(seguro))]), 'Pulos da fila');
-      window.XLSX.writeFile(wb, `historico-distribuicao-${localDateKey(new Date())}.xlsx`);
-      Toast.show(`${contar(leads.length, 'lead exportado', 'leads exportados')} para Excel${pulos.length ? ` e ${contar(pulos.length, 'pulo', 'pulos')} na aba Pulos da fila` : ''}.`);
+      const usados = new Set();
+      const nomeAba = (n) => {   // até 31 letras, sem [ ] : * ? / \ e sem repetir
+        const base = String(n).replace(/[[\]:*?/\\]/g, ' ').trim().slice(0, 31) || 'Aba';
+        let s = base;
+        for (let i = 2; usados.has(s.toLowerCase()); i++) s = `${base.slice(0, 27)} ${i}`;
+        usados.add(s.toLowerCase());
+        return s;
+      };
+      const wb = X.utils.book_new();
+      // Planilha1: os leads, no layout da planilha de controle. Depois, se pedido, uma aba por status; os pulos e o resumo à parte.
+      X.utils.book_append_sheet(wb, aba(tabela(R.leads)), nomeAba('Planilha1'));
+      if (Relatorio.porStatus) Relatorio.porEtapa(R.leads).forEach(([e, l]) => X.utils.book_append_sheet(wb, aba(tabela(l)), nomeAba(Crm.nome(e))));
+      if (R.pulos.length) X.utils.book_append_sheet(wb, aba(pulos()), nomeAba('Pulos da fila'));
+      X.utils.book_append_sheet(wb, aba(Relatorio.resumo(R)), nomeAba('Resumo'));
+      X.writeFile(wb, nome);
+      Toast.show(`${contar(R.leads.length, 'lead exportado', 'leads exportados')} para Excel${Relatorio.porStatus && R.leads.length ? ', com uma aba para cada status' : ''}${R.pulos.length ? ` e ${contar(R.pulos.length, 'pulo', 'pulos')} na aba Pulos da fila` : ''}.`);
+      return true;
     },
   };
 
@@ -5899,6 +6510,16 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
       return c;
     },
 
+    /** Endereço do Histórico com o período e os filtros desta tela (e mais os do número clicado). */
+    linkHistorico(r, extra = {}) {
+      const grupo = $('#indGrupo').value, origem = $('#indOrigem').value, sdr = $('#indSdr').value;
+      const p = new URLSearchParams({ ...extra, de: r.de, ate: r.ate });
+      if (grupo) p.set('tipo', grupo);
+      if (origem) p.set('origem', origem);
+      if (sdr) p.set('sdr', sdr);
+      return `#/historico?${p}`;
+    },
+
     pct(v, de) { return de ? `${Math.round((v / de) * 100)}%` : '—'; },
     pct1(v, de) { return de ? `${(Math.round((v / de) * 1000) / 10).toLocaleString('pt-BR')}%` : '—'; },
 
@@ -5960,7 +6581,7 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
         I.kpi('Tiveram reunião', fmtNum(t.teve), `comparecimento ${pct(t.teve, t.teve + t.noshow)}`, { cls: 'is-ok', comp: C('teve'), dica: 'Comparecimento: teve ÷ (teve + no-show)' }),
         I.kpi('No-show', fmtNum(t.noshow), `${pct(t.noshow, t.teve + t.noshow)} das respondidas`, { cls: 'is-no', comp: C('noshow', -1) }),
         I.kpi('Negociação direta', fmtNum(t.direta), `${pct(t.direta, t.leads)} dos leads internos, sem demonstração`, { cls: 'is-direta', comp: C('direta') }),
-        I.kpi('A confirmar', fmtNum(t.aConfirmar), t.aConfirmar ? 'a demonstração já passou e ninguém marcou se teve' : 'tudo respondido', { cls: t.aConfirmar ? 'is-alerta' : '', href: '#/historico' }),
+        I.kpi('A confirmar', fmtNum(t.aConfirmar), t.aConfirmar ? 'a demonstração já passou e ninguém marcou se teve' : 'tudo respondido', { cls: t.aConfirmar ? 'is-alerta' : '', href: I.linkHistorico(r, { reuniao: 'confirmar' }) }),
         I.kpi('Tempo até a demonstração', t.diasAteDemo == null ? '—' : fmtDias(t.diasAteDemo), t.nDias ? `em média, da data do lead até a demonstração (${contar(t.nDias, 'demonstração', 'demonstrações')})` : 'nenhuma demonstração marcada no período'));
       $('#indFunil').replaceChildren(...funilLinhas(t, t.ganhosInt));
 
@@ -6212,7 +6833,7 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
     distribuir: { render: Distribuir.render, onRoute: Distribuir.onRoute, title: 'Distribuir lead', precisa: 'distribuidor.distribuir' },
     bases: { render: Bases.render, onRoute: Bases.onRoute, title: 'Bases de dados', precisa: 'distribuidor.gestao' },
     crm: { render: () => Crm.render(), title: 'CRM' },
-    historico: { render: Historico.render, title: 'Histórico' },
+    historico: { render: Historico.render, onRoute: (p) => Historico.onRoute(p), title: 'Histórico' },
     indicadores: { render: Indicadores.render, title: 'Indicadores' },
     conversao: { render: () => window.ConversaoView && window.ConversaoView.render(), title: 'Conversão de leads', precisa: 'distribuidor.gestao' },
     qualidade: { render: Qualidade.render, title: 'Qualidade dos dados', precisa: 'distribuidor.gestao' },
