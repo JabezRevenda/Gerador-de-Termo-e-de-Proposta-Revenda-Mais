@@ -33,7 +33,6 @@ export function permissaoDaMudanca(antes, depois) {
   });
   if ((antes.ultimoConsultor || '') !== (depois.ultimoConsultor || '')) pede('distribuidor.distribuir');
   const A = porId(antes.historico), D = porId(depois.historico);
-  if (A.size > 1 && !D.size) pede('distribuidor.gestao');   // apagar o histórico todo fica nos Ajustes
   D.forEach(function (x, id) {
     const a = A.get(id);
     if (!a) pede('distribuidor.distribuir');
@@ -43,6 +42,16 @@ export function permissaoDaMudanca(antes, depois) {
   });
   A.forEach(function (x, id) { if (!D.has(id)) pede('distribuidor.distribuir'); });
   return n < 0 ? null : NIVEL[n];
+}
+
+/** O histórico não se apaga, nem pela gestão: cada gravação tira no máximo uma distribuição
+ *  (a lixeira da linha, para corrigir um lançamento errado). Tirar mais de uma de uma vez é recusado para todos. */
+export function apagaHistorico(antes, depois) {
+  if (!antes) return false;
+  const D = porId(depois.historico);
+  let tirou = 0;
+  porId(antes.historico).forEach(function (x, id) { if (!D.has(id)) tirou++; });
+  return tirou > 1;
 }
 
 export async function POST(request) {
@@ -102,6 +111,9 @@ export async function POST(request) {
   let antes;
   try { antes = await lerJson(CAMINHO).then(function (r) { return r && r.dados; }); }
   catch (err) { console.error(err); return resposta(502, { erro: 'Não consegui ler os dados agora.' }); }
+  if (apagaHistorico(antes, e)) {
+    return resposta(403, { erro: 'O histórico não pode ser apagado. Dá para excluir uma distribuição por vez.', codigo: 'historico_protegido' });
+  }
   const precisa = permissaoDaMudanca(antes, e);
   if (precisa && !pode(eu, precisa)) {
     return resposta(403, { erro: 'Você não tem permissão para ' + NOMES_NIVEL[precisa] + '. Fale com o administrador.', codigo: 'sem_permissao' });

@@ -1756,7 +1756,6 @@ a.dash-kpi:hover{box-shadow:0 2px 4px rgba(17,24,39,.05),0 14px 36px rgba(17,24,
           </div>
           <div class="toolbar__actions">
             <button class="btn btn--accent" type="button" id="btnHistExport"><svg class="icon"><use href="#i-download"/></svg>Exportar relatório</button>
-            <button class="btn btn--danger-ghost" type="button" id="btnHistClear" data-rm-precisa="distribuidor.gestao" title="Apaga todo o histórico para a equipe"><svg class="icon"><use href="#i-trash"/></svg>Apagar histórico</button>
           </div>
         </div>
         <!-- Filtros: em cada um dá para marcar mais de uma opção (vale qualquer uma); entre filtros, valem todos juntos -->
@@ -2069,7 +2068,7 @@ a.dash-kpi:hover{box-shadow:0 2px 4px rgba(17,24,39,.05),0 14px 36px rgba(17,24,
       <div class="grid grid--settings">
         <article class="card">
           <h2 class="card__title">Backup completo</h2>
-          <p class="hint">Exporta bases, rodízio e histórico em um único arquivo JSON. Use para levar os dados a outro computador.</p>
+          <p class="hint">Exporta bases, rodízio e histórico em um único arquivo JSON. Restaurar troca as bases, o rodízio e os SDRs; o histórico nunca é apagado, só voltam distribuições que não estão mais nele.</p>
           <div class="btn-row">
             <button class="btn btn--accent" type="button" id="btnBackup"><svg class="icon"><use href="#i-download"/></svg>Exportar backup</button>
             <label class="btn btn--ghost" for="restoreFile" tabindex="0" id="lblRestore"><svg class="icon"><use href="#i-upload"/></svg>Restaurar backup</label>
@@ -3165,7 +3164,6 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
       if ((antes.ultimoConsultor || '') !== (depois.ultimoConsultor || '')) pede('distribuidor.distribuir');
       const porId = (l) => new Map((l || []).map((x) => [x.id, x]));
       const A = porId(antes.historico), D = porId(depois.historico);
-      if (A.size > 1 && !D.size) pede('distribuidor.gestao');
       D.forEach((x, id) => {
         const a = A.get(id);
         if (!a || a.consultor !== x.consultor || a.origem !== x.origem || contaNaFila(a) !== contaNaFila(x)
@@ -3175,7 +3173,9 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
       A.forEach((x, id) => { if (!D.has(id)) pede('distribuidor.distribuir'); });
       return n < 0 ? null : NIVEIS[n];
     },
-    /** Testa a alteração numa cópia: se o usuário não pode fazê-la, avisa e devolve false. */
+    /** Testa a alteração numa cópia: se o usuário não pode fazê-la, avisa e devolve false.
+     *  Apagar o histórico (tirar mais de uma distribuição de uma vez) ninguém pode: o servidor recusa
+     *  (api/distribuidor.js, apagaHistorico) e o Sync mostra o aviso e volta ao que está gravado. */
     conferir(mutator) {
       if (Permissao.pode('distribuidor.gestao')) return true;
       const copia = structuredClone(Store.state);
@@ -5223,7 +5223,6 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
       Historico.f = Historico.filtroVazio();
       $('#histSearch').addEventListener('input', debounce(() => Historico.mudou(), 150));
       $('#btnHistExport').addEventListener('click', () => Relatorio.abrir());
-      $('#btnHistClear').addEventListener('click', Historico.clear);
       Historico.montarFiltros();
     },
 
@@ -5551,7 +5550,6 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
         ? `${contar(totLeads, 'lead distribuído', 'leads distribuídos')}${totPulos ? ` · ${contar(totPulos, 'pulo', 'pulos')} da fila` : ''}`
         : !rLeads && rPulos ? `${contar(rPulos, 'pulo', 'pulos')} da fila (pulo não é lead)`
           : `${fmtNum(rLeads)} de ${contar(totLeads, 'lead distribuído', 'leads distribuídos')}${rPulos ? ` · ${contar(rPulos, 'pulo', 'pulos')} da fila` : ''}`);
-      $('#btnHistClear').disabled = total === 0;
       $('#btnHistExport').disabled = rows.length === 0;
       Historico.renderProntos();
       Historico.renderAtivos();
@@ -5848,13 +5846,6 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
       if (!ok) return;
       Store.commit((s) => { s.historico = s.historico.filter((y) => y.id !== x.id); });
       Toast.show('Distribuição excluída.');
-    },
-
-    async clear() {
-      const ok = await Modal.confirm({ title: 'Limpar histórico', message: `Apagar todo o histórico (${contar(Store.state.historico.filter((x) => x.origem !== 'pulo').length, 'lead distribuído', 'leads distribuídos')} e ${contar(Store.state.historico.filter((x) => x.origem === 'pulo').length, 'pulo', 'pulos')} da fila) para toda a equipe? Exporte um CSV antes se precisar guardar.`, confirmLabel: 'Apagar tudo', danger: true });
-      if (!ok) return;
-      Store.commit((s) => { s.historico = []; });
-      Toast.show('Histórico apagado.');
     },
 
     /** Pulos da fila em tabela própria (não são leads): quem, quando, se guardou a vez e o motivo. */
@@ -6367,7 +6358,10 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
       try {
         const data = Store.migrate(JSON.parse(await readFile(file)));
         if (!Store.isValid(data)) throw new Error('Arquivo de backup inválido ou de outra aplicação.');
-        const ok = await Modal.confirm({ title: 'Restaurar backup', message: `Substituir todos os dados atuais por este backup (${fmtNum(data.redes.length)} cidades, ${fmtNum(data.marketing.length)} bairros, ${fmtNum(data.historico.length)} distribuições)?`, confirmLabel: 'Restaurar', danger: true });
+        // O histórico não se apaga: fica o de agora e voltam só as distribuições do backup que não estão mais nele
+        const temAgora = (s) => new Set(s.historico.map((x) => x.id));
+        const nVoltam = data.historico.filter((x) => !temAgora(Store.state).has(x.id)).length;
+        const ok = await Modal.confirm({ title: 'Restaurar backup', message: `Substituir as bases, o rodízio e os SDRs pelos deste backup (${fmtNum(data.redes.length)} cidades, ${fmtNum(data.marketing.length)} bairros)? O histórico atual é mantido${nVoltam ? ` e ${contar(nVoltam, 'distribuição do backup que não está mais nele volta', 'distribuições do backup que não estão mais nele voltam')}` : ''}.`, confirmLabel: 'Restaurar', danger: true });
         if (!ok) return;
         // Sanitiza textos do backup antes de usar
         const clean = (o) => Object.fromEntries(Object.entries(o).map(([k, v]) => [k, typeof v === 'string' ? cleanText(v, 300) : v]));
@@ -6380,13 +6374,15 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
           s.ultimoConsultorEm = cleanText(data.ultimoConsultorEm || '', 40);
           if (Array.isArray(data.externos)) s.externos = data.externos.map((n) => cleanText(n, 60)).filter(Boolean);
           else delete s.externos;
-          s.historico = data.historico.map((x) => {
+          const ids = temAgora(s);
+          const voltam = data.historico.filter((x) => !ids.has(x.id)).map((x) => {
             const item = { ...clean(x), lead: clean(x.lead) };
             if (item.linkReuniao) item.linkReuniao = safeUrl(item.linkReuniao);
             return item;
           });
+          if (voltam.length) s.historico = s.historico.concat(voltam).sort((a, b) => b.data.localeCompare(a.data));
         });
-        Toast.show('Backup restaurado.');
+        Toast.show(nVoltam ? `Backup restaurado. ${contar(nVoltam, 'distribuição voltou', 'distribuições voltaram')} ao histórico.` : 'Backup restaurado. O histórico foi mantido.');
       } catch (err) {
         Toast.show(err instanceof SyntaxError ? 'O arquivo não é um JSON válido.' : err.message, 'error');
       }

@@ -1,6 +1,6 @@
 // Teste do api/distribuidor.js com um Blob falso em memória. Rodar: node testes/distribuidor.test.js
 import assert from 'node:assert/strict';
-import { POST, blob, push, permissaoDaMudanca } from '../api/distribuidor.js';
+import { POST, blob, push, permissaoDaMudanca, apagaHistorico } from '../api/distribuidor.js';
 import { sessoes } from '../api/_sessao.js';
 import { logar } from './falsos.js';
 logar(sessoes, { nome: 'Beatriz', papel: 'gestor', permissoes: ['distribuidor.gestao'] });
@@ -75,6 +75,21 @@ assert.equal(permissaoDaMudanca(base, com(function (c) { c.historico = []; })), 
 assert.equal(permissaoDaMudanca(base, com(function (c) { c.sdrs.push({ id: 's1', nome: 'Bia', ativo: true }); })), 'distribuidor.gestao');
 assert.equal(permissaoDaMudanca(base, com(function (c) { c.consultores[1].ativo = false; c.historico[0].status = 'x'; })), 'distribuidor.gestao');
 assert.equal(permissaoDaMudanca(null, base), 'distribuidor.gestao');
+
+// O histórico não se apaga, nem pela gestão: tirar mais de uma distribuição de uma vez é recusado para todos
+const dois = com(function (c) { c.historico.unshift({ id: 'h2', data: '2026-12-02T10:00:00Z', origem: 'rede', consultor: 'Renatha', lead: { nome: 'B' } }); });
+assert.equal(apagaHistorico(null, dois), false);
+assert.equal(apagaHistorico(dois, dois), false);
+assert.equal(apagaHistorico(dois, base), false);   // uma por vez (a lixeira da linha)
+assert.equal(apagaHistorico(dois, com(function (c) { c.historico = []; })), true);
+assert.equal(apagaHistorico(dois, com(function (c) { c.historico = [{ id: 'h3', data: '2026-12-03T10:00:00Z', origem: 'rede', consultor: 'Ramon', lead: { nome: 'D' } }]; })), true);   // trocar tudo
+mem.clear();
+await chamar({ acao: 'salvar', estado: dois });
+const vh = (await chamar({ acao: 'ler' })).json.etag;
+r = await chamar({ acao: 'salvar', etag: vh, estado: com(function (c) { c.historico = []; }) });   // Beatriz é da gestão
+assert.equal(r.status, 403); assert.equal(r.json.codigo, 'historico_protegido'); assert.match(r.json.erro, /histórico não pode ser apagado/);
+assert.equal((await chamar({ acao: 'ler' })).json.estado.historico.length, 2);
+assert.equal((await chamar({ acao: 'salvar', etag: vh, estado: base })).status, 200);   // excluir uma, sim
 
 // Na prática: quem só vê não grava; quem atualiza muda o status, mas não distribui nem mexe nas bases
 mem.clear();
