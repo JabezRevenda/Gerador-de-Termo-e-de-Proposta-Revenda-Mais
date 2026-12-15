@@ -50,6 +50,13 @@ assert.deepEqual(mudancasDistribuidor(base, distribuiu), ['Distribuiu o lead Loj
 const mexeuTudo = Object.assign({}, base, { historico: [], consultores: cons.map(function (c) { return c.nome === 'Ramon' ? Object.assign({}, c, { ativo: false }) : c; }), sdrs: [{ id: 's1', nome: 'Beatriz', ativo: true }] });
 assert.deepEqual(mudancasDistribuidor(base, mexeuTudo).sort(), ['Apagou todo o histórico', 'Cadastrou o SDR Beatriz', 'Excluiu do histórico: Andrade (Thyago)', 'Pausou o consultor do rodízio Ramon'].sort());
 assert.deepEqual(mudancasDistribuidor(base, base), []);
+// Canais e status novos (Bases → Canais e status)
+const listas = Object.assign({}, base, { canaisNovos: [{ id: 'c1', nome: 'TikTok' }], statusNovos: [{ id: 'e1', nome: 'Proposta enviada', cor: '#f97316' }] });
+assert.deepEqual(mudancasDistribuidor(base, listas), ['Cadastrou o canal TikTok', 'Cadastrou o status Proposta enviada']);
+const listas2 = Object.assign({}, listas, { canaisNovos: [{ id: 'c1', nome: 'Tik Tok' }], statusNovos: [{ id: 'e1', nome: 'Proposta enviada', cor: '#ec4899' }], ordemStatus: ['Proposta enviada', 'Aguardando'] });
+assert.deepEqual(mudancasDistribuidor(listas, listas2), ['Renomeou o canal TikTok para Tik Tok', 'Mudou a cor do status Proposta enviada', 'Mudou a ordem dos status: Proposta enviada, Aguardando']);
+assert.deepEqual(mudancasDistribuidor(listas2, Object.assign({}, listas2, { statusNovos: [{ id: 'e1', nome: 'Proposta', cor: '#ec4899' }], ordemStatus: ['Proposta', 'Aguardando'] })), ['Renomeou o status Proposta enviada para Proposta']);
+assert.deepEqual(mudancasDistribuidor(listas2, base), ['Tirou o canal Tik Tok da lista', 'Tirou o status Proposta enviada da lista']);
 // Kanban e ficha: status e reunião viram frases próprias (sem "Editou" junto)
 const andou = Object.assign({}, base, { historico: [Object.assign({}, base.historico[0], { status: 'Demonstração agendada', realizada: 'Não', movimentos: [{ campo: 'status' }] })] });
 assert.deepEqual(mudancasDistribuidor(base, andou), ['Mudou o status de Andrade: sem status → Demonstração agendada', 'Marcou a reunião de Andrade: no-show']);

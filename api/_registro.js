@@ -104,6 +104,21 @@ export function mudancasDistribuidor(antes, depois) {
   const eA = ext(antes), eD = ext(depois);
   eD.forEach(function (n) { if (eA.indexOf(n) === -1) ev.push('Marcou ' + n + ' como consultor externo'); });
   eA.forEach(function (n) { if (eD.indexOf(n) === -1) ev.push('Tirou ' + n + ' dos consultores externos'); });
+  // Canais e status novos (Bases → Canais e status)
+  [['canaisNovos', 'o canal'], ['statusNovos', 'o status']].forEach(function (par) {
+    const A = porId(antes[par[0]]), D = porId(depois[par[0]]);
+    D.forEach(function (c, id) {
+      const a = A.get(id);
+      if (!a) ev.push('Cadastrou ' + par[1] + ' ' + c.nome);
+      else {
+        if (a.nome !== c.nome) ev.push('Renomeou ' + par[1] + ' ' + a.nome + ' para ' + c.nome);
+        if ((a.cor || '') !== (c.cor || '')) ev.push('Mudou a cor d' + par[1] + ' ' + c.nome);
+      }
+    });
+    A.forEach(function (a, id) { if (!D.has(id)) ev.push('Tirou ' + par[1] + ' ' + a.nome + ' da lista'); });
+  });
+  const ordemSt = function (e, outro) { return (e.ordemStatus || []).filter(function (k) { return (outro.ordemStatus || []).indexOf(k) !== -1; }).join(','); };
+  if (depois.ordemStatus && (!antes.ordemStatus || ordemSt(antes, depois) !== ordemSt(depois, antes))) ev.push('Mudou a ordem dos status: ' + depois.ordemStatus.join(', '));
   [['redes', 'Rede Web'], ['marketing', 'Lead Marketing']].forEach(function (par) {
     if (JSON.stringify(antes[par[0]]) !== JSON.stringify(depois[par[0]])) {
       ev.push('Alterou a base ' + par[1] + ' (' + (antes[par[0]] || []).length + ' → ' + (depois[par[0]] || []).length + ' registros)');

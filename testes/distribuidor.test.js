@@ -75,6 +75,7 @@ assert.equal(permissaoDaMudanca(base, com(function (c) { c.historico = []; })), 
 assert.equal(permissaoDaMudanca(base, com(function (c) { c.sdrs.push({ id: 's1', nome: 'Bia', ativo: true }); })), 'distribuidor.gestao');
 assert.equal(permissaoDaMudanca(base, com(function (c) { c.consultores[1].ativo = false; c.historico[0].status = 'x'; })), 'distribuidor.gestao');
 assert.equal(permissaoDaMudanca(null, base), 'distribuidor.gestao');
+assert.equal(permissaoDaMudanca(base, com(function (c) { c.canaisNovos = [{ id: 'n1', nome: 'TikTok' }]; c.statusNovos = [{ id: 'n2', nome: 'Proposta enviada', cor: '#f97316' }]; })), 'distribuidor.gestao');   // canais e status novos: gestão
 
 // O histórico não se apaga, nem pela gestão: tirar mais de uma distribuição de uma vez é recusado para todos
 const dois = com(function (c) { c.historico.unshift({ id: 'h2', data: '2026-12-02T10:00:00Z', origem: 'rede', consultor: 'Renatha', lead: { nome: 'B' } }); });
