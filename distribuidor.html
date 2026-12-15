@@ -615,6 +615,29 @@ th[aria-sort="ascending"] .ind-ordem::after { content:' ↑'; }
 .consult-list--plain .consult::before { content: none; }
 #sdrForm { align-items: flex-start; }
 #sdrForm .btn { margin-top: 27px; }
+
+/* Bases → Canais e status */
+.listas { display:grid; gap:28px; }
+@media (min-width: 1000px) { .listas { grid-template-columns: 1fr 1fr; } }
+.listas__col { min-width:0; }
+.listas__form, .listas__form .toolbar { align-items:flex-start; }
+.listas__form .btn { margin-top: 27px; }
+.listas__form .toolbar { margin-bottom: 8px; }
+.listas__sub { font-size:.84rem; font-weight:600; margin:18px 0 8px; color:var(--c-text-soft); }
+.lista-chips { list-style:none; margin:0; padding:0; display:flex; flex-wrap:wrap; gap:6px; }
+.lista-chip { display:inline-flex; gap:6px; align-items:center; padding:4px 10px; border:1px solid var(--c-border); border-radius:99px; font-size:.84rem; }
+.lista-chip__n { color:var(--c-text-soft); font-size:.76rem; }
+.lista-cor { width:12px; height:12px; border-radius:50%; flex:none; }
+.lista-padrao { margin-left:8px; }
+.consult.is-fixo { background:var(--c-bg); }
+.consult.is-fixo .tag--neutral { background:var(--bg-card, #fff); }
+.cores { border:0; padding:0; margin:0 0 16px; min-width:0; }
+.cores__lista { display:flex; flex-wrap:wrap; gap:8px; margin-top:6px; }
+.cor { position:relative; display:inline-flex; cursor:pointer; }
+.cor input { position:absolute; inset:0; opacity:0; margin:0; cursor:pointer; }
+.cor__bola { display:block; width:28px; height:28px; border-radius:50%; border:2px solid transparent; box-shadow:inset 0 0 0 3px var(--bg-card, #fff); }
+.cor input:checked + .cor__bola { border-color:var(--c-text); }
+.cor input:focus-visible + .cor__bola { outline:2px solid var(--c-accent); outline-offset:2px; }
 .field__hint { font-size: .78rem; color:var(--c-text-soft); }
 .field__hint a { font-weight: 600; }
 
@@ -1670,6 +1693,7 @@ a.dash-kpi:hover{box-shadow:0 2px 4px rgba(17,24,39,.05),0 14px 36px rgba(17,24,
         <button class="tabs__tab" role="tab" type="button" id="btab-marketing" aria-controls="bpanel" data-tab="marketing">Lead Marketing</button>
         <button class="tabs__tab" role="tab" type="button" id="btab-consultores" aria-controls="bpanel" data-tab="consultores">Consultores do rodízio</button>
         <button class="tabs__tab" role="tab" type="button" id="btab-sdrs" aria-controls="bpanel" data-tab="sdrs">SDRs</button>
+        <button class="tabs__tab" role="tab" type="button" id="btab-listas" aria-controls="bpanel" data-tab="listas">Canais e status</button>
       </div>
 
       <div class="card" role="tabpanel" id="bpanel">
@@ -1739,6 +1763,46 @@ a.dash-kpi:hover{box-shadow:0 2px 4px rgba(17,24,39,.05),0 14px 36px rgba(17,24,
           <p class="hint">Os SDRs ativos aparecem para seleção no campo “SDR” da distribuição, da edição no histórico e nos filtros. SDRs inativos continuam no histórico, mas não aparecem para novos registros.</p>
           <ul class="consult-list consult-list--plain" id="sdrList"></ul>
         </div>
+
+        <!-- Canais e status: os da planilha ficam fixos; a gestão inclui novos (Listas) -->
+        <div id="listasArea" hidden>
+          <div class="listas">
+            <section class="listas__col" aria-labelledby="h-canais">
+              <h2 class="card__title" id="h-canais"><svg class="icon"><use href="#i-share"/></svg>Canais</h2>
+              <p class="hint">Aparecem para escolha no campo “Canal” da distribuição e da edição do lead, e nos filtros e relatórios.</p>
+              <form class="toolbar listas__form" id="canalForm" novalidate>
+                <div class="field field--grow">
+                  <label class="field__label" for="canalNome">Novo canal</label>
+                  <input class="input" id="canalNome" type="text" maxlength="40" placeholder="Ex.: TikTok" autocomplete="off" aria-describedby="err-canalNome">
+                  <p class="field__error" id="err-canalNome" role="alert"></p>
+                </div>
+                <button class="btn btn--accent" type="submit"><svg class="icon"><use href="#i-plus"/></svg>Adicionar</button>
+              </form>
+              <ul class="consult-list consult-list--plain" id="canaisNovosList" aria-label="Canais novos"></ul>
+              <h3 class="listas__sub">Da planilha (fixos)</h3>
+              <ul class="lista-chips" id="canaisPadraoList" aria-label="Canais da planilha"></ul>
+            </section>
+            <section class="listas__col" aria-labelledby="h-status">
+              <h2 class="card__title" id="h-status"><svg class="icon"><use href="#i-colunas"/></svg>Status</h2>
+              <p class="hint">São as colunas do CRM e as opções do campo “Status”. As setas mudam a ordem; “Sem status” fica sempre no começo, e Ganho e Perdido, no fim.</p>
+              <form class="listas__form" id="statusForm" novalidate>
+                <div class="toolbar">
+                  <div class="field field--grow">
+                    <label class="field__label" for="statusNome">Novo status</label>
+                    <input class="input" id="statusNome" type="text" maxlength="40" placeholder="Ex.: Proposta enviada" autocomplete="off" aria-describedby="err-statusNome">
+                    <p class="field__error" id="err-statusNome" role="alert"></p>
+                  </div>
+                  <button class="btn btn--accent" type="submit"><svg class="icon"><use href="#i-plus"/></svg>Adicionar</button>
+                </div>
+                <fieldset class="cores">
+                  <legend class="field__label">Cor no CRM</legend>
+                  <div class="cores__lista" id="statusCores"></div>
+                </fieldset>
+              </form>
+              <ol class="consult-list consult-list--plain" id="statusList" aria-label="Status, na ordem do CRM"></ol>
+            </section>
+          </div>
+        </div>
       </div>
     </section>
 
@@ -1756,7 +1820,6 @@ a.dash-kpi:hover{box-shadow:0 2px 4px rgba(17,24,39,.05),0 14px 36px rgba(17,24,
           </div>
           <div class="toolbar__actions">
             <button class="btn btn--accent" type="button" id="btnHistExport"><svg class="icon"><use href="#i-download"/></svg>Exportar relatório</button>
-            <button class="btn btn--danger-ghost" type="button" id="btnHistClear" data-rm-precisa="distribuidor.gestao" title="Apaga todo o histórico para a equipe"><svg class="icon"><use href="#i-trash"/></svg>Apagar histórico</button>
           </div>
         </div>
         <!-- Filtros: em cada um dá para marcar mais de uma opção (vale qualquer uma); entre filtros, valem todos juntos -->
@@ -2069,7 +2132,7 @@ a.dash-kpi:hover{box-shadow:0 2px 4px rgba(17,24,39,.05),0 14px 36px rgba(17,24,
       <div class="grid grid--settings">
         <article class="card">
           <h2 class="card__title">Backup completo</h2>
-          <p class="hint">Exporta bases, rodízio e histórico em um único arquivo JSON. Use para levar os dados a outro computador.</p>
+          <p class="hint">Exporta bases, rodízio e histórico em um único arquivo JSON. Restaurar troca as bases, o rodízio e os SDRs; o histórico nunca é apagado, só voltam distribuições que não estão mais nele.</p>
           <div class="btn-row">
             <button class="btn btn--accent" type="button" id="btnBackup"><svg class="icon"><use href="#i-download"/></svg>Exportar backup</button>
             <label class="btn btn--ghost" for="restoreFile" tabindex="0" id="lblRestore"><svg class="icon"><use href="#i-upload"/></svg>Restaurar backup</label>
@@ -3165,7 +3228,6 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
       if ((antes.ultimoConsultor || '') !== (depois.ultimoConsultor || '')) pede('distribuidor.distribuir');
       const porId = (l) => new Map((l || []).map((x) => [x.id, x]));
       const A = porId(antes.historico), D = porId(depois.historico);
-      if (A.size > 1 && !D.size) pede('distribuidor.gestao');
       D.forEach((x, id) => {
         const a = A.get(id);
         if (!a || a.consultor !== x.consultor || a.origem !== x.origem || contaNaFila(a) !== contaNaFila(x)
@@ -3175,7 +3237,9 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
       A.forEach((x, id) => { if (!D.has(id)) pede('distribuidor.distribuir'); });
       return n < 0 ? null : NIVEIS[n];
     },
-    /** Testa a alteração numa cópia: se o usuário não pode fazê-la, avisa e devolve false. */
+    /** Testa a alteração numa cópia: se o usuário não pode fazê-la, avisa e devolve false.
+     *  Apagar o histórico (tirar mais de uma distribuição de uma vez) ninguém pode: o servidor recusa
+     *  (api/distribuidor.js, apagaHistorico) e o Sync mostra o aviso e volta ao que está gravado. */
     conferir(mutator) {
       if (Permissao.pode('distribuidor.gestao')) return true;
       const copia = structuredClone(Store.state);
@@ -3411,6 +3475,7 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
 
     /** Reconstrói índices de busca (chamado após qualquer alteração nas bases). */
     rebuild() {
+      Listas.atualizar();   // canais e status novos (Bases → Canais e status)
       const s = Store.state;
       const group = (items, keyFn, makeOpt) => {
         const map = new Map();
@@ -4637,6 +4702,7 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
 
       $('#consultForm').addEventListener('submit', (e) => { e.preventDefault(); Bases.addConsultant(); });
       $('#sdrForm').addEventListener('submit', (e) => { e.preventDefault(); Sdrs.add(); });
+      Listas.init();
       $('#sdrName').addEventListener('input', (e) => setFieldError(e.target, ''));
       $('#consultName').addEventListener('input', (e) => setFieldError(e.target, ''));
     },
@@ -4653,7 +4719,8 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
       $('#baseTableArea').hidden = !isTable;
       $('#consultArea').hidden = Bases.base !== 'consultores';
       $('#sdrArea').hidden = Bases.base !== 'sdrs';
-      if (isTable) { Bases.renderFilters(); Bases.renderTable(); } else if (Bases.base === 'sdrs') Sdrs.render(); else Bases.renderConsultants();
+      $('#listasArea').hidden = Bases.base !== 'listas';
+      if (isTable) { Bases.renderFilters(); Bases.renderTable(); } else if (Bases.base === 'sdrs') Sdrs.render(); else if (Bases.base === 'listas') Listas.render(); else Bases.renderConsultants();
     },
 
     renderFilters() {
@@ -5223,7 +5290,6 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
       Historico.f = Historico.filtroVazio();
       $('#histSearch').addEventListener('input', debounce(() => Historico.mudou(), 150));
       $('#btnHistExport').addEventListener('click', () => Relatorio.abrir());
-      $('#btnHistClear').addEventListener('click', Historico.clear);
       Historico.montarFiltros();
     },
 
@@ -5551,7 +5617,6 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
         ? `${contar(totLeads, 'lead distribuído', 'leads distribuídos')}${totPulos ? ` · ${contar(totPulos, 'pulo', 'pulos')} da fila` : ''}`
         : !rLeads && rPulos ? `${contar(rPulos, 'pulo', 'pulos')} da fila (pulo não é lead)`
           : `${fmtNum(rLeads)} de ${contar(totLeads, 'lead distribuído', 'leads distribuídos')}${rPulos ? ` · ${contar(rPulos, 'pulo', 'pulos')} da fila` : ''}`);
-      $('#btnHistClear').disabled = total === 0;
       $('#btnHistExport').disabled = rows.length === 0;
       Historico.renderProntos();
       Historico.renderAtivos();
@@ -5850,13 +5915,6 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
       Toast.show('Distribuição excluída.');
     },
 
-    async clear() {
-      const ok = await Modal.confirm({ title: 'Limpar histórico', message: `Apagar todo o histórico (${contar(Store.state.historico.filter((x) => x.origem !== 'pulo').length, 'lead distribuído', 'leads distribuídos')} e ${contar(Store.state.historico.filter((x) => x.origem === 'pulo').length, 'pulo', 'pulos')} da fila) para toda a equipe? Exporte um CSV antes se precisar guardar.`, confirmLabel: 'Apagar tudo', danger: true });
-      if (!ok) return;
-      Store.commit((s) => { s.historico = []; });
-      Toast.show('Histórico apagado.');
-    },
-
     /** Pulos da fila em tabela própria (não são leads): quem, quando, se guardou a vez e o motivo. */
     pulosHeader: () => ['Consultor', 'Pulado em', 'Vez', 'Motivo', 'Registrado por'],
     pulosRow: (x) => [x.consultor, fmtDateTime(x.data), x.guardaVez ? (x.devolveVez ? 'Continua com a vez guardada' : 'Guardou a vez') : x.devolveVez ? 'Perdeu a vez guardada' : 'Perdeu a vez', x.obs || '', x.por || ''],
@@ -6082,6 +6140,212 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
   ];
   const CANAL_COR = { 'paid search': '#eab308', 'organic search': '#c084fc', direct: '#64748b', referral: '#22c55e', social: '#3b82f6', renave: '#0ea5e9', indicacao: '#f97316', 'e-mail': '#14b8a6', 'suporte r+': '#e11d48' };
   const AVATAR_CORES = ['#9e7be0', '#e58bb3', '#f6a53b', '#d3a5a8', '#7ccf7e', '#5fb0e8', '#7fd8b6', '#f35d4f', '#b9a4f5'];
+  /* ---------- Canais e status novos (Bases → Canais e status) ----------
+     Os da planilha (CANAIS e ETAPAS) ficam fixos. Os que a gestão inclui vêm do estado: canaisNovos [{ id, nome }],
+     statusNovos [{ id, nome, cor }] e ordemStatus (a ordem dos status do meio, sem "Sem status", Ganho e Perdido).
+     Listas.atualizar junta tudo nas mesmas listas que a página já usa (formulários, Kanban, filtros, relatórios,
+     indicadores) e roda em Domain.rebuild, depois de qualquer mudança. Status novo é de andamento: não conta como
+     ganho nem perdido. Tirar da lista não muda os leads: o lead continua com o canal ou o status que tinha. */
+  const CANAIS_PADRAO = CANAIS.slice();
+  const ETAPAS_PADRAO = ETAPAS.slice();
+  const COR_OK = /^#[0-9a-f]{6}$/i;
+  const CORES_STATUS = [['#f97316', 'Laranja'], ['#ec4899', 'Rosa'], ['#14b8a6', 'Verde-água'], ['#0ea5e9', 'Azul'],
+    ['#84cc16', 'Verde-limão'], ['#a855f7', 'Roxo'], ['#eab308', 'Amarelo'], ['#94a3b8', 'Cinza']];
+  const doMeio = (e) => !!e.k && !e.ganho && !e.perdido;
+  const Listas = {
+    atualizar() {
+      const s = Store.state;
+      const vistos = new Set(CANAIS_PADRAO.map(norm));
+      const canais = (Array.isArray(s.canaisNovos) ? s.canaisNovos : []).map((c) => cleanText(c && c.nome, 40))
+        .filter((c) => c && !vistos.has(norm(c)) && vistos.add(norm(c)));
+      CANAIS.splice(0, CANAIS.length, ...CANAIS_PADRAO, ...canais);
+      const usados = new Set(ETAPAS_PADRAO.flatMap((e) => [norm(e.k || 'Sem status'), ...(e.outros || [])]));
+      const meio = ETAPAS_PADRAO.filter(doMeio);
+      (Array.isArray(s.statusNovos) ? s.statusNovos : []).forEach((x) => {
+        const nome = cleanText(x && x.nome, 40);
+        if (!nome || usados.has(norm(nome))) return;
+        usados.add(norm(nome));
+        meio.push({ k: nome, cor: COR_OK.test(x.cor) ? x.cor : '#94a3b8', id: x.id, novo: true });
+      });
+      const ordem = (Array.isArray(s.ordemStatus) ? s.ordemStatus : []).map(norm);
+      const pos = (e) => { const i = ordem.indexOf(norm(e.k)); return i < 0 ? 999 : i; };
+      meio.sort((a, b) => pos(a) - pos(b));   // sem posição guardada: na ordem em que foram incluídos, antes de Ganho
+      ETAPAS.splice(0, ETAPAS.length, ...ETAPAS_PADRAO.filter((e) => !e.k), ...meio, ...ETAPAS_PADRAO.filter((e) => e.k && !doMeio(e)));
+      STATUS_SUGERIDOS.splice(0, STATUS_SUGERIDOS.length, ...ETAPAS.filter((e) => e.k).map((e) => e.k));
+    },
+
+    init() {
+      $('#canalForm').addEventListener('submit', (e) => { e.preventDefault(); Listas.addCanal(); });
+      $('#statusForm').addEventListener('submit', (e) => { e.preventDefault(); Listas.addStatus(); });
+      ['#canalNome', '#statusNome'].forEach((sel) => $(sel).addEventListener('input', (e) => setFieldError(e.target, '')));
+      $('#statusCores').replaceChildren(...Listas.cores('statusCor', CORES_STATUS[0][0]));
+    },
+
+    /** Bolinhas de cor (rádio): uma por cor da paleta dos status. */
+    cores: (name, atual) => CORES_STATUS.map(([cor, nome]) => h('label', { class: 'cor', title: nome },
+      h('input', { type: 'radio', name, value: cor, checked: cor === atual, 'aria-label': nome }),
+      h('span', { class: 'cor__bola', style: `background:${cor}` }))),
+
+    validar(input, existe, ignorar, msg) {
+      const nome = cleanText(input.value, 40);
+      if (nome.length < 2) return setFieldError(input, 'Informe um nome com pelo menos 2 caracteres.') && null;
+      if (norm(nome) !== norm(ignorar) && existe(norm(nome))) return setFieldError(input, msg) && null;
+      setFieldError(input, '');
+      return nome;
+    },
+    validarCanal: (input, ignorar = '') => Listas.validar(input, (n) => CANAIS.some((c) => norm(c) === n), ignorar, 'Esse canal já está na lista.'),
+    validarStatus: (input, ignorar = '') => Listas.validar(input,
+      (n) => n === norm('Sem status') || ETAPAS.some((e) => norm(e.k) === n || (e.outros || []).includes(n)), ignorar, 'Esse status já está na lista.'),
+
+    addCanal() {
+      const input = $('#canalNome');
+      const nome = Listas.validarCanal(input);
+      if (!nome) { input.focus(); return; }
+      if (Store.commit((s) => { s.canaisNovos = [...(s.canaisNovos || []), { id: uid(), nome }]; }) === false) return;
+      input.value = '';
+      input.focus();
+      Toast.show(`Canal ${nome} incluído.`);
+    },
+
+    addStatus() {
+      const input = $('#statusNome');
+      const nome = Listas.validarStatus(input);
+      if (!nome) { input.focus(); return; }
+      const cor = $('#statusForm input[name="statusCor"]:checked')?.value || CORES_STATUS[0][0];
+      if (Store.commit((s) => { s.statusNovos = [...(s.statusNovos || []), { id: uid(), nome, cor }]; }) === false) return;
+      input.value = '';
+      input.focus();
+      Toast.show(`Status ${nome} incluído: já aparece no CRM e no campo Status.`);
+    },
+
+    render() {
+      const leads = leadsDoHistorico();
+      const porCanal = new Map(), porStatus = new Map();
+      leads.forEach((x) => {
+        const c = norm(x.canal || ''), e = Crm.etapa(x);
+        porCanal.set(c, (porCanal.get(c) || 0) + 1);
+        porStatus.set(e, (porStatus.get(e) || 0) + 1);
+      });
+      const nLeads = (n) => contar(n, 'lead', 'leads');
+      const novos = (Store.state.canaisNovos || []).filter((c) => c && CANAIS.includes(cleanText(c.nome, 40)) && !CANAIS_PADRAO.includes(cleanText(c.nome, 40)));
+      $('#canaisNovosList').replaceChildren(...(novos.length ? novos.map((c) => h('li', { class: 'consult' },
+        h('span', { class: 'consult__name', text: c.nome }),
+        h('span', { class: 'consult__count', text: nLeads(porCanal.get(norm(c.nome)) || 0) }),
+        h('span', { class: 'consult__actions' },
+          h('button', { type: 'button', class: 'icon-btn', 'aria-label': `Renomear o canal ${c.nome}`, title: 'Renomear', onClick: () => Listas.editarCanal(c) }, icon('edit')),
+          h('button', { type: 'button', class: 'icon-btn icon-btn--danger', 'aria-label': `Tirar o canal ${c.nome} da lista`, title: 'Tirar da lista', onClick: () => Listas.tirarCanal(c) }, icon('trash')))))
+        : [h('li', { class: 'empty', text: 'Nenhum canal novo ainda. Use o campo acima para incluir.' })]));
+      $('#canaisPadraoList').replaceChildren(...CANAIS_PADRAO.map((c) => h('li', { class: 'lista-chip' },
+        c, h('span', { class: 'lista-chip__n', text: fmtNum(porCanal.get(norm(c)) || 0), title: nLeads(porCanal.get(norm(c)) || 0) }))));
+
+      const meio = ETAPAS.filter(doMeio);
+      $('#statusList').replaceChildren(...ETAPAS.map((e) => {
+        const i = meio.indexOf(e);
+        const novo = e.novo ? (Store.state.statusNovos || []).find((x) => x && x.id === e.id) : null;
+        const nome = e.nome || e.k;
+        return h('li', { class: `consult${i < 0 ? ' is-fixo' : ''}` },
+          h('span', { class: 'lista-cor', style: `background:${e.cor}`, 'aria-hidden': 'true' }),
+          h('span', { class: 'consult__name' }, nome, novo ? null : h('span', { class: 'tag tag--neutral lista-padrao', text: i < 0 ? 'Fixo' : 'Padrão' })),
+          h('span', { class: 'consult__count', text: nLeads(porStatus.get(e.k) || 0) }),
+          h('span', { class: 'consult__actions' },
+            i >= 0 ? h('button', { type: 'button', class: 'icon-btn', disabled: i === 0, 'aria-label': `Subir ${nome}`, 'data-k': e.k, 'data-d': '-1', onClick: () => Listas.mover(e.k, -1) }, icon('up')) : null,
+            i >= 0 ? h('button', { type: 'button', class: 'icon-btn', disabled: i === meio.length - 1, 'aria-label': `Descer ${nome}`, 'data-k': e.k, 'data-d': '1', onClick: () => Listas.mover(e.k, 1) }, icon('down')) : null,
+            novo ? h('button', { type: 'button', class: 'icon-btn', 'aria-label': `Editar o status ${nome}`, title: 'Editar', onClick: () => Listas.editarStatus(novo) }, icon('edit')) : null,
+            novo ? h('button', { type: 'button', class: 'icon-btn icon-btn--danger', 'aria-label': `Tirar o status ${nome} da lista`, title: 'Tirar da lista', onClick: () => Listas.tirarStatus(novo) }, icon('trash')) : null));
+      }));
+    },
+
+    /** Sobe ou desce um status do meio (os fixos não saem do lugar); o foco fica na mesma seta. */
+    mover(k, d) {
+      const ordem = ETAPAS.filter(doMeio).map((e) => e.k);
+      const i = ordem.indexOf(k), j = i + d;
+      if (i < 0 || j < 0 || j >= ordem.length) return;
+      [ordem[i], ordem[j]] = [ordem[j], ordem[i]];
+      Store.commit((s) => { s.ordemStatus = ordem; });
+      const botoes = $$('#statusList button[data-k]').filter((b) => b.dataset.k === k);
+      (botoes.find((b) => b.dataset.d === String(d) && !b.disabled) || botoes.find((b) => !b.disabled))?.focus();
+    },
+
+    /** Renomear (canal ou status): formulário no modal, com a opção de trocar também nos leads que já têm o nome antigo. */
+    editar({ titulo, nome, validar, usos, rotuloUsos, extra, salvar }) {
+      const input = h('input', { class: 'input', id: 'listaNomeInput', maxlength: 40, value: nome, autocomplete: 'off', 'aria-describedby': 'err-listaNomeInput' });
+      input.addEventListener('input', () => setFieldError(input, ''));
+      const todos = h('input', { type: 'checkbox', id: 'listaNomeTodos', checked: true });
+      const form = h('form', { id: 'listaNomeForm', novalidate: true },
+        h('div', { class: 'field' }, h('label', { class: 'field__label', for: 'listaNomeInput', text: 'Nome' }), input,
+          h('p', { class: 'field__error', id: 'err-listaNomeInput', role: 'alert' })),
+        extra || null,
+        usos ? h('label', { style: 'display:flex;gap:8px;align-items:center' }, todos, rotuloUsos) : null);
+      form.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const novo = validar(input, nome);
+        if (!novo) { input.focus(); return; }
+        if (salvar(novo, !!usos && todos.checked) === false) return;
+        Modal.close();
+      });
+      Modal.open({ title: titulo, body: form, actions: [{ label: 'Cancelar' }, { label: 'Salvar', variant: 'btn--accent', submit: 'listaNomeForm', icon: 'check' }] });
+    },
+
+    editarCanal(c) {
+      const antigo = c.nome;
+      const usos = leadsDoHistorico().filter((x) => norm(x.canal) === norm(antigo)).length;
+      Listas.editar({
+        titulo: `Renomear o canal ${antigo}`, nome: antigo, validar: Listas.validarCanal, usos,
+        rotuloUsos: usos === 1 ? 'Trocar também no lead que já tem esse canal' : `Trocar também nos ${fmtNum(usos)} leads que já têm esse canal`,
+        salvar: (nome, nosLeads) => {
+          if (nome === antigo) return;
+          if (Store.commit((s) => {
+            const it = (s.canaisNovos || []).find((y) => y.id === c.id);
+            if (it) it.nome = nome;
+            if (nosLeads) s.historico.forEach((x) => { if (x.origem !== 'pulo' && norm(x.canal) === norm(antigo)) x.canal = nome; });
+          }) === false) return false;
+          Toast.show(`Canal renomeado para ${nome}.`);
+        },
+      });
+    },
+
+    editarStatus(st) {
+      const antigo = st.nome;
+      const usos = leadsDoHistorico().filter((x) => Crm.etapa(x) === antigo).length;
+      const cores = h('fieldset', { class: 'cores' }, h('legend', { class: 'field__label', text: 'Cor no CRM' }),
+        h('div', { class: 'cores__lista' }, ...Listas.cores('listaCor', COR_OK.test(st.cor) ? st.cor : '#94a3b8')));
+      Listas.editar({
+        titulo: `Editar o status ${antigo}`, nome: antigo, validar: Listas.validarStatus, usos, extra: cores,
+        rotuloUsos: usos === 1 ? 'Trocar também no lead que está nesse status' : `Trocar também nos ${fmtNum(usos)} leads que estão nesse status`,
+        salvar: (nome, nosLeads) => {
+          const cor = cores.querySelector('input:checked')?.value || st.cor;
+          if (nome === antigo && cor === st.cor) return;
+          if (Store.commit((s) => {
+            const it = (s.statusNovos || []).find((y) => y.id === st.id);
+            if (it) { it.nome = nome; it.cor = cor; }
+            if (Array.isArray(s.ordemStatus)) s.ordemStatus = s.ordemStatus.map((k) => (norm(k) === norm(antigo) ? nome : k));
+            if (nosLeads && nome !== antigo) s.historico.forEach((x) => { if (x.origem !== 'pulo' && Crm.etapa(x) === antigo) x.status = nome; });
+          }) === false) return false;
+          Toast.show(nome === antigo ? 'Cor do status trocada.' : `Status renomeado para ${nome}.`);
+        },
+      });
+    },
+
+    async tirarCanal(c) {
+      const usos = leadsDoHistorico().filter((x) => norm(x.canal) === norm(c.nome)).length;
+      const ok = await Modal.confirm({ title: 'Tirar canal da lista', message: `Tirar ${c.nome} da lista de canais? Ele deixa de aparecer para escolha.${usos ? ` ${contar(usos, 'lead continua', 'leads continuam')} com esse canal.` : ''}`, confirmLabel: 'Tirar da lista', danger: true });
+      if (!ok) return;
+      if (Store.commit((s) => { s.canaisNovos = (s.canaisNovos || []).filter((y) => y.id !== c.id); }) === false) return;
+      Toast.show(`Canal ${c.nome} tirado da lista.`);
+    },
+
+    async tirarStatus(st) {
+      const usos = leadsDoHistorico().filter((x) => Crm.etapa(x) === st.nome).length;
+      const ok = await Modal.confirm({ title: 'Tirar status da lista', message: `Tirar ${st.nome} da lista de status?${usos ? ` ${contar(usos, 'lead continua', 'leads continuam')} nele e fica${usos === 1 ? '' : 'm'} numa coluna à parte no CRM até mudar${usos === 1 ? '' : 'em'} de status.` : ''}`, confirmLabel: 'Tirar da lista', danger: true });
+      if (!ok) return;
+      if (Store.commit((s) => {
+        s.statusNovos = (s.statusNovos || []).filter((y) => y.id !== st.id);
+        if (Array.isArray(s.ordemStatus)) s.ordemStatus = s.ordemStatus.filter((k) => norm(k) !== norm(st.nome));
+      }) === false) return;
+      Toast.show(`Status ${st.nome} tirado da lista.`);
+    },
+  };
+
   const Crm = {
     vista: (() => { try { return localStorage.getItem('rm_dist_crm_vista') === 'lista' ? 'lista' : 'kanban'; } catch { return 'kanban'; } })(),
     filtro: 'todos',
@@ -6367,7 +6631,10 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
       try {
         const data = Store.migrate(JSON.parse(await readFile(file)));
         if (!Store.isValid(data)) throw new Error('Arquivo de backup inválido ou de outra aplicação.');
-        const ok = await Modal.confirm({ title: 'Restaurar backup', message: `Substituir todos os dados atuais por este backup (${fmtNum(data.redes.length)} cidades, ${fmtNum(data.marketing.length)} bairros, ${fmtNum(data.historico.length)} distribuições)?`, confirmLabel: 'Restaurar', danger: true });
+        // O histórico não se apaga: fica o de agora e voltam só as distribuições do backup que não estão mais nele
+        const temAgora = (s) => new Set(s.historico.map((x) => x.id));
+        const nVoltam = data.historico.filter((x) => !temAgora(Store.state).has(x.id)).length;
+        const ok = await Modal.confirm({ title: 'Restaurar backup', message: `Substituir as bases, o rodízio e os SDRs pelos deste backup (${fmtNum(data.redes.length)} cidades, ${fmtNum(data.marketing.length)} bairros)? O histórico atual é mantido${nVoltam ? ` e ${contar(nVoltam, 'distribuição do backup que não está mais nele volta', 'distribuições do backup que não estão mais nele voltam')}` : ''}.`, confirmLabel: 'Restaurar', danger: true });
         if (!ok) return;
         // Sanitiza textos do backup antes de usar
         const clean = (o) => Object.fromEntries(Object.entries(o).map(([k, v]) => [k, typeof v === 'string' ? cleanText(v, 300) : v]));
@@ -6380,13 +6647,20 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
           s.ultimoConsultorEm = cleanText(data.ultimoConsultorEm || '', 40);
           if (Array.isArray(data.externos)) s.externos = data.externos.map((n) => cleanText(n, 60)).filter(Boolean);
           else delete s.externos;
-          s.historico = data.historico.map((x) => {
+          // Canais e status novos (Bases → Canais e status): só se o backup tiver
+          const item = (x, cor) => x && cleanText(x.nome, 40) ? { id: cleanText(x.id, 60) || uid(), nome: cleanText(x.nome, 40), ...(cor ? { cor: COR_OK.test(x.cor) ? x.cor : '#94a3b8' } : {}) } : null;
+          if (Array.isArray(data.canaisNovos)) s.canaisNovos = data.canaisNovos.map((x) => item(x)).filter(Boolean);
+          if (Array.isArray(data.statusNovos)) s.statusNovos = data.statusNovos.map((x) => item(x, true)).filter(Boolean);
+          if (Array.isArray(data.ordemStatus)) s.ordemStatus = data.ordemStatus.map((k) => cleanText(k, 40)).filter(Boolean);
+          const ids = temAgora(s);
+          const voltam = data.historico.filter((x) => !ids.has(x.id)).map((x) => {
             const item = { ...clean(x), lead: clean(x.lead) };
             if (item.linkReuniao) item.linkReuniao = safeUrl(item.linkReuniao);
             return item;
           });
+          if (voltam.length) s.historico = s.historico.concat(voltam).sort((a, b) => b.data.localeCompare(a.data));
         });
-        Toast.show('Backup restaurado.');
+        Toast.show(nVoltam ? `Backup restaurado. ${contar(nVoltam, 'distribuição voltou', 'distribuições voltaram')} ao histórico.` : 'Backup restaurado. O histórico foi mantido.');
       } catch (err) {
         Toast.show(err instanceof SyntaxError ? 'O arquivo não é um JSON válido.' : err.message, 'error');
       }
