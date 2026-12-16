@@ -91,11 +91,18 @@ const PARTES = {
     abre: '[warmly] Quer aprender no seu ritmo? No Treinamento tem os tutoriais das ferramentas... e a trilha completa pra quem acabou de chegar.',
     cap: 'No Treinamento: os Tutoriais e a trilha do Sou novo.',
     cenas: [
-      { fala: 'Nos Processos Comerciais, clica em Tutoriais. Aqui ficam os vídeos curtinhos de cada ferramenta... igual a este que você está vendo.',
-        acao: async function (t) { await abrir(t, 'tut'); await t.zoom('.tut-grade', 1.2, 1000); await t.mover('.tut >> nth=1'); await t.esperar(1200); await t.afastar(); } },
+      { fala: 'Nos Processos Comerciais, clica em Tutoriais. Tem uma caixinha pra cada ferramenta: Hub, Distribuidor e Processos. Abre uma: em cima, o guia completo... e embaixo, um vídeo curtinho pra cada aba, igual a este.',
+        acao: async function (t) {
+          await abrir(t, 'tut'); await t.zoom('.tutg-grade', 1.1, 900);
+          await t.mover('.tutg >> nth=0'); await t.esperar(400); await t.mover('.tutg >> nth=1'); await t.esperar(400); await t.mover('.tutg >> nth=2'); await t.esperar(300);
+          await t.afastar(500);
+          await t.clicar('.tutg >> nth=0', { depois: 600 });
+          await t.destacar('.tut-guia', { ms: 1500, etiqueta: 'Guia completo' });
+          await t.rolar('.tut-grade', 'meio', 800); await t.mover('.tut-grade .tut >> nth=1'); await t.esperar(700);
+        } },
       { fala: 'Clica no vídeo pra assistir. E, no final, marca como assistido: assim você sabe o que já viu.',
         acao: async function (t) {
-          await t.clicar('.tut >> nth=0', { depois: 1400 });
+          await t.clicar('.tut-grade .tut >> nth=0', { depois: 1400 });
           await t.destacar('.vm-f .btn-sec', { ms: 2200, etiqueta: 'Marcar como assistido' });
           await t.clicar('.vm-h button', { depois: 600 });
         } },

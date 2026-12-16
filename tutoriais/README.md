@@ -49,7 +49,14 @@ node motor.js videos/10-processos-visao-geral.js
 3. Narração: grave no ElevenLabs um MP3 por vídeo (um parágrafo por cena, texto de `node gerar-roteiro.js`), transcreva com tempo por palavra (ElevenLabs Scribe, `words.json`) e rode `node dividir.js <vídeo.mp3> videos/<vídeo>.js <words.json> [início]`: ele corta `audio/<vídeo>/NN.mp3` e grava o tempo de cada palavra da legenda em `NN.json`. Ou, cena a cena pela API, `narrar.js` gera no ElevenLabs um MP3 por cena em `audio/<vídeo>/NN.mp3` (modelo Eleven v3, com as tags de tom). Precisa da chave da API do ElevenLabs em `ELEVENLABS_API_KEY`, ou salva no formulário seguro do ambiente para o host `api.elevenlabs.io` com o cabeçalho `xi-api-key`. Cena que já tem áudio é pulada, e a mesma fala que já tem áudio em outro vídeo também: os guias completos repetem as falas dos curtos e o `motor.js` usa o mesmo MP3, então só as cenas novas (abertura, capítulos e encerramento) precisam de áudio próprio.
 4. `motor.js` grava cada vídeo. Com o áudio da cena, a cena dura o tempo da fala e a voz entra no vídeo; sem áudio, o tempo é estimado e o vídeo sai mudo, com legenda.
 
-Os vídeos saem em `saida/<vídeo>.mp4` (1920x1080) e a legenda em `saida/<vídeo>.srt`. Para publicar na seção Tutoriais do Processos Comerciais, a versão leve vai em `midia/tutoriais/<vídeo>.mp4`, com a capa em `<vídeo>.jpg`, e a duração em `TUT_DEF` (processos.html). Grave na ordem 01 → 05: o Controle mostra as propostas e os termos gerados nos vídeos anteriores. O guia completo do Hub faz tudo isso numa gravação só.
+Os vídeos saem em `saida/<vídeo>.mp4` (1920x1080) e a legenda em `saida/<vídeo>.srt`. Para publicar na seção Tutoriais do Processos Comerciais, a versão leve vai em `midia/tutoriais/<vídeo>.mp4`, com a capa em `<vídeo>.jpg` (960x540, o card de abertura), e o vídeo entra em `TUT_DEF` (processos.html) com a duração e a caixinha da ferramenta: `g` é `hub`, `dist` ou `proc`, e `guia:true` marca o guia completo, que aparece em destaque no topo da caixinha. Versão leve e capa, no padrão dos que já estão lá:
+
+```bash
+ffmpeg -i saida/<vídeo>.mp4 -c:v libx264 -preset medium -crf 28 -pix_fmt yuv420p -c:a aac -b:a 96k -movflags +faststart ../midia/tutoriais/<vídeo>.mp4
+ffmpeg -ss 1.5 -i saida/<vídeo>.mp4 -frames:v 1 -vf scale=960:540 -q:v 5 ../midia/tutoriais/<vídeo>.jpg
+```
+
+Grave na ordem 01 → 05: o Controle mostra as propostas e os termos gerados nos vídeos anteriores. O guia completo do Hub faz tudo isso numa gravação só.
 
 Para gerar à mão no site do ElevenLabs, `node gerar-roteiro.js '^(0[6-9]|[1-9][0-9])-'` monta `saida/roteiros.html`, com o texto de cada cena para copiar, e `saida/roteiros.txt`, só com o que falta gerar. A cena com fala repetida aparece como já gravada.
 
