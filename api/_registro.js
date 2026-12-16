@@ -3,7 +3,7 @@
 // Quem é a pessoa vem da sessão: exigir() (api/_sessao.js) põe o usuário logado em corpo._quem.
 // Nunca derruba a ação: se não der para registrar, só fica no log da Vercel.
 import { lerJson, gravarJson, conflito, nomeDe, emailDe } from './_comum.js';
-import { ultimoDaFila, proximo } from './_push.js';
+import { proximo } from './_push.js';
 
 export function diaDe(d) { return new Date(d || Date.now()).toLocaleDateString('sv-SE', { timeZone: 'America/Sao_Paulo' }); }
 export const caminhoDia = function (dia) { return 'logs/' + dia + '.json'; };
@@ -79,10 +79,11 @@ export function mudancasDistribuidor(antes, depois) {
     }
   });
   if (antes.historico.length && !depois.historico.length) ev.push('Apagou todo o histórico');
-  // A fila anda sozinha pelo histórico; mudou sem distribuir nem pular = alguém editou/excluiu o histórico ou mexeu nos consultores
-  const uA = ultimoDaFila(antes), uD = ultimoDaFila(depois);
-  if (uA !== uD && !andouFila) {
-    ev.push('Mudou a fila: último consultor de ' + (uA || '—') + ' para ' + (uD || '—') + ' (próximo agora: ' + (proximo(depois) || '—') + ')');
+  // A fila é lida do histórico: se o próximo mudou sem distribuir nem pular, alguém editou ou excluiu um lead
+  // (a mesma lista de consultores dos dois lados, para pausar ou reativar não entrar aqui: isso tem frase própria)
+  if (!andouFila) {
+    const pA = proximo(Object.assign({}, depois, { historico: antes.historico })), pD = proximo(depois);
+    if (pA !== pD) ev.push('Mudou a fila pelo histórico: o próximo era ' + (pA || '—') + ', agora é ' + (pD || '—'));
   }
   // Consultores do rodízio e SDRs: entrou, saiu, pausou, voltou, mudou de nome ou de ordem
   [['consultores', 'consultor do rodízio'], ['sdrs', 'SDR']].forEach(function (par) {
@@ -93,6 +94,9 @@ export function mudancasDistribuidor(antes, depois) {
       else {
         if (a.nome !== c.nome) ev.push('Renomeou o ' + par[1] + ' ' + a.nome + ' para ' + c.nome);
         if (a.ativo !== c.ativo) ev.push((c.ativo ? 'Reativou' : 'Pausou') + ' o ' + par[1] + ' ' + c.nome);
+        if (JSON.stringify(a.empate || null) !== JSON.stringify(c.empate || null)) {
+          ev.push(c.empate && c.empate.n ? 'Ajustou a fila de ' + c.nome + ' para o mesmo número de quem tem menos: conta ' + c.empate.n + ' Lead Marketing a mais no mês' : 'Tirou o ajuste da fila de ' + c.nome);
+        }
       }
     });
     A.forEach(function (a, id) { if (!D.has(id)) ev.push('Removeu o ' + par[1] + ' ' + a.nome); });
