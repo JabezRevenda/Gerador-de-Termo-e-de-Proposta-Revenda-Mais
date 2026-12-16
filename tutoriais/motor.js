@@ -26,6 +26,22 @@ function estimar(fala) {
 function duracaoAudio(f) {
   return Number(execFileSync('ffprobe', ['-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', f]).toString().trim());
 }
+/** Áudio já gravado da mesma fala em outro vídeo (o vídeo completo reaproveita a narração dos vídeos curtos). */
+let FALAS = null;
+function audioIgual(fala) {
+  if (!FALAS) {
+    FALAS = {};
+    const pasta = path.join(AQUI, 'videos');
+    fs.readdirSync(pasta).filter(function (f) { return /^\d\d-.*\.js$/.test(f); }).sort().forEach(function (f) {
+      let v; try { v = require(path.join(pasta, f)); } catch (e) { return; }
+      (v.cenas || []).forEach(function (c, i) {
+        const a = path.join(AQUI, 'audio', v.id, String(i + 1).padStart(2, '0') + '.mp3');
+        if (!FALAS[c.fala] && fs.existsSync(a)) FALAS[c.fala] = a;
+      });
+    });
+  }
+  return FALAS[fala] || null;
+}
 /** Palavras da legenda com o segundo em que cada uma é falada. */
 function palavrasDa(c) {
   const json = c.audio && c.audio.replace(/\.mp3$/, '.json');
@@ -44,6 +60,14 @@ async function gravar(spec) {
   const browser = await chromium.launch();
   const ctx = await browser.newContext({ viewport: { width: W, height: H }, deviceScaleFactor: DSF, locale: 'pt-BR', timezoneId: 'America/Sao_Paulo', acceptDownloads: true });
   await ctx.addInitScript({ path: path.join(AQUI, 'camada.js') });
+  // o Chrome da gravação nega notificações: mostra os botões de aviso como quem ainda não ligou (não como bloqueado)
+  await ctx.addInitScript(function () { try { if (window.Notification) Object.defineProperty(Notification, 'permission', { get: function () { return 'default'; } }); } catch (e) {} });
+  // Bibliotecas de PDF do Hub (cdnjs): usa a cópia de libs/, se houver, para gravar sem depender da rede
+  await ctx.route('https://cdnjs.cloudflare.com/**', function (route) {
+    const local = path.join(AQUI, 'libs', path.basename(new URL(route.request().url()).pathname));
+    if (fs.existsSync(local)) return route.fulfill({ path: local, contentType: 'text/javascript; charset=utf-8' });
+    return route.continue();
+  });
   await ctx.addInitScript(function (perfil) {
     try {
       localStorage.setItem('rm_perfil', JSON.stringify(perfil));
@@ -186,7 +210,8 @@ async function gravar(spec) {
   // ---- roteiro: tempo de cada cena ----
   const cenas = spec.cenas.map(function (c, i) {
     const nn = String(i + 1).padStart(2, '0');
-    const arqAudio = path.join(audioDir, nn + '.mp3');
+    let arqAudio = path.join(audioDir, nn + '.mp3');
+    if (!fs.existsSync(arqAudio)) arqAudio = audioIgual(c.fala) || arqAudio;
     const temAudio = fs.existsSync(arqAudio);
     return Object.assign({}, c, { nn: nn, audio: temAudio ? arqAudio : null, dur: temAudio ? duracaoAudio(arqAudio) : estimar(c.fala) });
   });

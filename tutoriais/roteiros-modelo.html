@@ -1,4 +1,4 @@
-<title>Narração dos tutoriais do Hub</title>
+<title>Narração dos tutoriais</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -50,24 +50,29 @@ nav button:focus-visible,.btn:focus-visible,.seg button:focus-visible{outline:2p
 .take .btn{grid-column:3;grid-row:1}
 .seg-dur{grid-column:3;grid-row:2;font-size:12px;color:var(--mut);text-align:right;white-space:nowrap}
 .leg{grid-column:2;font-size:13px;color:var(--mut);margin:2px 0 0}
+.take.feito{background:transparent;border-style:dashed}
+.take.feito .num,.take.feito .voz{color:var(--mut)}.take.feito .voz .tag{color:inherit}
+.selo{grid-column:3;grid-row:1;font-size:12px;font-weight:600;color:var(--mut);background:var(--field);border:1px solid var(--line);border-radius:999px;padding:5px 10px;white-space:nowrap}
+nav h4{margin:14px 12px 2px;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--mut);font-weight:700}
+nav h4:first-child{margin-top:0}
 .dicas{margin-top:22px;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:18px 20px;font-size:15px}
 .dicas h3{margin:0 0 8px;font-size:17px}
 .dicas ul{margin:0;padding-left:18px;display:grid;gap:6px}
 .nota{font-size:13px;color:var(--mut);margin:12px 0 0}
-@media(max-width:860px){.topo-in{grid-template-columns:minmax(0,1fr)}main{grid-template-columns:minmax(0,1fr)}nav{position:static;display:flex;overflow-x:auto;gap:6px;padding-bottom:4px}nav button{white-space:nowrap;grid-template-columns:auto auto;background:var(--card)}}
-@media(max-width:600px){.take{grid-template-columns:44px minmax(0,1fr);padding:16px}.num{font-size:24px}.take .btn{grid-column:1/-1;grid-row:auto;justify-self:start}.seg-dur{grid-column:2;grid-row:auto;text-align:left}.voz{grid-row:auto;font-size:16px}.arq{grid-row:auto}}
+@media(max-width:860px){.topo-in{grid-template-columns:minmax(0,1fr)}main{grid-template-columns:minmax(0,1fr)}nav{position:static;display:flex;overflow-x:auto;gap:6px;padding-bottom:4px}nav button{white-space:nowrap;grid-template-columns:auto auto;background:var(--card)}nav h4{display:none}}
+@media(max-width:600px){.take{grid-template-columns:44px minmax(0,1fr);padding:16px}.num{font-size:24px}.take .btn,.selo{grid-column:1/-1;grid-row:auto;justify-self:start}.seg-dur{grid-column:2;grid-row:auto;text-align:left}.voz{grid-row:auto;font-size:16px}.arq{grid-row:auto}}
 </style>
 
 <header class="topo band">
   <div class="topo-in">
     <div>
-      <h1>Narração dos tutoriais do Hub</h1>
-      <p>Os 5 vídeos do Hub Comercial: Renovação, CRM, Propostas, Termo de Adesão IA e Controle. Cada cena é um áudio, já com entonação e pronúncia para o ElevenLabs: gere uma por vez e salve com o número da cena, que o vídeo encaixa a voz sozinho.</p>
+      <h1>Narração dos tutoriais</h1>
+      <p id="resumo">Hub Comercial, Processos Comerciais e Distribuidor de Leads: um vídeo por módulo e um guia completo de cada. Cada cena é um áudio, já com entonação e pronúncia para o ElevenLabs: gere uma por vez e salve com o número da cena, que o vídeo encaixa a voz sozinho. Cena marcada como já gravada não precisa gerar de novo: o vídeo usa o mesmo áudio.</p>
     </div>
     <ol class="passos">
       <li><b>1</b><span>Escolha uma voz brasileira, calma e simpática (Voice Library, filtro Portuguese) e use a mesma em todos.</span></li>
       <li><b>2</b><span>Cole o texto de cada cena e gere. Ficou estranho? Gere de novo, sai diferente.</span></li>
-      <li><b>3</b><span>Baixe em MP3 com o número da cena (01.mp3, 02.mp3...), uma pasta por vídeo com o nome dela (ex.: 01-renovacao), e me mande.</span></li>
+      <li><b>3</b><span>Baixe em MP3 com o número da cena (01.mp3, 02.mp3...), uma pasta por vídeo com o nome dela (ex.: 10-processos-visao-geral), e me mande.</span></li>
     </ol>
   </div>
   <div class="ajustes" aria-label="Configuração sugerida">
@@ -87,7 +92,7 @@ nav button:focus-visible,.btn:focus-visible,.seg button:focus-visible{outline:2p
           <button type="button" id="mV3" aria-pressed="true">Eleven v3</button>
           <button type="button" id="mV2" aria-pressed="false">Multilingual v2</button>
         </div>
-        <button type="button" class="btn leve" id="copiarTudo">Copiar o vídeo inteiro</button>
+        <button type="button" class="btn leve" id="copiarTudo">Copiar o que falta gerar</button>
       </div>
     </div>
     <div class="takes" id="takes"></div>
@@ -121,20 +126,24 @@ nav button:focus-visible,.btn:focus-visible,.seg button:focus-visible{outline:2p
   }
   function desenhar() {
     const v = VIDEOS[atual];
+    let grupo = null;
     nav.innerHTML = VIDEOS.map(function (x, i) {
-      return '<button type="button" data-i="' + i + '" aria-current="' + (i === atual) + '"><b>' + esc(x.id.slice(0, 2)) + '</b><span>' + esc(x.titulo.replace(/^.*· /, '')) + '</span></button>';
+      const g = x.titulo.indexOf(' · ') > 0 ? x.titulo.split(' · ')[0] : '';
+      const cab = g && g !== grupo ? '<h4>' + esc(g) + '</h4>' : '';
+      if (g) grupo = g;
+      return cab + '<button type="button" data-i="' + i + '" aria-current="' + (i === atual) + '"><b>' + esc(x.id.slice(0, 2)) + '</b><span>' + esc(x.titulo.replace(/^.*· /, '')) + '</span></button>';
     }).join('');
     document.getElementById('titulo').textContent = v.titulo;
-    document.getElementById('meta').textContent = v.cenas.length + ' cenas · cerca de ' + v.min + ' min · pasta ' + v.id;
+    document.getElementById('meta').textContent = v.cenas.length + ' cenas' + (v.novas < v.cenas.length ? ' (' + v.novas + ' para gerar, o resto já gravado)' : '') + ' · cerca de ' + v.min + ' min · pasta ' + v.id;
     document.getElementById('mV3').setAttribute('aria-pressed', modelo === 'v3');
     document.getElementById('mV2').setAttribute('aria-pressed', modelo === 'v2');
     takes.innerHTML = v.cenas.map(function (c, i) {
       const txt = c[modelo];
-      return '<article class="take"><div class="num">' + c.n + '</div>' +
+      return '<article class="take' + (c.rep ? ' feito' : '') + '"><div class="num">' + c.n + '</div>' +
         '<p class="voz">' + (modelo === 'v3' ? comTags(txt) : esc(txt)) + '</p>' +
-        '<button type="button" class="btn" data-c="' + i + '">Copiar</button>' +
+        (c.rep ? '<span class="selo">Já gravado</span>' : '<button type="button" class="btn" data-c="' + i + '">Copiar</button>') +
         '<div class="arq">' + c.n + '.mp3</div><div class="seg-dur">~' + c.seg + ' s</div>' +
-        '<p class="leg">Legenda: ' + esc(c.leg) + '</p></article>';
+        '<p class="leg">' + (c.rep ? 'Não precisa gerar: usa o áudio ' + esc(c.rep) + '.' : 'Legenda: ' + esc(c.leg)) + '</p></article>';
     }).join('');
   }
   nav.addEventListener('click', function (e) {
@@ -149,7 +158,7 @@ nav button:focus-visible,.btn:focus-visible,.seg button:focus-visible{outline:2p
   });
   document.getElementById('copiarTudo').addEventListener('click', function (e) {
     const v = VIDEOS[atual];
-    copiar(e.currentTarget, v.cenas.map(function (c) { return '[' + c.n + '.mp3]\n' + c[modelo]; }).join('\n\n'));
+    copiar(e.currentTarget, v.cenas.filter(function (c) { return !c.rep; }).map(function (c) { return '[' + c.n + '.mp3]\n' + c[modelo]; }).join('\n\n'));
   });
   ['v3', 'v2'].forEach(function (m) {
     document.getElementById('m' + m.toUpperCase()).addEventListener('click', function () {

@@ -4176,7 +4176,7 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
 
       // Funil do mês: quantos leads viraram demonstração, quantos vieram, quantos faltaram e quantos fecharam
       const ganhos = doMes.filter((x) => Crm.etapa(x) === 'Ganho' && !passadoExterno(x)).length;   // o funil é dos leads com reunião
-      $('#dashFunil').replaceChildren(...funilLinhas(t, ganhos, ir));
+      $('#dashFunil').replaceChildren(...funilLinhas(t, ganhos, ir).filter(Boolean));
 
       // Agenda do dia: demonstrações de hoje (ou de amanhã) em ordem de horário; a próxima fica marcada
       const amanha = (() => { const x = new Date(); x.setDate(x.getDate() + 1); return localDateKey(x); })();
@@ -6889,7 +6889,7 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
         I.kpi('Negociação direta', fmtNum(t.direta), `${pct(t.direta, t.leads)} dos leads internos, sem demonstração`, { cls: 'is-direta', comp: C('direta'), href: ir({ reuniao: 'direta' }, t.direta) }),
         I.kpi('A confirmar', fmtNum(t.aConfirmar), t.aConfirmar ? 'a demonstração já passou e ninguém marcou se teve' : 'tudo respondido', { cls: t.aConfirmar ? 'is-alerta' : '', href: ir({ reuniao: 'confirmar' }, t.aConfirmar) }),
         I.kpi('Tempo até a demonstração', t.diasAteDemo == null ? '—' : fmtDias(t.diasAteDemo), t.nDias ? `em média, da data do lead até a demonstração (${contar(t.nDias, 'demonstração', 'demonstrações')})` : 'nenhuma demonstração marcada no período'));
-      $('#indFunil').replaceChildren(...funilLinhas(t, t.ganhosInt, ir));
+      $('#indFunil').replaceChildren(...funilLinhas(t, t.ganhosInt, ir).filter(Boolean));
 
       I.origens(leads, t);
       I.serie(leads, r.de, r.ate);
