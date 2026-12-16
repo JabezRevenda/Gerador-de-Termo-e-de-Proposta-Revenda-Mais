@@ -250,13 +250,23 @@ async function gravar(spec) {
   await browser.close();
 
   // ---- montagem: quadros com o tempo real de cada um → 30 fps ----
+  // Cada quadro entra na sua posição absoluta (horário - início). Quadro que chega com horário
+  // anterior ao do último fica de fora: se virasse 1 ms, empurrava o resto do vídeo e o áudio desencontrava.
   const t0 = quadros[0].t;
-  const lista = quadros.map(function (q, i) {
-    const prox = i + 1 < quadros.length ? quadros[i + 1].t : fimTudo;
-    return "file '" + q.arq + "'\nduration " + Math.max(0.001, prox - q.t).toFixed(4);
-  }).join('\n') + "\nfile '" + quadros[quadros.length - 1].arq + "'\n";
-  fs.writeFileSync(path.join(pasta, 'lista.txt'), lista);
   const total = fimTudo - t0;
+  let ant = 0;
+  const pos = quadros.map(function (q) { ant = Math.max(ant, Math.round((q.t - t0) * 10000) / 10000); return ant; });
+  const fimPos = Math.max(Math.round(total * 10000) / 10000, pos[pos.length - 1] + 0.001);
+  const linhas = [];
+  let usado = null;
+  quadros.forEach(function (q, i) {
+    const d = (i + 1 < quadros.length ? pos[i + 1] : fimPos) - pos[i];
+    if (d < 0.00005) return;
+    linhas.push("file '" + q.arq + "'\nduration " + d.toFixed(4));
+    usado = q.arq;
+  });
+  const lista = linhas.join('\n') + "\nfile '" + usado + "'\n";
+  fs.writeFileSync(path.join(pasta, 'lista.txt'), lista);
   // áudio: cada cena no seu início
   const comAudio = marcas.filter(function (m) { return m.audio; });
   const args = ['-y', '-f', 'concat', '-safe', '0', '-i', path.join(pasta, 'lista.txt')];
