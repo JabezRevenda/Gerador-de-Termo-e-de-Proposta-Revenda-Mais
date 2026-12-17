@@ -16,7 +16,9 @@ const api = async function (f, corpo) {
   // datas do histórico relativas a agora (o painel mostra "hoje")
   const max = Math.max.apply(null, base.historico.map(function (x) { return Date.parse(x.data); }));
   const desloc = Date.now() - 40 * 60 * 1000 - max;
-  const loc = function (ms) { const d = new Date(ms); return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString(); };
+  // hora de Brasília (UTC-3, sem horário de verão), a mesma do navegador que grava (motor.js), qualquer que seja o fuso da máquina
+  const loc = function (ms) { return new Date(ms - 3 * 3600e3).toISOString(); };
+  const agoraBr = loc(Date.now()).slice(0, 16);
   const horas = ['09:30', '10:30', '11:00', '14:00', '15:30', '16:30', '17:00'];
   base.historico.forEach(function (x, i) {
     const t = Date.parse(x.data) + desloc;
@@ -25,6 +27,9 @@ const api = async function (f, corpo) {
     if (x.demonstracao) {
       const dia = x.realizada ? loc(t).slice(0, 10) : loc(Date.now() + (i % 2) * 86400e3).slice(0, 10);
       x.demonstracao = dia + 'T' + horas[i % horas.length];
+      // o vídeo do Histórico marca a reunião do Ricardo Nunes (o primeiro) como realizada, e reunião no futuro não pode:
+      // gravando antes das 9h30, ela fica para 45 minutos atrás
+      if (i === 0 && x.demonstracao > agoraBr) x.demonstracao = loc(Date.now() - 45 * 60e3).slice(0, 16);
     }
   });
   const atual = await api('distribuidor', { acao: 'ler' });

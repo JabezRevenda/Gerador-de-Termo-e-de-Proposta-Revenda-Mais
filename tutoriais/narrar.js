@@ -27,13 +27,20 @@ async function falar(texto, arquivo) {
 
 (async function () {
   const videos = fs.readdirSync(pasta).filter(function (f) { return /^\d\d-.*\.js$/.test(f) && so.test(f); }).sort();
+  // a mesma fala em outro vídeo (os completos repetem as cenas dos curtos) não é gerada de novo: o motor.js reaproveita o áudio
+  const gerada = {};
+  fs.readdirSync(pasta).filter(function (f) { return /^\d\d-.*\.js$/.test(f); }).sort().forEach(function (f) {
+    const v = require(path.join(pasta, f));
+    v.cenas.forEach(function (c, i) { const a = path.join(__dirname, 'audio', v.id, String(i + 1).padStart(2, '0') + '.mp3'); if (!gerada[c.fala] && fs.existsSync(a)) gerada[c.fala] = a; });
+  });
   for (const f of videos) {
     const v = require(path.join(pasta, f));
     const dir = path.join(__dirname, 'audio', v.id);
     fs.mkdirSync(dir, { recursive: true });
     for (let i = 0; i < v.cenas.length; i++) {
       const arq = path.join(dir, String(i + 1).padStart(2, '0') + '.mp3');
-      if (fs.existsSync(arq)) continue;
+      if (fs.existsSync(arq) || gerada[v.cenas[i].fala]) continue;
+      gerada[v.cenas[i].fala] = arq;
       // Eleven v3 entende as tags de tom ([warmly]...); os outros modelos recebem o texto sem elas
       const texto = MODELO === 'eleven_v3' ? paraVoz(v.cenas[i].fala) : paraVoz(semMarcas(v.cenas[i].fala));
       await falar(texto, arq);

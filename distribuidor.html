@@ -319,12 +319,6 @@ select.input { cursor: pointer; padding-right: 32px; }
 .queue__menos { font-size: .72rem; font-weight: 700; padding: 2px 8px; border-radius: 99px; background: var(--fila-menos); color: #fff; text-decoration: none; display: inline-block; white-space: nowrap; }
 :root[data-tema="escuro"] .queue__menos { color: #0b1220; }
 .queue__titulo { display: block; margin-bottom: 8px; }
-.queue-menos { display: flex; gap: 10px; align-items: flex-start; padding: 12px 14px; margin-bottom: 14px; border-radius: var(--radius-sm); background: var(--fila-menos-bg); border: 1px solid var(--fila-menos); }
-.queue-menos > .icon { color: var(--fila-menos); flex: none; margin-top: 2px; }
-.queue-menos strong { display: block; margin-bottom: 4px; }
-.queue-menos ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; font-size: .88rem; }
-.queue-menos li b { color: var(--fila-menos); }
-.queue-menos small { display: block; margin-top: 6px; color: var(--c-text-soft); font-size: .8rem; }
 .queue-aviso { margin: -8px 0 14px; font-size: .82rem; color: var(--c-warn); }
 .queue-note ul { margin: 6px 0 0; padding-left: 18px; display: grid; gap: 4px; list-style: disc; }
 .queue-note { margin-top: 14px; }
@@ -1573,7 +1567,6 @@ a.funil__linha:hover > span:first-child{text-decoration:underline}
                 <span class="queue-summary__nota" id="queueNextNote" aria-live="polite"></span>
               </div>
             </div>
-            <div class="queue-menos" id="queueMenos" hidden></div>
             <div class="queue-proximos">
               <span class="queue-summary__label" id="lbl-queueProximos">Ordem dos próximos leads da fila</span>
               <ol class="queue-proximos__lista" id="queueProximos" aria-labelledby="lbl-queueProximos"></ol>
@@ -4238,7 +4231,7 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
 
       // Funil do mês: quantos leads viraram demonstração, quantos vieram, quantos faltaram e quantos fecharam
       const ganhos = doMes.filter((x) => Crm.etapa(x) === 'Ganho' && !passadoExterno(x)).length;   // o funil é dos leads com reunião
-      $('#dashFunil').replaceChildren(...funilLinhas(t, ganhos, ir));
+      $('#dashFunil').replaceChildren(...funilLinhas(t, ganhos, ir).filter(Boolean));
 
       // Agenda do dia: demonstrações de hoje (ou de amanhã) em ordem de horário; a próxima fica marcada
       const amanha = (() => { const x = new Date(); x.setDate(x.getDate() + 1); return localDateKey(x); })();
@@ -4536,23 +4529,10 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
       const [ano, mes] = vez.mes.split('-').map(Number);
       $('#queueMes').textContent = `em ${new Date(ano, mes - 1, 1).toLocaleDateString('pt-BR', { month: 'long' })}`;
 
-      // Azul: está com leads a menos que quem tem mais no mês (só ativos). Diz quanto e quando recebe.
+      // Azul: está com leads a menos que quem tem mais no mês (só ativos). Aparece na etiqueta da pílula do rodízio;
+      // quem tem menos já vem antes na ordem dos próximos, como a antiga vez guardada.
       const falta = (k) => (k.c.ativo ? vez.maior - k.total : 0);
-      const menos = vez.contagem.filter((k) => falta(k) > 0).sort((a, b) => a.total - b.total);
-      const sim = menos.length ? Domain.proximos(Math.min(60, menos.reduce((t, k) => t + falta(k), 0) + vez.contagem.length)) : [];
-      const quando = (k) => {
-        const i = sim.findIndex((v) => v.c.id === k.c.id);
-        return i === 0 ? 'recebe este lead' : i > 0 ? `recebe o ${i + 1}º lead da fila` : 'recebe nos próximos leads';
-      };
       const leadsTxt = (k) => `${contar(k.total, 'lead', 'leads')}${k.empate ? ` (${fmtNum(k.leads)} recebidos + ${fmtNum(k.empate)} do ajuste ao entrar)` : ''}`;
-      const box = $('#queueMenos');
-      box.hidden = !menos.length;
-      box.replaceChildren(...(menos.length ? [icon('chart'), h('div', {},
-        h('strong', { text: 'Com leads a menos no mês' }),
-        h('ul', {}, ...menos.map((k) => h('li', {},
-          h('b', { text: k.c.nome }), ` · ${leadsTxt(k)} · ${fmtNum(falta(k))} a menos — `,
-          k.pulado ? `teve a vez pulada agora e ${quando(k)}` : quando(k)))),
-        h('small', { text: `Quem tem menos recebe antes, até empatar com quem tem mais (${contar(vez.maior, 'lead', 'leads')}). Assim, no fim do mês, todos ficam com o mesmo número. Pulo e Lead Webmotors não contam.` }))] : []));
 
       // A ordem real dos próximos leads que contam (simulada com a mesma regra)
       $('#queueProximos').replaceChildren(...Domain.proximos(5).map((v, i) => h('li', {}, h('b', { text: `${i + 1}º` }), v.c.nome)));
@@ -7025,7 +7005,7 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
         I.kpi('Negociação direta', fmtNum(t.direta), `${pct(t.direta, t.leads)} dos leads internos, sem demonstração`, { cls: 'is-direta', comp: C('direta'), href: ir({ reuniao: 'direta' }, t.direta) }),
         I.kpi('A confirmar', fmtNum(t.aConfirmar), t.aConfirmar ? 'a demonstração já passou e ninguém marcou se teve' : 'tudo respondido', { cls: t.aConfirmar ? 'is-alerta' : '', href: ir({ reuniao: 'confirmar' }, t.aConfirmar) }),
         I.kpi('Tempo até a demonstração', t.diasAteDemo == null ? '—' : fmtDias(t.diasAteDemo), t.nDias ? `em média, da data do lead até a demonstração (${contar(t.nDias, 'demonstração', 'demonstrações')})` : 'nenhuma demonstração marcada no período'));
-      $('#indFunil').replaceChildren(...funilLinhas(t, t.ganhosInt, ir));
+      $('#indFunil').replaceChildren(...funilLinhas(t, t.ganhosInt, ir).filter(Boolean));
 
       I.origens(leads, t);
       I.serie(leads, r.de, r.ate);
