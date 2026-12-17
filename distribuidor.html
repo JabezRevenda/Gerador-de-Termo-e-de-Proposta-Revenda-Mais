@@ -288,54 +288,59 @@ select.input { cursor: pointer; padding-right: 32px; }
 .assign.is-ready .assign__name { font-size: 1.4rem; color:var(--c-accent); }
 .assign__meta { font-size: .84rem; color:var(--c-text-soft); }
 
+.queue-summary { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 10px; margin-bottom: 16px; }
+.queue-summary__item { display: flex; flex-direction: column; gap: 4px; padding: 12px; border-radius:var(--radius-sm); background:var(--c-bg); min-width: 0; align-self: stretch; }
+.queue-summary__item strong { font-size: 1.15rem; word-break: break-word; }
+.queue-summary__item--next { background:var(--c-accent-soft); }
+.queue-summary__item--next strong { color:var(--c-accent); font-size: 1.35rem; }
 .queue-summary__label { font-size: .74rem; color:var(--c-text-soft); font-weight: 600; text-transform: uppercase; letter-spacing: .03em; }
+.queue-summary__arrow { color:var(--c-text-soft); }
+.queue-summary__nota { font-size: .84rem; color: var(--c-text); font-weight: 500; line-height: 1.4; }
+.queue-summary__nota--soft { color: var(--c-text-soft); }
+@media (max-width: 560px) { .queue-summary { grid-template-columns: 1fr; } .queue-summary__arrow { justify-self: center; transform: rotate(90deg); } }
+
+/* Fila por contagem, no visual da antiga vez guardada: azul = está com leads a menos no mês (recebe antes) */
+#panel-fila { --fila-menos: #1565c0; --fila-menos-bg: #e3eefc; }
+:root[data-tema="escuro"] #panel-fila { --fila-menos: #8ab8ff; --fila-menos-bg: rgba(59,130,246,.18); }
+.queue { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; counter-reset: q; }
+.queue__item {
+  counter-increment: q;
+  display: inline-flex; align-items: center; gap: 8px;
+  padding: 8px 12px; border-radius:99px; border:1px solid var(--c-border); background:var(--bg-card, #fff); font-size: .9rem;
+}
+.queue__item::before { content: counter(q); display: inline-grid; place-items: center; width: 22px; height: 22px; border-radius:50%; background:var(--c-bg); font-size: .75rem; font-weight: 700; }
+.queue__n { font-weight: 700; font-variant-numeric: tabular-nums; color: var(--c-text-soft); }
+.queue__item.is-last { border-color:var(--text-dim, #9aa0b3); background:var(--field, #f0f1f6); }
+.queue__item.is-next { border-color:var(--c-accent); background:var(--c-accent-soft); font-weight: 700; }
+.queue__item.is-next::before { background:var(--c-accent); color:#fff; }
+.queue__item.is-paused { opacity: .55; text-decoration: line-through; }
+.queue__item.has-menos { border: 2px dashed var(--fila-menos); }
+.queue__item.has-menos .queue__n { color: var(--fila-menos); }
+.queue__menos { font-size: .72rem; font-weight: 700; padding: 2px 8px; border-radius: 99px; background: var(--fila-menos); color: #fff; text-decoration: none; display: inline-block; white-space: nowrap; }
+:root[data-tema="escuro"] .queue__menos { color: #0b1220; }
+.queue__titulo { display: block; margin-bottom: 8px; }
+.queue-menos { display: flex; gap: 10px; align-items: flex-start; padding: 12px 14px; margin-bottom: 14px; border-radius: var(--radius-sm); background: var(--fila-menos-bg); border: 1px solid var(--fila-menos); }
+.queue-menos > .icon { color: var(--fila-menos); flex: none; margin-top: 2px; }
+.queue-menos strong { display: block; margin-bottom: 4px; }
+.queue-menos ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; font-size: .88rem; }
+.queue-menos li b { color: var(--fila-menos); }
+.queue-menos small { display: block; margin-top: 6px; color: var(--c-text-soft); font-size: .8rem; }
+.queue-aviso { margin: -8px 0 14px; font-size: .82rem; color: var(--c-warn); }
+.queue-note ul { margin: 6px 0 0; padding-left: 18px; display: grid; gap: 4px; list-style: disc; }
+.queue-note { margin-top: 14px; }
 
 .queue-proximos { margin-bottom: 16px; }
-/* Fila por contagem: azul = está com leads a menos (recebe antes) */
-#panel-fila { --fila-menos: #1565c0; --fila-menos-bg: #e3eefc; --fila-menos-borda: #8db4ea; }
-:root[data-tema="escuro"] #panel-fila { --fila-menos: #8ab8ff; --fila-menos-bg: rgba(59,130,246,.18); --fila-menos-borda: rgba(138,184,255,.45); }
-.fila-prox { display: flex; flex-direction: column; gap: 4px; padding: 14px 16px; margin-bottom: 16px; border-radius: var(--radius-sm); background: var(--c-accent-soft); }
-.fila-prox strong { color: var(--c-accent); font-size: 1.4rem; word-break: break-word; }
-.fila-prox__porque { margin: 2px 0 0; font-size: .9rem; line-height: 1.45; }
-.fila-prox__porque b { color: var(--fila-menos); }
-.fila-conta { margin-bottom: 16px; }
-.fila-conta__head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 14px; margin-bottom: 8px; }
-.fila-conta__legenda { display: inline-flex; align-items: center; gap: 6px; font-size: .8rem; color: var(--c-text-soft); }
-.fila-conta__cor { width: 12px; height: 12px; border-radius: 4px; background: var(--fila-menos); }
-.fila-conta__lista { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
-.fila-linha { display: grid; grid-template-columns: minmax(110px, 1.2fr) 2fr auto minmax(92px, auto); align-items: center; gap: 10px; padding: 8px 12px; border-radius: var(--radius-sm); border: 1px solid var(--c-border); background: var(--bg-card, #fff); font-size: .9rem; }
-.fila-linha__nome { font-weight: 600; min-width: 0; overflow-wrap: anywhere; }
-.fila-linha__nome small { display: block; font-weight: 500; font-size: .76rem; color: var(--c-text-soft); }
-.fila-linha__barra { height: 10px; border-radius: 99px; background: var(--c-bg); overflow: hidden; }
-.fila-linha__barra span { display: block; height: 100%; border-radius: 99px; background: var(--text-dim, #9aa0b3); }
-.fila-linha__n { font-size: 1.05rem; font-variant-numeric: tabular-nums; text-align: right; min-width: 2ch; }
-.fila-linha__tag { justify-self: end; font-size: .74rem; font-weight: 700; padding: 3px 9px; border-radius: 99px; white-space: nowrap; color: var(--c-text-soft); }
-.fila-linha.is-menos { border-color: var(--fila-menos-borda); background: var(--fila-menos-bg); }
-.fila-linha.is-menos .fila-linha__barra span { background: var(--fila-menos); }
-.fila-linha.is-menos .fila-linha__n { color: var(--fila-menos); }
-.fila-linha.is-menos .fila-linha__tag { background: var(--fila-menos); color: #fff; }
-:root[data-tema="escuro"] .fila-linha.is-menos .fila-linha__tag { color: #0b1220; }
-.fila-linha.is-next { border: 2px solid var(--c-accent); }
-.fila-linha.is-next .fila-linha__tag, :root[data-tema="escuro"] .fila-linha.is-next .fila-linha__tag { background: var(--c-accent); color: #fff; }
-.fila-linha.is-paused { opacity: .6; }
-.fila-linha.is-paused .fila-linha__nome { text-decoration: line-through; }
-.fila-conta__aviso { margin: 8px 0 0; font-size: .82rem; color: var(--c-warn); }
-.fila-regra { margin-top: 16px; padding: 12px 14px; border-radius: var(--radius-sm); background: var(--c-bg); font-size: .86rem; line-height: 1.45; }
-.fila-regra ul { margin: 6px 0 0; padding-left: 18px; display: grid; gap: 4px; list-style: disc; }
-@media (max-width: 560px) {
-  .fila-linha { grid-template-columns: 1fr auto; }
-  .fila-linha__barra { grid-column: 1 / -1; grid-row: 2; }
-  .fila-linha__tag { grid-column: 1 / -1; justify-self: start; }
-}
 .queue-proximos__lista { list-style: none; margin: 8px 0 0; padding: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
 .queue-proximos__lista li { display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 99px; background: var(--c-bg); font-size: .88rem; }
 .queue-proximos__lista li:first-child { background: var(--c-accent); color: #fff; font-weight: 700; }
 .queue-proximos__lista li + li::before { content: '→'; color: var(--c-text-soft); margin: 0 4px 0 -2px; }
 .queue-proximos__lista b { font-variant-numeric: tabular-nums; }
+.queue-proximos__lista li:first-child .queue__menos { background: #fff; color: var(--fila-menos); }
 .leads-vend { margin-top: 16px; --lv-web: #E8003D; --lv-mkt: #5b3aa6; --lv-ind: #0b8a6f; --lv-sem: #9aa0b3; }   /* cores conferidas (daltonismo e contraste), Mkt · Web · Indicação */
 :root[data-tema="escuro"] .leads-vend { --lv-web: #ff4d78; --lv-mkt: #9a7bf0; --lv-ind: #10a090; --lv-sem: #6b7280; }
 .leads-vend__head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; margin-bottom: 10px; }
 .leads-vend__head .card__title { margin-bottom: 0; }
+.leads-vend__nota { margin: 0 0 10px; font-size: .82rem; color: var(--c-text-soft); }
 .periodo { display: inline-flex; gap: 4px; padding: 3px; border-radius: 99px; background: var(--c-bg); }
 .periodo button { border: 0; background: none; padding: 5px 12px; border-radius: 99px; font: inherit; font-size: .82rem; color: var(--c-text-soft); cursor: pointer; }
 .periodo button[aria-pressed="true"] { background: var(--c-surface, #fff); color: var(--c-text); font-weight: 600; box-shadow: 0 1px 2px rgba(17,24,39,.08); }
@@ -355,13 +360,7 @@ select.input { cursor: pointer; padding-right: 32px; }
 .lv-total { font-size: 1rem; min-width: 2ch; text-align: right; font-variant-numeric: tabular-nums; }
 .lv-sep { grid-column: 1 / -1; font-size: .72rem; text-transform: uppercase; letter-spacing: .04em; color: var(--c-text-soft); font-weight: 600; margin-top: 4px; }
 @media (max-width: 520px) { .leads-vend__lista { grid-template-columns: 1fr auto auto; } .lv-barra { grid-column: 1 / -1; grid-row: 2; } }
-.skip-opcoes { border: 0; padding: 0; margin: 0 0 14px; display: grid; gap: 8px; }
-.skip-opcoes legend { margin-bottom: 8px; }
-.skip-opcao { display: flex; gap: 10px; align-items: flex-start; padding: 10px 12px; border: 1px solid var(--c-border); border-radius: var(--radius-sm); cursor: pointer; }
-.skip-opcao:has(input:checked) { border-color: var(--c-accent); background: var(--c-accent-soft); }
-.skip-opcao input { accent-color: var(--c-accent); margin-top: 3px; flex: none; }
-.skip-opcao span { display: flex; flex-direction: column; gap: 2px; }
-.skip-opcao small { color: var(--c-text-soft); font-size: .82rem; line-height: 1.35; }
+.skip-explica { margin: 0 0 14px; line-height: 1.45; }
 .queue-actions { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 12px; }
 .queue-actions .field { min-width: 200px; flex: 1; }
 
@@ -1561,48 +1560,54 @@ a.funil__linha:hover > span:first-child{text-decoration:underline}
           <!-- Fila -->
           <div class="card tabpanel" role="tabpanel" id="panel-fila" aria-labelledby="tab-fila" hidden>
             <h2 class="card__title">Fila do consultor que atenderá o próximo lead</h2>
-            <div class="fila-prox">
-              <span class="queue-summary__label">O próximo Lead Marketing vai para</span>
-              <strong id="queueNext">—</strong>
-              <p class="fila-prox__porque" id="queueNextNote" aria-live="polite"></p>
+            <div class="queue-summary">
+              <div class="queue-summary__item">
+                <span class="queue-summary__label">Último que recebeu pela fila</span>
+                <strong id="queueLast">—</strong>
+                <span class="queue-summary__nota queue-summary__nota--soft" id="queueLastNote" hidden></span>
+              </div>
+              <svg class="icon queue-summary__arrow" aria-hidden="true"><use href="#i-send"/></svg>
+              <div class="queue-summary__item queue-summary__item--next">
+                <span class="queue-summary__label">Consultor do próximo lead</span>
+                <strong id="queueNext">—</strong>
+                <span class="queue-summary__nota" id="queueNextNote" aria-live="polite"></span>
+              </div>
             </div>
+            <div class="queue-menos" id="queueMenos" hidden></div>
             <div class="queue-proximos">
-              <span class="queue-summary__label" id="lbl-queueProximos">Ordem dos próximos Lead Marketing</span>
+              <span class="queue-summary__label" id="lbl-queueProximos">Ordem dos próximos leads da fila</span>
               <ol class="queue-proximos__lista" id="queueProximos" aria-labelledby="lbl-queueProximos"></ol>
             </div>
-            <div class="fila-conta">
-              <div class="fila-conta__head">
-                <span class="queue-summary__label" id="lbl-queueList">Lead Marketing recebidos no mês <span id="queueMes"></span></span>
-                <span class="fila-conta__legenda"><span class="fila-conta__cor" aria-hidden="true"></span>Azul: está com leads a menos e recebe antes</span>
-              </div>
-              <ol class="fila-conta__lista" id="queueList" aria-labelledby="lbl-queueList"></ol>
-              <p class="fila-conta__aviso" id="queueAviso" hidden></p>
-            </div>
+            <span class="queue-summary__label queue__titulo" id="lbl-queueList">Rodízio · leads de Marketing e Indicação recebidos <span id="queueMes"></span></span>
+            <ol class="queue" id="queueList" aria-labelledby="lbl-queueList"></ol>
+            <p class="queue-aviso" id="queueAviso" hidden></p>
             <div class="queue-actions">
               <button class="btn btn--ghost" type="button" id="btnSkip"><svg class="icon"><use href="#i-skip"/></svg>Pular próximo</button>
             </div>
-            <div class="fila-regra" aria-labelledby="h-filaRegra">
-              <strong id="h-filaRegra">Como a fila decide</strong>
+            <div class="hint queue-note">
+              <strong>Como a fila decide</strong>
               <ul>
-                <li><b>Quem tem menos Lead Marketing no mês recebe o próximo.</b> Assim, no fim do mês, todos ficam com o mesmo número.</li>
+                <li><b>Quem tem menos leads no mês recebe o próximo.</b> Assim, no fim do mês, todos ficam com o mesmo número.</li>
+                <li><b>Contam só os leads de Marketing e Indicação</b> recebidos, pela fila ou pela aba Lead Marketing.</li>
+                <li><b>Não contam:</b> pulo (não é lead) e Lead Webmotors (fica com o próximo da fila, e a vez continua com ele).</li>
                 <li><b>Empate:</b> recebe quem está há mais tempo sem receber.</li>
-                <li><b>Só Lead Marketing conta</b> (pela fila ou pela aba Lead Marketing). Lead Webmotors e Indicação não contam: ficam com o próximo da fila e a vez continua com ele.</li>
-                <li><b>Pular, sem poder atender agora:</b> o lead daquela hora vai para o seguinte. Quem teve a vez pulada não perde nada e volta a concorrer no próximo lead.</li>
+                <li><b>Pular:</b> o lead daquela hora vai para o seguinte. Quem teve a vez pulada não perde nada e volta a concorrer no próximo lead.</li>
                 <li><b>Pausa ou entrada no meio do mês:</b> a pessoa volta com o mesmo número de quem tem menos, sem receber o que ficou para trás.</li>
               </ul>
             </div>
           </div>
 
-          <!-- Leads recebidos por vendedor (todas as abas) -->
+          <!-- Leads de Marketing e Indicação recebidos por vendedor (todas as abas; Webmotors fica de fora) -->
           <div class="card leads-vend" aria-labelledby="h-leadsVend">
             <div class="leads-vend__head">
-              <h2 class="card__title" id="h-leadsVend"><svg class="icon"><use href="#i-chart"/></svg>Leads recebidos por vendedor</h2>
+              <h2 class="card__title" id="h-leadsVend"><svg class="icon"><use href="#i-chart"/></svg>Leads de Marketing recebidos por vendedor</h2>
               <div class="periodo" role="group" aria-label="Período" id="leadsVendPeriodo">
                 <button type="button" data-p="hoje" aria-pressed="true">Hoje</button>
                 <button type="button" data-p="semana" aria-pressed="false">7 dias</button>
                 <button type="button" data-p="mes" aria-pressed="false">Mês</button>
               </div>
             </div>
+            <p class="leads-vend__nota">Só Lead Marketing e Indicação, os leads que contam na fila. Pulo e Lead Webmotors não entram aqui (<a href="#/historico?origem=Lead%20Webmotors&amp;pulos=nao">ver Webmotors no Histórico</a>).</p>
             <ul class="leads-vend__legenda" id="leadsVendLegenda" aria-label="Legenda"></ul>
             <ul class="leads-vend__lista" id="leadsVendLista"></ul>
           </div>
@@ -1772,7 +1777,7 @@ a.funil__linha:hover > span:first-child{text-decoration:underline}
             </div>
             <button class="btn btn--accent" type="submit"><svg class="icon"><use href="#i-plus"/></svg>Adicionar</button>
           </form>
-          <p class="hint">O próximo Lead Marketing vai para quem tem menos no mês (em azul, quanto falta); empate, para quem está há mais tempo sem receber, e a ordem abaixo desempata quem nunca recebeu. Quem está em pausa (férias, folga) não recebe. Ao entrar no rodízio ou voltar da pausa, a pessoa fica com o mesmo número de quem tem menos, sem receber o que ficou para trás; para quem voltou no meio do mês antes desta regra, use <b>Empatar</b>.</p>
+          <p class="hint">O próximo lead (Marketing ou Indicação) vai para quem tem menos no mês (em azul, quanto falta); empate, para quem está há mais tempo sem receber, e a ordem abaixo desempata quem nunca recebeu. Quem está em pausa (férias, folga) não recebe. Ao entrar no rodízio ou voltar da pausa, a pessoa fica com o mesmo número de quem tem menos, sem receber o que ficou para trás; para quem voltou no meio do mês antes desta regra, use <b>Empatar</b>.</p>
           <ol class="consult-list" id="consultList"></ol>
           <h2 class="card__title externos__titulo"><svg class="icon"><use href="#i-pin"/></svg>Consultores externos</h2>
           <p class="hint">Marque quem é consultor externo. Lead passado para um externo fica como <b>Passado</b>: ele faz a visita, sem demonstração agendada nem reunião, e não entra nas contas de reunião, no-show e “a confirmar”.</p>
@@ -2883,18 +2888,19 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
       : (Object.hasOwn(ORIGEM_DO_CANAL, x.canal) && ORIGEM_DO_CANAL[x.canal]) || (Object.hasOwn(ORIGEM_DA_ABA, x.origem) && ORIGEM_DA_ABA[x.origem]) || '');
   /** Mês (AAAA-MM) no horário de Brasília (UTC-3, sem horário de verão). A mesma conta no servidor: mesDaFila em api/_push.js */
   const mesDaFila = (quando) => { const t = typeof quando === 'number' ? quando : Date.parse(quando); return Number.isNaN(t) ? '' : new Date(t - 3 * 3600000).toISOString().slice(0, 7); };
-  /* Entra na conta da fila: só Lead Marketing (de qualquer aba: fila ou Lead Marketing) e o pulo "já recebeu por fora",
-     que conta como um lead. Lead Webmotors, Indicação, sem origem e o pulo "ocupado" não contam.
-     A mesma regra no servidor: contaNaFila em api/_push.js */
-  const contaNaFila = (x) => !!x && !!x.consultor && (x.origem === 'pulo' ? x.guardaVez !== true : origemLeadDe(x) === 'Lead Marketing');
+  /* Entra na conta da fila: só lead de Marketing ou Indicação (de qualquer aba: fila ou Lead Marketing). Pulo não é
+     lead e nunca conta; Lead Webmotors e lead sem origem também não.
+     A mesma regra no servidor: ORIGENS_QUE_CONTAM e contaNaFila em api/_push.js */
+  const ORIGENS_QUE_CONTAM = ['Lead Marketing', 'Indicação'];
+  const contaNaFila = (x) => !!x && !!x.consultor && x.origem !== 'pulo' && ORIGENS_QUE_CONTAM.includes(origemLeadDe(x));
 
   /* Fila de reuniões, lida do Histórico. A mesma regra no servidor: vezDaFila em api/_push.js (testes em testes/avisos.test.js).
-     - Conta, para cada consultor do rodízio, os Lead Marketing recebidos no mês (contaNaFila), mais o ajuste de quem
+     - Conta, para cada consultor do rodízio, os leads de Marketing e Indicação recebidos no mês (contaNaFila), mais o ajuste de quem
        entrou ou voltou de pausa no mês (c.empate = { mes, n }: entra empatado com quem tem menos). O lead feito com um
        nome antigo (c.nomesAntigos, gravado ao renomear) conta para o consultor.
      - O próximo lead vai para o ativo com menos. Empate: quem está há mais tempo sem receber; quem nunca recebeu, pela
        ordem do rodízio a partir de quem recebeu por último pela fila. No fim do mês, todos com o mesmo número.
-     - Quem foi pulado sai da disputa só pelo lead daquela hora: volta no registro seguinte pela fila (de qualquer origem).
+     - Pulo não é lead e não conta: quem foi pulado sai da disputa só pelo lead daquela hora: volta no registro seguinte pela fila (de qualquer origem).
      - O histórico vem do mais novo para o mais velho (cada registro entra no começo): é essa ordem que vale para o pulo e
        para quem está há mais tempo sem receber, não o relógio de cada computador.
      - Renomear/remover consultor grava ultimoConsultor + ultimoConsultorEm, que vale se for mais novo. */
@@ -2905,7 +2911,7 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
     lista.forEach((c, i) => [c.nome, ...(c.nomesAntigos || [])].forEach((n) => { const k = norm(n); if (k && !dono.has(k)) dono.set(k, i); }));
     const contagem = lista.map((c) => {
       const empate = c.empate?.mes === mes ? Math.max(0, Math.floor(Number(c.empate.n)) || 0) : 0;
-      return { c, leads: 0, pulos: 0, empate, total: empate, pulado: false, ha: Infinity };
+      return { c, leads: 0, empate, total: empate, pulado: false, ha: Infinity };
     });
     let ultimo = '', tUltimo = -Infinity, depoisDoUltimoLead = true;
     (s.historico || []).forEach((x, pos) => {
@@ -2919,7 +2925,7 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
       if (!k || !contaNaFila(x)) return;
       if (k.ha === Infinity) k.ha = pos;
       if (mesDaFila(x.data) !== mes) return;
-      k[x.origem === 'pulo' ? 'pulos' : 'leads']++;
+      k.leads++;
       k.total++;
     });
     const ajuste = s.ultimoConsultorEm ? Date.parse(s.ultimoConsultorEm) : NaN;
@@ -2945,10 +2951,8 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
     c.nome = nome;
   };
 
-  /** Como o registro mexeu na vez (pulo e, nos registros antigos, a vez guardada). */
-  const vezTexto = (x) => (x.origem === 'pulo'
-    ? (x.guardaVez === true ? (x.devolveVez ? 'continua com a vez guardada' : 'não podia atender: não conta') : x.devolveVez ? 'perdeu a vez guardada' : 'contou como lead')
-    : x.devolveVez ? 'vez guardada devolvida' : '');
+  /** Como o registro mexeu na vez: pulo não é lead e não conta (a vez guardada dos registros antigos não vale mais). */
+  const vezTexto = (x) => (x.origem === 'pulo' ? 'não conta como lead' : '');
 
   /* Campos da planilha de controle de leads (Pasta2 · linha 1), na mesma ordem */
   const CAMPOS_PLANILHA = [
@@ -3564,9 +3568,9 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
     /* --- Rodízio --- */
     activeConsultants: () => Store.state.consultores.filter((c) => c.ativo),
 
-    /** A fila (vezDaFila): a conta de Lead Marketing do mês de cada um e o próximo (o ativo com menos). */
+    /** A fila (vezDaFila): a conta do mês de cada um (Marketing e Indicação) e o próximo (o ativo com menos). */
     vez: () => vezDaFila(Store.state),
-    /** Quem recebe os próximos n Lead Marketing da fila (simula os registros, com a data de agora para ficar no mês). */
+    /** Quem recebe os próximos n leads que contam (simula os registros, com a data de agora para ficar no mês). */
     proximos(n = 5) {
       const s = Store.state;
       const sim = { consultores: s.consultores, ultimoConsultor: s.ultimoConsultor, ultimoConsultorEm: s.ultimoConsultorEm, historico: s.historico.slice() };
@@ -3582,7 +3586,7 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
     },
     nextConsultant: () => Domain.vez().proximo?.c || null,
 
-    /** Último que recebeu Lead Marketing pela fila (a regra está em vezDaFila). */
+    /** Último que recebeu pela fila um lead que conta (a regra está em vezDaFila). */
     lastConsultant: () => Domain.vez().ultimo,
 
     /** Ajuste do mês para quem entra no rodízio ou volta da pausa: fica empatado com quem tem menos entre os ativos,
@@ -4441,7 +4445,7 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
         : (Distribuir.tab === 'fila' ? 'Nenhum consultor ativo no rodízio' : 'Selecione uma localidade');
       const origemLead = $('#leadOrigemLead').value;
       $('#assignMeta').textContent = !a ? ''
-        : a.origem === 'fila' && origemLead && origemLead !== 'Lead Marketing' ? `${origemLead} não conta na fila: fica com ${a.consultor} e a vez continua com ${a.consultor}`
+        : a.origem === 'fila' && origemLead && !ORIGENS_QUE_CONTAM.includes(origemLead) ? `${origemLead} não conta na fila: fica com ${a.consultor} e a vez continua com ${a.consultor}`
           : a.detalhe;
       $('#btnAssign').disabled = !a;
       // Consultor externo: o lead só é passado (ele faz a visita); some demonstração, reunião e link
@@ -4453,20 +4457,24 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
 
     periodo: 'hoje',
 
-    /** Leads recebidos por vendedor no período, por origem do lead (Web, Mkt, Indicação). Pulos não contam. */
+    /** Leads de Marketing e Indicação recebidos por vendedor no período (os que contam na fila). Pulo, Lead Webmotors e
+     *  lead sem origem ficam de fora: quem quiser ver Webmotors vê no Histórico. */
     renderLeadsVend() {
       const s = Store.state;
       const hoje = new Date();
       const desde = Distribuir.periodo === 'hoje' ? localDateKey(hoje)
         : Distribuir.periodo === 'semana' ? localDateKey(new Date(hoje.getFullYear(), hoje.getMonth(), hoje.getDate() - 6))
           : `${localDateKey(hoje).slice(0, 7)}-01`;
-      const SERIES = [['Lead Marketing', 'mkt', 'Mkt'], ['Lead Webmotors', 'web', 'Web'], ['Indicação', 'ind', 'Indicação'], ['', 'sem', 'Sem origem']];   // Mkt primeiro
-      const por = new Map();   // norm(nome) → { nome, total, 'Lead Webmotors': n, ... }
+      const SERIES = [['Lead Marketing', 'mkt', 'Mkt'], ['Indicação', 'ind', 'Indicação']];   // as origens que contam na fila (ORIGENS_QUE_CONTAM)
+      const por = new Map();   // norm(nome) → { nome, total, 'Lead Marketing': n, 'Indicação': n }
+      const atual = new Map();   // nome antigo (renomeado) → nome de hoje no rodízio, como na fila
+      s.consultores.forEach((c) => [c.nome, ...(c.nomesAntigos || [])].forEach((n) => { if (!atual.has(norm(n))) atual.set(norm(n), c.nome); }));
       for (const x of s.historico) {
-        if (x.origem === 'pulo' || !x.consultor) continue;
+        if (x.origem === 'pulo' || !x.consultor || !ORIGENS_QUE_CONTAM.includes(origemLeadDe(x))) continue;
         if (localDateKey(new Date(x.data)) < desde) continue;
-        const k = norm(x.consultor);
-        if (!por.has(k)) por.set(k, { nome: x.consultor, total: 0 });
+        const nome = atual.get(norm(x.consultor)) || x.consultor;
+        const k = norm(nome);
+        if (!por.has(k)) por.set(k, { nome, total: 0 });
         const r = por.get(k);
         const o = origemLeadDe(x);
         r[o] = (r[o] || 0) + 1;
@@ -4477,8 +4485,8 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
       const fora = [...por.entries()].filter(([k]) => !naFila.has(k)).map(([, r]) => ({ r })).sort((a, b) => b.r.total - a.r.total);
       const max = Math.max(1, ...fila.map((x) => x.r.total), ...fora.map((x) => x.r.total));
       const usadas = SERIES.filter(([o]) => [...por.values()].some((r) => r[o]));
-      const nomeSerie = { Web: 'Web (Lead Webmotors)', Mkt: 'Mkt (Lead Marketing)' };
-      $('#leadsVendLegenda').replaceChildren(...(usadas.length ? usadas : SERIES.slice(0, 3)).map(([, cls, curto]) =>
+      const nomeSerie = { Mkt: 'Mkt (Lead Marketing)' };
+      $('#leadsVendLegenda').replaceChildren(...(usadas.length ? usadas : SERIES).map(([, cls, curto]) =>
         h('li', {}, h('span', { class: `lv-cor lv-cor--${cls}`, 'aria-hidden': 'true' }), nomeSerie[curto] || curto)));
       const linha = ({ c, r }, extra = '') => h('li', { class: `lv-linha${extra}${c && !c.ativo ? ' is-paused' : ''}` },
         h('span', { class: 'lv-nome', title: r.nome }, r.nome, ehExterno(r.nome) ? h('small', { class: 'lv-ext', text: 'externo' }) : null),
@@ -4502,12 +4510,12 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
       const outros = vez.empatados.filter((k) => k !== prox.k).map((k) => k.c.nome);
       const resto = vez.concorrem.filter((k) => k.total > prox.k.total);
       let t;
-      if (todosPulados) t = `Todo mundo teve a vez pulada agora: vai para quem tem menos, ${nome} (${n} Lead Marketing no mês).`;
-      else if (!outros.length) t = `${nome} é quem tem menos Lead Marketing no mês: ${n}.${resto.length ? ` Os outros têm ${fmtNum(Math.min(...resto.map((k) => k.total)))} ou mais.` : ''}`;
+      if (todosPulados) t = `Todo mundo teve a vez pulada agora: vai para quem tem menos, ${nome} (${contar(prox.k.total, 'lead', 'leads')} no mês).`;
+      else if (!outros.length) t = `${nome} é quem tem menos leads no mês: ${n}.${resto.length ? ` Os outros têm ${fmtNum(Math.min(...resto.map((k) => k.total)))} ou mais.` : ''}`;
       else {
         const desempate = prox.k.ha === Infinity ? `${nome} vem antes na ordem do rodízio` : `${nome} está há mais tempo sem receber`;
-        t = resto.length ? `${juntarE([nome, ...outros])} têm o menor número de Lead Marketing no mês (${n}); ${desempate}.`
-          : `Todos estão com ${n} Lead Marketing no mês; ${desempate}.`;
+        t = resto.length ? `${juntarE([nome, ...outros])} têm o menor número de leads no mês (${n}); ${desempate}.`
+          : `Todos estão com ${contar(prox.k.total, 'lead', 'leads')} no mês; ${desempate}.`;
       }
       if (pulados.length && !todosPulados) t += ` ${juntarE(pulados)} ${pulados.length === 1 ? 'teve a vez pulada agora e volta' : 'tiveram a vez pulada agora e voltam'} a concorrer no próximo lead.`;
       return t;
@@ -4517,34 +4525,54 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
       const s = Store.state;
       const vez = Domain.vez();
       const next = vez.proximo?.c || null;
+      const last = vez.ultimo;
+      const kUlt = last ? vez.contagem.find((k) => [k.c.nome, ...(k.c.nomesAntigos || [])].some((n) => norm(n) === norm(last))) : null;
+      $('#queueLast').textContent = kUlt ? kUlt.c.nome : last || '—';
+      const notaUlt = $('#queueLastNote');
+      notaUlt.textContent = kUlt ? `${contar(kUlt.total, 'lead', 'leads')} no mês` : '';
+      notaUlt.hidden = !notaUlt.textContent;
       $('#queueNext').textContent = next ? next.nome : 'Nenhum consultor ativo';
       $('#queueNextNote').textContent = Distribuir.porque(vez);
       const [ano, mes] = vez.mes.split('-').map(Number);
-      $('#queueMes').textContent = `· ${new Date(ano, mes - 1, 1).toLocaleDateString('pt-BR', { month: 'long' })}`;
+      $('#queueMes').textContent = `em ${new Date(ano, mes - 1, 1).toLocaleDateString('pt-BR', { month: 'long' })}`;
 
-      // A ordem real dos próximos Lead Marketing (simulada com a mesma regra)
+      // Azul: está com leads a menos que quem tem mais no mês (só ativos). Diz quanto e quando recebe.
+      const falta = (k) => (k.c.ativo ? vez.maior - k.total : 0);
+      const menos = vez.contagem.filter((k) => falta(k) > 0).sort((a, b) => a.total - b.total);
+      const sim = menos.length ? Domain.proximos(Math.min(60, menos.reduce((t, k) => t + falta(k), 0) + vez.contagem.length)) : [];
+      const quando = (k) => {
+        const i = sim.findIndex((v) => v.c.id === k.c.id);
+        return i === 0 ? 'recebe este lead' : i > 0 ? `recebe o ${i + 1}º lead da fila` : 'recebe nos próximos leads';
+      };
+      const leadsTxt = (k) => `${contar(k.total, 'lead', 'leads')}${k.empate ? ` (${fmtNum(k.leads)} recebidos + ${fmtNum(k.empate)} do ajuste ao entrar)` : ''}`;
+      const box = $('#queueMenos');
+      box.hidden = !menos.length;
+      box.replaceChildren(...(menos.length ? [icon('chart'), h('div', {},
+        h('strong', { text: 'Com leads a menos no mês' }),
+        h('ul', {}, ...menos.map((k) => h('li', {},
+          h('b', { text: k.c.nome }), ` · ${leadsTxt(k)} · ${fmtNum(falta(k))} a menos — `,
+          k.pulado ? `teve a vez pulada agora e ${quando(k)}` : quando(k)))),
+        h('small', { text: `Quem tem menos recebe antes, até empatar com quem tem mais (${contar(vez.maior, 'lead', 'leads')}). Assim, no fim do mês, todos ficam com o mesmo número. Pulo e Lead Webmotors não contam.` }))] : []));
+
+      // A ordem real dos próximos leads que contam (simulada com a mesma regra)
       $('#queueProximos').replaceChildren(...Domain.proximos(5).map((v, i) => h('li', {}, h('b', { text: `${i + 1}º` }), v.c.nome)));
 
-      // A conta de cada um no mês, na ordem do rodízio: azul = está com leads a menos que quem tem mais
-      const escala = Math.max(1, vez.maior, ...vez.contagem.map((k) => k.total));
+      // O rodízio, com a conta do mês de cada um; azul tracejado = leads a menos
       $('#queueList').replaceChildren(...(vez.contagem.length ? vez.contagem.map((k) => {
         const c = k.c;
-        const falta = c.ativo ? vez.maior - k.total : 0;
+        const f = falta(k);
         const ehProx = next && c.id === next.id;
-        const cls = ['fila-linha'];
+        const cls = ['queue__item'];
         if (ehProx) cls.push('is-next');
-        if (falta > 0) cls.push('is-menos');
+        if (kUlt === k) cls.push('is-last');
         if (!c.ativo) cls.push('is-paused');
-        const detalhe = [k.pulos ? contar(k.pulos, 'pulo que contou', 'pulos que contaram') : '', k.empate ? `${fmtNum(k.empate)} do ajuste ao entrar` : ''].filter(Boolean);
-        const nota = [!c.ativo ? 'em pausa' : k.pulado ? 'vez pulada agora: volta no próximo lead' : '', detalhe.length ? `${fmtNum(k.leads)} recebidos + ${detalhe.join(' + ')}` : ''].filter(Boolean).join(' · ');
-        const menos = falta > 0 ? `${fmtNum(falta)} a menos` : '';
-        const tag = ehProx ? ['Próximo', menos].filter(Boolean).join(' · ') : !c.ativo ? 'Pausado' : menos || 'Em dia';
-        const desc = `${c.nome}: ${contar(k.total, 'Lead Marketing', 'Lead Marketing')} no mês${falta > 0 ? `, ${fmtNum(falta)} a menos que quem tem mais` : ''}${ehProx ? ', é a próxima vez' : ''}${!c.ativo ? ', em pausa' : ''}`;
-        return h('li', { class: cls.join(' '), 'aria-label': desc },
-          h('span', { class: 'fila-linha__nome' }, c.nome, nota ? h('small', { text: nota }) : null),
-          h('span', { class: 'fila-linha__barra', 'aria-hidden': 'true' }, h('span', { style: `width:${(k.total / escala) * 100}%` })),
-          h('strong', { class: 'fila-linha__n', 'aria-hidden': 'true', text: fmtNum(k.total) }),
-          h('span', { class: 'fila-linha__tag', 'aria-hidden': 'true', text: tag }));
+        if (f > 0) cls.push('has-menos');
+        return h('li', { class: cls.join(' '), title: `${c.nome}: ${leadsTxt(k)} no mês` }, c.nome,
+          h('span', { class: 'queue__n', text: fmtNum(k.total) }),
+          h('span', { class: 'sr-only', text: ` ${k.total === 1 ? 'lead' : 'leads'} no mês` }),
+          f > 0 ? h('span', { class: 'queue__menos', text: `${fmtNum(f)} a menos` }) : null,
+          !c.ativo ? h('span', { class: 'sr-only', text: ' (pausado)' }) : null,
+          ehProx ? h('span', { class: 'sr-only', text: ' (próximo)' }) : null);
       }) : [h('li', { class: 'empty', text: 'Nenhum consultor no rodízio.' })]));
 
       // Lead sem origem não entra na conta: avisa para corrigirem
@@ -4557,8 +4585,8 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
       $('#btnSkip').disabled = !next;
     },
 
-    /** Pula o próximo da fila sem registrar lead. Ocupado (padrão): não conta, a pessoa continua com menos e volta a
-     *  concorrer no lead seguinte, sem perder nada. Já recebeu por fora: conta como um Lead Marketing no mês. */
+    /** Pula o próximo da fila sem registrar lead (em reunião, almoço, folga). Pulo não é lead e não conta: o lead daquela
+     *  hora vai para o seguinte, e quem foi pulado continua com o mesmo número e volta a concorrer no próximo lead. */
     async skip() {
       const p = await Perfil.ensure();
       if (!p) return;
@@ -4566,26 +4594,23 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
       const v = Domain.vez().proximo;
       if (!v) return;
       const next = v.c;
-      const escolha = await new Promise((resolve) => {
-        const area = h('textarea', { class: 'input', id: 'skipMotivo', rows: 3, maxlength: 300, placeholder: 'Ex.: em reunião, de folga…' });
-        const opcao = (valor, titulo, texto) => h('label', { class: 'skip-opcao' },
-          h('input', { type: 'radio', name: 'skipVez', value: valor, checked: valor === 'ocupado' }),
-          h('span', {}, h('strong', { text: titulo }), h('small', { text: texto })));
+      const motivo = await new Promise((resolve) => {
+        const area = h('textarea', { class: 'input', id: 'skipMotivo', rows: 3, maxlength: 300, placeholder: 'Ex.: em reunião, almoço, de folga…' });
         const form = h('form', { id: 'skipForm', novalidate: true },
-          h('fieldset', { class: 'skip-opcoes' }, h('legend', { class: 'field__label', text: `Por que pular ${next.nome}?` }),
-            opcao('ocupado', 'Não pode atender agora (não conta)', `Em reunião, almoço ou folga. Este lead vai para o seguinte; ${next.nome} não perde nada: continua com ${contar(v.k.total, 'Lead Marketing', 'Lead Marketing')} no mês e volta a concorrer no próximo lead.`),
-            opcao('conta', 'Já recebeu por fora (conta 1 lead)', `${next.nome} já recebeu um Lead Marketing fora do sistema, ou foi combinado com a gestão: conta como 1 lead no mês para ${next.nome}, sem compensação.`)),
+          h('p', { class: 'skip-explica' }, 'Este lead vai para o seguinte da fila. ', h('b', { text: 'Pulo não é lead e não conta: ' }),
+            `${next.nome} continua com ${contar(v.k.total, 'lead', 'leads')} no mês, não perde nada e volta a concorrer no próximo lead.`),
           h('div', { class: 'field' }, h('label', { class: 'field__label', for: 'skipMotivo', text: 'Motivo (opcional)' }), area),
           h('p', { class: 'hint', text: 'Fica registrado no histórico em seu nome.' }));
         let r = null;
-        form.addEventListener('submit', (e) => { e.preventDefault(); r = { motivo: cleanText(area.value, 300), ocupado: form.elements.skipVez.value === 'ocupado' }; Modal.close(); });
+        form.addEventListener('submit', (e) => { e.preventDefault(); r = { motivo: cleanText(area.value, 300) }; Modal.close(); });
         Modal.open({ title: `Pular ${next.nome}?`, body: form, onClose: () => resolve(r),
           actions: [{ label: 'Cancelar' }, { label: `Pular ${next.nome}`, variant: 'btn--accent', submit: 'skipForm', icon: 'skip' }] });
       });
-      if (!escolha) return;
+      if (!motivo) return;
+      // guardaVez: true é como as versões antigas da página leem "não conta"
       const entry = {
         id: uid(), data: new Date().toISOString(), origem: 'pulo', consultor: next.nome, local: '', rede: '', estado: '',
-        lead: { nome: '—', telefone: '', email: '' }, obs: escolha.motivo, guardaVez: escolha.ocupado, ...Perfil.campos(p),
+        lead: { nome: '—', telefone: '', email: '' }, obs: motivo.motivo, guardaVez: true, ...Perfil.campos(p),
       };
       Store.commit((s) => {
         // Se outra pessoa mexeu na fila ao mesmo tempo, isto roda de novo em cima da fila dela: pula quem for o próximo agora
@@ -4595,9 +4620,7 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
       });
       const quem = entry.consultor;
       const seguinte = Domain.nextConsultant()?.nome || '—';
-      Toast.show(entry.guardaVez
-        ? `Vez de ${quem} pulada: não perde lead e volta a concorrer no próximo. Este lead vai para ${seguinte}.`
-        : `Vez de ${quem} pulada: contou 1 Lead Marketing no mês para ${quem}. Este lead vai para ${seguinte}.`);
+      Toast.show(`Vez de ${quem} pulada (não conta como lead): volta a concorrer no próximo. Este lead vai para ${seguinte}.`);
     },
 
     /** Valores padrão dos campos da planilha após cada registro. */
@@ -4694,7 +4717,7 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
           // Duas pessoas registrando pela fila no mesmo instante: a segunda pega o próximo, não o mesmo
           const agora = vezDaFila(s).proximo;
           entry.consultor = agora?.c.nome || a.consultor;
-          // Só Lead Marketing entra na conta; Webmotors e Indicação ficam com o próximo e a vez continua com ele
+          // Marketing e Indicação entram na conta; Webmotors fica com o próximo e a vez continua com ele
           if (contaNaFila(entry)) s.ultimoConsultor = entry.consultor;
           if (entry.consultor !== a.consultor) Toast.show(`Outra pessoa registrou pela fila ao mesmo tempo: “${nome}” ficou com ${entry.consultor}.`, 'error');
         }
@@ -5074,7 +5097,7 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
       const list = $('#consultList');
       if (!s.consultores.length) { list.replaceChildren(h('li', { class: 'empty', text: 'Nenhum consultor no rodízio.' })); Bases.renderExternos(); return; }
       list.replaceChildren(...s.consultores.map((c, i) => {
-        // A conta da fila (Lead Marketing no mês): azul = está com leads a menos que quem tem mais
+        // A conta da fila (leads de Marketing e Indicação no mês): azul = está com leads a menos que quem tem mais
         const k = vez.contagem[i];
         const falta = c.ativo ? vez.maior - k.total : 0;
         const outros = vez.contagem.filter((o) => o !== k && o.c.ativo);
@@ -5084,8 +5107,8 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
           next && next.id === c.id ? h('span', { class: 'tag tag--fila', style: 'margin-left:8px', text: 'Próximo' }) : null,
           falta > 0 ? h('span', { class: 'tag tag--menos', style: 'margin-left:8px', text: `${fmtNum(falta)} a menos` }) : null,
           !c.ativo ? h('span', { class: 'tag tag--warn', style: 'margin-left:8px', text: 'Pausado' }) : null),
-        h('span', { class: 'consult__count', title: 'A conta da fila: Lead Marketing recebidos no mês (pulos que contaram e ajuste ao entrar incluídos)',
-          text: `${contar(k.total, 'Lead Marketing', 'Lead Marketing')} no mês${k.empate ? ` (${fmtNum(k.empate)} do ajuste ao entrar)` : ''}` }),
+        h('span', { class: 'consult__count', title: 'A conta da fila: leads de Marketing e Indicação recebidos no mês, mais o ajuste de quem entrou no meio do mês. Pulo e Lead Webmotors não contam',
+          text: `${contar(k.total, 'lead', 'leads')} no mês${k.empate ? ` (${fmtNum(k.empate)} do ajuste ao entrar)` : ''}` }),
         gestao && atras ? h('button', { type: 'button', class: 'btn btn--sm btn--ghost', title: 'Entrou ou voltou no meio do mês: fica com o mesmo número de quem tem menos, sem receber o que ficou para trás', onClick: () => Bases.empatar(c) }, 'Empatar') : null,
         gestao && k.empate ? h('button', { type: 'button', class: 'btn btn--sm btn--ghost', onClick: () => Bases.tirarEmpate(c) }, 'Tirar ajuste') : null,
         h('span', { class: 'consult__actions' },
@@ -5133,7 +5156,7 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
       let n = 0;
       Store.commit((s) => { const c = { id: uid(), nome, ativo: true }; s.consultores.push(c); n = Domain.empatarAoEntrar(s, c); });
       input.value = '';
-      Toast.show(n ? `${nome} entrou no rodízio com o mesmo número de quem tem menos (ajuste de ${contar(n, 'Lead Marketing', 'Lead Marketing')} no mês) e segue a fila.` : `${nome} entrou no rodízio.`);
+      Toast.show(n ? `${nome} entrou no rodízio com o mesmo número de quem tem menos (ajuste de ${contar(n, 'lead', 'leads')} no mês) e segue a fila.` : `${nome} entrou no rodízio.`);
     },
 
     moveConsultant(i, delta) {
@@ -5156,7 +5179,7 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
         if (ativo) n = Domain.empatarAoEntrar(s, c); else Domain.guardarAoPausar(s, c);
       });
       Toast.show(!ativo ? `${nome} foi pausado no rodízio.`
-        : n ? `${nome} voltou ao rodízio com o mesmo número de quem tem menos (ajuste de ${contar(n, 'Lead Marketing', 'Lead Marketing')} no mês) e segue a fila.` : `${nome} voltou ao rodízio.`);
+        : n ? `${nome} voltou ao rodízio com o mesmo número de quem tem menos (ajuste de ${contar(n, 'lead', 'leads')} no mês) e segue a fila.` : `${nome} voltou ao rodízio.`);
     },
 
     /** Gestão: põe o consultor com o mesmo número de quem tem menos, sem receber o que ficou para trás (entrou ou voltou no meio do mês). */
@@ -5167,7 +5190,7 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
       if (!eu || !outros.length) return;
       const min = Math.min(...outros.map((k) => k.total));
       const ok = await Modal.confirm({ title: `Empatar ${c.nome}`,
-        message: `${c.nome} tem ${contar(eu.total, 'Lead Marketing', 'Lead Marketing')} no mês e quem tem menos entre os outros tem ${fmtNum(min)}. `
+        message: `${c.nome} tem ${contar(eu.total, 'lead', 'leads')} de Marketing e Indicação no mês e quem tem menos entre os outros tem ${fmtNum(min)}. `
           + `Empatando, ${c.nome} passa a contar ${fmtNum(min)} e segue a fila normalmente, sem receber os ${fmtNum(min - eu.total)} que ficaram para trás. `
           + 'Use para quem entrou ou voltou de pausa no meio do mês. Vale só este mês e fica no registro de atividade.',
         confirmLabel: 'Empatar' });
@@ -5179,7 +5202,7 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
 
     /** Gestão: tira o ajuste do mês (o consultor volta a contar só os leads que recebeu). */
     async tirarEmpate(c) {
-      const ok = await Modal.confirm({ title: `Tirar o ajuste de ${c.nome}`, message: `${c.nome} volta a contar só os Lead Marketing que recebeu no mês e pode receber vários seguidos até empatar.`, confirmLabel: 'Tirar o ajuste', danger: true });
+      const ok = await Modal.confirm({ title: `Tirar o ajuste de ${c.nome}`, message: `${c.nome} volta a contar só os leads que recebeu no mês e pode receber vários seguidos até empatar.`, confirmLabel: 'Tirar o ajuste', danger: true });
       if (!ok) return;
       Store.commit((s) => { const x = s.consultores.find((y) => y.id === c.id); if (x) delete x.empate; });
       Toast.show(`Ajuste de ${c.nome} retirado.`);
@@ -6052,7 +6075,7 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
     async remove(x) {
       const naConta = contaNaFila(x) && mesDaFila(x.data) === Domain.vez().mes;
       const ok = await Modal.confirm({ title: 'Excluir distribuição', message: `Excluir o registro de “${x.lead.nome}” (${x.consultor})? `
-        + (naConta ? `Ele entra na conta da fila: ${x.consultor} passa a ter 1 Lead Marketing a menos no mês e pode receber o próximo.` : 'A conta da fila não muda.'), confirmLabel: 'Excluir', danger: true });
+        + (naConta ? `Ele entra na conta da fila: ${x.consultor} passa a ter 1 lead a menos no mês e pode receber o próximo.` : 'A conta da fila não muda.'), confirmLabel: 'Excluir', danger: true });
       if (!ok) return;
       Store.commit((s) => { s.historico = s.historico.filter((y) => y.id !== x.id); });
       Toast.show('Distribuição excluída.');
@@ -6060,7 +6083,7 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
 
     /** Pulos da fila em tabela própria (não são leads): quem, quando, se contou na fila e o motivo. */
     pulosHeader: () => ['Consultor', 'Pulado em', 'Vez', 'Motivo', 'Registrado por'],
-    pulosRow: (x) => [x.consultor, fmtDateTime(x.data), x.guardaVez === true ? 'Não podia atender: não conta' : 'Contou como lead', x.obs || '', x.por || ''],
+    pulosRow: (x) => [x.consultor, fmtDateTime(x.data), 'Não conta como lead', x.obs || '', x.por || ''],
   };
 
   /* ---------- Exportar relatório: prévia, formato, colunas e abas ----------
@@ -6979,7 +7002,6 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
 
       const { pct, pct1 } = I;
       const C = (k, sentido = 1) => I.comp(t[k], a[k], r.vs, sentido);
-      const ocupados = pulos.filter((x) => x.guardaVez === true).length;
       // Cada número abre o Histórico com os leads dele (número zero não abre)
       const ir = (filtro, n, soGrupo = false) => (n ? I.linkHistorico(r, filtro, soGrupo) : null);
       // Distribuição
@@ -6989,7 +7011,7 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
         I.kpi('Para externos', fmtNum(t.passados), `${pct(t.passados, t.total)} dos leads · passados para a visita`, { comp: C('passados', 0), cor: 'ext', href: ir({ reuniao: 'externo' }, t.passados) }),
         I.kpi('Ganhos (vendas)', fmtNum(t.ganhos), `conversão ${pct1(t.ganhos, t.total)} dos leads${t.ganhosExt ? ` · ${fmtNum(t.ganhosExt)} de externos` : ''}`, { cls: 'is-ok', comp: C('ganhos'), dica: 'Leads do período com status Ganho no CRM', href: ir({ status: 'Ganho' }, t.ganhos) }),
         I.kpi('Perdidos', fmtNum(t.perdidos), `${pct(t.perdidos, t.total)} dos leads · ${fmtNum(t.negociacao)} em negociação`, { comp: C('perdidos', -1), dica: 'Leads do período com status Perdido no CRM', href: ir({ status: 'Perdido' }, t.perdidos) }),
-        I.kpi('Pulos da fila', fmtNum(pulos.length), pulos.length ? `não são leads · ${contar(ocupados, 'sem poder atender (não conta)', 'sem poder atender (não contam)')}, ${contar(pulos.length - ocupados, 'contou como lead', 'contaram como lead')}` : 'não são leads · nenhum pulo no período', { comp: I.comp(pulos.length, ant.pulos.length, r.vs, 0), href: ir({ origem: 'pulo' }, pulos.length, true) }));
+        I.kpi('Pulos da fila', fmtNum(pulos.length), pulos.length ? 'não são leads e não contam na fila' : 'não são leads · nenhum pulo no período', { comp: I.comp(pulos.length, ant.pulos.length, r.vs, 0), href: ir({ origem: 'pulo' }, pulos.length, true) }));
 
       // Reuniões: só dos internos (o externo faz a visita)
       const soExternos = $('#indGrupo').value === 'ext';

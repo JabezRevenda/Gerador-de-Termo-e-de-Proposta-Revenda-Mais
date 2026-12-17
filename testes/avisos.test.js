@@ -87,7 +87,7 @@ assert.equal(await so('sdr'), '0 ');
 assert.equal(await so('todos'), '3 bia,ramon-pc,renatha');
 papeis['bia@x.com'] = 'gestor';
 assert.equal(await so('sdr'), '1 bia');
-// Fila de reuniões (a mesma regra da página): quem tem menos Lead Marketing no mês recebe o próximo lead
+// Fila de reuniões (a mesma regra da página): quem tem menos leads de Marketing e Indicação no mês recebe o próximo
 import('../api/_push.js').then(function (m) {
   const AGORA = Date.UTC(2026, 11, 16, 15);   // 16/12/2026, meio-dia em Brasília
   const v = function (e) { return m.vezDaFila(e, AGORA); };
@@ -96,28 +96,31 @@ import('../api/_push.js').then(function (m) {
   const c4 = function () { return ['Bianca', 'Ramon', 'Renatha', 'Thyago'].map(function (n) { return { nome: n, ativo: true }; }); };
   const mkt = function (consultor, data, x) { return Object.assign({ origem: 'fila', origemLead: 'Lead Marketing', consultor: consultor, data: data }, x); };
 
-  // Só Lead Marketing conta, de qualquer aba; Webmotors, Indicação, sem origem e pulo "ocupado" não contam
+  // Lead Marketing e Indicação contam, de qualquer aba; Webmotors, sem origem e pulo (de qualquer tipo) não contam
   assert.equal(m.contaNaFila(mkt('Bianca', '2026-12-01T12:00:00Z')), true);
   assert.equal(m.contaNaFila({ origem: 'mkt', consultor: 'Bianca', origemLead: 'Lead Marketing' }), true);
   assert.equal(m.contaNaFila({ origem: 'mkt', consultor: 'Bianca' }), true);                       // antigo, pela aba
   assert.equal(m.contaNaFila({ origem: 'fila', consultor: 'Bianca', canal: 'Instagram' }), true);   // antigo, pelo canal
   assert.equal(m.contaNaFila({ origem: 'fila', consultor: 'Bianca', origemLead: 'Lead Webmotors' }), false);
   assert.equal(m.contaNaFila({ origem: 'fila', consultor: 'Bianca', canal: 'Webmotors' }), false);
-  assert.equal(m.contaNaFila({ origem: 'fila', consultor: 'Bianca', origemLead: 'Indicação' }), false);
+  assert.equal(m.contaNaFila({ origem: 'fila', consultor: 'Bianca', origemLead: 'Indicação' }), true);
+  assert.equal(m.contaNaFila({ origem: 'mkt', consultor: 'Bianca', origemLead: 'Indicação' }), true);
+  assert.equal(m.contaNaFila({ origem: 'fila', consultor: 'Bianca', canal: 'Indicação' }), true);    // antigo, pelo canal
   assert.equal(m.contaNaFila({ origem: 'fila', consultor: 'Bianca' }), false);                      // sem origem
   assert.equal(m.contaNaFila({ origem: 'fila', consultor: 'Bianca', origemLead: 'Lead Webmotors', canal: 'Instagram' }), false);   // a escolhida vale
   assert.equal(m.contaNaFila({ origem: 'rede', consultor: 'Bianca', canal: 'constructor' }), false);
-  assert.equal(m.contaNaFila({ origem: 'pulo', consultor: 'Bianca', guardaVez: true }), false);    // ocupado
-  assert.equal(m.contaNaFila({ origem: 'pulo', consultor: 'Bianca', guardaVez: false }), true);    // já recebeu por fora
-  assert.equal(m.contaNaFila({ origem: 'pulo', consultor: 'Bianca' }), true);                      // pulo antigo = perdeu a vez
+  assert.equal(m.contaNaFila({ origem: 'pulo', consultor: 'Bianca', guardaVez: true }), false);    // pulo não é lead
+  assert.equal(m.contaNaFila({ origem: 'pulo', consultor: 'Bianca', guardaVez: false }), false);
+  assert.equal(m.contaNaFila({ origem: 'pulo', consultor: 'Bianca' }), false);                      // pulo antigo também não
+  assert.equal(m.contaNaFila({ origem: 'pulo', consultor: 'Bianca', origemLead: 'Lead Marketing' }), false);
 
   // O mês é o de Brasília: 01/12 às 02h UTC ainda é 30/11 lá
   assert.equal(m.mesDaFila('2026-12-01T02:59:00Z'), '2026-11'); assert.equal(m.mesDaFila('2026-12-01T03:00:00Z'), '2026-12');
   let e = { consultores: c4(), ultimoConsultor: 'Ramon', historico: [
     mkt('Thyago', '2026-12-15T16:00:00Z'),
     { origem: 'fila', origemLead: 'Lead Webmotors', consultor: 'Bianca', data: '2026-12-15T15:00:00Z' },
-    { origem: 'fila', origemLead: 'Indicação', consultor: 'Bianca', data: '2026-12-15T14:00:00Z' },
-    mkt('Renatha', '2026-12-14T16:00:00Z'),
+    { origem: 'fila', origemLead: 'Indicação', consultor: 'Renatha', data: '2026-12-15T14:00:00Z' },   // Indicação conta
+
     { origem: 'mkt', origemLead: 'Lead Marketing', consultor: 'RAMON', data: '2026-12-10T16:00:00Z' },   // aba Lead Marketing também conta
     mkt('Thyago', '2026-12-09T16:00:00Z'),
     mkt('Renatha', '2026-12-08T16:00:00Z'),
@@ -147,14 +150,16 @@ import('../api/_push.js').then(function (m) {
   // Todos empatados: segue o rodízio, um para cada
   let f = fila();
   assert.deepEqual(f.leads(8), ['Ana', 'Bia', 'Caio', 'Duda', 'Ana', 'Bia', 'Caio', 'Duda']);
-  // Webmotors e Indicação ficam com o próximo e não mudam a vez
-  assert.equal(f.lead('Lead Webmotors'), 'Ana'); assert.equal(f.lead('Indicação'), 'Ana'); assert.equal(f.prox(), 'Ana');
-  assert.deepEqual(total(f.e), { Ana: 2, Bia: 2, Caio: 2, Duda: 2 });
+  // Webmotors fica com o próximo e não muda a vez; Indicação conta e a fila anda
+  assert.equal(f.lead('Lead Webmotors'), 'Ana'); assert.equal(f.prox(), 'Ana');
+  assert.equal(f.lead('Indicação'), 'Ana'); assert.equal(f.prox(), 'Bia');
+  assert.deepEqual(total(f.e), { Ana: 3, Bia: 2, Caio: 2, Duda: 2 });
+  assert.deepEqual(f.leads(3), ['Bia', 'Caio', 'Duda']);
   // Pulo "ocupado": o lead daquela hora vai para o seguinte; a pessoa continua com menos e recebe antes de quem já recebeu
   assert.equal(f.pular(true), 'Ana'); assert.equal(f.prox(), 'Bia');
   assert.equal(v(f.e).contagem[0].pulado, true);
   assert.deepEqual(f.leads(4), ['Bia', 'Ana', 'Caio', 'Duda']);
-  assert.deepEqual(total(f.e), { Ana: 3, Bia: 3, Caio: 3, Duda: 3 });   // ninguém perdeu lead
+  assert.deepEqual(total(f.e), { Ana: 4, Bia: 4, Caio: 4, Duda: 4 });   // ninguém perdeu lead
   // Ainda ocupada: pula de novo; o lead vai para o seguinte e ela continua na frente
   f = fila(); f.leads(4);
   f.pular(true); f.lead(); assert.equal(f.prox(), 'Ana');
@@ -165,10 +170,14 @@ import('../api/_push.js').then(function (m) {
   assert.deepEqual(f.leads(4), ['Caio', 'Ana', 'Bia', 'Duda']);
   // Todos pulados: o lead vai para quem tem menos mesmo assim
   f = fila(['Ana', 'Bia']); f.pular(true); f.pular(true); assert.equal(f.prox(), 'Ana');
-  // Pulo "já recebeu por fora" conta como um lead: não é compensado
+  // Pulo antigo (sem guardaVez ou com guardaVez false) também não conta: a conta é só de leads recebidos
   f = fila(); f.leads(4); assert.equal(f.pular(false), 'Ana');
-  assert.deepEqual(f.leads(4), ['Bia', 'Caio', 'Duda', 'Ana']);
-  assert.deepEqual(total(f.e), { Ana: 3, Bia: 2, Caio: 2, Duda: 2 });
+  assert.deepEqual(total(f.e), { Ana: 1, Bia: 1, Caio: 1, Duda: 1 });
+  assert.deepEqual(f.leads(4), ['Bia', 'Ana', 'Caio', 'Duda']);
+  assert.deepEqual(total(f.e), { Ana: 2, Bia: 2, Caio: 2, Duda: 2 });
+  f.e.historico.unshift({ origem: 'pulo', consultor: 'Bia', data: '2026-12-16T13:00:00Z' }, { origem: 'pulo', consultor: 'Bia', data: '2026-12-16T13:01:00Z' });
+  assert.equal(total(f.e).Bia, 2);
+  assert.equal(v(f.e).contagem[1].leads, 2);
   // Quem ficou para trás recebe primeiro, até empatar
   f = fila(); f.e.consultores[2].ativo = false; f.leads(6);   // Caio pausado: Ana, Bia e Duda com 2
   assert.deepEqual(total(f.e), { Ana: 2, Bia: 2, Caio: 0, Duda: 2 });

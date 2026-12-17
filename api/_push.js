@@ -131,26 +131,27 @@ export function origemLeadDe(x) {
 /** Mês (AAAA-MM) no horário de Brasília (UTC-3, sem horário de verão), igual na página e no servidor. */
 export function mesDaFila(quando) { const t = typeof quando === 'number' ? quando : Date.parse(quando); return Number.isNaN(t) ? '' : new Date(t - 3 * 3600000).toISOString().slice(0, 7); }
 
-/** O registro entra na conta da fila? Só Lead Marketing (de qualquer aba: fila ou Lead Marketing) e o pulo
- *  "já recebeu por fora", que conta como um lead. Lead Webmotors, Indicação, sem origem e o pulo "ocupado" não contam.
- *  A mesma regra da página (contaNaFila). */
+/** Origens de lead que entram na conta da fila (a mesma lista da página). */
+export const ORIGENS_QUE_CONTAM = ['Lead Marketing', 'Indicação'];
+
+/** O registro entra na conta da fila? Só lead de Marketing ou Indicação (de qualquer aba: fila ou Lead Marketing).
+ *  Pulo não é lead e nunca conta; Lead Webmotors e lead sem origem também não. A mesma regra da página (contaNaFila). */
 export function contaNaFila(x) {
-  if (!x || !x.consultor) return false;
-  if (x.origem === 'pulo') return x.guardaVez !== true;
-  return origemLeadDe(x) === 'Lead Marketing';
+  if (!x || !x.consultor || x.origem === 'pulo') return false;
+  return ORIGENS_QUE_CONTAM.indexOf(origemLeadDe(x)) !== -1;
 }
 
 /** Fila de reuniões, lida do histórico. A mesma regra da página (vezDaFila em distribuidor.html):
- *  - conta, para cada consultor do rodízio, os Lead Marketing recebidos no mês (contaNaFila), mais o ajuste de quem
+ *  - conta, para cada consultor do rodízio, os leads de Marketing e Indicação recebidos no mês (contaNaFila), mais o ajuste de quem
  *    entrou ou voltou de pausa no mês (c.empate = { mes, n }: entra empatado com quem tem menos). O lead feito com um
  *    nome antigo do consultor (c.nomesAntigos, gravado ao renomear) conta para ele;
  *  - o próximo lead vai para o ativo com menos. Empate: quem está há mais tempo sem receber; quem nunca recebeu,
  *    pela ordem do rodízio a partir de quem recebeu por último pela fila;
- *  - quem foi pulado sai da disputa só pelo lead daquela hora: volta no registro seguinte pela fila (de qualquer origem);
+ *  - pulo não é lead e não conta: quem foi pulado sai da disputa só pelo lead daquela hora: volta no registro seguinte pela fila (de qualquer origem);
  *  - o histórico vem do mais novo para o mais velho (cada registro entra no começo), e é essa ordem que vale para o pulo
  *    e para quem está há mais tempo sem receber, não o relógio de cada computador.
  *    Renomear/remover consultor grava ultimoConsultor + ultimoConsultorEm, que vale se for mais novo.
- *  agora: quando (ms), para saber o mês. Devolve { mes, ultimo, contagem: [{ nome, ativo, leads, pulos, empate, total,
+ *  agora: quando (ms), para saber o mês. Devolve { mes, ultimo, contagem: [{ nome, ativo, leads, empate, total,
  *  pulado, ha }], proximo: nome ou null, empatados: [nomes] }. ha = posição do último recebimento no histórico (maior = há mais tempo). */
 export function vezDaFila(estado, agora) {
   const mes = mesDaFila(agora === undefined ? Date.now() : agora);
@@ -159,7 +160,7 @@ export function vezDaFila(estado, agora) {
   lista.forEach(function (c, i) { [c.nome].concat(c.nomesAntigos || []).forEach(function (n) { const k = norm(n); if (k && !dono.has(k)) dono.set(k, i); }); });
   const contagem = lista.map(function (c) {
     const empate = c.empate && c.empate.mes === mes ? Math.max(0, Math.floor(Number(c.empate.n)) || 0) : 0;
-    return { nome: c.nome, ativo: !!c.ativo, leads: 0, pulos: 0, empate: empate, total: empate, pulado: false, ha: Infinity };
+    return { nome: c.nome, ativo: !!c.ativo, leads: 0, empate: empate, total: empate, pulado: false, ha: Infinity };
   });
   let ultimo = '', tUltimo = -Infinity, depoisDoUltimoLead = true;
   (estado.historico || []).forEach(function (x, pos) {
@@ -174,7 +175,7 @@ export function vezDaFila(estado, agora) {
     if (!k || !contaNaFila(x)) return;
     if (k.ha === Infinity) k.ha = pos;
     if (mesDaFila(x.data) !== mes) return;
-    k[x.origem === 'pulo' ? 'pulos' : 'leads']++;
+    k.leads++;
     k.total++;
   });
   const ajuste = estado.ultimoConsultorEm ? Date.parse(estado.ultimoConsultorEm) : NaN;
@@ -192,10 +193,10 @@ export function vezDaFila(estado, agora) {
   return { mes: mes, ultimo: ultimo, contagem: contagem, proximo: ordem[0].nome, empatados: ordem.map(function (k) { return k.nome; }) };
 }
 
-/** Último que recebeu Lead Marketing pela fila (vezDaFila). */
+/** Último que recebeu pela fila um lead que conta (vezDaFila). */
 export function ultimoDaFila(estado, agora) { return vezDaFila(estado, agora).ultimo; }
 
-/** Próximo da fila: o ativo com menos Lead Marketing no mês; empate segue o rodízio (vezDaFila). */
+/** Próximo da fila: o ativo com menos leads de Marketing e Indicação no mês; empate, quem está há mais tempo sem receber (vezDaFila). */
 export function proximo(estado, agora) { return vezDaFila(estado, agora).proximo; }
 
 /** O que mudou na fila entre duas versões do Distribuidor e quem deve ser avisado. */

@@ -64,12 +64,13 @@ const com = function (mudar) { const c = JSON.parse(JSON.stringify(base)); mudar
 assert.equal(permissaoDaMudanca(base, com(function () {})), null);
 assert.equal(permissaoDaMudanca(base, com(function (c) { c.historico[0].status = 'Ganho'; c.historico[0].campanha = 'Black Friday'; })), 'distribuidor.editar');
 assert.equal(permissaoDaMudanca(base, com(function (c) { c.historico[0].consultor = 'Renatha'; })), 'distribuidor.distribuir');
-// Origem do lead: entrar ou sair de Lead Marketing muda a conta da fila (pede distribuir); entre as que não contam, atualizar
+// Origem do lead: entrar ou sair da conta da fila (Lead Marketing e Indicação contam) pede distribuir; o resto, atualizar
 assert.equal(permissaoDaMudanca(base, com(function (c) { c.historico[0].origemLead = 'Lead Marketing'; })), 'distribuidor.distribuir');
+assert.equal(permissaoDaMudanca(base, com(function (c) { c.historico[0].origemLead = 'Indicação'; })), 'distribuidor.distribuir');
 assert.equal(permissaoDaMudanca(base, com(function (c) { c.historico[0].origemLead = 'Lead Webmotors'; })), 'distribuidor.editar');
-assert.equal(permissaoDaMudanca(base, com(function (c) { c.historico[0].origemLead = 'Indicação'; })), 'distribuidor.editar');
 const mktBase = com(function (c) { c.historico[0].origemLead = 'Lead Marketing'; });
-assert.equal(permissaoDaMudanca(mktBase, com(function (c) { c.historico[0].origemLead = 'Indicação'; })), 'distribuidor.distribuir');
+assert.equal(permissaoDaMudanca(mktBase, com(function (c) { c.historico[0].origemLead = 'Indicação'; })), 'distribuidor.editar');   // as duas contam
+assert.equal(permissaoDaMudanca(mktBase, com(function (c) { c.historico[0].origemLead = 'Lead Webmotors'; })), 'distribuidor.distribuir');
 assert.equal(permissaoDaMudanca(base, com(function (c) { c.consultores[0].empate = { mes: '2026-12', n: 3 }; })), 'distribuidor.gestao');   // ajuste do mês: gestão
 assert.equal(permissaoDaMudanca(base, com(function (c) { c.historico[0].devolveVez = true; })), 'distribuidor.distribuir');   // mexer na vez guardada
 assert.equal(permissaoDaMudanca(base, com(function (c) { c.externos = ['Ramon']; })), 'distribuidor.gestao');   // quem é consultor externo: gestão
