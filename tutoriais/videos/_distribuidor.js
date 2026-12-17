@@ -90,12 +90,13 @@ const PARTES = {
         } },
       { fala: 'No Lead Marketing é igual, mas a busca é por cidade ou por bairro: pras capitais e regiões divididas por bairro.',
         acao: async function (t) { await t.topo(800); await t.clicar('#tab-mkt', { depois: 900 }); await t.zoom('#panel-mkt', 1.35, 1000); await t.mover('#comboMkt'); await t.esperar(1600); await t.afastar(); } },
-      { fala: 'Na Fila de reuniões, o próximo lead de Marketing ou Indicação vai pra quem tem menos no mês, e a tela diz o porquê. Em azul, quem está com leads a menos: recebe antes. Webmotors e pulo não contam. No fim do mês, todo mundo fica com o mesmo número.',
+      { fala: 'Na Fila de reuniões, o próximo lead de Marketing ou Indicação vai pra quem tem menos no mês, e a tela diz o porquê. Depois dele, quem tem menos segue, na ordem dos próximos. Em azul, quem está com leads a menos. Webmotors e pulo não contam. No fim do mês, todo mundo fica com o mesmo número.',
         acao: async function (t) {
           await t.clicar('#tab-fila', { depois: 900 }); await t.zoom('.queue-summary', 1.4, 1000);
-          await t.destacar('#queueNextNote', { ms: 2400, etiqueta: 'O porquê' }); await t.afastar(700);
-          await t.zoom('#queueMenos', 1.3, 1000); await t.destacar('#queueMenos', { ms: 2800, etiqueta: 'Com leads a menos' }); await t.afastar(700);
-          await t.rolar('.queue-note'); await t.destacar('.queue-note', { ms: 3000, etiqueta: 'Como a fila decide' });
+          await t.destacar('#queueNextNote', { ms: 2200, etiqueta: 'O porquê' }); await t.afastar(700);
+          await t.zoom('#queueProximos', 1.5, 1000); await t.destacar('#queueProximos', { ms: 2200, etiqueta: 'Ordem dos próximos' }); await t.afastar(700);
+          await t.zoom('#queueList', 1.25, 1000); await t.destacar('#queueList', { ms: 2400, etiqueta: 'Azul: leads a menos' }); await t.afastar(700);
+          await t.rolar('.queue-note'); await t.destacar('.queue-note', { ms: 2800, etiqueta: 'Como a fila decide' });
         } },
       { fala: 'O próximo não pode atender, porque está em reunião ou de folga? Clica em Pular próximo. Pulo não é lead e não conta: o lead vai pro seguinte, e quem foi pulado não perde nada, volta a concorrer no próximo lead. Escreve o motivo... e fica tudo registrado no histórico.',
         acao: async function (t) {
