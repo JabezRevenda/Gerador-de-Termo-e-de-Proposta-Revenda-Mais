@@ -95,7 +95,7 @@ export function mudancasDistribuidor(antes, depois) {
         if (a.nome !== c.nome) ev.push('Renomeou o ' + par[1] + ' ' + a.nome + ' para ' + c.nome);
         if (a.ativo !== c.ativo) ev.push((c.ativo ? 'Reativou' : 'Pausou') + ' o ' + par[1] + ' ' + c.nome);
         if (JSON.stringify(a.empate || null) !== JSON.stringify(c.empate || null)) {
-          ev.push(c.empate && c.empate.n ? 'Ajustou a fila de ' + c.nome + ' para o mesmo número de quem tem menos: conta ' + c.empate.n + ' Lead Marketing a mais no mês' : 'Tirou o ajuste da fila de ' + c.nome);
+          ev.push(c.empate && c.empate.n ? 'Ajustou a fila de ' + c.nome + ' para o mesmo número de quem tem menos: conta ' + c.empate.n + (c.empate.n === 1 ? ' lead' : ' leads') + ' a mais no mês' : 'Tirou o ajuste da fila de ' + c.nome);
         }
       }
     });

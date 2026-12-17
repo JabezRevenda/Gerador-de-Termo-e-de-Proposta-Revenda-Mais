@@ -37,7 +37,7 @@ const mexida = Object.assign({}, base, { historico: [Object.assign({}, base.hist
 assert.deepEqual(mudancasDistribuidor(base, mexida), ['Editou a distribuição de Andrade: consultor de Thyago para Ramon', 'Mudou a fila pelo histórico: o próximo era Bianca, agora é Renatha']);
 // Ajuste do mês (entrar empatado) aparece no registro
 const empatou = Object.assign({}, base, { consultores: cons.map(function (c) { return c.nome === 'Ramon' ? Object.assign({}, c, { empate: { mes: '2026-12', n: 4 } }) : c; }) });
-assert.deepEqual(mudancasDistribuidor(base, empatou), ['Ajustou a fila de Ramon para o mesmo número de quem tem menos: conta 4 Lead Marketing a mais no mês']);
+assert.deepEqual(mudancasDistribuidor(base, empatou), ['Ajustou a fila de Ramon para o mesmo número de quem tem menos: conta 4 leads a mais no mês']);
 assert.deepEqual(mudancasDistribuidor(empatou, base), ['Tirou o ajuste da fila de Ramon']);
 // O campo antigo "último consultor" sozinho não muda mais a fila (o histórico manda)
 assert.deepEqual(mudancasDistribuidor(base, Object.assign({}, base, { ultimoConsultor: 'Ramon' })), []);
