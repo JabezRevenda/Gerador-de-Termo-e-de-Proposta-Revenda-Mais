@@ -24,8 +24,11 @@ const PARTES = {
         acao: async function (t) { await abrir(t); await t.zoom('#mainNav', 1.6, 1100); await t.destacar('#mainNav', { ms: 3200 }); await t.afastar(); } },
       { fala: 'Nos números do topo: os leads distribuídos hoje, os do mês, por onde eles chegaram... e quantos consultores estão no rodízio.',
         acao: async function (t) { await t.zoom('.grid--kpi >> nth=0', 1.3, 1100); await t.esperar(3600); await t.afastar(); } },
-      { fala: 'Aqui, o consultor da próxima reunião do rodízio... e quem foi o último. Quem é SDR clica em Atribuir lead e já cai na fila.',
-        acao: async function (t) { await t.zoom('.next-card', 1.5, 1000); await t.esperar(1400); await t.mover('.next-card .btn--accent'); await t.destacar('.next-card .btn--accent', { ms: 1800 }); await t.afastar(); } },
+      { fala: 'Aqui, o próximo da fila, com o porquê: quem tem menos Lead Marketing no mês recebe antes. Embaixo, quem foi o último. Quem é SDR clica em Atribuir lead e já cai na fila.',
+        acao: async function (t) {
+          await t.zoom('.next-card', 1.5, 1000); await t.destacar('#dashNextPorque', { ms: 2600, etiqueta: 'O porquê' });
+          await t.esperar(900); await t.mover('.next-card .btn--accent'); await t.destacar('.next-card .btn--accent', { ms: 1800 }); await t.afastar();
+        } },
       { fala: 'Do lado, a agenda do dia: as demonstrações de hoje e de amanhã, com o horário, o lead e o consultor. Clica em Entrar pra abrir a reunião.',
         acao: async function (t) {
           await t.zoom('#dashAgenda', 1.3, 1000); await t.esperar(1200);
@@ -87,15 +90,17 @@ const PARTES = {
         } },
       { fala: 'No Lead Marketing é igual, mas a busca é por cidade ou por bairro: pras capitais e regiões divididas por bairro.',
         acao: async function (t) { await t.topo(800); await t.clicar('#tab-mkt', { depois: 900 }); await t.zoom('#panel-mkt', 1.35, 1000); await t.mover('#comboMkt'); await t.esperar(1600); await t.afastar(); } },
-      { fala: 'Na Fila de reuniões, os leads vão em rodízio: um pra cada consultor, na ordem. Você vê o último, o próximo... e a ordem dos próximos leads.',
+      { fala: 'Na Fila de reuniões, o próximo Lead Marketing vai pra quem tem menos no mês, e a tela diz o porquê. Em azul, quem está com leads a menos: recebe antes. Webmotors e Indicação não contam. No fim do mês, todo mundo fica com o mesmo número.',
         acao: async function (t) {
-          await t.clicar('#tab-fila', { depois: 900 }); await t.zoom('#panel-fila', 1.25, 1000);
-          await t.destacar('#queueNext', { ms: 1600, etiqueta: 'Próximo' }); await t.destacar('#queueProximos', { ms: 2000 }); await t.afastar();
+          await t.clicar('#tab-fila', { depois: 900 }); await t.zoom('.fila-prox', 1.5, 1000);
+          await t.destacar('#queueNextNote', { ms: 2400, etiqueta: 'O porquê' }); await t.afastar(700);
+          await t.zoom('#queueList', 1.2, 1000); await t.destacar('#queueList', { ms: 2800, etiqueta: 'Azul: leads a menos' }); await t.afastar(700);
+          await t.rolar('.fila-regra'); await t.destacar('.fila-regra', { ms: 3000, etiqueta: 'Como a fila decide' });
         } },
-      { fala: 'O próximo não pode atender, porque está em reunião ou de folga? Clica em Pular próximo. Escolhe se ele guarda a vez, escreve o motivo... e fica tudo registrado no histórico.',
+      { fala: 'O próximo não pode atender, porque está em reunião ou de folga? Clica em Pular próximo. Não pode atender agora já vem marcado: o lead vai pro seguinte, e quem foi pulado não perde nada, volta a concorrer no próximo lead. Escreve o motivo... e fica tudo registrado no histórico.',
         acao: async function (t) {
           await t.clicar('#btnSkip', { depois: 900 }); await t.zoom('#modal .modal__dialog', 1.2, 900);
-          await t.clicar('#modal input[name="skipVez"][value="guardar"]', { depois: 500 });
+          await t.destacar('#modal .skip-opcao >> nth=0', { ms: 2600, etiqueta: 'Não conta' });
           await t.digitar('#skipMotivo', 'Em reunião com cliente', { delay: 45 }); await t.afastar(600);
           await t.clicar('#modalFoot .btn--accent', { depois: 1500 });
         } },
