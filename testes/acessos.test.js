@@ -30,11 +30,15 @@ assert.deepEqual(r.eventos.map(function (e) { return e.acao; }).sort(), ['Abriu 
 assert.equal(r.eventos[0].nome, 'Giovanna Alves'); assert.equal(r.eventos[0].ip, '200.1.2.3'); assert.equal(r.eventos[0].aparelho, 'Chrome · Windows');
 assert.equal(aparelho('Mozilla/5.0 (iPhone; CPU iPhone OS 17_0) Version/17.0 Mobile Safari/604.1'), 'Safari · iPhone/iPad');
 
-// Distribuidor: a fila anda pelo histórico. Trocar o consultor do último lead da fila muda o próximo e aparece no registro
+// Distribuidor: a fila é lida do histórico. Trocar o consultor de um Lead Marketing do mês muda o próximo e aparece no registro
 const cons = ['Bianca', 'Ramon', 'Renatha', 'Thyago'].map(function (nome, i) { return { id: 'c' + i, nome: nome, ativo: true }; });
-const base = { redes: [], marketing: [], consultores: cons, sdrs: [], ultimoConsultor: 'Thyago', historico: [{ id: 'h1', data: '2026-12-01T16:22:00Z', origem: 'fila', consultor: 'Thyago', lead: { nome: 'Andrade' } }] };
+const base = { redes: [], marketing: [], consultores: cons, sdrs: [], ultimoConsultor: 'Thyago', historico: [{ id: 'h1', data: new Date().toISOString(), origem: 'fila', origemLead: 'Lead Marketing', consultor: 'Thyago', lead: { nome: 'Andrade' } }] };
 const mexida = Object.assign({}, base, { historico: [Object.assign({}, base.historico[0], { consultor: 'Ramon' })] });
-assert.deepEqual(mudancasDistribuidor(base, mexida), ['Editou a distribuição de Andrade: consultor de Thyago para Ramon', 'Mudou a fila: último consultor de Thyago para Ramon (próximo agora: Renatha)']);
+assert.deepEqual(mudancasDistribuidor(base, mexida), ['Editou a distribuição de Andrade: consultor de Thyago para Ramon', 'Mudou a fila pelo histórico: o próximo era Bianca, agora é Renatha']);
+// Ajuste do mês (entrar empatado) aparece no registro
+const empatou = Object.assign({}, base, { consultores: cons.map(function (c) { return c.nome === 'Ramon' ? Object.assign({}, c, { empate: { mes: '2026-12', n: 4 } }) : c; }) });
+assert.deepEqual(mudancasDistribuidor(base, empatou), ['Ajustou a fila de Ramon para o mesmo número de quem tem menos: conta 4 Lead Marketing a mais no mês']);
+assert.deepEqual(mudancasDistribuidor(empatou, base), ['Tirou o ajuste da fila de Ramon']);
 // O campo antigo "último consultor" sozinho não muda mais a fila (o histórico manda)
 assert.deepEqual(mudancasDistribuidor(base, Object.assign({}, base, { ultimoConsultor: 'Ramon' })), []);
 // Consultor externo marcado na Gestão e reunião como negociação direta
