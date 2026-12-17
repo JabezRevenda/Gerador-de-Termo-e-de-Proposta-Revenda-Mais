@@ -604,6 +604,53 @@
 .tut-guia .tut-cap{margin:14px 0 4px}
 .tut-c .tut-ver{margin-top:12px;font-size:13.5px;font-weight:700;color:var(--red,#E8003D)}
 @media (max-width:860px){.tut-guia{flex-direction:column}.tut-guia .tut-capa{flex:none}.tut-guia .tut-c{padding:16px 18px 20px}.tut-guia .tut-c b{font-size:19px}}
+/* Artes de divulgação */
+.art-barra{display:flex;flex-wrap:wrap;align-items:center;gap:12px 18px;margin-top:18px}
+.art-barra .chips{margin:0;flex:1;min-width:0}
+.art-seg{display:inline-flex;gap:4px;padding:4px;border-radius:14px;background:var(--g1,#f2f3f6);flex-shrink:0}
+.art-seg button{font-family:inherit;font-size:13px;font-weight:600;border:0;background:transparent;color:var(--text-label,#444);padding:7px 14px;cursor:pointer;display:flex;flex-direction:column;align-items:center;line-height:1.2}
+.art-seg button small{font-size:10.5px;font-weight:500;color:var(--text-muted,#6b7280)}
+.art-seg button.on{background:var(--bg-card,#fff);color:var(--red,#E8003D);box-shadow:0 1px 2px rgba(17,24,39,.06),0 4px 14px rgba(17,24,39,.08)}
+.art-grade{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:18px;margin-top:18px}
+.art-g-status{grid-template-columns:repeat(auto-fill,minmax(210px,1fr))}
+.art{background:var(--bg-card,#fff);border:1px solid var(--border,#e3e3e3);border-radius:22px;overflow:hidden;display:flex;flex-direction:column;transition:transform .15s,box-shadow .15s}
+.art:hover{transform:translateY(-2px);box-shadow:0 12px 32px rgba(17,24,39,.10)}
+.art .art-img{display:block;width:100%;border:0;padding:0;margin:0;border-radius:0!important;background:var(--g1,#f2f3f6);cursor:zoom-in;aspect-ratio:1/1;overflow:hidden}
+.art .art-img.art-status{aspect-ratio:9/16}
+.art .art-img{border-bottom:1px solid var(--border,#e3e3e3)}
+.art-img img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .25s}
+.art-img:hover img{transform:scale(1.03)}
+.art-img:focus-visible{outline:2px solid var(--red,#E8003D);outline-offset:-2px}
+.art-c{padding:14px 16px 16px;display:flex;flex-direction:column;gap:4px;flex:1}
+.art-c small{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--red,#E8003D)}
+.art-c b{font-size:15px;line-height:1.3;color:var(--text-heading,#111827)}
+.art-c span{font-size:12.5px;color:var(--text-muted,#6b7280);line-height:1.4}
+.art-acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:auto;padding-top:10px}
+.art-acts .mat-open,.art-acts .btn-sec{font-size:12.5px;padding:8px 14px;text-decoration:none;text-align:center}
+.art-nota{font-size:12.5px;color:var(--text-muted,#6b7280);margin-top:22px;line-height:1.5}
+.art-vm{width:min(760px,100%)}
+.art-vm .vm-h b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-right:10px}
+.art-vm .vm-h .art-n{font-size:12.5px;color:var(--text-muted,#6b7280);margin-left:auto;margin-right:12px;white-space:nowrap}
+.art-vp{position:relative;display:flex;justify-content:center;align-items:center;padding:16px;background:var(--g1,#f2f3f6)}
+.art-vp img{display:block;max-width:100%;max-height:calc(100vh - 250px);border-radius:10px;box-shadow:0 8px 30px rgba(0,0,0,.18)}
+.art-vp .art-nav{position:absolute;top:50%;transform:translateY(-50%);width:42px;height:42px;border-radius:50%!important;border:0;background:rgba(255,255,255,.94);color:#111;box-shadow:0 2px 12px rgba(0,0,0,.3);font-size:24px;line-height:1;cursor:pointer;display:flex;align-items:center;justify-content:center}
+.art-vp .art-nav:hover{background:var(--red,#E8003D);color:#fff}
+.art-vp .art-ant{left:12px} .art-vp .art-prox{right:12px}
+.art-vm .vm-f .mat-open{text-decoration:none}
+.art-vm .vm-f .art-seg{margin-right:auto}
+.art-atalho{display:flex;align-items:center;gap:18px;margin-top:20px;padding:14px 20px 14px 14px;border-radius:22px;background:var(--bg-card,#fff);border:1px solid var(--border,#e3e3e3);cursor:pointer;transition:transform .15s,box-shadow .15s}
+.art-atalho:hover{transform:translateY(-2px);box-shadow:0 12px 32px rgba(17,24,39,.10)}
+.art-atalho:focus-visible{outline:2px solid var(--red,#E8003D);outline-offset:3px}
+.art-atalho-mini{display:flex;flex-shrink:0;padding-left:14px}
+.art-atalho-mini img{width:58px;height:58px;border-radius:12px;object-fit:cover;margin-left:-14px;border:2px solid var(--bg-card,#fff);box-shadow:0 4px 12px rgba(17,24,39,.15)}
+.art-atalho b{display:block;font-size:15px;color:var(--text-heading,#111827)}
+.art-atalho span{font-size:13px;color:var(--text-muted,#6b7280)}
+.art-atalho .art-atalho-go{margin-left:auto;font-size:13.5px;font-weight:700;color:var(--red,#E8003D);white-space:nowrap}
+@media (max-width:640px){.art-grade,.art-g-status{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.art-c{padding:10px 12px 12px}.art-c b{font-size:13.5px}.art-c span{display:none}.art-acts .mat-open,.art-acts .btn-sec{flex:1;padding:8px 8px}
+  .art-barra{flex-direction:column;align-items:stretch}.art-barra .art-seg{order:-1}.art-barra .art-seg button{flex:1}
+  .art-barra .chips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding:2px 0 6px}.art-barra .chips::-webkit-scrollbar{display:none}.art-barra .chip{white-space:nowrap;flex-shrink:0}
+ .art-vp{padding:10px}.art-vp img{max-height:calc(100vh - 230px)}.art-vm .vm-f .art-seg{margin-right:0;width:100%;justify-content:center}.art-vm .vm-f .art-seg button{flex:1}.art-vm .vm-f .mat-open,.art-vm .vm-f .btn-sec{flex:1;text-align:center}
+  .art-atalho{flex-wrap:wrap;gap:12px}.art-atalho .art-atalho-go{margin-left:0}}
 .dec{background:var(--bg-card,#fff);border:1px solid var(--border,#e3e3e3);border-radius:22px;padding:22px 24px}
 .dec-topo{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:10px}
 .dec-data{font-size:12px;color:var(--text-muted,#6b7280);margin-right:4px}
@@ -2181,6 +2228,72 @@ function playTut(id){ const x=TUT_DEF.find(v=>v.id===id); if(!x) return; const k
   $('#vbox').classList.add('on'); }
 /* marcar sem recriar o player: o vídeo continua de onde estava */
 function tutMarcar(id,b){ const k='tut:'+id; toggleSeen(k); b.textContent=seenGet()[k]?'✓ Assistido':'Marcar como assistido'; }
+/* ---------- ARTES DE DIVULGAÇÃO (midia/artes: o PNG original e a miniatura em mini/) ---------- */
+const ART_DIR='/midia/artes/';
+const ART_FMT={quadrado:{n:'Quadrado', uso:'Feed', px:'1080×1080'}, status:{n:'Status', uso:'Stories', px:'1080×1920'}};
+const ART_TEMAS=[
+  {k:'assinatura-eletronica', n:'Assinatura Eletrônica', pecas:[
+    {t:'Menos papel. Mais agilidade.', s:'Simplifique a assinatura dos contratos da sua loja.'},
+    {t:'Negociação concluída. Assinatura digital.', s:'Mais praticidade na formalização das suas vendas.'}]},
+  {k:'avaliacao-pro', n:'Avaliação Pro', pecas:[
+    {t:'Uma boa venda começa na compra.', s:'Avalie preços e custos antes de fechar negócio.'},
+    {t:'Menos achismo. Mais critério na compra.', s:'Organize suas avaliações e precificações.'}]},
+  {k:'checklist-digital', n:'Checklist Digital', pecas:[
+    {t:'Na entrada e na saída, cada detalhe conta.', s:'Documente as condições dos veículos da sua loja.'},
+    {t:'Cada detalhe registrado. Mais controle.', s:'Registre as condições dos veículos com fotos e informações.'}]},
+  {k:'crm-ia-sdr', n:'CRM + IA SDR', pecas:[
+    {t:'O atendimento mudou. Sua loja acompanhou?', s:'Inteligência artificial aplicada ao atendimento dos seus leads.'},
+    {t:'Mais agilidade no atendimento. Mais oportunidades.', s:'Organize seus leads e acompanhe as negociações.'}]},
+  {k:'gestao', n:'Gestão', pecas:[
+    {t:'Sua loja cresceu. Sua gestão acompanhou?', s:'Conecte estoque, vendas e financeiro.'},
+    {t:'Sua loja. Seus números. Mais controle.', s:'Estoque, vendas e financeiro em uma só solução.'}]},
+  {k:'programa-de-fidelidade', n:'Programa de Fidelidade', pecas:[
+    {t:'Ser cliente do Revenda Mais pode render mais.', s:'Suas indicações podem virar cashback na mensalidade.'},
+    {t:'Você indica. Sua parceria vale mais.', s:'Conheça os benefícios do Programa de Fidelidade.'}]},
+  {k:'reforma-tributaria', n:'Reforma tributária', pecas:[
+    {t:'Sua loja está preparada? O Revenda Mais está.', s:'Conte com recursos para IBS e CBS na emissão de NF-e.'},
+    {t:'IBS e CBS. Estamos preparados.', s:'Conheça os recursos do Revenda Mais para emissão de NF-e.'}]},
+  {k:'renave', n:'RENAVE', pecas:[
+    {t:'As regras mudam. Esteja preparado.', s:'Conheça a integração do Revenda Mais com o RENAVE.'}]}
+];
+const ARTES=ART_TEMAS.flatMap(g=>g.pecas.map((p,i)=>({...p, g, id:g.k+'-'+String(i+1).padStart(2,'0')})));
+const artArq=(a,f)=>ART_DIR+a.id+'-'+f+'.png', artMini=(a,f)=>ART_DIR+'mini/'+a.id+'-'+f+'.jpg', artNome=(a,f)=>'Revenda-Mais-'+a.id+'-'+f+'.png';
+function artFmt(){ if(!state.artFmt){ let f=''; try{ f=localStorage.getItem('rm:artFmt')||''; }catch(e){} state.artFmt=ART_FMT[f]?f:'quadrado'; } return state.artFmt; }
+function artFmtSet(f){ if(!ART_FMT[f]) return; state.artFmt=f; try{ localStorage.setItem('rm:artFmt',f); }catch(e){} render(); }
+const artLista=()=>{ const k=state.artTema||''; return k?ARTES.filter(a=>a.g.k===k):ARTES; };
+/* compartilhar a imagem (WhatsApp etc.) só aparece onde o navegador manda arquivo pela folha de compartilhar */
+let ART_PODE=null;
+function artPode(){ if(ART_PODE===null){ try{ ART_PODE=!!(navigator.share&&navigator.canShare&&navigator.canShare({files:[new File([new Blob(['x'],{type:'image/png'})],'a.png',{type:'image/png'})]})); }catch(e){ ART_PODE=false; } } return ART_PODE; }
+const ART_BLOB={};
+function artBlob(u){ return ART_BLOB[u]||(ART_BLOB[u]=fetch(u).then(r=>{ if(!r.ok) throw new Error('HTTP '+r.status); return r.blob(); }).catch(e=>{ delete ART_BLOB[u]; throw e; })); }
+async function artComp(id,f,b){ const a=ARTES.find(x=>x.id===id); if(!a) return; const u=artArq(a,f); if(b) b.disabled=true;
+  try{ const bl=await artBlob(u); await navigator.share({files:[new File([bl],artNome(a,f),{type:'image/png'})], title:a.g.n}); }
+  catch(e){ if(e&&e.name==='AbortError') return; toast(e&&e.name==='NotAllowedError'?'Arte carregada: toque em Compartilhar de novo.':'Não deu para compartilhar. Use Baixar.'); }
+  finally{ if(b) b.disabled=false; } }
+function artSeg(f,acao){ return `<div class="art-seg" role="group" aria-label="Formato">${Object.keys(ART_FMT).map(k=>`<button type="button" class="${k===f?'on':''}" aria-pressed="${k===f}" onclick="${acao(k)}">${ART_FMT[k].n}<small>${ART_FMT[k].uso} · ${ART_FMT[k].px}</small></button>`).join('')}</div>`; }
+function artBotoes(a,f){ return `<a class="mat-open" href="${artArq(a,f)}" download="${artNome(a,f)}">Baixar</a>${artPode()?`<button type="button" class="btn-sec" onpointerdown="artBlob('${artArq(a,f)}').catch(()=>{})" onclick="artComp('${a.id}','${f}',this)">Compartilhar</button>`:''}`; }
+function artCard(a){ const f=artFmt();
+  return `<div class="art"><button type="button" class="art-img art-${f}" onclick="artVer('${a.id}')" title="Ver a arte grande"><img src="${artMini(a,f)}" alt="${esc(a.g.n+': '+a.t)}" loading="lazy" decoding="async"></button>
+    <div class="art-c"><small>${esc(a.g.n)}</small><b>${esc(a.t)}</b><span>${esc(a.s)}</span><div class="art-acts">${artBotoes(a,f)}</div></div></div>`; }
+function artVer(id,f){ const a=ARTES.find(x=>x.id===id); if(!a) return; f=ART_FMT[f]?f:artFmt(); state.artVer={id,f};
+  const L=artLista(), i=L.findIndex(x=>x.id===id), nav=L.length>1&&i>=0;
+  $('#vbox').innerHTML=`<div class="vm art-vm" onclick="event.stopPropagation()"><div class="vm-h"><b>${esc(a.g.n+' · '+a.t)}</b>${nav?`<span class="art-n">${i+1} de ${L.length}</span>`:''}<button onclick="closeVid()" aria-label="Fechar">✕</button></div>
+    <div class="art-vp">${nav?`<button type="button" class="art-nav art-ant" onclick="artPasso(-1)" aria-label="Arte anterior">‹</button>`:''}<img src="${artArq(a,f)}" alt="${esc(a.g.n+': '+a.t)}">${nav?`<button type="button" class="art-nav art-prox" onclick="artPasso(1)" aria-label="Próxima arte">›</button>`:''}</div>
+    <div class="vm-f">${artSeg(f,k=>`artVer('${id}','${k}')`)}${artBotoes(a,f)}</div></div>`;
+  $('#vbox').classList.add('on'); if(artPode()) artBlob(artArq(a,f)).catch(()=>{}); }
+function artPasso(d){ const v=state.artVer, L=artLista(); if(!v||!L.length) return; let i=L.findIndex(a=>a.id===v.id); if(i<0) return; i=(i+d+L.length)%L.length; artVer(L[i].id,v.f); }
+document.addEventListener('keydown',e=>{ if(!document.querySelector('#vbox.on .art-vm')) return; if(e.key==='ArrowRight') artPasso(1); else if(e.key==='ArrowLeft') artPasso(-1); });
+function artAtalho(){ if(NOV) return ''; const mini=['crm-ia-sdr-01','gestao-02','avaliacao-pro-01','renave-01'].map(id=>ARTES.find(a=>a.id===id)).filter(Boolean);
+  return `<div class="art-atalho" role="button" tabindex="0" onclick="go('art')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();go('art')}"><div class="art-atalho-mini">${mini.map(a=>`<img src="${artMini(a,'quadrado')}" alt="" loading="lazy">`).join('')}</div>
+    <div><b>Artes de divulgação</b><span>${ARTES.length} artes prontas para o status e o feed, para baixar ou compartilhar.</span></div><span class="art-atalho-go">Ver as artes</span></div>`; }
+function renderArt(){ const f=artFmt(), k=state.artTema||'', L=artLista();
+  $('#view').innerHTML=`<div class="crumb"><a onclick="go('home')">Visão geral</a> / Artes</div>
+  <div class="t-head"><div><div class="eyebrow">Divulgação</div>${T('h1','art.title','Artes de divulgação')}${T('p','art.lead','Peças prontas para postar no status e no feed. Escolha o formato e toque numa arte para ver grande, baixar ou compartilhar.','class="lead"')}</div></div>
+  <div class="art-barra"><div class="chips"><span class="chip ${!k?'on':''}" onclick="state.artTema='';render()">Todas (${ARTES.length})</span>${ART_TEMAS.map(g=>`<span class="chip ${k===g.k?'on':''}" onclick="state.artTema='${g.k}';render()">${esc(g.n)} (${g.pecas.length})</span>`).join('')}</div>
+    ${artSeg(f,x=>`artFmtSet('${x}')`)}</div>
+  <div class="art-grade art-g-${f}">${L.map(artCard).join('')}</div>
+  <p class="art-nota">Os arquivos são os originais, em PNG. Quadrado (1080×1080) é para o feed; Status (1080×1920), para o status do WhatsApp e os stories.</p>`; }
+
 /* avisos no celular e no navegador (comum.js): quem ainda não ligou vê o botão aqui */
 function decAvisoBtn(){ if(!NO_SITE||!RM.avisos) return ''; const e=RM.avisos.estado(); if(e==='sem') return '';
   if(e==='ligado') return `<span class="dec-sino on">${ICO.sino}Avisos ligados neste aparelho</span>`;
@@ -2450,6 +2563,7 @@ const ICO={
  pol:SVG('<path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6"/><path d="M8 13h8M8 17h5"/>'),
  obj:SVG('<path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.4A8 8 0 1 1 21 12z"/><path d="M9 11h6M9 14h4"/>'),
  lib:SVG('<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>'),
+ art:SVG('<rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="9" cy="9" r="2"/><path d="m21 15-5-5L5 21"/>'),
  dir:SVG('<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>'),
  res:SVG('<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>'),
  cfg:SVG('<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>'),
@@ -2457,14 +2571,14 @@ const ICO={
  fusdr:SVG('<path d="M14 9a2 2 0 0 1-2 2H6l-4 4V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2z"/><path d="M18 9h2a2 2 0 0 1 2 2v11l-4-4h-6a2 2 0 0 1-2-2v-1"/>'),
  dor:SVG('<path d="M9 18h6M10 22h4"/><path d="M12 2a7 7 0 0 0-4 12.7c.6.5 1 1.3 1 2.1V18h6v-1.2c0-.8.4-1.6 1-2.1A7 7 0 0 0 12 2z"/>'),
 };
-const TOP_DEF={dec:'Decisões e diretrizes',tut:'Tutoriais',res:'Resultados',novo:'Sou novo',sim:'Simulados',prod:'Produtos',pol:'Política Comercial',obj:'Objeções de vendas',fu:'Follow-up',fusdr:'Follow-up SDR',dor:'Dor × Solução',lib:'Materiais',dir:'Direcionamentos',cfg:'Configuração geral'};
-const NAV_GROUPS=[{id:'dirt',t:'Diretoria',items:['dec']},{id:'tre',t:'Treinamento',items:['tut','novo','sim']},{id:'ven',t:'Vendas',items:['prod','pol','obj','fu','fusdr','dor']},{id:'apo',t:'Apoio',items:['lib','dir']},{id:'adm',t:'Administração',items:['res','cfg'],editOnly:true}];
+const TOP_DEF={dec:'Decisões e diretrizes',tut:'Tutoriais',res:'Resultados',novo:'Sou novo',sim:'Simulados',prod:'Produtos',pol:'Política Comercial',obj:'Objeções de vendas',fu:'Follow-up',fusdr:'Follow-up SDR',dor:'Dor × Solução',lib:'Materiais',art:'Artes',dir:'Direcionamentos',cfg:'Configuração geral'};
+const NAV_GROUPS=[{id:'dirt',t:'Diretoria',items:['dec']},{id:'tre',t:'Treinamento',items:['tut','novo','sim']},{id:'ven',t:'Vendas',items:['prod','pol','obj','fu','fusdr','dor']},{id:'apo',t:'Apoio',items:['lib','art','dir']},{id:'adm',t:'Administração',items:['res','cfg'],editOnly:true}];
 function navCfg(){ let c={}; try{ c=JSON.parse(img('cfg:nav')||'{}')||{}; }catch(e){} c.grp=c.grp||{}; c.ord=c.ord||[]; c.pages=c.pages||{}; return c; }
 function grpOf(v){ const c=navCfg(); if(c.grp[v]&&NAV_GROUPS.some(g=>g.id===c.grp[v])) return c.grp[v]; return (NAV_GROUPS.find(g=>g.items.includes(v))||NAV_GROUPS[0]).id; }
 function topOrder(){ const c=navCfg(), def=NAV_GROUPS.flatMap(g=>g.items).concat([...TOP_PG]); const o=c.ord.filter(v=>TOP_DEF[v]);
   /* item que ainda não está na ordem salva (aba nova) entra logo depois do anterior dele na lista padrão */
   def.forEach((v,i)=>{ if(o.includes(v)) return; const ant=def.slice(0,i).reverse().find(x=>o.includes(x)); o.splice(ant?o.indexOf(ant)+1:o.length,0,v); }); return o; }
-function renderTop(){ syncPaginas(); const L=getL(), E=state.edit, cnt={dec:decMinhas().length, tut:TUT_DEF.length, res:getRes().length, sim:Object.values(SIMS()).reduce((a,s)=>a+s.qs.length,0), cfg:0, dir:getD().length, novo:getO().secs.reduce((a,s)=>a+s.vids.length,0), lib:L.mats.length, prod:L.prods.length, obj:L.objs.length, pol:faqsOf('politica').length, fu:FU_TR.length*FU_PASSOS.length, fusdr:FS_N(), dor:L.dores.length};
+function renderTop(){ syncPaginas(); const L=getL(), E=state.edit, cnt={dec:decMinhas().length, tut:TUT_DEF.length, res:getRes().length, sim:Object.values(SIMS()).reduce((a,s)=>a+s.qs.length,0), cfg:0, dir:getD().length, novo:getO().secs.reduce((a,s)=>a+s.vids.length,0), lib:L.mats.length, art:ARTES.length, prod:L.prods.length, obj:L.objs.length, pol:faqsOf('politica').length, fu:FU_TR.length*FU_PASSOS.length, fusdr:FS_N(), dor:L.dores.length};
   const vis=v=>NOV?(v==='novo'||NOV.inc.includes(v)):((v!=='cfg'&&v!=='res')||E), ord=topOrder();
   const pgEd=v=>E&&!NOV&&TOP_PG.has(v)?`<button class="nav-ed" title="Renomear página" onclick="event.stopPropagation();paginaRenomear('${v}')">✎</button><button class="nav-ed nav-del" title="Remover página" onclick="event.stopPropagation();paginaExcluir('${v}')">🗑</button>`:'';
   const grpHTML=g=>{ const its=ord.filter(v=>grpOf(v)===g.id&&vis(v)), add=E&&!NOV&&!g.editOnly; if(!its.length&&!add) return '';
@@ -2492,6 +2606,7 @@ function render(){
   const v=state.view;
   if(v==='home') return renderHome();
   if(v==='lib') return renderLib();
+  if(v==='art'&&!NOV) return renderArt();
   if(v==='prod') return renderProd();
   if(v==='obj') return renderObj();
   if(v==='fu') return renderFu();
@@ -2703,6 +2818,7 @@ function renderLib(){
   const used=groups.filter(g=>L.mats.some(m=>m.mod===g.id));
   $('#view').innerHTML=`<div class="crumb"><a onclick="go('home')">Visão geral</a> / Materiais</div>
     <div class="t-head"><div><div class="eyebrow">Biblioteca</div>${T('h1','lib.title','Materiais e artigos')}${T('p','lib.lead','Arquivos, apresentações, planilhas e artigos de apoio, organizados por módulo.','class="lead"')}</div></div>
+    ${artAtalho()}
     ${E?`<div class="lib-actions"><button class="btn-start" onclick="matUpload(state.libFilter||'')">＋ Enviar arquivos</button><button class="btn-sec" onclick="matLink(state.libFilter||'')">🔗 Adicionar link</button><span class="lib-hint">PDF, Word, Excel, PowerPoint, imagens… Os arquivos vão dentro do dash ao baixar a versão final.</span></div>`:''}
     ${used.length>1||f?`<div class="chips"><span class="chip ${!f?'on':''}" onclick="state.libFilter='';render()">Todos (${L.mats.length})</span>${used.map(g=>`<span class="chip ${f===g.id&&f!==''?'on':''}" onclick="state.libFilter='${g.id}';render()">${esc(g.name)} (${L.mats.filter(m=>m.mod===g.id).length})</span>`).join('')}</div>`:''}
     ${L.mats.length?groups.filter(g=>(!f||g.id===f)&&L.mats.some(m=>m.mod===g.id)).map(g=>`<div class="lib-g"><div class="lib-gh">${g.color?`<span class="dot" style="background:${g.color}"></span>`:''}${esc(g.name)}</div>${matList(L.mats.filter(m=>m.mod===g.id))}</div>`).join('')
@@ -3425,7 +3541,7 @@ function renderHome(){
       <div class="stat"><div class="n">${topicsDone}</div><div class="l">tópicos publicados</div></div>
     </div>
     ${(()=>{ const u=decOrdem(decMinhas())[0]; return u?`<div class="dec-aviso" onclick="go('dec')"><span class="dec-aviso-ic">${ICO.dec}</span><div><small>Diretoria · ${decData(u.data)}</small><b>${strip(txt('dec.'+u.id+'.t',u.t))}</b></div><span class="dec-aviso-ver">Ler</span></div>`:''; })()}
-    <div class="quick">${[['dec','📣','Decisões e diretrizes','Decisões da diretoria e novas formas comerciais',decMinhas().length],['tut','🎬','Tutoriais','Vídeos passo a passo de cada ferramenta',TUT_DEF.length],['novo','🎓','Sou novo','Trilha de vídeos para quem está chegando',getO().secs.reduce((a,s)=>a+s.vids.length,0)],['lib','📚','Materiais','Arquivos e artigos de apoio',getL().mats.length],['prod','📦','Produtos','Portfólio e benefícios',getL().prods.length],['obj','💬','Objeções de vendas','O que o cliente diz e como responder',getL().objs.length],['fu','📤','Follow-up','Mensagens prontas para depois da proposta',FU_TR.length*FU_PASSOS.length],['fusdr','📲','Follow-up SDR','Mensagens do SDR por situação do lead',FS_N()],['dor','🎯','Dor × Solução','A dor do cliente e o que resolve',getL().dores.length],['pol','📋','Política Comercial','Tabelas de preço e regras de alçada',faqsOf('politica').length],['dir','🔗','Direcionamentos','Formulários, ferramentas e links úteis',getD().length],['sim','📝','Simulados','Política, processos e fundamentos',Object.values(SIMS()).reduce((a,s)=>a+s.qs.length,0)]].map(([v,ic,n,d,c])=>`<div class="qk" onclick="go('${v}')"><div class="qk-ic">${ic}</div><div><b>${n}</b><span>${d}</span></div><span class="pill ${c?'ok':'wip'}">${c||'Em breve'}</span></div>`).join('')}</div>
+    <div class="quick">${[['dec','📣','Decisões e diretrizes','Decisões da diretoria e novas formas comerciais',decMinhas().length],['tut','🎬','Tutoriais','Vídeos passo a passo de cada ferramenta',TUT_DEF.length],['novo','🎓','Sou novo','Trilha de vídeos para quem está chegando',getO().secs.reduce((a,s)=>a+s.vids.length,0)],['lib','📚','Materiais','Arquivos e artigos de apoio',getL().mats.length],['art','🖼️','Artes','Peças prontas para status e feed',ARTES.length],['prod','📦','Produtos','Portfólio e benefícios',getL().prods.length],['obj','💬','Objeções de vendas','O que o cliente diz e como responder',getL().objs.length],['fu','📤','Follow-up','Mensagens prontas para depois da proposta',FU_TR.length*FU_PASSOS.length],['fusdr','📲','Follow-up SDR','Mensagens do SDR por situação do lead',FS_N()],['dor','🎯','Dor × Solução','A dor do cliente e o que resolve',getL().dores.length],['pol','📋','Política Comercial','Tabelas de preço e regras de alçada',faqsOf('politica').length],['dir','🔗','Direcionamentos','Formulários, ferramentas e links úteis',getD().length],['sim','📝','Simulados','Política, processos e fundamentos',Object.values(SIMS()).reduce((a,s)=>a+s.qs.length,0)]].map(([v,ic,n,d,c])=>`<div class="qk" onclick="go('${v}')"><div class="qk-ic">${ic}</div><div><b>${n}</b><span>${d}</span></div><span class="pill ${c?'ok':'wip'}">${c||'Em breve'}</span></div>`).join('')}</div>
     <div class="section-title">Módulos</div>
     <div class="grid">${MODULES.map(m=>{
       const c=modCount(m);
@@ -4137,8 +4253,9 @@ $('#q').addEventListener('input', e=>{
        const mt=getL().mats.filter(m=>{ const hay=norm(strip(txt('mat.'+m.id+'.t',m.title))+' '+strip(txt('mat.'+m.id+'.d',''))+' '+(m.name||'')); return q.split(/\s+/).every(w=>hay.includes(w)); });
        const dc=decMinhas().filter(x=>{ const hay=norm(strip(txt('dec.'+x.id+'.t',x.t))+' '+strip(txt('dec.'+x.id+'.x',x.x))+' '+(x.r||[]).join(' ')+' '+(x.area||'')+' '+(x.tipo||'')+' decisao diretriz diretoria comunicado'); return q.split(/\s+/).every(w=>hay.includes(w)); });
        const ds=dorVer()?getL().dores.filter(d=>{ const D=DOR_DEF[d.id]||{}, k='dor.'+d.id; const hay=norm(strip(['dor','q','prod','sol','obs'].map(c=>txt(k+'.'+c,D[c]?esc(D[c]):'')).join(' ')+' '+txt(k+'.ben',D.ben?ul(D.ben.map(esc)):''))+' '+dorCat(d.id)+' dor solucao'); return q.split(/\s+/).every(w=>hay.includes(w)); }):[];
+       const ar=NOV?[]:ARTES.filter(a=>{ const hay=norm(a.g.n+' '+a.t+' '+a.s+' arte artes divulgacao'); return q.split(/\s+/).every(w=>hay.includes(w)); });
        const dr=getD().filter(x=>{ const hay=norm(strip(txt('dir.'+x.id+'.n',x.n))+' '+strip(txt('dir.'+x.id+'.d',x.d||''))+' '+x.grp+' formulario link direcionamento'); return q.split(/\s+/).every(w=>hay.includes(w)); });
-       return buscaAbasHTML(buscaAbas(q))+(dc.length?`<div class="section-title" style="margin-top:24px">📣 Decisões e diretrizes (${dc.length})</div><div class="dec-lista">${dc.map(decCard).join('')}</div>`:'')+(dr.length?`<div class="section-title" style="margin-top:24px">🔗 Direcionamentos (${dr.length})</div><div class="dgrid">${dr.map(dirCard).join('')}</div>`:'')+(ob.length?`<div class="section-title" style="margin-top:24px">💬 Objeções de vendas (${ob.length})</div>${objHTML(ob,false)}`:'')+(ds.length?`<div class="section-title" style="margin-top:24px">🎯 Dor × Solução (${ds.length})</div><div class="dor-mx">${ds.map(dorLinha).join('')}</div>`:'')+(mt.length?`<div class="section-title" style="margin-top:24px">📚 Materiais (${mt.length})</div>${matList(mt)}`:'')+fuBuscaHTML(q)+fsBuscaHTML(q); })()}`;
+       return buscaAbasHTML(buscaAbas(q))+(dc.length?`<div class="section-title" style="margin-top:24px">📣 Decisões e diretrizes (${dc.length})</div><div class="dec-lista">${dc.map(decCard).join('')}</div>`:'')+(dr.length?`<div class="section-title" style="margin-top:24px">🔗 Direcionamentos (${dr.length})</div><div class="dgrid">${dr.map(dirCard).join('')}</div>`:'')+(ob.length?`<div class="section-title" style="margin-top:24px">💬 Objeções de vendas (${ob.length})</div>${objHTML(ob,false)}`:'')+(ds.length?`<div class="section-title" style="margin-top:24px">🎯 Dor × Solução (${ds.length})</div><div class="dor-mx">${ds.map(dorLinha).join('')}</div>`:'')+(mt.length?`<div class="section-title" style="margin-top:24px">📚 Materiais (${mt.length})</div>${matList(mt)}`:'')+(ar.length?`<div class="section-title" style="margin-top:24px">🖼️ Artes (${ar.length})</div><div class="art-grade art-g-${artFmt()}">${ar.map(artCard).join('')}</div>`:'')+fuBuscaHTML(q)+fsBuscaHTML(q); })()}`;
   if(res.length===1) document.querySelector('.faq').classList.add('open');
 });
 
