@@ -168,6 +168,14 @@ import('../api/_push.js').then(function (m) {
   // Duas puladas seguidas: o lead vai para a terceira; depois as duas
   f = fila(); f.leads(4); f.pular(true); assert.equal(f.pular(true), 'Bia');
   assert.deepEqual(f.leads(4), ['Caio', 'Ana', 'Bia', 'Duda']);
+  // Vez guardada: teve a vez pulada e ainda não recebeu; no empate, recebe antes de quem está há mais tempo sem receber
+  f = fila(); f.leads(4);                                          // todos com 1; Ana é quem está há mais tempo sem receber
+  f.e.historico.unshift({ origem: 'pulo', consultor: 'Caio', data: '2026-12-16T13:00:00Z' });   // Caio pulado fora da vez
+  assert.equal(v(f.e).contagem[2].guardada, true); assert.equal(v(f.e).contagem[0].guardada, false);
+  assert.equal(f.lead(), 'Ana');                                   // pulado: fica fora deste lead
+  assert.equal(f.prox(), 'Caio');                                  // vez guardada vale antes de Bia (mais tempo sem receber)
+  assert.equal(f.lead(), 'Caio'); assert.equal(v(f.e).contagem[2].guardada, false);   // recebeu: a vez guardada sai
+  assert.deepEqual(f.leads(2), ['Bia', 'Duda']);
   // Todos pulados: o lead vai para quem tem menos mesmo assim
   f = fila(['Ana', 'Bia']); f.pular(true); f.pular(true); assert.equal(f.prox(), 'Ana');
   // Pulo antigo (sem guardaVez ou com guardaVez false) também não conta: a conta é só de leads recebidos

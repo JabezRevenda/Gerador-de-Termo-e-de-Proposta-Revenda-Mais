@@ -316,8 +316,22 @@ select.input { cursor: pointer; padding-right: 32px; }
 .queue__item.is-paused { opacity: .55; text-decoration: line-through; }
 .queue__item.has-menos { border: 2px dashed var(--fila-menos); }
 .queue__item.has-menos .queue__n { color: var(--fila-menos); }
+.queue__item.has-guardada { border: 2px dashed var(--c-accent); }   /* vermelho vale mais que o azul: o motivo é a vez guardada */
 .queue__menos { font-size: .72rem; font-weight: 700; padding: 2px 8px; border-radius: 99px; background: var(--fila-menos); color: #fff; text-decoration: none; display: inline-block; white-space: nowrap; }
 :root[data-tema="escuro"] .queue__menos { color: #0b1220; }
+.queue__guardada { font-size: .72rem; font-weight: 700; padding: 2px 8px; border-radius: 99px; background: var(--c-accent); color: #fff; text-decoration: none; display: inline-block; white-space: nowrap; }
+.queue-guardadas { display: flex; gap: 10px; align-items: flex-start; padding: 12px 14px; margin-bottom: 14px; border-radius: var(--radius-sm); background: var(--c-accent-soft); border: 1px solid var(--c-accent); }
+.queue-guardadas > .icon { color: var(--c-accent); flex: none; margin-top: 2px; }
+.queue-guardadas strong { display: block; margin-bottom: 4px; }
+.queue-guardadas ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; font-size: .88rem; }
+.queue-guardadas li b { color: var(--c-accent); }
+.queue-guardadas small { display: block; margin-top: 6px; color: var(--c-text-soft); font-size: .8rem; }
+/* Legenda das cores da fila: branco = vez normal do rodízio, vermelho pontilhado = vez guardada, azul pontilhado = leads a menos */
+.queue-legenda { list-style: none; margin: 10px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: .8rem; color: var(--c-text-soft); }
+.queue-legenda li { display: inline-flex; align-items: center; gap: 6px; }
+.queue-legenda__cor { width: 26px; height: 14px; border-radius: 99px; border: 1px solid var(--c-border); background: var(--bg-card, #fff); flex: none; }
+.queue-legenda__cor--guardada { border: 2px dashed var(--c-accent); }
+.queue-legenda__cor--menos { border: 2px dashed var(--fila-menos); }
 .queue__titulo { display: block; margin-bottom: 8px; }
 .queue-aviso { margin: -8px 0 14px; font-size: .82rem; color: var(--c-warn); }
 .queue-note ul { margin: 6px 0 0; padding-left: 18px; display: grid; gap: 4px; list-style: disc; }
@@ -325,11 +339,12 @@ select.input { cursor: pointer; padding-right: 32px; }
 
 .queue-proximos { margin-bottom: 16px; }
 .queue-proximos__lista { list-style: none; margin: 8px 0 0; padding: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
-.queue-proximos__lista li { display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 99px; background: var(--c-bg); font-size: .88rem; }
-.queue-proximos__lista li:first-child { background: var(--c-accent); color: #fff; font-weight: 700; }
+.queue-proximos__lista li { display: inline-flex; align-items: center; gap: 6px; padding: 5px 11px; border-radius: 99px; background: var(--bg-card, #fff); border: 2px solid var(--c-border); font-size: .88rem; }
+.queue-proximos__lista li:first-child { font-weight: 700; box-shadow: 0 1px 4px rgba(20, 24, 40, .12); }
+.queue-proximos__lista li.is-menos { border: 2px dashed var(--fila-menos); }
+.queue-proximos__lista li.is-guardada { border: 2px dashed var(--c-accent); }
 .queue-proximos__lista li + li::before { content: '→'; color: var(--c-text-soft); margin: 0 4px 0 -2px; }
 .queue-proximos__lista b { font-variant-numeric: tabular-nums; }
-.queue-proximos__lista li:first-child .queue__menos { background: #fff; color: var(--fila-menos); }
 .leads-vend { margin-top: 16px; --lv-web: #E8003D; --lv-mkt: #5b3aa6; --lv-ind: #0b8a6f; --lv-sem: #9aa0b3; }   /* cores conferidas (daltonismo e contraste), Mkt · Web · Indicação */
 :root[data-tema="escuro"] .leads-vend { --lv-web: #ff4d78; --lv-mkt: #9a7bf0; --lv-ind: #10a090; --lv-sem: #6b7280; }
 .leads-vend__head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; margin-bottom: 10px; }
@@ -1570,6 +1585,11 @@ a.funil__linha:hover > span:first-child{text-decoration:underline}
             <div class="queue-proximos">
               <span class="queue-summary__label" id="lbl-queueProximos">Ordem dos próximos leads da fila</span>
               <ol class="queue-proximos__lista" id="queueProximos" aria-labelledby="lbl-queueProximos"></ol>
+              <ul class="queue-legenda" aria-label="O que cada cor quer dizer">
+                <li><span class="queue-legenda__cor" aria-hidden="true"></span>Branco: vez normal do rodízio</li>
+                <li><span class="queue-legenda__cor queue-legenda__cor--guardada" aria-hidden="true"></span>Vermelho pontilhado: vez guardada (teve a vez pulada)</li>
+                <li><span class="queue-legenda__cor queue-legenda__cor--menos" aria-hidden="true"></span>Azul pontilhado: está com leads a menos</li>
+              </ul>
             </div>
             <span class="queue-summary__label queue__titulo" id="lbl-queueList">Rodízio · leads de Marketing e Indicação recebidos <span id="queueMes"></span></span>
             <ol class="queue" id="queueList" aria-labelledby="lbl-queueList"></ol>
@@ -1583,8 +1603,8 @@ a.funil__linha:hover > span:first-child{text-decoration:underline}
                 <li><b>Quem tem menos leads no mês recebe o próximo.</b> Assim, no fim do mês, todos ficam com o mesmo número.</li>
                 <li><b>Contam só os leads de Marketing e Indicação</b> recebidos, pela fila ou pela aba Lead Marketing.</li>
                 <li><b>Não contam:</b> pulo (não é lead) e Lead Webmotors (fica com o próximo da fila, e a vez continua com ele).</li>
-                <li><b>Empate:</b> recebe quem está há mais tempo sem receber.</li>
-                <li><b>Pular:</b> o lead daquela hora vai para o seguinte. Quem teve a vez pulada não perde nada e volta a concorrer no próximo lead.</li>
+                <li><b>Empate:</b> recebe primeiro quem está com a vez guardada; depois, quem está há mais tempo sem receber.</li>
+                <li><b>Pular:</b> o lead daquela hora vai para o seguinte. Quem teve a vez pulada fica com a vez guardada (vermelho pontilhado) até receber: não perde nada e volta a concorrer no próximo lead.</li>
                 <li><b>Pausa ou entrada no meio do mês:</b> a pessoa volta com o mesmo número de quem tem menos, sem receber o que ficou para trás.</li>
               </ul>
             </div>
@@ -2891,9 +2911,11 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
      - Conta, para cada consultor do rodízio, os leads de Marketing e Indicação recebidos no mês (contaNaFila), mais o ajuste de quem
        entrou ou voltou de pausa no mês (c.empate = { mes, n }: entra empatado com quem tem menos). O lead feito com um
        nome antigo (c.nomesAntigos, gravado ao renomear) conta para o consultor.
-     - O próximo lead vai para o ativo com menos. Empate: quem está há mais tempo sem receber; quem nunca recebeu, pela
-       ordem do rodízio a partir de quem recebeu por último pela fila. No fim do mês, todos com o mesmo número.
+     - O próximo lead vai para o ativo com menos. Empate: primeiro quem está com a vez guardada; depois, quem está há mais
+       tempo sem receber; quem nunca recebeu, pela ordem do rodízio a partir de quem recebeu por último pela fila.
+       No fim do mês, todos com o mesmo número.
      - Pulo não é lead e não conta: quem foi pulado sai da disputa só pelo lead daquela hora: volta no registro seguinte pela fila (de qualquer origem).
+     - Vez guardada: teve a vez pulada e ainda não recebeu lead que conta desde então (sai quando recebe).
      - O histórico vem do mais novo para o mais velho (cada registro entra no começo): é essa ordem que vale para o pulo e
        para quem está há mais tempo sem receber, não o relógio de cada computador.
      - Renomear/remover consultor grava ultimoConsultor + ultimoConsultorEm, que vale se for mais novo. */
@@ -2904,13 +2926,15 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
     lista.forEach((c, i) => [c.nome, ...(c.nomesAntigos || [])].forEach((n) => { const k = norm(n); if (k && !dono.has(k)) dono.set(k, i); }));
     const contagem = lista.map((c) => {
       const empate = c.empate?.mes === mes ? Math.max(0, Math.floor(Number(c.empate.n)) || 0) : 0;
-      return { c, leads: 0, empate, total: empate, pulado: false, ha: Infinity };
+      return { c, leads: 0, empate, total: empate, pulado: false, guardada: false, guardadaDesde: '', ha: Infinity };
     });
     let ultimo = '', tUltimo = -Infinity, depoisDoUltimoLead = true;
     (s.historico || []).forEach((x, pos) => {
       if (!x?.consultor) return;
       const k = contagem[dono.get(norm(x.consultor))];
       if (x.origem === 'pulo' && depoisDoUltimoLead && k) k.pulado = true;   // pulado depois do último registro pela fila
+      // Vez guardada: teve a vez pulada e ainda não recebeu lead que conta desde então (guardadaDesde = o pulo mais antigo)
+      if (x.origem === 'pulo' && k && k.ha === Infinity) { k.guardada = true; k.guardadaDesde = x.data; }
       if (x.origem === 'fila') {
         depoisDoUltimoLead = false;
         if (!ultimo && contaNaFila(x)) { ultimo = k ? k.c.nome : x.consultor; tUltimo = Date.parse(x.data) || 0; }
@@ -2929,10 +2953,11 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
     const maior = ativos.length ? Math.max(...ativos.map((k) => k.total)) : 0;
     if (!concorrem.length) return { mes, ultimo, contagem, proximo: null, empatados: [], menor: 0, maior };
     const menor = Math.min(...concorrem.map((k) => k.total));
-    // Desempate: há mais tempo sem receber; quem nunca recebeu, na ordem do rodízio depois do último
+    // Desempate: vez guardada; depois, há mais tempo sem receber; quem nunca recebeu, na ordem do rodízio depois do último
     const u = lista.findIndex((c) => norm(c.nome) === norm(ultimo));
     const roda = (k) => (contagem.indexOf(k) - u - 1 + lista.length) % lista.length;
-    const empatados = concorrem.filter((k) => k.total === menor).sort((a, b) => (a.ha !== b.ha ? (a.ha < b.ha ? 1 : -1) : roda(a) - roda(b)));
+    const empatados = concorrem.filter((k) => k.total === menor).sort((a, b) => (a.guardada !== b.guardada ? (a.guardada ? -1 : 1)
+      : a.ha !== b.ha ? (a.ha < b.ha ? 1 : -1) : roda(a) - roda(b)));
     return { mes, ultimo, contagem, proximo: { c: empatados[0].c, k: empatados[0] }, empatados, menor, maior, concorrem };
   };
 
@@ -3563,16 +3588,19 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
 
     /** A fila (vezDaFila): a conta do mês de cada um (Marketing e Indicação) e o próximo (o ativo com menos). */
     vez: () => vezDaFila(Store.state),
-    /** Quem recebe os próximos n leads que contam (simula os registros, com a data de agora para ficar no mês). */
+    /** Quem recebe os próximos n leads que contam (simula os registros, com a data de agora para ficar no mês) e por quê:
+     *  guardada = teve a vez pulada e ainda não recebeu; falta = quantos leads tem a menos que quem tem mais naquela hora.
+     *  Sem nenhum dos dois, é a vez normal do rodízio. */
     proximos(n = 5) {
       const s = Store.state;
       const sim = { consultores: s.consultores, ultimoConsultor: s.ultimoConsultor, ultimoConsultorEm: s.ultimoConsultorEm, historico: s.historico.slice() };
       const agora = Date.now();
       const out = [];
       for (let i = 0; i < n; i++) {
-        const v = vezDaFila(sim, agora).proximo;
+        const vez = vezDaFila(sim, agora);
+        const v = vez.proximo;
         if (!v) break;
-        out.push(v);
+        out.push({ ...v, guardada: v.k.guardada, guardadaDesde: v.k.guardadaDesde, falta: Math.max(0, vez.maior - v.k.total) });
         sim.historico.unshift({ id: `sim${i}`, origem: 'fila', origemLead: 'Lead Marketing', consultor: v.c.nome, data: new Date(agora).toISOString() });
       }
       return out;
@@ -4502,14 +4530,18 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
       const todosPulados = vez.concorrem.some((k) => k.pulado);
       const outros = vez.empatados.filter((k) => k !== prox.k).map((k) => k.c.nome);
       const resto = vez.concorrem.filter((k) => k.total > prox.k.total);
+      const guardada = `${nome} está com a vez guardada (teve a vez pulada antes)`;
+      // A vez guardada decidiu o empate se alguém empatado não estava com ela
+      const peloGuardada = prox.k.guardada && vez.empatados.some((k) => k !== prox.k && !k.guardada);
       let t;
       if (todosPulados) t = `Todo mundo teve a vez pulada agora: vai para quem tem menos, ${nome} (${contar(prox.k.total, 'lead', 'leads')} no mês).`;
       else if (!outros.length) t = `${nome} é quem tem menos leads no mês: ${n}.${resto.length ? ` Os outros têm ${fmtNum(Math.min(...resto.map((k) => k.total)))} ou mais.` : ''}`;
       else {
-        const desempate = prox.k.ha === Infinity ? `${nome} vem antes na ordem do rodízio` : `${nome} está há mais tempo sem receber`;
+        const desempate = peloGuardada ? guardada : prox.k.ha === Infinity ? `${nome} vem antes na ordem do rodízio` : `${nome} está há mais tempo sem receber`;
         t = resto.length ? `${juntarE([nome, ...outros])} têm o menor número de leads no mês (${n}); ${desempate}.`
           : `Todos estão com ${contar(prox.k.total, 'lead', 'leads')} no mês; ${desempate}.`;
       }
+      if (prox.k.guardada && !peloGuardada) t += ` ${guardada}.`;
       if (pulados.length && !todosPulados) t += ` ${juntarE(pulados)} ${pulados.length === 1 ? 'teve a vez pulada agora e volta' : 'tiveram a vez pulada agora e voltam'} a concorrer no próximo lead.`;
       return t;
     },
@@ -4529,28 +4561,41 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
       const [ano, mes] = vez.mes.split('-').map(Number);
       $('#queueMes').textContent = `em ${new Date(ano, mes - 1, 1).toLocaleDateString('pt-BR', { month: 'long' })}`;
 
-      // Azul: está com leads a menos que quem tem mais no mês (só ativos). Aparece na etiqueta da pílula do rodízio;
-      // quem tem menos já vem antes na ordem dos próximos, como a antiga vez guardada.
+      // O motivo de cada um, nas pílulas (legenda embaixo da ordem dos próximos):
+      // branco = vez normal do rodízio; vermelho pontilhado = vez guardada (teve a vez pulada e ainda não recebeu);
+      // azul pontilhado = está com leads a menos que quem tem mais no mês (só ativos). Com os dois, vale o vermelho.
       const falta = (k) => (k.c.ativo ? vez.maior - k.total : 0);
       const leadsTxt = (k) => `${contar(k.total, 'lead', 'leads')}${k.empate ? ` (${fmtNum(k.leads)} recebidos + ${fmtNum(k.empate)} do ajuste ao entrar)` : ''}`;
+      const guardadaTxt = (desde) => `vez guardada: teve a vez pulada${desde ? ` (${quandoCurto(Date.parse(desde))})` : ''} e ainda não recebeu`;
+      const etiquetas = (guardada, f) => [
+        guardada ? h('span', { class: 'queue__guardada', text: 'vez guardada' }) : null,
+        f > 0 ? h('span', { class: 'queue__menos', text: `${fmtNum(f)} a menos` }) : null,
+        !guardada && !(f > 0) ? h('span', { class: 'sr-only', text: ' (vez normal do rodízio)' }) : null];
 
-      // A ordem real dos próximos leads que contam (simulada com a mesma regra)
-      $('#queueProximos').replaceChildren(...Domain.proximos(5).map((v, i) => h('li', {}, h('b', { text: `${i + 1}º` }), v.c.nome)));
+      // A ordem real dos próximos leads que contam (simulada com a mesma regra), com o motivo de cada um naquela hora
+      $('#queueProximos').replaceChildren(...Domain.proximos(5).map((v, i) => {
+        const motivo = v.guardada ? guardadaTxt(v.guardadaDesde)
+          : v.falta > 0 ? `está com ${contar(v.falta, 'lead', 'leads')} a menos que quem tem mais no mês` : 'vez normal do rodízio';
+        return h('li', { class: v.guardada ? 'is-guardada' : v.falta > 0 ? 'is-menos' : '', title: `${i + 1}º ${v.c.nome}: ${motivo}` },
+          h('b', { text: `${i + 1}º` }), v.c.nome, ...etiquetas(v.guardada, v.falta));
+      }));
 
-      // O rodízio, com a conta do mês de cada um; azul tracejado = leads a menos
+      // O rodízio, com a conta do mês de cada um e as mesmas cores
       $('#queueList').replaceChildren(...(vez.contagem.length ? vez.contagem.map((k) => {
         const c = k.c;
         const f = falta(k);
+        const guardada = k.guardada && c.ativo;
         const ehProx = next && c.id === next.id;
         const cls = ['queue__item'];
         if (ehProx) cls.push('is-next');
         if (kUlt === k) cls.push('is-last');
         if (!c.ativo) cls.push('is-paused');
         if (f > 0) cls.push('has-menos');
-        return h('li', { class: cls.join(' '), title: `${c.nome}: ${leadsTxt(k)} no mês` }, c.nome,
+        if (guardada) cls.push('has-guardada');
+        return h('li', { class: cls.join(' '), title: `${c.nome}: ${leadsTxt(k)} no mês${guardada ? ` · ${guardadaTxt(k.guardadaDesde)}` : ''}` }, c.nome,
           h('span', { class: 'queue__n', text: fmtNum(k.total) }),
           h('span', { class: 'sr-only', text: ` ${k.total === 1 ? 'lead' : 'leads'} no mês` }),
-          f > 0 ? h('span', { class: 'queue__menos', text: `${fmtNum(f)} a menos` }) : null,
+          ...(c.ativo ? etiquetas(guardada, f) : []),
           !c.ativo ? h('span', { class: 'sr-only', text: ' (pausado)' }) : null,
           ehProx ? h('span', { class: 'sr-only', text: ' (próximo)' }) : null);
       }) : [h('li', { class: 'empty', text: 'Nenhum consultor no rodízio.' })]));
@@ -4578,7 +4623,7 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
         const area = h('textarea', { class: 'input', id: 'skipMotivo', rows: 3, maxlength: 300, placeholder: 'Ex.: em reunião, almoço, de folga…' });
         const form = h('form', { id: 'skipForm', novalidate: true },
           h('p', { class: 'skip-explica' }, 'Este lead vai para o seguinte da fila. ', h('b', { text: 'Pulo não é lead e não conta: ' }),
-            `${next.nome} continua com ${contar(v.k.total, 'lead', 'leads')} no mês, não perde nada e volta a concorrer no próximo lead.`),
+            `${next.nome} continua com ${contar(v.k.total, 'lead', 'leads')} no mês, fica com a vez guardada (vermelho pontilhado na fila), não perde nada e volta a concorrer no próximo lead.`),
           h('div', { class: 'field' }, h('label', { class: 'field__label', for: 'skipMotivo', text: 'Motivo (opcional)' }), area),
           h('p', { class: 'hint', text: 'Fica registrado no histórico em seu nome.' }));
         let r = null;
@@ -4600,7 +4645,7 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
       });
       const quem = entry.consultor;
       const seguinte = Domain.nextConsultant()?.nome || '—';
-      Toast.show(`Vez de ${quem} pulada (não conta como lead): volta a concorrer no próximo. Este lead vai para ${seguinte}.`);
+      Toast.show(`Vez de ${quem} pulada (não conta como lead): fica com a vez guardada e volta a concorrer no próximo. Este lead vai para ${seguinte}.`);
     },
 
     /** Valores padrão dos campos da planilha após cada registro. */

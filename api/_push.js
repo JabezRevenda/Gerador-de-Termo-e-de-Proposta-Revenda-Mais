@@ -145,14 +145,15 @@ export function contaNaFila(x) {
  *  - conta, para cada consultor do rodízio, os leads de Marketing e Indicação recebidos no mês (contaNaFila), mais o ajuste de quem
  *    entrou ou voltou de pausa no mês (c.empate = { mes, n }: entra empatado com quem tem menos). O lead feito com um
  *    nome antigo do consultor (c.nomesAntigos, gravado ao renomear) conta para ele;
- *  - o próximo lead vai para o ativo com menos. Empate: quem está há mais tempo sem receber; quem nunca recebeu,
- *    pela ordem do rodízio a partir de quem recebeu por último pela fila;
+ *  - o próximo lead vai para o ativo com menos. Empate: primeiro quem está com a vez guardada; depois, quem está há mais
+ *    tempo sem receber; quem nunca recebeu, pela ordem do rodízio a partir de quem recebeu por último pela fila;
  *  - pulo não é lead e não conta: quem foi pulado sai da disputa só pelo lead daquela hora: volta no registro seguinte pela fila (de qualquer origem);
+ *  - vez guardada: teve a vez pulada e ainda não recebeu lead que conta desde então (sai quando recebe);
  *  - o histórico vem do mais novo para o mais velho (cada registro entra no começo), e é essa ordem que vale para o pulo
  *    e para quem está há mais tempo sem receber, não o relógio de cada computador.
  *    Renomear/remover consultor grava ultimoConsultor + ultimoConsultorEm, que vale se for mais novo.
  *  agora: quando (ms), para saber o mês. Devolve { mes, ultimo, contagem: [{ nome, ativo, leads, empate, total,
- *  pulado, ha }], proximo: nome ou null, empatados: [nomes] }. ha = posição do último recebimento no histórico (maior = há mais tempo). */
+ *  pulado, guardada, ha }], proximo: nome ou null, empatados: [nomes] }. ha = posição do último recebimento no histórico (maior = há mais tempo). */
 export function vezDaFila(estado, agora) {
   const mes = mesDaFila(agora === undefined ? Date.now() : agora);
   const lista = estado.consultores || [];
@@ -160,7 +161,7 @@ export function vezDaFila(estado, agora) {
   lista.forEach(function (c, i) { [c.nome].concat(c.nomesAntigos || []).forEach(function (n) { const k = norm(n); if (k && !dono.has(k)) dono.set(k, i); }); });
   const contagem = lista.map(function (c) {
     const empate = c.empate && c.empate.mes === mes ? Math.max(0, Math.floor(Number(c.empate.n)) || 0) : 0;
-    return { nome: c.nome, ativo: !!c.ativo, leads: 0, empate: empate, total: empate, pulado: false, ha: Infinity };
+    return { nome: c.nome, ativo: !!c.ativo, leads: 0, empate: empate, total: empate, pulado: false, guardada: false, ha: Infinity };
   });
   let ultimo = '', tUltimo = -Infinity, depoisDoUltimoLead = true;
   (estado.historico || []).forEach(function (x, pos) {
@@ -168,6 +169,7 @@ export function vezDaFila(estado, agora) {
     const i = dono.get(norm(x.consultor));
     const k = i === undefined ? null : contagem[i];
     if (x.origem === 'pulo' && depoisDoUltimoLead && k) k.pulado = true;   // pulado depois do último registro pela fila
+    if (x.origem === 'pulo' && k && k.ha === Infinity) k.guardada = true;  // pulado depois do último lead que recebeu
     if (x.origem === 'fila') {
       depoisDoUltimoLead = false;
       if (!ultimo && contaNaFila(x)) { ultimo = k ? k.nome : x.consultor; tUltimo = Date.parse(x.data) || 0; }
@@ -186,10 +188,13 @@ export function vezDaFila(estado, agora) {
   if (!concorrem.length) return { mes: mes, ultimo: ultimo, contagem: contagem, proximo: null, empatados: [] };
   const menor = Math.min.apply(null, concorrem.map(function (k) { return k.total; }));
   const empatados = concorrem.filter(function (k) { return k.total === menor; });
-  // Desempate: há mais tempo sem receber; quem nunca recebeu, na ordem do rodízio depois do último
+  // Desempate: vez guardada; depois, há mais tempo sem receber; quem nunca recebeu, na ordem do rodízio depois do último
   const u = lista.findIndex(function (c) { return norm(c.nome) === norm(ultimo); });
   const roda = function (k) { return (contagem.indexOf(k) - u - 1 + lista.length) % lista.length; };
-  const ordem = empatados.slice().sort(function (a, b) { return a.ha !== b.ha ? (a.ha < b.ha ? 1 : -1) : roda(a) - roda(b); });
+  const ordem = empatados.slice().sort(function (a, b) {
+    if (a.guardada !== b.guardada) return a.guardada ? -1 : 1;
+    return a.ha !== b.ha ? (a.ha < b.ha ? 1 : -1) : roda(a) - roda(b);
+  });
   return { mes: mes, ultimo: ultimo, contagem: contagem, proximo: ordem[0].nome, empatados: ordem.map(function (k) { return k.nome; }) };
 }
 
