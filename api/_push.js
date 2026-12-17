@@ -145,15 +145,20 @@ export function contaNaFila(x) {
  *  - conta, para cada consultor do rodízio, os leads de Marketing e Indicação recebidos no mês (contaNaFila), mais o ajuste de quem
  *    entrou ou voltou de pausa no mês (c.empate = { mes, n }: entra empatado com quem tem menos). O lead feito com um
  *    nome antigo do consultor (c.nomesAntigos, gravado ao renomear) conta para ele;
- *  - o próximo lead vai para o ativo com menos. Empate: primeiro quem está com a vez guardada; depois, quem está há mais
- *    tempo sem receber; quem nunca recebeu, pela ordem do rodízio a partir de quem recebeu por último pela fila;
+ *  - o próximo lead vai para o ativo com menos. Empate: primeiro quem está com a vez guardada; depois, a ordem do
+ *    rodízio (a lista de consultores) a partir do ponteiro: quem recebeu por último pela fila NA ORDEM. Assim a fila anda na ordem, e a
+ *    conta do mês só passa alguém na frente quando está atrás (atestado, folga sem pausa...);
  *  - pulo não é lead e não conta: quem foi pulado sai da disputa só pelo lead daquela hora: volta no registro seguinte pela fila (de qualquer origem);
  *  - vez guardada: teve a vez pulada e ainda não recebeu lead que conta desde então (sai quando recebe);
+ *  - naOrdem = quem seria o próximo só pela ordem do rodízio (o primeiro depois do ponteiro, fora quem foi pulado agora);
+ *    quem recebe e não é essa pessoa (vez guardada, atraso) recebe fora da ordem: a página grava foraDaOrdem no registro
+ *    e ele não mexe no ponteiro (o último que recebeu na ordem), como a antiga vez guardada;
  *  - o histórico vem do mais novo para o mais velho (cada registro entra no começo), e é essa ordem que vale para o pulo
- *    e para quem está há mais tempo sem receber, não o relógio de cada computador.
+ *    e para a vez guardada, não o relógio de cada computador.
  *    Renomear/remover consultor grava ultimoConsultor + ultimoConsultorEm, que vale se for mais novo.
- *  agora: quando (ms), para saber o mês. Devolve { mes, ultimo, contagem: [{ nome, ativo, leads, empate, total,
- *  pulado, guardada, ha }], proximo: nome ou null, empatados: [nomes] }. ha = posição do último recebimento no histórico (maior = há mais tempo). */
+ *  agora: quando (ms), para saber o mês. Devolve { mes, ultimo, ponteiro, contagem: [{ nome, ativo, leads, empate, total,
+ *  pulado, guardada, ha }], proximo: nome ou null, naOrdem: nome ou null, empatados: [nomes] }. ultimo = quem recebeu por último pela fila;
+ *  ponteiro = o último que recebeu na ordem; ha = posição do último recebimento no histórico (Infinity = nunca). */
 export function vezDaFila(estado, agora) {
   const mes = mesDaFila(agora === undefined ? Date.now() : agora);
   const lista = estado.consultores || [];
@@ -163,7 +168,7 @@ export function vezDaFila(estado, agora) {
     const empate = c.empate && c.empate.mes === mes ? Math.max(0, Math.floor(Number(c.empate.n)) || 0) : 0;
     return { nome: c.nome, ativo: !!c.ativo, leads: 0, empate: empate, total: empate, pulado: false, guardada: false, ha: Infinity };
   });
-  let ultimo = '', tUltimo = -Infinity, depoisDoUltimoLead = true;
+  let ultimo = '', tUltimo = -Infinity, ponteiro = '', tPonteiro = -Infinity, depoisDoUltimoLead = true;
   (estado.historico || []).forEach(function (x, pos) {
     if (!x || !x.consultor) return;
     const i = dono.get(norm(x.consultor));
@@ -172,7 +177,11 @@ export function vezDaFila(estado, agora) {
     if (x.origem === 'pulo' && k && k.ha === Infinity) k.guardada = true;  // pulado depois do último lead que recebeu
     if (x.origem === 'fila') {
       depoisDoUltimoLead = false;
-      if (!ultimo && contaNaFila(x)) { ultimo = k ? k.nome : x.consultor; tUltimo = Date.parse(x.data) || 0; }
+      if (contaNaFila(x)) {
+        const nome = k ? k.nome : x.consultor;
+        if (!ultimo) { ultimo = nome; tUltimo = Date.parse(x.data) || 0; }
+        if (!ponteiro && !x.foraDaOrdem) { ponteiro = nome; tPonteiro = Date.parse(x.data) || 0; }
+      }
     }
     if (!k || !contaNaFila(x)) return;
     if (k.ha === Infinity) k.ha = pos;
@@ -182,26 +191,29 @@ export function vezDaFila(estado, agora) {
   });
   const ajuste = estado.ultimoConsultorEm ? Date.parse(estado.ultimoConsultorEm) : NaN;
   if (!ultimo || (!Number.isNaN(ajuste) && ajuste > tUltimo)) ultimo = estado.ultimoConsultor || '';
+  if (!ponteiro || (!Number.isNaN(ajuste) && ajuste > tPonteiro)) ponteiro = estado.ultimoConsultor || '';
   const ativos = contagem.filter(function (k) { return k.ativo; });
   const livres = ativos.filter(function (k) { return !k.pulado; });
   const concorrem = livres.length ? livres : ativos;
-  if (!concorrem.length) return { mes: mes, ultimo: ultimo, contagem: contagem, proximo: null, empatados: [] };
+  if (!concorrem.length) return { mes: mes, ultimo: ultimo, ponteiro: ponteiro, contagem: contagem, proximo: null, naOrdem: null, empatados: [] };
   const menor = Math.min.apply(null, concorrem.map(function (k) { return k.total; }));
   const empatados = concorrem.filter(function (k) { return k.total === menor; });
-  // Desempate: vez guardada; depois, há mais tempo sem receber; quem nunca recebeu, na ordem do rodízio depois do último
-  const u = lista.findIndex(function (c) { return norm(c.nome) === norm(ultimo); });
+  // Desempate: vez guardada; depois, a ordem do rodízio a partir do ponteiro (o último que recebeu na ordem)
+  const u = dono.has(norm(ponteiro)) ? dono.get(norm(ponteiro)) : -1;   // nome antigo também vale
   const roda = function (k) { return (contagem.indexOf(k) - u - 1 + lista.length) % lista.length; };
   const ordem = empatados.slice().sort(function (a, b) {
     if (a.guardada !== b.guardada) return a.guardada ? -1 : 1;
-    return a.ha !== b.ha ? (a.ha < b.ha ? 1 : -1) : roda(a) - roda(b);
+    return roda(a) - roda(b);
   });
-  return { mes: mes, ultimo: ultimo, contagem: contagem, proximo: ordem[0].nome, empatados: ordem.map(function (k) { return k.nome; }) };
+  const naOrdem = concorrem.reduce(function (a, b) { return roda(b) < roda(a) ? b : a; });
+  return { mes: mes, ultimo: ultimo, ponteiro: ponteiro, contagem: contagem, proximo: ordem[0].nome, naOrdem: naOrdem.nome,
+    empatados: ordem.map(function (k) { return k.nome; }) };
 }
 
 /** Último que recebeu pela fila um lead que conta (vezDaFila). */
 export function ultimoDaFila(estado, agora) { return vezDaFila(estado, agora).ultimo; }
 
-/** Próximo da fila: o ativo com menos leads de Marketing e Indicação no mês; empate, quem está há mais tempo sem receber (vezDaFila). */
+/** Próximo da fila: o ativo com menos leads de Marketing e Indicação no mês; empate, a vez guardada e depois a ordem do rodízio (vezDaFila). */
 export function proximo(estado, agora) { return vezDaFila(estado, agora).proximo; }
 
 /** O que mudou na fila entre duas versões do Distribuidor e quem deve ser avisado. */

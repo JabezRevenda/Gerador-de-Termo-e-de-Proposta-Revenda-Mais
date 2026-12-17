@@ -1588,7 +1588,7 @@ a.funil__linha:hover > span:first-child{text-decoration:underline}
               <ul class="queue-legenda" aria-label="O que cada cor quer dizer">
                 <li><span class="queue-legenda__cor" aria-hidden="true"></span>Branco: vez normal do rodízio</li>
                 <li><span class="queue-legenda__cor queue-legenda__cor--guardada" aria-hidden="true"></span>Vermelho pontilhado: vez guardada (teve a vez pulada)</li>
-                <li><span class="queue-legenda__cor queue-legenda__cor--menos" aria-hidden="true"></span>Azul pontilhado: está com leads a menos</li>
+                <li><span class="queue-legenda__cor queue-legenda__cor--menos" aria-hidden="true"></span>Azul pontilhado: com atraso, 2 ou mais leads a menos (1 a menos é só a rodada em andamento)</li>
               </ul>
             </div>
             <span class="queue-summary__label queue__titulo" id="lbl-queueList">Rodízio · leads de Marketing e Indicação recebidos <span id="queueMes"></span></span>
@@ -1600,11 +1600,11 @@ a.funil__linha:hover > span:first-child{text-decoration:underline}
             <div class="hint queue-note">
               <strong>Como a fila decide</strong>
               <ul>
-                <li><b>Quem tem menos leads no mês recebe o próximo.</b> Assim, no fim do mês, todos ficam com o mesmo número.</li>
+                <li><b>A fila anda na ordem do rodízio</b> (os números): cada um recebe uma vez por rodada.</li>
+                <li><b>Pular:</b> o lead daquela hora vai para o seguinte. Quem teve a vez pulada fica com a vez guardada (vermelho pontilhado) e recebe antes dos outros da mesma rodada, sem mudar a ordem: não perde nada.</li>
+                <li><b>Atraso:</b> quem ficou com 2 ou mais leads a menos no mês (atestado, folga sem pausa) fica em azul e recebe antes, até igualar, sem mudar a ordem. Assim, no fim do mês, todos ficam com o mesmo número.</li>
                 <li><b>Contam só os leads de Marketing e Indicação</b> recebidos, pela fila ou pela aba Lead Marketing.</li>
                 <li><b>Não contam:</b> pulo (não é lead) e Lead Webmotors (fica com o próximo da fila, e a vez continua com ele).</li>
-                <li><b>Empate:</b> recebe primeiro quem está com a vez guardada; depois, quem está há mais tempo sem receber.</li>
-                <li><b>Pular:</b> o lead daquela hora vai para o seguinte. Quem teve a vez pulada fica com a vez guardada (vermelho pontilhado) até receber: não perde nada e volta a concorrer no próximo lead.</li>
                 <li><b>Pausa ou entrada no meio do mês:</b> a pessoa volta com o mesmo número de quem tem menos, sem receber o que ficou para trás.</li>
               </ul>
             </div>
@@ -1790,7 +1790,7 @@ a.funil__linha:hover > span:first-child{text-decoration:underline}
             </div>
             <button class="btn btn--accent" type="submit"><svg class="icon"><use href="#i-plus"/></svg>Adicionar</button>
           </form>
-          <p class="hint">O próximo lead (Marketing ou Indicação) vai para quem tem menos no mês (em azul, quanto falta); empate, para quem está há mais tempo sem receber, e a ordem abaixo desempata quem nunca recebeu. Quem está em pausa (férias, folga) não recebe. Ao entrar no rodízio ou voltar da pausa, a pessoa fica com o mesmo número de quem tem menos, sem receber o que ficou para trás; para quem voltou no meio do mês antes desta regra, use <b>Empatar</b>.</p>
+          <p class="hint">A fila anda na ordem abaixo: cada um recebe uma vez por rodada. Quem teve a vez pulada recebe antes dos outros da mesma rodada, e quem ficou com 2 ou mais leads de Marketing ou Indicação a menos no mês (em azul, quanto falta) recebe antes, até igualar; nos dois casos, a ordem continua de onde estava. Quem está em pausa (férias, folga) não recebe. Ao entrar no rodízio ou voltar da pausa, a pessoa fica com o mesmo número de quem tem menos, sem receber o que ficou para trás; para quem voltou no meio do mês antes desta regra, use <b>Empatar</b>.</p>
           <ol class="consult-list" id="consultList"></ol>
           <h2 class="card__title externos__titulo"><svg class="icon"><use href="#i-pin"/></svg>Consultores externos</h2>
           <p class="hint">Marque quem é consultor externo. Lead passado para um externo fica como <b>Passado</b>: ele faz a visita, sem demonstração agendada nem reunião, e não entra nas contas de reunião, no-show e “a confirmar”.</p>
@@ -2906,18 +2906,27 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
      A mesma regra no servidor: ORIGENS_QUE_CONTAM e contaNaFila em api/_push.js */
   const ORIGENS_QUE_CONTAM = ['Lead Marketing', 'Indicação'];
   const contaNaFila = (x) => !!x && !!x.consultor && x.origem !== 'pulo' && ORIGENS_QUE_CONTAM.includes(origemLeadDe(x));
+  /* Atraso (azul na tela, só mostra): 2 ou mais leads a menos que quem tem mais no mês (atestado, folga sem pausa...).
+     1 a menos é a rodada normal (ainda não chegou a vez da pessoa) e fica branco. */
+  const ATRASO_AZUL = 2;
+  const atrasado = (falta) => falta >= ATRASO_AZUL;
 
   /* Fila de reuniões, lida do Histórico. A mesma regra no servidor: vezDaFila em api/_push.js (testes em testes/avisos.test.js).
      - Conta, para cada consultor do rodízio, os leads de Marketing e Indicação recebidos no mês (contaNaFila), mais o ajuste de quem
        entrou ou voltou de pausa no mês (c.empate = { mes, n }: entra empatado com quem tem menos). O lead feito com um
        nome antigo (c.nomesAntigos, gravado ao renomear) conta para o consultor.
-     - O próximo lead vai para o ativo com menos. Empate: primeiro quem está com a vez guardada; depois, quem está há mais
-       tempo sem receber; quem nunca recebeu, pela ordem do rodízio a partir de quem recebeu por último pela fila.
-       No fim do mês, todos com o mesmo número.
+     - O próximo lead vai para o ativo com menos. Empate: primeiro quem está com a vez guardada; depois, a ordem do rodízio
+       (a lista de consultores) a partir do ponteiro: quem recebeu por último pela fila NA ORDEM. Assim a fila anda na ordem,
+       e a conta do mês só passa alguém na frente quando está atrás (atestado, folga sem pausa...). No fim do mês, todos
+       com o mesmo número.
      - Pulo não é lead e não conta: quem foi pulado sai da disputa só pelo lead daquela hora: volta no registro seguinte pela fila (de qualquer origem).
      - Vez guardada: teve a vez pulada e ainda não recebeu lead que conta desde então (sai quando recebe).
+     - naOrdem = quem seria o próximo só pela ordem do rodízio (o primeiro depois do ponteiro, fora quem foi pulado agora).
+       Quem recebe e não é essa pessoa (vez guardada, atraso) recebe fora da ordem: o registro leva foraDaOrdem (gravado
+       ao distribuir) e não mexe no ponteiro, como a antiga vez guardada ("sem o rodízio andar").
+       ultimo = quem recebeu por último pela fila (para mostrar); ponteiro = o último que recebeu na ordem (para a vez).
      - O histórico vem do mais novo para o mais velho (cada registro entra no começo): é essa ordem que vale para o pulo e
-       para quem está há mais tempo sem receber, não o relógio de cada computador.
+       para a vez guardada, não o relógio de cada computador.
      - Renomear/remover consultor grava ultimoConsultor + ultimoConsultorEm, que vale se for mais novo. */
   const vezDaFila = (s, agora = Date.now()) => {
     const mes = mesDaFila(agora);
@@ -2928,7 +2937,7 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
       const empate = c.empate?.mes === mes ? Math.max(0, Math.floor(Number(c.empate.n)) || 0) : 0;
       return { c, leads: 0, empate, total: empate, pulado: false, guardada: false, guardadaDesde: '', ha: Infinity };
     });
-    let ultimo = '', tUltimo = -Infinity, depoisDoUltimoLead = true;
+    let ultimo = '', tUltimo = -Infinity, ponteiro = '', tPonteiro = -Infinity, depoisDoUltimoLead = true;
     (s.historico || []).forEach((x, pos) => {
       if (!x?.consultor) return;
       const k = contagem[dono.get(norm(x.consultor))];
@@ -2937,7 +2946,11 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
       if (x.origem === 'pulo' && k && k.ha === Infinity) { k.guardada = true; k.guardadaDesde = x.data; }
       if (x.origem === 'fila') {
         depoisDoUltimoLead = false;
-        if (!ultimo && contaNaFila(x)) { ultimo = k ? k.c.nome : x.consultor; tUltimo = Date.parse(x.data) || 0; }
+        if (contaNaFila(x)) {
+          const nome = k ? k.c.nome : x.consultor;
+          if (!ultimo) { ultimo = nome; tUltimo = Date.parse(x.data) || 0; }
+          if (!ponteiro && !x.foraDaOrdem) { ponteiro = nome; tPonteiro = Date.parse(x.data) || 0; }
+        }
       }
       if (!k || !contaNaFila(x)) return;
       if (k.ha === Infinity) k.ha = pos;
@@ -2947,18 +2960,19 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
     });
     const ajuste = s.ultimoConsultorEm ? Date.parse(s.ultimoConsultorEm) : NaN;
     if (!ultimo || (!Number.isNaN(ajuste) && ajuste > tUltimo)) ultimo = s.ultimoConsultor || '';
+    if (!ponteiro || (!Number.isNaN(ajuste) && ajuste > tPonteiro)) ponteiro = s.ultimoConsultor || '';
     const ativos = contagem.filter((k) => k.c.ativo);
     const livres = ativos.filter((k) => !k.pulado);
     const concorrem = livres.length ? livres : ativos;
     const maior = ativos.length ? Math.max(...ativos.map((k) => k.total)) : 0;
-    if (!concorrem.length) return { mes, ultimo, contagem, proximo: null, empatados: [], menor: 0, maior };
+    if (!concorrem.length) return { mes, ultimo, ponteiro, contagem, proximo: null, naOrdem: null, empatados: [], menor: 0, maior };
     const menor = Math.min(...concorrem.map((k) => k.total));
-    // Desempate: vez guardada; depois, há mais tempo sem receber; quem nunca recebeu, na ordem do rodízio depois do último
-    const u = lista.findIndex((c) => norm(c.nome) === norm(ultimo));
+    // Desempate: vez guardada; depois, a ordem do rodízio a partir do ponteiro (o último que recebeu na ordem)
+    const u = dono.has(norm(ponteiro)) ? dono.get(norm(ponteiro)) : -1;   // nome antigo também vale
     const roda = (k) => (contagem.indexOf(k) - u - 1 + lista.length) % lista.length;
-    const empatados = concorrem.filter((k) => k.total === menor).sort((a, b) => (a.guardada !== b.guardada ? (a.guardada ? -1 : 1)
-      : a.ha !== b.ha ? (a.ha < b.ha ? 1 : -1) : roda(a) - roda(b)));
-    return { mes, ultimo, contagem, proximo: { c: empatados[0].c, k: empatados[0] }, empatados, menor, maior, concorrem };
+    const empatados = concorrem.filter((k) => k.total === menor).sort((a, b) => (a.guardada !== b.guardada ? (a.guardada ? -1 : 1) : roda(a) - roda(b)));
+    const naOrdem = concorrem.reduce((a, b) => (roda(b) < roda(a) ? b : a));
+    return { mes, ultimo, ponteiro, contagem, proximo: { c: empatados[0].c, k: empatados[0] }, naOrdem, empatados, menor, maior, concorrem };
   };
 
   /** Renomeia o consultor do rodízio guardando o nome antigo (nomesAntigos): os leads do histórico, que ficam com o
@@ -3600,8 +3614,10 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
         const vez = vezDaFila(sim, agora);
         const v = vez.proximo;
         if (!v) break;
-        out.push({ ...v, guardada: v.k.guardada, guardadaDesde: v.k.guardadaDesde, falta: Math.max(0, vez.maior - v.k.total) });
-        sim.historico.unshift({ id: `sim${i}`, origem: 'fila', origemLead: 'Lead Marketing', consultor: v.c.nome, data: new Date(agora).toISOString() });
+        const falta = Math.max(0, vez.maior - v.k.total);
+        const foraDaOrdem = v.k !== vez.naOrdem;   // como o registro de verdade (Distribuir.submit)
+        out.push({ ...v, guardada: v.k.guardada, guardadaDesde: v.k.guardadaDesde, falta });
+        sim.historico.unshift({ id: `sim${i}`, origem: 'fila', origemLead: 'Lead Marketing', consultor: v.c.nome, data: new Date(agora).toISOString(), ...(foraDaOrdem ? { foraDaOrdem: true } : {}) });
       }
       return out;
     },
@@ -3609,6 +3625,10 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
 
     /** Último que recebeu pela fila um lead que conta (a regra está em vezDaFila). */
     lastConsultant: () => Domain.vez().ultimo,
+
+    /** O último que recebeu na ordem do rodízio (sem contar vez guardada e atraso): é dele que a ordem continua.
+     *  Renomear ou remover essa pessoa grava ultimoConsultor (+ ultimoConsultorEm) para a ordem seguir do mesmo lugar. */
+    pointerConsultant: () => Domain.vez().ponteiro,
 
     /** Ajuste do mês para quem entra no rodízio ou volta da pausa: fica empatado com quem tem menos entre os ativos,
      *  sem receber o que ficou para trás. Volta com a mesma diferença que tinha ao pausar no mês: quem estava devendo
@@ -3755,7 +3775,7 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
         if (field === 'rede') {
           s.redes.forEach((r) => { if (r.rede === from) r.rede = to; });
         } else {
-          if (norm(Domain.lastConsultant()) === norm(from)) { s.ultimoConsultor = to; s.ultimoConsultorEm = new Date().toISOString(); }
+          if (norm(Domain.pointerConsultant()) === norm(from)) { s.ultimoConsultor = to; s.ultimoConsultorEm = new Date().toISOString(); }
           s.redes.forEach((r) => { if (r.responsavel === from) r.responsavel = to; });
           s.marketing.forEach((r) => { if (r.consultor === from) r.consultor = to; });
           s.consultores.forEach((c) => { if (c.nome === from) renomearConsultor(c, to); });
@@ -4533,13 +4553,20 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
       const guardada = `${nome} está com a vez guardada (teve a vez pulada antes)`;
       // A vez guardada decidiu o empate se alguém empatado não estava com ela
       const peloGuardada = prox.k.guardada && vez.empatados.some((k) => k !== prox.k && !k.guardada);
+      const f = Math.max(0, vez.maior - prox.k.total);   // 1 = rodada normal; 2 ou mais = atrasado (azul)
+      const naOrdem = `pela ordem do rodízio${vez.ponteiro ? `, depois de ${vez.ponteiro}` : ''}, a vez é de ${nome}`;
       let t;
       if (todosPulados) t = `Todo mundo teve a vez pulada agora: vai para quem tem menos, ${nome} (${contar(prox.k.total, 'lead', 'leads')} no mês).`;
-      else if (!outros.length) t = `${nome} é quem tem menos leads no mês: ${n}.${resto.length ? ` Os outros têm ${fmtNum(Math.min(...resto.map((k) => k.total)))} ou mais.` : ''}`;
-      else {
-        const desempate = peloGuardada ? guardada : prox.k.ha === Infinity ? `${nome} vem antes na ordem do rodízio` : `${nome} está há mais tempo sem receber`;
-        t = resto.length ? `${juntarE([nome, ...outros])} têm o menor número de leads no mês (${n}); ${desempate}.`
-          : `Todos estão com ${contar(prox.k.total, 'lead', 'leads')} no mês; ${desempate}.`;
+      else if (!outros.length) {
+        t = atrasado(f) ? `${nome} está com ${contar(f, 'lead', 'leads')} a menos que quem tem mais no mês (tem ${n}) e recebe antes, até igualar.`
+          : f === 1 ? `Só falta ${nome} receber nesta rodada (${n} no mês; os outros já têm ${fmtNum(vez.maior)}).`
+            : `${nome} é quem pode receber agora (${contar(prox.k.total, 'lead', 'leads')} no mês).`;
+      } else {
+        const desempate = peloGuardada ? guardada : naOrdem;
+        const quem = juntarE([nome, ...outros]);
+        t = atrasado(f) ? `${quem} têm ${contar(f, 'lead', 'leads')} a menos que quem tem mais no mês e recebem antes, até igualar; ${desempate}.`
+          : f === 1 ? `Faltam receber nesta rodada: ${quem} (${n} no mês); ${desempate}.`
+            : `Todos estão com ${contar(prox.k.total, 'lead', 'leads')} no mês; ${desempate}.`;
       }
       if (prox.k.guardada && !peloGuardada) t += ` ${guardada}.`;
       if (pulados.length && !todosPulados) t += ` ${juntarE(pulados)} ${pulados.length === 1 ? 'teve a vez pulada agora e volta' : 'tiveram a vez pulada agora e voltam'} a concorrer no próximo lead.`;
@@ -4562,21 +4589,22 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
       $('#queueMes').textContent = `em ${new Date(ano, mes - 1, 1).toLocaleDateString('pt-BR', { month: 'long' })}`;
 
       // O motivo de cada um, nas pílulas (legenda embaixo da ordem dos próximos):
-      // branco = vez normal do rodízio; vermelho pontilhado = vez guardada (teve a vez pulada e ainda não recebeu);
-      // azul pontilhado = está com leads a menos que quem tem mais no mês (só ativos). Com os dois, vale o vermelho.
+      // branco = vez normal do rodízio (1 a menos é só a rodada em andamento); vermelho pontilhado = vez guardada (teve a
+      // vez pulada e ainda não recebeu); azul pontilhado = atrasado, com 2 ou mais leads a menos que quem tem mais no mês
+      // (só ativos). Com os dois, vale o vermelho.
       const falta = (k) => (k.c.ativo ? vez.maior - k.total : 0);
       const leadsTxt = (k) => `${contar(k.total, 'lead', 'leads')}${k.empate ? ` (${fmtNum(k.leads)} recebidos + ${fmtNum(k.empate)} do ajuste ao entrar)` : ''}`;
       const guardadaTxt = (desde) => `vez guardada: teve a vez pulada${desde ? ` (${quandoCurto(Date.parse(desde))})` : ''} e ainda não recebeu`;
       const etiquetas = (guardada, f) => [
         guardada ? h('span', { class: 'queue__guardada', text: 'vez guardada' }) : null,
-        f > 0 ? h('span', { class: 'queue__menos', text: `${fmtNum(f)} a menos` }) : null,
-        !guardada && !(f > 0) ? h('span', { class: 'sr-only', text: ' (vez normal do rodízio)' }) : null];
+        atrasado(f) ? h('span', { class: 'queue__menos', text: `${fmtNum(f)} a menos` }) : null,
+        !guardada && !atrasado(f) ? h('span', { class: 'sr-only', text: ' (vez normal do rodízio)' }) : null];
 
       // A ordem real dos próximos leads que contam (simulada com a mesma regra), com o motivo de cada um naquela hora
       $('#queueProximos').replaceChildren(...Domain.proximos(5).map((v, i) => {
         const motivo = v.guardada ? guardadaTxt(v.guardadaDesde)
-          : v.falta > 0 ? `está com ${contar(v.falta, 'lead', 'leads')} a menos que quem tem mais no mês` : 'vez normal do rodízio';
-        return h('li', { class: v.guardada ? 'is-guardada' : v.falta > 0 ? 'is-menos' : '', title: `${i + 1}º ${v.c.nome}: ${motivo}` },
+          : atrasado(v.falta) ? `com atraso: está com ${contar(v.falta, 'lead', 'leads')} a menos que quem tem mais no mês` : 'vez normal do rodízio';
+        return h('li', { class: v.guardada ? 'is-guardada' : atrasado(v.falta) ? 'is-menos' : '', title: `${i + 1}º ${v.c.nome}: ${motivo}` },
           h('b', { text: `${i + 1}º` }), v.c.nome, ...etiquetas(v.guardada, v.falta));
       }));
 
@@ -4590,7 +4618,7 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
         if (ehProx) cls.push('is-next');
         if (kUlt === k) cls.push('is-last');
         if (!c.ativo) cls.push('is-paused');
-        if (f > 0) cls.push('has-menos');
+        if (atrasado(f)) cls.push('has-menos');
         if (guardada) cls.push('has-guardada');
         return h('li', { class: cls.join(' '), title: `${c.nome}: ${leadsTxt(k)} no mês${guardada ? ` · ${guardadaTxt(k.guardadaDesde)}` : ''}` }, c.nome,
           h('span', { class: 'queue__n', text: fmtNum(k.total) }),
@@ -4740,10 +4768,16 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
       Store.commit((s) => {
         if (a.origem === 'fila') {
           // Duas pessoas registrando pela fila no mesmo instante: a segunda pega o próximo, não o mesmo
-          const agora = vezDaFila(s).proximo;
+          const fila = vezDaFila(s);
+          const agora = fila.proximo;
           entry.consultor = agora?.c.nome || a.consultor;
-          // Marketing e Indicação entram na conta; Webmotors fica com o próximo e a vez continua com ele
-          if (contaNaFila(entry)) s.ultimoConsultor = entry.consultor;
+          // Marketing e Indicação entram na conta; Webmotors fica com o próximo e a vez continua com ele.
+          // Quem não é o próximo pela ordem (vez guardada, atraso) recebe fora da ordem: o rodízio continua de onde estava.
+          delete entry.foraDaOrdem;
+          if (contaNaFila(entry)) {
+            if (agora && agora.k !== fila.naOrdem) entry.foraDaOrdem = true;
+            else s.ultimoConsultor = entry.consultor;
+          }
           if (entry.consultor !== a.consultor) Toast.show(`Outra pessoa registrou pela fila ao mesmo tempo: “${nome}” ficou com ${entry.consultor}.`, 'error');
         }
         s.historico.unshift(entry);
@@ -5122,7 +5156,7 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
       const list = $('#consultList');
       if (!s.consultores.length) { list.replaceChildren(h('li', { class: 'empty', text: 'Nenhum consultor no rodízio.' })); Bases.renderExternos(); return; }
       list.replaceChildren(...s.consultores.map((c, i) => {
-        // A conta da fila (leads de Marketing e Indicação no mês): azul = está com leads a menos que quem tem mais
+        // A conta da fila (leads de Marketing e Indicação no mês): azul = com atraso, 2 ou mais leads a menos que quem tem mais
         const k = vez.contagem[i];
         const falta = c.ativo ? vez.maior - k.total : 0;
         const outros = vez.contagem.filter((o) => o !== k && o.c.ativo);
@@ -5130,7 +5164,7 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
         return h('li', { class: `consult${c.ativo ? '' : ' is-paused'}` },
         h('span', { class: 'consult__name' }, c.nome,
           next && next.id === c.id ? h('span', { class: 'tag tag--fila', style: 'margin-left:8px', text: 'Próximo' }) : null,
-          falta > 0 ? h('span', { class: 'tag tag--menos', style: 'margin-left:8px', text: `${fmtNum(falta)} a menos` }) : null,
+          atrasado(falta) ? h('span', { class: 'tag tag--menos', style: 'margin-left:8px', text: `${fmtNum(falta)} a menos` }) : null,
           !c.ativo ? h('span', { class: 'tag tag--warn', style: 'margin-left:8px', text: 'Pausado' }) : null),
         h('span', { class: 'consult__count', title: 'A conta da fila: leads de Marketing e Indicação recebidos no mês, mais o ajuste de quem entrou no meio do mês. Pulo e Lead Webmotors não contam',
           text: `${contar(k.total, 'lead', 'leads')} no mês${k.empate ? ` (${fmtNum(k.empate)} do ajuste ao entrar)` : ''}` }),
@@ -5245,7 +5279,7 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
         const nome = Bases.validateConsultantName(input, c.id);
         if (!nome) { input.focus(); return; }
         if (apply.checked) Domain.renameEverywhere('consultor', c.nome, nome);
-        else Store.commit((s) => { if (norm(Domain.lastConsultant()) === norm(c.nome)) { s.ultimoConsultor = nome; s.ultimoConsultorEm = new Date().toISOString(); } renomearConsultor(s.consultores.find((x) => x.id === c.id), nome); });
+        else Store.commit((s) => { if (norm(Domain.pointerConsultant()) === norm(c.nome)) { s.ultimoConsultor = nome; s.ultimoConsultorEm = new Date().toISOString(); } renomearConsultor(s.consultores.find((x) => x.id === c.id), nome); });
         Modal.close();
         Toast.show('Consultor renomeado.');
       });
@@ -5257,8 +5291,8 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
       if (!ok) return;
       Store.commit((s) => {
         const idx = s.consultores.findIndex((x) => x.id === c.id);
-        // Mantém a sequência: se o removido era o "último", o anterior a ele assume essa posição
-        if (norm(Domain.lastConsultant()) === norm(c.nome) && s.consultores.length > 1) {
+        // Mantém a sequência: se a ordem continuava do removido, o anterior a ele assume essa posição
+        if (norm(Domain.pointerConsultant()) === norm(c.nome) && s.consultores.length > 1) {
           s.ultimoConsultor = s.consultores[(idx - 1 + s.consultores.length) % s.consultores.length].nome;
           s.ultimoConsultorEm = new Date().toISOString();
         }

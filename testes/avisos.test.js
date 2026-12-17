@@ -138,11 +138,36 @@ import('../api/_push.js').then(function (m) {
   e.consultores[1] = { nome: 'Ramon Souza', ativo: true, nomesAntigos: ['Ramon'] };
   assert.equal(total(e)['Ramon Souza'], 1);
 
-  // Na prática: cada registro vai para o próximo, como a página faz
+  // Desempate pela ordem do rodízio (os números da lista), a partir do último que recebeu na ordem; não por quem está há mais tempo sem receber
+  const ordem = function (ultimoForaDaOrdem) {
+    return { consultores: ['Ana', 'Bia', 'Caio', 'Duda'].map(function (n) { return { nome: n, ativo: true }; }), ultimoConsultor: '', historico: [
+      mkt('Ana', '2026-12-16T12:03:00Z', ultimoForaDaOrdem ? { foraDaOrdem: true } : {}),
+      mkt('Bia', '2026-12-16T12:02:00Z'), mkt('Caio', '2026-12-16T12:01:00Z'), mkt('Duda', '2026-12-16T12:00:00Z')] };
+  };
+  e = ordem(false);
+  assert.equal(v(e).ponteiro, 'Ana'); assert.equal(prox(e), 'Bia'); assert.equal(v(e).naOrdem, 'Bia');
+  assert.deepEqual(v(e).empatados, ['Bia', 'Caio', 'Duda', 'Ana']);
+  // Quem recebeu fora da ordem (vez guardada, atraso) não mexe na ordem: ela continua do último que recebeu na ordem
+  e = ordem(true);
+  assert.equal(v(e).ultimo, 'Ana'); assert.equal(v(e).ponteiro, 'Bia'); assert.equal(prox(e), 'Caio');
+  // Ajuste mais novo (consultor renomeado ou removido) também vale para a ordem
+  e.ultimoConsultor = 'Duda'; e.ultimoConsultorEm = '2026-12-16T13:00:00Z';
+  assert.equal(v(e).ponteiro, 'Duda'); assert.equal(prox(e), 'Ana');
+  // naOrdem pula quem foi pulado agora
+  e = ordem(false); e.historico.unshift({ origem: 'pulo', consultor: 'Bia', data: '2026-12-16T12:04:00Z' });
+  assert.equal(v(e).naOrdem, 'Caio'); assert.equal(prox(e), 'Caio');
+
+  // Na prática: cada registro vai para o próximo, como a página faz (Distribuir.submit): quem não é o próximo pela
+  // ordem do rodízio recebe fora da ordem (foraDaOrdem)
   const fila = function (nomes) {
     const e = { consultores: (nomes || ['Ana', 'Bia', 'Caio', 'Duda']).map(function (n) { return { nome: n, ativo: true }; }), ultimoConsultor: 'Duda', historico: [] };
     let min = 0;
-    const reg = function (x) { const r = Object.assign({ consultor: prox(e), data: new Date(Date.UTC(2026, 11, 16, 12, min++)).toISOString() }, x); e.historico.unshift(r); return r.consultor; };
+    const reg = function (x) {
+      const vez = v(e);
+      const r = Object.assign({ consultor: vez.proximo, data: new Date(Date.UTC(2026, 11, 16, 12, min++)).toISOString() }, x);
+      if (m.contaNaFila(r) && vez.proximo !== vez.naOrdem) r.foraDaOrdem = true;
+      e.historico.unshift(r); return r.consultor;
+    };
     return { e: e, lead: function (origemLead) { return reg({ origem: 'fila', origemLead: origemLead || 'Lead Marketing' }); },
       leads: function (n) { const r = []; for (let i = 0; i < n; i++) r.push(reg({ origem: 'fila', origemLead: 'Lead Marketing' })); return r; },
       pular: function (ocupado) { return reg({ origem: 'pulo', guardaVez: ocupado }); }, prox: function () { return prox(e); } };
@@ -164,18 +189,19 @@ import('../api/_push.js').then(function (m) {
   f = fila(); f.leads(4);
   f.pular(true); f.lead(); assert.equal(f.prox(), 'Ana');
   assert.equal(f.pular(true), 'Ana'); assert.equal(f.lead(), 'Caio'); assert.equal(f.prox(), 'Ana');
-  assert.deepEqual(f.leads(3), ['Ana', 'Duda', 'Bia']);
+  assert.deepEqual(f.leads(3), ['Ana', 'Duda', 'Ana']);   // fecha a rodada com Duda; a seguinte começa pela ordem (Ana é a 1ª)
   // Duas puladas seguidas: o lead vai para a terceira; depois as duas
   f = fila(); f.leads(4); f.pular(true); assert.equal(f.pular(true), 'Bia');
   assert.deepEqual(f.leads(4), ['Caio', 'Ana', 'Bia', 'Duda']);
-  // Vez guardada: teve a vez pulada e ainda não recebeu; no empate, recebe antes de quem está há mais tempo sem receber
-  f = fila(); f.leads(4);                                          // todos com 1; Ana é quem está há mais tempo sem receber
+  // Vez guardada: teve a vez pulada e ainda não recebeu; no empate, recebe antes dos outros da mesma rodada
+  f = fila(); f.leads(4);                                          // todos com 1; Ana é a próxima na ordem
   f.e.historico.unshift({ origem: 'pulo', consultor: 'Caio', data: '2026-12-16T13:00:00Z' });   // Caio pulado fora da vez
   assert.equal(v(f.e).contagem[2].guardada, true); assert.equal(v(f.e).contagem[0].guardada, false);
   assert.equal(f.lead(), 'Ana');                                   // pulado: fica fora deste lead
-  assert.equal(f.prox(), 'Caio');                                  // vez guardada vale antes de Bia (mais tempo sem receber)
+  assert.equal(f.prox(), 'Caio');                                  // vez guardada vale antes de Bia (a próxima na ordem)
   assert.equal(f.lead(), 'Caio'); assert.equal(v(f.e).contagem[2].guardada, false);   // recebeu: a vez guardada sai
-  assert.deepEqual(f.leads(2), ['Bia', 'Duda']);
+  assert.equal(f.e.historico[0].foraDaOrdem, true); assert.equal(v(f.e).ponteiro, 'Ana');   // recebeu fora da ordem
+  assert.deepEqual(f.leads(2), ['Bia', 'Duda']);                   // a ordem continua de Ana
   // Todos pulados: o lead vai para quem tem menos mesmo assim
   f = fila(['Ana', 'Bia']); f.pular(true); f.pular(true); assert.equal(f.prox(), 'Ana');
   // Pulo antigo (sem guardaVez ou com guardaVez false) também não conta: a conta é só de leads recebidos
@@ -189,13 +215,13 @@ import('../api/_push.js').then(function (m) {
   // Quem ficou para trás recebe primeiro, até empatar
   f = fila(); f.e.consultores[2].ativo = false; f.leads(6);   // Caio pausado: Ana, Bia e Duda com 2
   assert.deepEqual(total(f.e), { Ana: 2, Bia: 2, Caio: 0, Duda: 2 });
-  f.e.consultores[2].ativo = true;                            // voltou sem ajuste: recebe o que faltou
-  assert.deepEqual(f.leads(3), ['Caio', 'Caio', 'Ana']);
+  f.e.consultores[2].ativo = true;                            // voltou sem ajuste: recebe o que faltou, fora da ordem
+  assert.deepEqual(f.leads(3), ['Caio', 'Caio', 'Ana']);       // e a ordem continua de Duda
   // Voltou da pausa com o ajuste do mês (a página grava ao reativar): entra empatado e segue a fila
   f = fila(); f.e.consultores[2].ativo = false; f.leads(6);
   f.e.consultores[2].ativo = true; f.e.consultores[2].empate = { mes: '2026-12', n: 2 };
   assert.deepEqual(total(f.e), { Ana: 2, Bia: 2, Caio: 2, Duda: 2 });
-  assert.deepEqual(f.leads(4), ['Caio', 'Ana', 'Bia', 'Duda']);   // nunca recebeu: o mais tempo sem receber
+  assert.deepEqual(f.leads(4), ['Ana', 'Bia', 'Caio', 'Duda']);   // empatado: segue a ordem do rodízio
   f.e.consultores[2].empate = { mes: '2026-11', n: 9 };            // ajuste de outro mês não vale
   assert.equal(total(f.e).Caio, 1);
   // Pausado não recebe
