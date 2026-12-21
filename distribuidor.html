@@ -4945,8 +4945,9 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
    *    "Município" (ou "Cidade") são os mais próximos à esquerda, e "Região ..." logo antes do município, se houver.
    *    "Sem bairros oficiais no IBGE" = todo o município. O estado vem da aba de DDD por município (ou da base Web);
    *    cidade com o mesmo nome em mais de um estado fica com o estado da maioria da tabela;
-   *  - aba Consultores (coluna Externos) → marca os consultores externos (quem já estava marcado continua). "Bruna Campinas"
-   *    vira "Bruna" quando só o primeiro nome está nas bases.
+   *  - aba Consultores (colunas Externos e Internos, como no quadro da equipe) → marca os externos (quem já estava marcado
+   *    continua) e desmarca quem está nos Internos. O nome fica como nas bases (Regioes.nomeDaPlanilha: "Bruna Campinas" → Bruna,
+   *    "Cindy Uberlandia" → Cindy). Interno fora do rodízio só aparece na prévia: entrar no rodízio é em Consultores do rodízio.
    * O rodízio, os SDRs e o histórico não mudam. */
   const Regioes = {
     init() {
@@ -5009,22 +5010,43 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
         if (!bairros.length) bairros = null;
       }
 
-      let externos = null;
+      // Aba Consultores: as colunas Externos e Internos (o quadro da equipe: internos na 1ª coluna, externos na 2ª e 3ª)
+      let externos = null, internos = null;
       const cons = abas.find((a) => a.cab.includes('externos'));
       if (cons) {
-        const i = cons.cab.indexOf('externos');
-        const nomes = new Map();   // norm → como está nas bases
-        [...(redes || Store.state.redes).map((r) => r.responsavel), ...(bairros || Store.state.marketing).map((r) => r.consultor), ...Store.state.consultores.map((c) => c.nome)]
+        const nomes = new Map();   // norm → como está nas bases e no rodízio
+        [...Store.state.consultores.map((c) => c.nome), ...(redes || Store.state.redes).map((r) => r.responsavel), ...(bairros || Store.state.marketing).map((r) => r.consultor)]
           .forEach((n) => { if (!semNinguem(n) && !nomes.has(norm(n))) nomes.set(norm(n), n); });
-        externos = [];
-        cons.linhas.slice(1).forEach((l) => {
-          let n = Regioes.pessoa(l[i]);
-          if (!n || semNinguem(n)) return;
-          if (!nomes.has(norm(n)) && nomes.has(norm(n.split(' ')[0]))) n = nomes.get(norm(n.split(' ')[0]));
-          if (!externos.some((e) => norm(e) === norm(n))) externos.push(n);
-        });
+        const cidades = [...new Set([...(redes || Store.state.redes), ...(bairros || Store.state.marketing)].map((r) => norm(r.cidade)))];
+        const coluna = (nomeCol) => {
+          const i = cons.cab.indexOf(nomeCol);
+          if (i < 0) return null;
+          const out = [];
+          cons.linhas.slice(1).forEach((l) => {
+            const n = Regioes.nomeDaPlanilha(Regioes.pessoa(l[i]), nomes, cidades);
+            if (n && !semNinguem(n) && !out.some((e) => norm(e) === norm(n))) out.push(n);
+          });
+          return out;
+        };
+        externos = coluna('externos');
+        internos = coluna('internos');
       }
-      return { redes, bairros, externos };
+      return { redes, bairros, externos, internos };
+    },
+
+    /** O nome da aba Consultores como está nas bases: "Malu (Maria Lucia)" → Maria Lucia; "Bruna Campinas" → Bruna
+     *  (o primeiro nome está nas bases); "Cindy Uberlandia" → Cindy (o resto é uma cidade das bases ou BH, SP, CWB...). */
+    nomeDaPlanilha(n, nomes, cidades) {
+      if (!n) return '';
+      const dentro = n.match(/\(([^)]+)\)/);
+      if (dentro && nomes.has(norm(dentro[1]))) return nomes.get(norm(dentro[1]));
+      const limpo = n.replace(/\s*\([^)]*\)\s*/g, ' ').trim();
+      if (nomes.has(norm(limpo))) return nomes.get(norm(limpo));
+      const [primeiro, ...resto] = limpo.split(' ');
+      if (nomes.has(norm(primeiro))) return nomes.get(norm(primeiro));
+      const lugar = norm(resto.join(' '));
+      const ehLugar = lugar.length >= 2 && (['bh', 'sp', 'cwb', 'rj', 'df', 'bsb', 'poa', 'es'].includes(lugar) || cidades.some((c) => c === lugar || c.startsWith(`${lugar} `)));
+      return ehLugar ? primeiro : limpo;
     },
 
     async importar(e) {
@@ -5035,16 +5057,23 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
       try {
         if (file.size > 15 * 1024 * 1024) throw new Error('Arquivo muito grande (máx. 15 MB).');
         const wb = XLSX.read(new Uint8Array(await file.arrayBuffer()), { type: 'array', cellDates: false, cellHTML: false });
-        const { redes, bairros, externos } = Regioes.ler(wb);
+        const { redes, bairros, externos, internos } = Regioes.ler(wb);
         if (!redes && !bairros && !externos) throw new Error('Não achei as abas da planilha de regiões: Web (Cidade, UF, Responsável), CWB - BH - SP (Bairro, Consultor) e Consultores (Externos).');
         const s = Store.state;
         const jaExt = new Set((s.externos || []).map(norm));
-        const novosExt = (externos || []).filter((n) => !jaExt.has(norm(n)));
+        const ehInterno = new Set((internos || []).map(norm));
+        const novosExt = (externos || []).filter((n) => !jaExt.has(norm(n)) && !ehInterno.has(norm(n)));
+        const tiraExt = (s.externos || []).filter((n) => ehInterno.has(norm(n)));   // interno da planilha marcado como externo: desmarca
+        // Internos da planilha que não estão no rodízio não recebem pela fila (entrar no rodízio é à parte, em Consultores do rodízio)
+        const rodizio = new Set(s.consultores.flatMap((c) => [c.nome, ...(c.nomesAntigos || [])]).map(norm));
+        const foraRodizio = (internos || []).filter((n) => !rodizio.has(norm(n)));
         // Quem está nas bases novas mas não está no rodízio nem nos externos (recebe só Lead Webmotors da região)
-        const externosDepois = new Set([...(s.externos || []), ...(externos || [])].map(norm));
-        const noRodizio = new Set(s.consultores.map((c) => norm(c.nome)));
+        const externosDepois = new Set([...(s.externos || []), ...novosExt].map(norm).filter((k) => !ehInterno.has(k)));
+        // Externo sem nenhuma cidade nem bairro nas bases novas: nunca recebe pela região (falta pôr a região dele na planilha)
+        const comRegiao = new Set([...(redes || s.redes).map((r) => r.responsavel), ...(bairros || s.marketing).map((r) => r.consultor)].map(norm));
+        const semRegiao = uniqueSorted([...externosDepois].map((k) => [...(s.externos || []), ...novosExt].find((n) => norm(n) === k)).filter((n) => n && !comRegiao.has(norm(n))));
         const soltos = uniqueSorted([...(redes || []).map((r) => r.responsavel), ...(bairros || []).map((r) => r.consultor)]
-          .filter((n) => !semNinguem(n) && !noRodizio.has(norm(n)) && !externosDepois.has(norm(n))));
+          .filter((n) => !semNinguem(n) && !rodizio.has(norm(n)) && !ehInterno.has(norm(n)) && !externosDepois.has(norm(n))));
         const linha = (rotulo, texto) => h('li', {}, h('b', { text: `${rotulo}: ` }), texto);
         const divididas = bairros ? uniqueSorted(bairros.map((r) => r.cidade)) : [];
         Modal.open({
@@ -5054,8 +5083,10 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
             h('ul', { class: 'regioes-previa' },
               redes ? linha('Rede Web (cidades)', `${contar(redes.length, 'cidade', 'cidades')} da aba Web (hoje ${fmtNum(s.redes.length)}). Lead Webmotors vai para o responsável; "Sem vendedor" = ninguém.`) : linha('Rede Web (cidades)', 'a planilha não tem a aba Web: fica como está.'),
               bairros ? linha('CWB · BH · SP (bairros)', `${contar(bairros.length, 'bairro', 'bairros')} de ${contar(divididas.length, 'cidade', 'cidades')} (hoje ${fmtNum(s.marketing.length)}). Essas cidades vão pelo bairro; "Sem consultor" = ninguém.`) : linha('CWB · BH · SP (bairros)', 'a planilha não tem a tabela de bairros: fica como está.'),
-              externos ? linha('Consultores externos', novosExt.length ? `marca ${juntarE(novosExt)}. Quem já está marcado continua.` : `os ${fmtNum(externos.length)} da planilha já estão marcados.`) : null),
-            soltos.length ? h('p', { class: 'hint', text: `Não estão no rodízio nem nos externos: ${juntarE(soltos)}. Recebem o Lead Webmotors da região deles; o Lead Marketing dessas regiões segue a fila. Para mudar, marque em Bases → Consultores do rodízio.` }) : null,
+              externos ? linha('Consultores externos', `${novosExt.length ? `marca ${juntarE(novosExt)}. Quem já está marcado continua.` : `os ${fmtNum(externos.length)} da planilha já estão marcados.`}${tiraExt.length ? ` Desmarca ${juntarE(tiraExt)}, que ${tiraExt.length === 1 ? 'está' : 'estão'} nos internos.` : ''}`) : null,
+              internos ? linha('Consultores internos', `${juntarE(internos)}. O Lead Marketing da região deles segue a fila.${foraRodizio.length ? ` ${juntarE(foraRodizio)} não ${foraRodizio.length === 1 ? 'está' : 'estão'} no rodízio e não ${foraRodizio.length === 1 ? 'recebe' : 'recebem'} pela fila: para entrar, adicione em Bases → Consultores do rodízio.` : ''}`) : null),
+            semRegiao.length ? h('p', { class: 'hint', text: `Externos sem nenhuma cidade nem bairro na planilha: ${juntarE(semRegiao)}. Não recebem lead pela região; para receber, ponha a região ${semRegiao.length === 1 ? 'dele' : 'deles'} na aba Web ou na CWB - BH - SP.` }) : null,
+            soltos.length ? h('p', { class: 'hint', text: `Não estão nos internos nem nos externos: ${juntarE(soltos)}. Recebem o Lead Webmotors da região deles; o Lead Marketing dessas regiões segue a fila. Para mudar, marque em Bases → Consultores externos.` }) : null,
             h('p', { class: 'hint', text: 'As duas bases são trocadas pelas da planilha (o que foi editado à mão nelas sai). O rodízio, os SDRs e o histórico não mudam.' }),
           ],
           actions: [{ label: 'Cancelar' }, {
@@ -5063,7 +5094,9 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
               const ok = Store.commit((st) => {
                 if (redes) st.redes = redes.map((r) => ({ id: uid(), ...r }));
                 if (bairros) st.marketing = bairros.map((r) => ({ id: uid(), ...r }));
-                if (novosExt.length) st.externos = [...(st.externos || []), ...novosExt].sort((a, b) => a.localeCompare(b, 'pt-BR'));
+                if (novosExt.length || tiraExt.length) {
+                  st.externos = [...(st.externos || []), ...novosExt].filter((n) => !ehInterno.has(norm(n))).sort((a, b) => a.localeCompare(b, 'pt-BR'));
+                }
               });
               if (ok !== false) Toast.show(`Bases atualizadas pela planilha${redes ? `: ${contar(redes.length, 'cidade', 'cidades')}` : ''}${bairros ? `${redes ? ' e' : ':'} ${contar(bairros.length, 'bairro', 'bairros')}` : ''}${novosExt.length ? `; ${contar(novosExt.length, 'externo marcado', 'externos marcados')}` : ''}.`);
             },
