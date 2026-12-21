@@ -123,7 +123,7 @@ export function mudancasDistribuidor(antes, depois) {
   });
   const ordemSt = function (e, outro) { return (e.ordemStatus || []).filter(function (k) { return (outro.ordemStatus || []).indexOf(k) !== -1; }).join(','); };
   if (depois.ordemStatus && (!antes.ordemStatus || ordemSt(antes, depois) !== ordemSt(depois, antes))) ev.push('Mudou a ordem dos status: ' + depois.ordemStatus.join(', '));
-  [['redes', 'Rede Web'], ['marketing', 'Lead Marketing']].forEach(function (par) {
+  [['redes', 'Rede Web'], ['marketing', 'CWB · BH · SP (bairros)']].forEach(function (par) {
     if (JSON.stringify(antes[par[0]]) !== JSON.stringify(depois[par[0]])) {
       ev.push('Alterou a base ' + par[1] + ' (' + (antes[par[0]] || []).length + ' → ' + (depois[par[0]] || []).length + ' registros)');
     }

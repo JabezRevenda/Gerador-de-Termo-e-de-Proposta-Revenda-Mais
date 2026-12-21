@@ -1,10 +1,12 @@
 // Teste do api/distribuidor.js com um Blob falso em memória. Rodar: node testes/distribuidor.test.js
 import assert from 'node:assert/strict';
-import { POST, blob, push, permissaoDaMudanca, apagaHistorico } from '../api/distribuidor.js';
+import { POST, blob, push, permissaoDaMudanca, apagaHistorico, aplicarRegioes } from '../api/distribuidor.js';
+import { REGIOES } from '../api/_regioes.js';
 import { sessoes } from '../api/_sessao.js';
 import { logar } from './falsos.js';
 logar(sessoes, { nome: 'Beatriz', papel: 'gestor', permissoes: ['distribuidor.gestao'] });
 push.avisar = async function () {}; push.depois = function () {};   // os avisos têm teste próprio (testes/avisos.test.js)
+const JA = { versao: REGIOES.versao, em: '2026-12-21T00:00:00Z' };   // a planilha de regiões já aplicada (testada no fim)
 
 const mem = new Map();
 let n = 0;
@@ -26,7 +28,7 @@ async function chamar(corpo) {
   const r = await POST(new Request('http://x/api/distribuidor', { method: 'POST', body: JSON.stringify(corpo) }));
   return { status: r.status, json: await r.json() };
 }
-const estado = (h) => ({ redes: [], marketing: [], consultores: [], ultimoConsultor: '', historico: h });
+const estado = (h) => ({ redes: [], marketing: [], consultores: [], ultimoConsultor: '', historico: h, regioes: JA });
 
 let r = await chamar({ acao: 'ler' });
 assert.deepEqual(r.json, { estado: null, etag: null });
@@ -59,7 +61,7 @@ assert.equal((await chamar({ acao: 'lerConversao' })).json.conversao.data.leads[
 // Permissões: o estado vai inteiro, o servidor compara com o gravado e pede o nível da mudança
 const cons = [{ id: 'c1', nome: 'Ramon', ativo: true }, { id: 'c2', nome: 'Renatha', ativo: true }];
 const lead = { id: 'h1', data: '2026-12-01T10:00:00Z', origem: 'fila', consultor: 'Ramon', lead: { nome: 'Loja A' } };
-const base = { redes: [], marketing: [], consultores: cons, sdrs: [], ultimoConsultor: 'Ramon', historico: [lead] };
+const base = { redes: [], marketing: [], consultores: cons, sdrs: [], ultimoConsultor: 'Ramon', historico: [lead], regioes: JA };
 const com = function (mudar) { const c = JSON.parse(JSON.stringify(base)); mudar(c); return c; };
 assert.equal(permissaoDaMudanca(base, com(function () {})), null);
 assert.equal(permissaoDaMudanca(base, com(function (c) { c.historico[0].status = 'Ganho'; c.historico[0].campanha = 'Black Friday'; })), 'distribuidor.editar');
@@ -119,4 +121,40 @@ r = await chamar({ acao: 'salvar', etag: v, estado: com(function (c) { c.histori
 assert.equal(r.status, 403); assert.match(r.json.erro, /distribuir leads/);
 logar(sessoes, null);
 assert.equal((await chamar({ acao: 'proximo' })).status, 401);
+
+// Planilha de regiões: entra uma vez no estado gravado, na primeira leitura (qualquer pessoa que abre o Distribuidor)
+assert.equal(aplicarRegioes(base), null);   // já aplicada
+assert.equal(aplicarRegioes(null), null);
+const antigo = { redes: [{ id: 'r1', cidade: 'Velha', uf: 'PR', rede: 'X', responsavel: 'Fulano' }], marketing: [], consultores: cons, sdrs: [{ id: 's1', nome: 'Bia', ativo: true }],
+  ultimoConsultor: 'Ramon', historico: [lead], externos: ['Ramon', 'Victor', 'cindy'] };
+const ap = aplicarRegioes(antigo, '2026-12-22T12:00:00Z');
+assert.equal(ap.redes.length, REGIOES.redes.length); assert.equal(ap.marketing.length, REGIOES.bairros.length);
+assert.deepEqual(ap.regioes, { versao: REGIOES.versao, em: '2026-12-22T12:00:00Z' });
+assert.ok(!ap.externos.includes('Ramon'));   // está nos internos da planilha: desmarca
+assert.ok(ap.externos.includes('Victor'));   // marcado à mão e fora da planilha: continua
+assert.equal(ap.externos.filter(function (n) { return n.toLowerCase() === 'cindy'; }).length, 1);   // sem repetir com outra grafia
+['Allan', 'Camila', 'Juliane', 'Tomaz', 'Fernando', 'Pedro'].forEach(function (n) { assert.ok(ap.externos.includes(n), n); });
+assert.deepEqual([ap.consultores, ap.sdrs, ap.historico, ap.ultimoConsultor], [antigo.consultores, antigo.sdrs, antigo.historico, antigo.ultimoConsultor]);
+const curitiba = ap.marketing.find(function (b) { return b.cidade === 'Curitiba' && b.bairro === 'Batel'; });
+assert.equal(curitiba.consultor, 'Allan'); assert.equal(curitiba.estado, 'Paraná');
+assert.equal(ap.marketing.find(function (b) { return b.cidade === 'São Paulo' && b.bairro === 'Bela Vista'; }).regiao, 'Capital - Região Centro');
+assert.equal(ap.redes.find(function (c) { return c.cidade === 'Londrina'; }).responsavel, 'Gelindo');
+['Uberaba', 'Uberlândia'].forEach(function (c) { assert.equal(ap.redes.find(function (r) { return r.cidade === c && r.uf === 'MG'; }).responsavel, 'Cindy', c); });   // ajuste da gestão sobre a planilha
+[['Capital - Região Leste', 'Pedro', 33], ['Capital - Região Sul', 'Fernando', 22]].forEach(function (z) {   // idem: zonas leste e sul da capital de SP
+  const bs = ap.marketing.filter(function (b) { return b.cidade === 'São Paulo' && b.regiao === z[0]; });
+  assert.equal(bs.length, z[2], z[0]); assert.ok(bs.every(function (b) { return b.consultor === z[1]; }), z[0]);
+});
+assert.ok(aplicarRegioes(Object.assign({}, base, { regioes: { versao: 'divisao-por-regiao-2026-12', em: '2026-12-21T00:00:00Z' } })));   // versão antiga: aplica a nova
+// Pela leitura: grava uma vez e devolve a versão nova; a leitura seguinte não mexe de novo
+mem.clear();
+logar(sessoes, { nome: 'Ramon', papel: 'consultor', permissoes: ['distribuidor'] });   // basta ver: quem aplica é o servidor
+mem.set('distribuidor/estado.json', { corpo: JSON.stringify(antigo), etag: 'v1' });
+r = await chamar({ acao: 'ler' });
+assert.equal(r.json.estado.regioes.versao, REGIOES.versao); assert.equal(r.json.estado.redes.length, REGIOES.redes.length);
+assert.notEqual(r.json.etag, 'v1');
+assert.equal(JSON.parse(mem.get('distribuidor/estado.json').corpo).regioes.versao, REGIOES.versao);
+const gravado = mem.get('distribuidor/estado.json').etag;
+r = await chamar({ acao: 'ler' });
+assert.equal(mem.get('distribuidor/estado.json').etag, gravado);   // não grava de novo
+assert.deepEqual((await chamar({ acao: 'ler', etag: r.json.etag })).json, { igual: true });
 console.log('ok: api/distribuidor');
