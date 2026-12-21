@@ -140,6 +140,10 @@ assert.equal(curitiba.consultor, 'Allan'); assert.equal(curitiba.estado, 'Paran�
 assert.equal(ap.marketing.find(function (b) { return b.cidade === 'São Paulo' && b.bairro === 'Bela Vista'; }).regiao, 'Capital - Região Centro');
 assert.equal(ap.redes.find(function (c) { return c.cidade === 'Londrina'; }).responsavel, 'Gelindo');
 ['Uberaba', 'Uberlândia'].forEach(function (c) { assert.equal(ap.redes.find(function (r) { return r.cidade === c && r.uf === 'MG'; }).responsavel, 'Cindy', c); });   // ajuste da gestão sobre a planilha
+[['Capital - Região Leste', 'Pedro', 33], ['Capital - Região Sul', 'Fernando', 22]].forEach(function (z) {   // idem: zonas leste e sul da capital de SP
+  const bs = ap.marketing.filter(function (b) { return b.cidade === 'São Paulo' && b.regiao === z[0]; });
+  assert.equal(bs.length, z[2], z[0]); assert.ok(bs.every(function (b) { return b.consultor === z[1]; }), z[0]);
+});
 assert.ok(aplicarRegioes(Object.assign({}, base, { regioes: { versao: 'divisao-por-regiao-2026-12', em: '2026-12-21T00:00:00Z' } })));   // versão antiga: aplica a nova
 // Pela leitura: grava uma vez e devolve a versão nova; a leitura seguinte não mexe de novo
 mem.clear();
