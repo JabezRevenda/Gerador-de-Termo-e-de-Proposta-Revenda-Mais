@@ -2,7 +2,8 @@
 // o mesmo para todo mundo que abre /distribuidor. A página lê de poucos em poucos segundos;
 // quando nada mudou, o Blob responde 304 e quase nada trafega.
 import { waitUntil } from '@vercel/functions';
-import { blob, resposta, deOutroSite, lerCorpo, lerJson, gravarJson, conflito, comAspas } from './_comum.js';
+import { blob, resposta, deOutroSite, lerCorpo, lerJson, gravarJson, conflito, comAspas, norm } from './_comum.js';
+import { REGIOES } from './_regioes.js';
 import { avisar, avisosDaMudanca, proximo, contaNaFila } from './_push.js';
 import { registrar, quemDe, mudancasDistribuidor } from './_registro.js';
 import { exigir, pode } from './_sessao.js';
@@ -54,6 +55,30 @@ export function apagaHistorico(antes, depois) {
   return tirou > 1;
 }
 
+/** A planilha de regiões (api/_regioes.js) entra uma vez no estado gravado, na primeira leitura depois de publicar:
+ *  troca as bases Rede Web (cidades) e CWB · BH · SP (bairros) pelas da planilha, marca os externos da planilha (quem já
+ *  estava marcado continua) e desmarca quem está nos internos. O rodízio, os SDRs e o histórico não mudam.
+ *  Guarda estado.regioes = { versao, em }; com a mesma versão já aplicada, devolve null (nada a fazer). */
+export function aplicarRegioes(e, agora) {
+  if (!e || typeof e !== 'object' || (e.regioes && e.regioes.versao === REGIOES.versao)) return null;
+  const internos = REGIOES.internos.map(norm);
+  const externos = [];
+  (e.externos || []).concat(REGIOES.externos).forEach(function (n) {
+    if (n && internos.indexOf(norm(n)) === -1 && !externos.some(function (x) { return norm(x) === norm(n); })) externos.push(n);
+  });
+  externos.sort(function (a, b) { return a.localeCompare(b, 'pt-BR'); });
+  return Object.assign({}, e, {
+    redes: REGIOES.redes.map(function (r) { return { id: crypto.randomUUID(), cidade: r[0], uf: r[1], rede: r[2], responsavel: r[3] }; }),
+    marketing: REGIOES.bairros.map(function (r) {
+      const b = { id: crypto.randomUUID(), estado: r[0], cidade: r[1], bairro: r[2], consultor: r[3] };
+      if (r[4]) b.regiao = r[4];
+      return b;
+    }),
+    externos: externos,
+    regioes: { versao: REGIOES.versao, em: agora || new Date().toISOString() }
+  });
+}
+
 export async function POST(request) {
   const recusa = deOutroSite(request);
   if (recusa) return recusa;
@@ -70,7 +95,18 @@ export async function POST(request) {
       const r = await blob.get(CAMINHO, { access: 'private', useCache: false, ifNoneMatch: corpo.etag ? comAspas(corpo.etag) : undefined });
       if (!r) return resposta(200, { estado: null, etag: null });
       if (r.statusCode === 304) return resposta(200, { igual: true });
-      return resposta(200, { estado: JSON.parse(await new Response(r.stream).text()), etag: r.blob.etag });
+      let estado = JSON.parse(await new Response(r.stream).text()), etag = r.blob.etag;
+      // Planilha de regiões nova ainda não aplicada: aplica e grava (só se ninguém gravou no meio; senão a próxima leitura tenta)
+      const novo = aplicarRegioes(estado);
+      if (novo) {
+        try {
+          const g = await gravarJson(CAMINHO, novo, { etag: comAspas(etag) });
+          push.depois(push.registrar(request, quemDe(corpo), 'distribuidor',
+            ['Automático: aplicou a planilha de regiões (' + REGIOES.versao + ') ao abrir o Distribuidor'].concat(mudancasDistribuidor(estado, novo))));
+          estado = novo; etag = g.etag;
+        } catch (err) { if (!conflito(err)) console.error(err); }
+      }
+      return resposta(200, { estado: estado, etag: etag });
     } catch (e) {
       console.error(e);
       return resposta(502, { erro: 'Não consegui ler os dados agora.' });
