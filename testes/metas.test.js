@@ -263,6 +263,35 @@ r = await gravar({ meses: { '2026-12': { malu: { real: { ia: '' } } } } }); asse
 const daMalu = (await chamar({ nome: 'Malu', email: 'malu@x.com', papel: 'consultor', permissoes: ['hub.controle'] }, { acao: 'metas-linhas', mes: '2026-12' })).json;
 assert.deepEqual(daMalu.ia.map(function (l) { return [l.c, l.x]; }), [['i1', 'cancelada (não conta)'], ['i2', 'cancelada (não conta)'], ['i3', 'cancelada (não conta)'], ['i4', 'cancelada'], ['i6', '']]);
 
+/* ---------- Substituir e apagar ---------- */
+const nov = { novas: 1 }, umaIA = [ia('MALU', '2026-12-10', 'z1')];
+await gravar({ meses: { '2026-12': { malu: { real: { ia: 7, renov: 3 } } } } });
+// Substituir: sai o que estava e a correção à mão daquele indicador; o resto do mês fica
+r = await gravar(subir('ia', umaIA, { substituir: true }));
+assert.deepEqual([iaDe(r, 'malu'), r.json.planilhas['2026-12'].ia.linhas, r.json.meses['2026-12'].malu.real.renov], [1, 1, 3]); assert.equal(r.json.meses['2026-12'].malu.meta.novas, 9);
+assert.equal(r.json.meses['2026-12']['bia-moura'].ajuste.ia, undefined);
+// Apagar uma planilha de um mês: some do painel e da calculadora, as outras e os outros meses ficam
+const vendasDez = r.json.planilhas['2026-12'].vendas.linhas;
+r = await gravar({ zerar: { meses: ['2026-12'], planilhas: ['ia'], real: ['ia'] } });
+assert.equal(r.status, 200, r.json.erro); assert.equal(r.json.planilhas['2026-12'].ia, undefined); assert.equal(iaDe(r, 'malu'), 0); assert.equal(r.json.planilhas['2026-12'].vendas.linhas, vendasDez);
+assert.ok(eventos[eventos.length - 1].some(function (t) { return t === 'Apagou a planilha de IA e o realizado lançado à mão em IA de dez/2026'; }));
+r = await gravar(subir('ia', umaIA)); assert.equal(r.json.entraram[0].novas, 1); assert.equal(iaDe(r, 'malu'), 1);   // subir de novo conta como nova
+// Pedido errado ou de quem não pode não apaga nada
+const antesDe = JSON.stringify(mem.get('gestao/metas.json'));
+for (const z of [{ meses: ['2026-13'], metas: true }, { planilhas: ['ia'] }, { meses: [], real: ['ia'] }]) assert.equal((await gravar({ zerar: z })).status, 400);
+assert.equal((await chamar(bia, { acao: 'metas-gravar', zerar: { meses: 'todos', metas: true } })).status, 403);
+assert.equal(JSON.stringify(mem.get('gestao/metas.json')), antesDe);
+// Zerar um mês inteiro, com as metas: novembro continua
+r = await gravar({ novos: [{ ref: 'a', nome: 'Nome Antigo', grupo: 'interno' }], meses: { '2026-11': { malu: { real: { novas: 3 } }, 'novo:a': { meta: nov } } } });
+r = await gravar({ zerar: { meses: ['2026-12'], planilhas: ['vendas', 'reunioes', 'ia'], real: Object.keys(LINHAS), metas: true } });
+assert.equal(r.json.meses['2026-12'], undefined); assert.equal(r.json.planilhas['2026-12'], undefined); assert.equal(r.json.meses['2026-11'].malu.real.novas, 3); assert.equal(r.json.nomes.malu, 'malu');
+// Zerar tudo: ficam o time de Usuários e as regras; a próxima planilha começa do zero
+r = await gravar({ regras: { teto: 140 }, zerar: { meses: 'todos', planilhas: ['vendas', 'reunioes', 'ia'], real: Object.keys(LINHAS), metas: true, nomes: true, soltos: true } });
+assert.deepEqual([r.json.meses, r.json.planilhas, r.json.nomes, r.json.regras.teto], [{}, {}, {}, 140]);
+assert.ok(r.json.pessoas.length && r.json.pessoas.every(function (p) { return p.email; }));
+r = await gravar(Object.assign(subir('vendas', [linha('BIA', '2026-12-02', '1')]), { nomes: { BIA: 'bia-moura' } }));
+assert.deepEqual([r.json.entraram[0].novas, r.json.planilhas['2026-12'].vendas.linhas, r.json.meses['2026-12']['bia-moura'].real.novas], [1, 1, 1]);
+
 /* ---------- As contas (metas.js, a mesma no hub e no painel) ---------- */
 const c = {};
 vm.createContext(c);
