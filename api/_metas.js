@@ -42,11 +42,21 @@ function completo(d) {
   return { pessoas: Array.isArray(x.pessoas) ? x.pessoas : [], regras: Object.assign({}, REGRAS, x.regras), nomes: obj(x.nomes), meses: obj(x.meses), planilhas: obj(x.planilhas) };
 }
 
-/** Passa os meses e os nomes de uma pessoa para outra (o que a outra já tem vale mais) e tira a primeira. */
+/** Passa os meses e os nomes de uma pessoa para outra e tira a primeira. Campo a campo: o que a outra já tem vale mais, o
+ *  que falta nela vem da primeira. */
 function juntar(d, de, para) {
   Object.keys(d.meses).forEach(function (m) {
-    if (d.meses[m][de] && !d.meses[m][para]) d.meses[m][para] = d.meses[m][de];
+    const a = d.meses[m][de], b = d.meses[m][para];
     delete d.meses[m][de];
+    if (!a) return;
+    if (!b) { d.meses[m][para] = a; return; }
+    ['meta', 'pesos'].forEach(function (t) { if (a[t]) b[t] = Object.assign({}, a[t], b[t]); });
+    Object.keys(a.real || {}).forEach(function (k) {   // a correção à mão anda junto com a base dela
+      if ((b.real || {})[k] !== undefined) return;
+      b.real = Object.assign({}, b.real); b.real[k] = a.real[k];
+      if ((a.base || {})[k] !== undefined) { b.base = Object.assign({}, b.base); b.base[k] = a.base[k]; }
+    });
+    if (b.aus === undefined && a.aus !== undefined) b.aus = a.aus;
   });
   Object.keys(d.nomes).forEach(function (n) { if (d.nomes[n] === de) d.nomes[n] = para; });
   d.pessoas = d.pessoas.filter(function (p) { return p.id !== de; });
@@ -165,22 +175,27 @@ function gravarPessoas(d, corpo, usuarios, refs, ev, marcar) {
     const ja = email && d.pessoas.find(function (p) { return p.email === email; });
     const p = ja || { id: idNovo(d, nome), nome: nome, email: email, grupo: n.grupo === 'externo' || n.grupo === 'interno' ? n.grupo : comercialDe(u) || 'interno', situacao: 'ativo' };
     if (u && (n.grupo === 'interno' || n.grupo === 'externo') && comercialDe(u) !== n.grupo) { p.grupo = n.grupo; marcar(u, n.grupo); }
+    if (ja && n.grupo && ja.situacao !== 'ativo') ja.situacao = 'ativo';   // escolhido de novo: volta para o time
     if (!ja) { d.pessoas.push(p); ev.push('Colocou ' + nome + ' no time (' + p.grupo + ')'); }
     if (n.ref) refs[NOVO + n.ref] = p.id;
   });
   const mud = obj(corpo.pessoas);
   Object.keys(mud).forEach(function (id) {
-    const p = d.pessoas.find(function (x) { return x.id === id; }), c = obj(mud[id]);
+    let p = d.pessoas.find(function (x) { return x.id === id; });
+    const c = obj(mud[id]);
     if (!p) throw new Invalido('Pessoa não encontrada no time.');
     if (c.email !== undefined && emailDe(c.email) !== (p.email || '')) {
       const email = emailDe(c.email);
       const u = usuarios.find(function (x) { return x.email === email; });
       if (email && !u) throw new Invalido('Não achei o usuário ' + email + '.');
       const outra = email && d.pessoas.find(function (x) { return x.email === email && x.id !== id; });
-      if (outra) juntar(d, outra.id, id);
+      const nome = p.nome;
+      // Nome antigo, sem usuário, que é alguém que já está no time: fica a pessoa do usuário, com as metas e o histórico dos dois
+      if (outra && !p.email) { juntar(d, id, outra.id); refs[id] = outra.id; if (outra.situacao === 'fora') outra.situacao = 'ativo'; if (u && !comercialDe(u)) outra.grupo = p.grupo; p = outra; }
+      else if (outra) juntar(d, outra.id, id);
       p.email = email;
       if (u && !comercialDe(u)) marcar(u, p.grupo);   // o administrador que também vende passa a constar como comercial em Usuários
-      ev.push(email ? 'Ligou ' + p.nome + ' ao usuário ' + email : 'Tirou o usuário de ' + p.nome);
+      ev.push(email ? 'Ligou ' + nome + ' ao usuário ' + email : 'Tirou o usuário de ' + p.nome);
     }
     if (c.nome !== undefined && nomeDe(c.nome) && nomeDe(c.nome) !== p.nome) { ev.push('Renomeou ' + p.nome + ' para ' + nomeDe(c.nome)); p.nome = nomeDe(c.nome); }
     const dono = p.email && usuarios.find(function (x) { return x.email === p.email; });

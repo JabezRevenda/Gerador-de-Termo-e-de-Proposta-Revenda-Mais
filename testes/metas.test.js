@@ -190,10 +190,10 @@ await banco.apagar(esperto.id);
 // ...e a gestão liga a pessoa ao login dela
 const dora = await usuario('Dora Lins', 'dora@x.com', 'consultor');
 r = await gravar({ pessoas: { 'dora-lins': { email: 'dora@x.com' } } });
-assert.deepEqual(r.json.pessoas.filter(function (p) { return p.nome === 'Dora Lins'; }).map(function (p) { return [p.id, p.email, p.grupo]; }), [['dora-lins', 'dora@x.com', 'interno']]);   // o papel manda no grupo
+assert.deepEqual(r.json.pessoas.filter(function (p) { return p.nome === 'Dora Lins'; }).map(function (p) { return [p.id, p.email, p.grupo]; }), [['dora-lins-2', 'dora@x.com', 'interno']]);   // o papel manda no grupo
 assert.equal((await chamar(dora, { acao: 'metas-minhas' })).json.meses['2026-12'].meta.novas, 6);
 // Fora do painel: a pessoa não vê; login desativado: fica marcado, sem perder os meses
-await gravar({ pessoas: { 'dora-lins': { situacao: 'fora' } } });
+await gravar({ pessoas: { 'dora-lins-2': { situacao: 'fora' } } });
 assert.equal((await chamar(dora, { acao: 'metas-minhas' })).json.pessoa, null);
 await banco.mudar(caio.id, { ativo: false });
 r = await chamar(gestor, { acao: 'metas-ler' });
@@ -224,6 +224,13 @@ const outro = await usuario('Nina Prado Reis', 'nina@x.com', 'gestor', ['gestao'
 r = await gravar({ novos: [{ ref: 'n', nome: 'Nina', grupo: 'interno' }], meses: { '2026-12': { 'novo:n': { meta: { novas: 7 } } } } });
 r = await gravar({ pessoas: { nina: { email: 'nina@x.com' } } });
 assert.equal(r.json.pessoas.filter(function (p) { return /^Nina/.test(p.nome); }).length, 1); assert.equal(grupoDe(r, 'Nina Prado Reis'), 'interno'); assert.equal(r.json.meses['2026-12'].nina.meta.novas, 7);
+// Nome antigo que é alguém que já está no time: fica o usuário, com o que ele já tinha; o que falta vem do nome antigo, inclusive o nome na planilha
+await usuario('Malu', 'malu@x.com', 'consultor');
+r = await gravar({ novos: [{ ref: 'm', nome: 'Maria Luz', grupo: 'externo' }], nomes: { 'MARIA LUZ - SUL': 'novo:m' }, meses: { '2026-11': { 'novo:m': { meta: { novas: 4 }, real: { novas: 3 } } }, '2026-12': { 'novo:m': { meta: { novas: 5, ia: 1 } }, malu: { meta: { novas: 9 } } } } });
+r = await gravar({ pessoas: { 'maria-luz': { email: 'malu@x.com' } }, meses: { '2026-12': { 'maria-luz': { real: { ia: 1 } } } } });
+assert.deepEqual(r.json.pessoas.filter(function (p) { return /^Mal|^Maria/.test(p.nome); }).map(function (p) { return [p.id, p.nome, p.grupo]; }), [['malu', 'Malu', 'interno']]);
+assert.deepEqual([r.json.meses['2026-11'].malu.real.novas, r.json.meses['2026-12'].malu.meta, r.json.meses['2026-12'].malu.real.ia], [3, { novas: 9, ia: 1, renov: 0, reun: 0 }, 1]);
+assert.equal(r.json.nomes['maria luz - sul'], 'malu'); assert.ok(!r.json.meses['2026-12']['maria-luz']);
 assert.deepEqual((await banco.porId(outro.id)).permissoes, ['gestao', 'comercial.interno']);
 // Erro no pedido não muda ninguém em Usuários
 assert.equal((await gravar({ pessoas: { nina: { grupo: 'externo' } }, nomes: { X: 'nao-existe' } })).status, 400); assert.deepEqual((await banco.porId(outro.id)).permissoes, ['gestao', 'comercial.interno']);
@@ -286,7 +293,13 @@ assert.equal(M.dataDe('32/13/2026'), ''); assert.equal(M.dataDe('5/1/27'), '2027
 const time = [{ id: 'lara', nome: 'Lara Recife' }, { id: 'ze', nome: 'Zé Moura' }, { id: 'lia1', nome: 'Lia Reis' }, { id: 'lia2', nome: 'Lia Costa' }];
 assert.deepEqual(puro(M.sugerir('LARA - RECIFE PE', time)), { id: 'lara', certo: true });
 assert.deepEqual(puro(M.sugerir('ZE DA SILVA', time)), { id: 'ze', certo: false });
-assert.deepEqual(puro(M.sugerir('LIA', time)), { certo: false }); assert.deepEqual(puro(M.sugerir('LIA COSTA', time)), { id: 'lia2', certo: true }); assert.equal(M.sugerir('OUTRA PESSOA', time), null);
+assert.deepEqual(puro(M.sugerir('LIA', time)), { certo: false });
+// Nome igual ganha de parecido; apelido é só palpite, e só com um candidato
+const us = [{ id: 'a', nome: 'Leonardo' }, { id: 'b', nome: 'Leonardo Alves' }, { id: 'c', nome: 'Malu' }, { id: 'd', nome: 'Nando Reis' }];
+assert.deepEqual(puro(M.sugerir('LEONARDO', us)), { id: 'a', certo: true }); assert.deepEqual(puro(M.sugerir('MARIA LUCIA', us)), { id: 'c', certo: false });
+assert.deepEqual(puro(M.sugerir('Leo', us)), { certo: false }); assert.deepEqual(puro(M.sugerir('Leo', us.slice(1))), { id: 'b', certo: false });
+assert.equal(M.sugerir('MARIA CLARA', us), null); assert.equal(M.sugerir('LEO SOUZA', us.slice(1)), null);
+ assert.deepEqual(puro(M.sugerir('LIA COSTA', time)), { id: 'lia2', certo: true }); assert.equal(M.sugerir('OUTRA PESSOA', time), null);
 
 // Calculadora antiga
 const a = M.lerAntiga([{ tabela: 'vendedores', dados: [
