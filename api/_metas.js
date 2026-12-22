@@ -4,8 +4,8 @@
 //   metas-ler      {}                 permissão gestao       tudo: time, meses, regras, nomes das planilhas
 //   metas-gravar   { ... }            permissão gestao       uma ou várias mudanças de uma vez (ver gravar)
 //   metas-conferir { planilhas }      permissão gestao       o que cada planilha traz de novo, sem gravar nada
-//   metas-minhas   {}                 permissão hub.controle só a calculadora de quem está logado
-//   metas-linhas   { mes, id? }       as lojas e reuniões contadas no mês (id de outra pessoa: só com gestao)
+//   metas-minhas   {}                 permissão hub.controle só a calculadora de quem está logado, só do mês atual
+//   metas-linhas   { mes, id? }       as lojas e reuniões contadas no mês (outra pessoa ou outro mês: só com gestao)
 //
 //   gestao/metas.json   { pessoas: [{ id, nome, email, grupo, situacao }], regras, nomes: { 'nome na planilha': id | '' },
 //                         meses: { 'AAAA-MM': { id: { meta, pesos, real, base, aus } } },
@@ -97,6 +97,14 @@ export function contagens(d, mes) {
  *  tinha quando foi digitado). Digitado antes de existir planilha: vale o maior dos dois. */
 const corrigido = function (digitado, base, lido) { return lido === undefined ? digitado : base === undefined ? Math.max(digitado, lido) : Math.max(0, digitado + lido - base); };
 
+/** Os pesos da pessoa no mês: os do próprio mês ou, se ele não tem, os do último mês antes dele que tem (quem ficou sem um
+ *  indicador continua sem ele nos meses seguintes). Peso 0 = a pessoa não tem aquele indicador. */
+function pesosDe(d, mes, id) {
+  const m = Object.keys(d.meses).filter(function (x) { return x <= mes && (d.meses[x][id] || {}).pesos; }).sort().pop(), p = m ? d.meses[m][id].pesos : {}, o = {};
+  CHAVES.forEach(function (k) { o[k] = p[k] === undefined ? LINHAS[k].peso : p[k]; });
+  return o;
+}
+
 /** A calculadora de cada um no mês. real: o que vale (o ajuste da gestão, se houver, senão a planilha);
  *  lido: o que veio da planilha; ajuste: o que a gestão digitou, já com o que entrou depois. */
 export function doMes(d, mes) {
@@ -108,10 +116,9 @@ export function doMes(d, mes) {
       if (pl[t] && lido[k] === undefined) lido[k] = 0;
       if (ajuste[k] !== undefined) ajuste[k] = corrigido(ajuste[k], (g.base || {})[k], lido[k]);
     });
-    const r = { meta: {}, pesos: {}, real: {}, lido: lido, ajuste: ajuste, aus: g.aus || 0 };
+    const r = { meta: {}, pesos: pesosDe(d, mes, id), real: {}, lido: lido, ajuste: ajuste, aus: g.aus || 0 };
     CHAVES.forEach(function (k) {
       r.meta[k] = (g.meta || {})[k] || 0;
-      r.pesos[k] = (g.pesos || {})[k] === undefined ? LINHAS[k].peso : g.pesos[k];
       r.real[k] = ajuste[k] !== undefined ? ajuste[k] : (lido[k] || 0);
     });
     saida[id] = r;
@@ -180,14 +187,25 @@ function gravarPessoas(d, corpo, usuarios, refs, ev) {
 
 function gravarMeses(d, corpo, idDe, ev) {
   const meses = obj(corpo.meses);
-  Object.keys(meses).forEach(function (mes) {
+  Object.keys(meses).sort().forEach(function (mes) {   // do mais antigo para o mais novo: os pesos passam de um mês para o outro
     if (!mesOk(mes)) throw new Invalido('Mês inválido.');
     d.meses[mes] = d.meses[mes] || {};
     const lidos = contagens(d, mes), pl = d.planilhas[mes] || {}, temPlanilha = function (k) { return Object.keys(DA_PLANILHA).some(function (t) { return DA_PLANILHA[t] === k && pl[t]; }); };
     Object.keys(obj(meses[mes])).forEach(function (ref) {
       const id = idDe(ref), c = obj(meses[mes][ref]), p = d.pessoas.find(function (x) { return x.id === id; });
       const g = d.meses[mes][id] = d.meses[mes][id] || {}, o = [];
-      [['meta', 100000, 'meta de '], ['pesos', 100, 'peso de '], ['real', 100000, 'realizado de ']].forEach(function (t) {
+      // Pesos: mudou um, o mês guarda os quatro, para a soma não depender dos meses de antes
+      const pesos = obj(c.pesos), dados = CHAVES.filter(function (k) { return k in pesos && !(corpo.soVazios && (g.pesos || {})[k] !== undefined); });
+      if (dados.length) {
+        const antes = pesosDe(d, mes, id), novos = Object.assign({}, antes);
+        dados.forEach(function (k) {
+          novos[k] = vazio(pesos[k]) ? LINHAS[k].peso : numero(pesos[k], 100, LINHAS[k].nome);
+          if (novos[k] !== antes[k]) o.push(!novos[k] ? 'tirou ' + LINHAS[k].nome : !antes[k] ? 'voltou com ' + LINHAS[k].nome + ' (peso ' + novos[k] + ')' : 'peso de ' + LINHAS[k].nome + ' ' + antes[k] + ' → ' + novos[k]);
+        });
+        if (!CHAVES.some(function (k) { return novos[k]; })) throw new Invalido('Deixe pelo menos um indicador na calculadora.');
+        g.pesos = novos;
+      }
+      [['meta', 100000, 'meta de '], ['real', 100000, 'realizado de ']].forEach(function (t) {
         const campo = obj(c[t[0]]);
         CHAVES.forEach(function (k) {
           if (!(k in campo)) return;
@@ -343,13 +361,15 @@ export async function metas(request, corpo, anotar) {
     }
     const minha = pessoaDe(d, eu);
     if (acao === 'metas-minhas') {
-      const meses = {}, ate = {};
-      if (minha) todosOsMeses(d).forEach(function (m) { const r = doMes(d, m)[minha.id]; if (r) { meses[m] = r; ate[m] = ateDe(d, m); } });
+      // O comercial acompanha só o mês atual; os outros meses são da gestão, no painel
+      const meses = {}, ate = {}, m = diaDe().slice(0, 7), r = minha && doMes(d, m)[minha.id];
+      if (r) { meses[m] = r; ate[m] = ateDe(d, m); }
       return resposta(200, { pessoa: minha && { id: minha.id, nome: minha.nome, grupo: minha.grupo }, meses: meses, ate: ate, regras: d.regras, hoje: diaDe() });
     }
-    // metas-linhas: as da própria pessoa; as de outra, só a gestão
+    // metas-linhas: as da própria pessoa, no mês atual; as de outra ou de outro mês, só a gestão
     const id = corpo.id && pode(eu, 'gestao') ? corpo.id : minha && minha.id;
     if (!mesOk(corpo.mes) || !id || (corpo.id && corpo.id !== id)) return resposta(400, { erro: 'Não achei essa pessoa no time.' });
+    if (corpo.mes !== diaDe().slice(0, 7) && !pode(eu, 'gestao')) return resposta(403, { erro: 'Aqui aparece só o mês atual. Os outros meses ficam com a gestão.' });
     const saida = {};
     for (const tipo of Object.keys(DA_PLANILHA)) {
       const f = await lerJson(caminhoLinhas(corpo.mes, tipo));

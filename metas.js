@@ -53,8 +53,20 @@ const RMMetas = (function () {
       const p = meta ? real / meta * 100 : 0;
       return { k: l.k, nome: l.nome, meta: meta, cheia: cheia, real: real, peso: peso, pct: p, pts: (regras.tetoPor === 'linha' ? Math.min(p, regras.teto) : p) * peso / 100,
         vale: meta ? peso / meta : 0, falta: Math.max(0, meta - real) };
-    }).filter(function (l) { return l.peso || l.cheia; });   // quem só vende (peso 0 nas outras) vê só as linhas dele
+    }).filter(function (l) { return l.peso; });   // peso 0: a pessoa não tem esse indicador
     return { ls: ls, total: Math.min(regras.teto, ls.reduce(function (s, l) { return s + l.pts; }, 0)) };
+  }
+  /** Tira um indicador da pessoa (peso 0) ou põe de volta (peso padrão); os outros dividem a diferença na proporção de
+   *  cada um, e a soma dá sempre 100. null: é o único que ela tem. */
+  function trocarLinha(pesos, k, fora) {
+    const outros = LINHAS.filter(function (l) { return l.k !== k && pesos[l.k]; }), soma = outros.reduce(function (s, l) { return s + pesos[l.k]; }, 0), o = {};
+    if (!soma) return null;
+    LINHAS.forEach(function (l) { o[l.k] = 0; });
+    o[k] = fora ? 0 : LINHAS.find(function (l) { return l.k === k; }).peso;
+    outros.forEach(function (l) { o[l.k] = Math.round(pesos[l.k] * (100 - o[k]) / soma * 100) / 100; });
+    const maior = outros.slice().sort(function (a, b) { return o[b.k] - o[a.k]; })[0].k;   // o que sobrar do arredondamento
+    o[maior] = Math.round((o[maior] + 100 - LINHAS.reduce(function (s, l) { return s + o[l.k]; }, 0)) * 100) / 100;
+    return o;
   }
   const faixa = function (v, regras) { return v >= regras.verde - 1e-6 ? 'ok' : v >= regras.amarelo - 1e-6 ? 'md' : 'no'; };
 
@@ -155,9 +167,12 @@ const RMMetas = (function () {
     return o.join(' · ') || 'Ainda sem planilha neste mês';
   }
 
-  /** A calculadora. o = { reg, mes, ctx, sub, linhas: () => Promise<{ vendas, reunioes }>, propria: a pessoa digitou (antes do painel) } */
+  /** A calculadora. o = { reg, mes, ctx, sub, linhas: () => Promise<{ vendas, reunioes }>, propria: a pessoa digitou (antes do painel),
+   *  linha: (k, fora) => tirar ou pôr de volta um indicador (só no painel) } */
   function montar(el, o) {
     const R = o.ctx.regras, ate = (o.ctx.ate || {})[o.mes] || {}, of = calcular(o.reg, o.mes, o.ctx), lido = o.reg.lido || {}, ajuste = o.reg.ajuste || {};
+    const tem = function (k) { return of.ls.some(function (l) { return l.k === k; }); }, sem = LINHAS.filter(function (l) { return !tem(l.k); });
+    const doDele = {}; Object.keys(ate).forEach(function (k) { if (tem(k)) doDele[k] = ate[k]; });
     let sim = null, aberta = '';
 
     const partes = function () {
@@ -182,28 +197,30 @@ const RMMetas = (function () {
 
     const botao = function (tipo) {
       const P = PLANILHAS[tipo], n = lido[P.k];
+      if (!tem(P.k)) return '';
       if (n === undefined) return '<div class="mt-lin"><span>' + P.nome + '</span><b>' + (ajuste[P.k] === undefined ? 'sem planilha' : 'lançadas pela gestão') + '</b></div>';
       return '<div class="mt-lin"><span>' + P.nome + ' até ' + dia(ate[P.k]) + '</span>' + (n ? '<button type="button" class="mt-ver" data-mt="ver" data-tipo="' + tipo + '" aria-expanded="' + (aberta === tipo) + '">' + n + ' ' + (n === 1 ? P.um : P.varios) + '</button>' : '<b>nenhuma</b>') + '</div>';
     };
     const desenhar = function () {
       const x = partes(), c = x.c, L = function (k) { return '<div data-vivo="' + k + '">' + x.p[k] + '</div>'; }, S = function (k) { return '<span data-vivo="' + k + '">' + x.p[k] + '</span>'; };
       el.classList.add('mt');
-      el.innerHTML = '<div class="mt-g mt-g2"><section class="mt-card' + (sim ? ' sim' : '') + '"><div class="mt-topo"><div><h2>Indicadores de ' + nomeMes(o.mes) + '</h2><div class="mt-sub">' + (sim ? 'Simulação: os números oficiais não mudam.' : esc(o.sub || (ate.novas || ate.reun || !Object.keys(ajuste).length ? fonte(ate) : 'Realizado lançado pela gestão'))) + '</div></div>' +
+      el.innerHTML = '<div class="mt-g mt-g2"><section class="mt-card' + (sim ? ' sim' : '') + '"><div class="mt-topo"><div><h2>Indicadores de ' + nomeMes(o.mes) + '</h2><div class="mt-sub">' + (sim ? 'Simulação: os números oficiais não mudam.' : esc(o.sub || (doDele.novas || doDele.reun || !Object.keys(ajuste).length ? fonte(doDele) : 'Realizado lançado pela gestão'))) + '</div></div>' +
           '<div class="mt-botoes"><span class="mt-tag ' + (sim ? 't-md' : c.aberto ? 't-nd' : 't-ok') + '">' + (sim ? 'simulação' : c.aberto ? 'em andamento' : 'mês fechado') + '</span>' +
           (of.tem ? '<button type="button" class="mt-b' + (sim ? ' on' : '') + '" data-mt="sim">' + (sim ? 'Voltar ao oficial' : 'Simular resultado') + '</button>' : '') + '</div></div>' +
         '<div class="mt-rola"><table class="mt-tab"><thead><tr><th>Indicador</th><th>Meta</th><th>Realizado</th><th>% realizado</th><th class="mt-vale">Cada um vale</th><th>% do total</th></tr></thead><tbody>' +
         c.ls.map(function (l) {
-          return '<tr><td>' + esc(l.nome) + '<small>peso ' + n1(l.peso) + '%</small></td><td>' + (l.meta || '–') + (l.meta !== l.cheia ? '<small>de ' + n1(l.cheia) + '</small>' : '') + '</td><td>' +
+          return '<tr><td>' + esc(l.nome) + '<small>peso ' + n1(l.peso) + '%' + (o.linha && !sim && c.ls.length > 1 ? ' · <button type="button" class="mt-tira" data-mt="tirar" data-k="' + l.k + '" aria-label="Tirar ' + esc(l.nome) + ' desta calculadora">tirar</button>' : '') + '</small></td><td>' + (l.meta || '–') + (l.meta !== l.cheia ? '<small>de ' + n1(l.cheia) + '</small>' : '') + '</td><td>' +
             (sim ? '<span class="mt-passo"><button type="button" data-mt="menos" data-k="' + l.k + '" aria-label="Diminuir ' + esc(l.nome) + '">−</button><input type="number" min="0" data-sim="' + l.k + '" value="' + l.real + '" aria-label="Realizado em ' + esc(l.nome) + '"/><button type="button" data-mt="mais" data-k="' + l.k + '" aria-label="Aumentar ' + esc(l.nome) + '">+</button></span>'
               : n1(l.real) + (lido[l.k] !== undefined && ajuste[l.k] !== undefined && ajuste[l.k] !== lido[l.k] ? '<small class="mt-quebra">ajustado · planilha ' + lido[l.k] + '</small>' : '')) +
             '</td><td>' + S('p-' + l.k) + '</td><td class="mt-vale">' + (l.meta ? pts(l.vale) : '–') + '</td><td>' + S('t-' + l.k) + '</td></tr>';
         }).join('') +
-        '<tr class="mt-tot"><td colspan="2">Realizado mensal</td><td colspan="2"></td><td class="mt-vale"></td><td>' + S('total') + '</td></tr></tbody></table></div>' + L('obs') + '</section>' +
+        '<tr class="mt-tot"><td colspan="2">Realizado mensal</td><td colspan="2"></td><td class="mt-vale"></td><td>' + S('total') + '</td></tr></tbody></table></div>' +
+        (o.linha && !sim && sem.length ? '<div class="mt-fora"><span>Fora desta calculadora:</span>' + sem.map(function (l) { return '<button type="button" class="mt-b" data-mt="por" data-k="' + l.k + '" aria-label="Colocar ' + esc(l.nome) + ' de volta">+ ' + esc(l.nome) + '</button>'; }).join('') + '</div>' : '') + L('obs') + '</section>' +
         '<section class="mt-card"><h2>Resultado do mês</h2><div class="mt-sub mt-espaco">A marca indica 100% da meta · teto de ' + n1(R.teto) + '%</div>' + L('medidor') + '</section></div>' +
         '<div class="mt-g mt-g3"><section class="mt-card"><h2>' + (c.aberto ? 'Quanto falta' : 'Quanto faltou') + '</h2><div class="mt-sub mt-espaco">Para 100% em cada indicador</div>' + L('falta') + '</section>' +
         '<section class="mt-card"><h2>Ritmo e projeção</h2>' + L('ritmo') + '</section>' +
         '<section class="mt-card"><h2>De onde vêm os números</h2>' + (o.propria ? '<div class="mt-sub">Metas e realizado que você digitou no Controle. Quando a gestão lançar as metas deste mês, elas entram no lugar.</div>'
-          : '<div class="mt-sub mt-espaco">Clique para conferir uma por uma</div>' + botao('vendas') + botao('reunioes') + '<div class="mt-lin"><span>IA e Renovações</span><b>lançadas pela gestão</b></div><div data-lista></div>') + '</section></div>';
+          : '<div class="mt-sub mt-espaco">Clique para conferir uma por uma</div>' + botao('vendas') + botao('reunioes') + (tem('ia') || tem('renov') ? '<div class="mt-lin"><span>' + lista(['ia', 'renov'].filter(tem).map(function (k) { return LINHAS.find(function (l) { return l.k === k; }).nome; })) + '</span><b>pela gestão</b></div>' : '') + '<div data-lista></div>') + '</section></div>';
     };
     const vivo = function () { const p = partes().p; el.querySelectorAll('[data-vivo]').forEach(function (x) { x.innerHTML = p[x.dataset.vivo]; }); };
     const ver = async function (b) {
@@ -223,6 +240,7 @@ const RMMetas = (function () {
       const b = e.target.closest('[data-mt]');
       if (!b) return;
       if (b.dataset.mt === 'ver') { ver(b); return; }
+      if (b.dataset.mt === 'tirar' || b.dataset.mt === 'por') { o.linha(b.dataset.k, b.dataset.mt === 'tirar'); return; }
       if (b.dataset.mt === 'sim') { sim = sim ? null : Object.assign({}, o.reg.real); aberta = ''; desenhar(); el.querySelector('[data-mt="sim"]').focus(); return; }
       const k = b.dataset.k;
       sim[k] = Math.max(0, (sim[k] || 0) + (b.dataset.mt === 'mais' ? 1 : -1));
@@ -341,5 +359,5 @@ const RMMetas = (function () {
 
   return { LINHAS: LINHAS, PLANILHAS: PLANILHAS, esc: esc, norm: norm, n1: n1, pct: pct, pts: pts, nomeMes: nomeMes, mesCurto: mesCurto, dia: dia, media: media, somaMes: somaMes,
     feriados: feriados, dias: dias, calcular: calcular, faixa: faixa, rotulo: rotulo, etiqueta: etiqueta, resumo: resumo, barra: barra, celula: celula, legenda: legenda, historico: historico, evolucao: evolucao, kpi: kpi, fonte: fonte, montar: montar,
-    lerPlanilha: lerPlanilha, dataDe: dataDe, sugerir: sugerir, lerAntiga: lerAntiga };
+    trocarLinha: trocarLinha, lerPlanilha: lerPlanilha, dataDe: dataDe, sugerir: sugerir, lerAntiga: lerAntiga };
 })();

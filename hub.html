@@ -6338,9 +6338,10 @@ function ctlMetasAntigas(mes) {
   });
   return tem ? reg : null;
 }
+// Sempre a do mês atual, mesmo com outro mês escolhido em cima: os outros meses, só a gestão vê, no painel
 function ctlMetasRender() {
   if (!ctl || !ctl.dados) return;   // o Controle ainda está abrindo: ele chama de novo
-  const el = document.getElementById('ctlMetas'), mes = document.getElementById('ctl_mes').value || ctlMesAtual();
+  const el = document.getElementById('ctlMetas'), mes = ctlMetas ? ctlMetas.r.hoje.slice(0, 7) : ctlMesAtual();
   const recado = function (h) { el.className = 'mt'; el.onclick = el.oninput = null; el.innerHTML = '<div class="mt-g"><section class="mt-card"><h2>Calculadora de metas</h2><p class="mt-sub" style="margin-top:6px">' + h + '</p></section></div>'; };
   if (!ctlMetas) { recado(ctlMetasErro ? esc(ctlMetasErro) + ' <button type="button" class="mt-ver" onclick="ctlMetasLer()">Tentar de novo</button>' : 'Carregando…'); return; }
   const r = ctlMetas.r, ctx = { regras: r.regras, hoje: r.hoje, ate: r.ate }, reg = r.meses[mes], antigas = ctlMetasAntigas(mes);
@@ -6348,7 +6349,6 @@ function ctlMetasRender() {
   if (oficial || antigas) {
     RMMetas.montar(el, { reg: oficial ? reg : antigas, mes: mes, ctx: oficial ? ctx : { regras: r.regras, hoje: r.hoje, ate: {} }, propria: !oficial,
       sub: oficial ? '' : 'Digitado por você, antes do Painel de gestão', linhas: function () { return RM.api('controle', { acao: 'metas-linhas', mes: mes }); } });
-    if (oficial) el.insertAdjacentHTML('beforeend', RMMetas.evolucao({ meses: r.meses, ctx: ctx }));
     return;
   }
   recado(r.pessoa ? 'A gestão ainda não lançou as metas de ' + RMMetas.nomeMes(mes) + '. Assim que lançar, a sua calculadora aparece aqui.'
@@ -6422,7 +6422,7 @@ async function ctlSalvar(quieto) {
   }
 }
 
-document.getElementById('ctl_mes').addEventListener('change', function () { if (ctl && ctl.dados) { ctlRender(); ctlMetasRender(); } });
+document.getElementById('ctl_mes').addEventListener('change', function () { if (ctl && ctl.dados) ctlRender(); });
 document.getElementById('ctlLojas').addEventListener('input', function (e) {
   const linha = e.target.closest('.ctl-linha');
   if (!linha || !e.target.dataset.k) return;
