@@ -46,6 +46,12 @@ assert.deepEqual(mudancasDistribuidor(base, Object.assign({}, base, { externos: 
 assert.deepEqual(mudancasDistribuidor(Object.assign({}, base, { externos: ['Allan'] }), base), ['Tirou Allan dos consultores externos']);
 const direta = Object.assign({}, base, { historico: [Object.assign({}, base.historico[0], { realizada: 'Negociação direta' })] });
 assert.deepEqual(mudancasDistribuidor(base, direta), ['Marcou a reunião de Andrade: negociação direta']);
+// Cadência do SDR na ficha do lead: uma frase para cada mudança (dar o motivo já diz que respondeu)
+const cad = function (m) { return Object.assign({}, base, { historico: [Object.assign({}, base.historico[0], m)] }); };
+assert.deepEqual(mudancasDistribuidor(base, cad({ cadenciaSdr: 'Limbo', respondeu: '', motivoNao: '' })), ['Colocou Andrade na cadência do SDR: Limbo']);
+assert.deepEqual(mudancasDistribuidor(cad({ cadenciaSdr: 'Limbo' }), cad({ cadenciaSdr: 'Limbo', respondeu: 'Sim' })), ['Marcou que Andrade respondeu na cadência']);
+assert.deepEqual(mudancasDistribuidor(cad({ cadenciaSdr: 'Limbo' }), cad({ cadenciaSdr: 'Limbo', respondeu: 'Sim', motivoNao: 'Preço' })), ['Marcou o motivo de não avanço de Andrade: Preço']);
+assert.deepEqual(mudancasDistribuidor(cad({ cadenciaSdr: 'Limbo', respondeu: 'Sim', motivoNao: 'Preço' }), cad({ cadenciaSdr: '', respondeu: '', motivoNao: '' })), ['Tirou Andrade da cadência do SDR']);
 
 // Distribuir pela fila também muda o último consultor, mas isso não é "à mão"
 const distribuiu = Object.assign({}, base, { ultimoConsultor: 'Bianca', historico: [{ id: 'h2', data: '2026-12-01T17:00:00Z', origem: 'fila', consultor: 'Bianca', idLead: '169', lead: { nome: 'Loja X' } }].concat(base.historico) });

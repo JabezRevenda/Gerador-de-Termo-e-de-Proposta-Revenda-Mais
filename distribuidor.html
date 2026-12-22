@@ -557,6 +557,9 @@ select.input { cursor: pointer; padding-right: 32px; }
 .ind-secao { font-size:18px; font-weight:800; color:var(--text-heading, #111827); letter-spacing:-.01em; margin:22px 0 12px; }
 .ind-kpis { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; }
 @media (min-width:1024px) { .ind-kpis { grid-template-columns:repeat(3,minmax(0,1fr)); } }
+.ind-cad { display:grid; gap:12px; align-items:start; }
+.ind-kpis--dois { grid-template-columns:repeat(2,minmax(0,1fr)); }
+@media (min-width:1024px) { .ind-cad { grid-template-columns:minmax(0,1fr) minmax(0,1fr); align-items:stretch; } }
 .ind-cor { display:inline-block; width:10px; height:10px; border-radius:3px; margin-right:7px; flex:none; }
 .ind-cor--int, .ind-chave--int { background:var(--ind-int); }
 .ind-cor--ext, .ind-chave--ext { background:var(--ind-ext); }
@@ -1290,6 +1293,8 @@ a.funil__linha:hover > span:first-child{text-decoration:underline}
 .ficha__acoes{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
 .ficha__acao{display:flex;flex-direction:column;gap:6px;min-width:0}
 .ficha__reunioes{display:flex;flex-wrap:wrap;gap:6px}
+.ficha__acao--larga{grid-column:1/-1}
+.ficha__reuniao:disabled{cursor:default;opacity:.6}
 .ficha__reuniao{flex:1;border:1.5px solid var(--border, #eceef2);background:var(--bg-card, #fff);border-radius:12px;padding:9px 6px;font:600 13px 'Poppins',sans-serif;color:var(--text-label, #4b5563);cursor:pointer}
 .ficha__reuniao:hover{border-color:rgba(232,0,61,.35)}
 .ficha__reuniao.is-on{background:rgba(232,0,61,.08);border-color:rgba(232,0,61,.45);color:#E8003D}
@@ -1943,6 +1948,16 @@ a.funil__linha:hover > span:first-child{text-decoration:underline}
       <p class="hint" id="indReunNota" hidden>Lead passado para consultor externo não tem reunião: ele só recebe o lead e faz a visita. Para ver as reuniões, escolha "Internos e externos" ou "Só internos".</p>
       <div id="indReun">
         <div class="ind-kpis" id="indKpisReun"></div>
+      </div>
+
+      <h2 class="ind-secao">Cadência do SDR</h2>
+      <p class="hint" id="indCadNota" hidden>Nenhum lead do período está na cadência. Para entrar aqui, abra a ficha do lead (Histórico ou CRM) e escolha a Cadência do SDR.</p>
+      <div class="ind-cad" id="indCad">
+        <div class="ind-kpis ind-kpis--dois" id="indKpisCad"></div>
+        <article class="card">
+          <h2 class="card__title">Motivos de não avanço <small id="indMotivosSub"></small></h2>
+          <ul class="ind-barras" id="indMotivos"></ul>
+        </article>
       </div>
 
       <div class="ind-grade">
@@ -3004,7 +3019,19 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
   const MESES_NOME = ['Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho', 'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro'];
   const STATUS_SUGERIDOS = ['Aguardando', 'Demonstração agendada', 'Em negociação', 'Ganho', 'Perdido'];
   /* Linha do tempo de cada lead: o que mudou no status, na reunião, na demonstração e no consultor, quando e quem fez */
-  const MOVIDOS = { status: 'Status', realizada: 'Reunião', demonstracao: 'Demonstração', consultor: 'Consultor' };
+  const MOVIDOS = { status: 'Status', realizada: 'Reunião', demonstracao: 'Demonstração', consultor: 'Consultor',
+    cadenciaSdr: 'Cadência do SDR', respondeu: 'Respondeu na cadência', motivoNao: 'Motivo de não avanço' };
+  /* Cadência do SDR (as mensagens ficam no Processos, Follow-up SDR): em qual o lead está, se respondeu ('Sim' ou '') e, se
+     não avançou, o motivo. Quem deu o motivo respondeu; fora da cadência, os dois ficam vazios (cadenciaDoLead). */
+  const CADENCIAS = ['Recebeu demonstração', 'Não recebeu demonstração', 'Limbo'];
+  const MOTIVOS_NAO = ['Preço', 'Momento', 'Concorrência', 'Ausência de necessidade', 'Falta de aderência'];
+  const cadenciaDoLead = (x, novo) => {
+    const c = { cadenciaSdr: x.cadenciaSdr || '', respondeu: x.respondeu || '', motivoNao: x.motivoNao || '', ...novo };
+    if (!c.cadenciaSdr) return { cadenciaSdr: '', respondeu: '', motivoNao: '' };
+    if (novo.motivoNao) c.respondeu = 'Sim';
+    if (!c.respondeu) c.motivoNao = '';
+    return c;
+  };
   /* Reunião do lead (campo realizada): '' pendente, 'Sim' teve, 'Não' no-show e 'Negociação direta' (foi direto para a
      negociação, sem demonstração). Lead de consultor externo não tem reunião: só é passado, e o externo faz a visita. */
   const REUNIAO = { '': 'Pendente', Sim: 'Teve reunião', 'Não': 'No-show', 'Negociação direta': 'Negociação direta' };
@@ -3024,7 +3051,7 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
       Object.assign(item, novo);
     },
     texto(m) {
-      const v = (x) => (m.campo === 'realizada' ? REUNIAO[x] || x : m.campo === 'demonstracao' ? fmtLocalDT(x) || '—' : x || (m.campo === 'status' ? 'sem status' : '—'));
+      const v = (x) => (m.campo === 'realizada' ? REUNIAO[x] || x : m.campo === 'demonstracao' ? fmtLocalDT(x) || '—' : x || (m.campo === 'status' ? 'sem status' : m.campo === 'cadenciaSdr' ? 'fora' : m.campo === 'respondeu' ? 'Não' : '—'));
       return `${MOVIDOS[m.campo] || m.campo}: ${v(m.de)} → ${v(m.para)}`;
     },
   };
@@ -5443,6 +5470,16 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
       dica: 'Como está a reunião do lead agora. Cada lead fica em uma só.',
       opcoes: () => Object.entries(SITUACAO_REUNIAO).map(([v, [rotulo, dica]]) => ({ v, rotulo, dica })),
       valor: (x) => Historico.reuniaoDe(x) },
+    { k: 'cadencia', nome: 'Cadência do SDR', lead: true,
+      dica: 'Marcada na ficha do lead. As mensagens de cada cadência ficam no Processos, em Follow-up SDR.',
+      opcoes: () => comVazio(uniqueSorted([...CADENCIAS, ...leadsDoHistorico().map((x) => x.cadenciaSdr)]), 'Fora da cadência', true),
+      valor: (x) => x.cadenciaSdr || '-' },
+    { k: 'resposta', nome: 'Resposta na cadência', lead: true,
+      opcoes: () => [{ v: 'sim', rotulo: 'Respondeu' }, { v: 'nao', rotulo: 'Ainda não respondeu' }, { v: '-', rotulo: 'Fora da cadência' }],
+      valor: (x) => (!x.cadenciaSdr ? '-' : x.respondeu ? 'sim' : 'nao') },
+    { k: 'motivo', nome: 'Motivo de não avanço', lead: true,
+      opcoes: () => comVazio(MOTIVOS_NAO, 'Sem motivo', true),
+      valor: (x) => x.motivoNao || '-' },
   ];
   const FILTRO_HIST = Object.fromEntries(FILTROS_HIST.map((d) => [d.k, d]));
   /* Relatórios prontos: cada um troca os filtros de campo (o período e a busca continuam); clicar de novo tira. */
@@ -5490,6 +5527,9 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
     { id: 'tipo', rotulo: 'Tipo de consultor', v: (x) => (ehExterno(x.consultor) ? 'Externo' : 'Interno') },
     { id: 'agendamento', rotulo: 'Teve agendamento', v: (x) => (Historico.agendou(x) ? 'Sim' : 'Não') },
     { id: 'situacao', rotulo: 'Situação da reunião', v: (x) => (SITUACAO_REUNIAO[Historico.reuniaoDe(x)] || [''])[0] },
+    { id: 'cadenciaSdr', rotulo: 'Cadência do SDR', v: (x) => x.cadenciaSdr || '' },
+    { id: 'respondeu', rotulo: 'Respondeu na cadência', v: (x) => (x.cadenciaSdr ? x.respondeu || 'Não' : '') },
+    { id: 'motivoNao', rotulo: 'Motivo de não avanço', v: (x) => x.motivoNao || '' },
   ];
   /* "Resumida": o que a gestão costuma pedir num relatório de etapa */
   const COLUNAS_RESUMIDA = ['idLead', 'dataLead', 'lead', 'consultor', 'tipo', 'sdr', 'canal', 'origemLead', 'status', 'demonstracao', 'agendamento', 'situacao'];
@@ -6021,6 +6061,24 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
             h('p', { class: 'ficha__externo' }, LeadFields.realizadaTag('', x), ` ${x.consultor} é consultor externo: o lead só é passado e ele faz a visita. Sem demonstração nem reunião.`))
           : h('div', { class: 'ficha__acao' }, h('span', { class: 'ficha__rotulo', text: 'Teve a reunião?' }),
             h('div', { class: 'ficha__reunioes' }, reuniaoBtn('Sim', 'Teve'), reuniaoBtn('Não', 'No-show'), reuniaoBtn('Negociação direta', 'Negociação direta'), reuniaoBtn('', 'Pendente')))));
+      const mudarCad = (novo, aviso) => { Historico.mudar(x.id, cadenciaDoLead(x, novo), aviso); reabrir();
+        setTimeout(() => { const el = $('motivoNao' in novo ? '#fichaMotivo' : 'respondeu' in novo ? '.ficha__cadencia .is-on' : '#fichaCadencia'); if (el) el.focus(); }, 60); };
+      const cadSel = h('select', { class: 'input', id: 'fichaCadencia', 'aria-label': 'Cadência do SDR' },
+        h('option', { value: '', text: 'Fora da cadência' }), ...[...new Set([...CADENCIAS, x.cadenciaSdr].filter(Boolean))].map((v) => h('option', { value: v, text: v })));
+      cadSel.value = x.cadenciaSdr || '';
+      cadSel.addEventListener('change', () => mudarCad({ cadenciaSdr: cadSel.value }, cadSel.value ? 'Lead na cadência.' : 'Lead fora da cadência.'));
+      const respBtn = (v, rotulo) => h('button', { type: 'button', class: `ficha__reuniao${(x.respondeu || '') === v ? ' is-on' : ''}`, 'aria-pressed': String((x.respondeu || '') === v),
+        onClick: () => { if ((x.respondeu || '') !== v) mudarCad({ respondeu: v }, v ? 'Marcado: respondeu.' : 'Resposta desfeita.'); } }, rotulo);
+      const motSel = h('select', { class: 'input', id: 'fichaMotivo' },
+        h('option', { value: '', text: 'Nenhum, segue em andamento' }), ...MOTIVOS_NAO.map((v) => h('option', { value: v, text: v })));
+      motSel.value = x.motivoNao || '';
+      motSel.addEventListener('change', () => mudarCad({ motivoNao: motSel.value }, motSel.value ? 'Motivo registrado.' : 'Motivo retirado.'));
+      corpo.querySelector('.ficha__acoes').after(h('div', { class: 'ficha__acoes ficha__cadencia' },
+        h('label', { class: 'ficha__acao' }, h('span', { class: 'ficha__rotulo', text: 'Cadência do SDR' }), cadSel),
+        x.cadenciaSdr ? h('div', { class: 'ficha__acao' }, h('span', { class: 'ficha__rotulo', text: 'Respondeu na cadência?' }),
+          h('div', { class: 'ficha__reunioes' }, respBtn('Sim', 'Respondeu'), respBtn('', 'Ainda não'))) : null,
+        x.cadenciaSdr ? h('label', { class: 'ficha__acao ficha__acao--larga' }, h('span', { class: 'ficha__rotulo', text: 'Motivo de não avanço' }), motSel) : null));
+      if (!Permissao.pode('distribuidor.editar')) corpo.querySelectorAll('.ficha__cadencia select, .ficha__cadencia button').forEach((el) => { el.disabled = true; });
       const mov = [{ em: x.data, texto: `Distribuído para ${x.consultor}`, por: x.por }, ...(x.movimentos || []).map((m) => ({ em: m.em, texto: Linha.texto(m), por: m.por }))];
       corpo.append(h('div', { class: 'ficha__linha' }, h('span', { class: 'ficha__rotulo', text: 'Histórico do lead' }),
         h('ol', {}, ...mov.map((m) => h('li', {}, h('b', { text: m.texto }), h('small', { text: `${fmtDateTime(m.em)}${m.por ? ' · ' + m.por : ''}` }))))));
@@ -6992,13 +7050,18 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
     /** Os números de uma lista de leads (sem pulos). */
     medir(leads) {
       const c = Historico.contarReunioes(leads);
-      Object.assign(c, { total: leads.length, ganhos: 0, ganhosInt: 0, ganhosExt: 0, perdidos: 0, negociacao: 0 });
+      Object.assign(c, { total: leads.length, ganhos: 0, ganhosInt: 0, ganhosExt: 0, perdidos: 0, negociacao: 0, cad: 0, responderam: 0, naoAvancou: 0, motivos: {} });
       const dias = [];
       leads.forEach((x) => {
         const e = Crm.etapa(x);
         if (e === 'Ganho') { c.ganhos++; if (passadoExterno(x)) c.ganhosExt++; else c.ganhosInt++; }
         else if (e === 'Perdido') c.perdidos++;
         else if (e === 'Em negociação') c.negociacao++;
+        if (x.cadenciaSdr) {
+          c.cad++;
+          if (x.respondeu) c.responderam++;
+          if (x.motivoNao) { c.naoAvancou++; c.motivos[x.motivoNao] = (c.motivos[x.motivoNao] || 0) + 1; }
+        }
         if (x.demonstracao && !passadoExterno(x) && x.realizada !== 'Negociação direta') {
           const d = Indicadores.dias(Indicadores.diaDe(x), x.demonstracao.slice(0, 10)) - 1;
           if (d >= 0 && d <= 120) dias.push(d);
@@ -7086,12 +7149,40 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
         I.kpi('Tempo até a demonstração', t.diasAteDemo == null ? '—' : fmtDias(t.diasAteDemo), t.nDias ? `em média, da data do lead até a demonstração (${contar(t.nDias, 'demonstração', 'demonstrações')})` : 'nenhuma demonstração marcada no período'));
       $('#indFunil').replaceChildren(...funilLinhas(t, t.ganhosInt, ir).filter(Boolean));
 
+      I.cadencia(t, a, r, ir);
       I.origens(leads, t);
       I.serie(leads, r.de, r.ate);
       I.consultores(leads, pulos, t);
       I.sdrs(leads, t);
       I.status(leads, r);
       I.canais(leads);
+    },
+
+    /** Cadência do SDR, marcada na ficha do lead: taxa de resposta = responderam ÷ leads na cadência (quem ainda está em
+     *  andamento entra na conta) e os motivos de quem não avançou. */
+    cadencia(t, a, r, ir) {
+      const { kpi, pct, comp } = Indicadores;
+      $('#indCadNota').hidden = !!t.cad;
+      $('#indCad').hidden = !t.cad;
+      if (!t.cad) return;
+      const taxa = (c) => (c.cad ? Math.round((c.responderam / c.cad) * 100) : null);
+      const dif = taxa(a) == null ? null : comp(taxa(t), taxa(a), `p.p. ${r.vs}`);
+      $('#indKpisCad').replaceChildren(
+        kpi('Taxa de resposta', pct(t.responderam, t.cad), `${fmtNum(t.responderam)} de ${contar(t.cad, 'lead', 'leads')} na cadência`, { cls: 'ind-kpi--hero', comp: dif, dica: 'Responderam ÷ leads na cadência', href: ir({ resposta: 'sim' }, t.responderam) }),
+        kpi('Leads na cadência', fmtNum(t.cad), `${pct(t.cad, t.total)} dos leads do período`, { comp: comp(t.cad, a.cad, r.vs, 0), href: ir({ resposta: 'sim,nao' }, t.cad) }),
+        kpi('Ainda sem resposta', fmtNum(t.cad - t.responderam), `${pct(t.cad - t.responderam, t.cad)} da cadência`, { href: ir({ resposta: 'nao' }, t.cad - t.responderam) }),
+        kpi('Não avançaram', fmtNum(t.naoAvancou), `${pct(t.naoAvancou, t.cad)} da cadência`, { cls: 'is-no', comp: comp(t.naoAvancou, a.naoAvancou, r.vs, -1), href: ir({ motivo: MOTIVOS_NAO.join(',') }, t.naoAvancou) }));
+      const itens = [...new Set([...MOTIVOS_NAO, ...Object.keys(t.motivos)])].map((nome) => ({ nome, n: t.motivos[nome] || 0 })).sort((p, q) => q.n - p.n);
+      const max = Math.max(1, ...itens.map((i) => i.n));
+      $('#indMotivosSub').textContent = t.naoAvancou ? `de ${contar(t.naoAvancou, 'lead que não avançou', 'leads que não avançaram')}` : 'nenhum lead com motivo no período';
+      $('#indMotivos').replaceChildren(...itens.map((i) => {
+        const desc = `${i.nome}: ${i.n} (${pct(i.n, t.naoAvancou)})`;
+        return h('li', { class: `ind-barra${i.n ? '' : ' is-zero'}`, title: desc },
+          h('span', { class: 'ind-barra__nome', text: i.nome }),
+          h('span', { class: 'ind-barra__trilho', role: 'img', 'aria-label': desc }, i.n ? h('i', { class: 'ind-barra__int', style: `width:${(i.n / max) * 100}%` }) : null),
+          h('b', { text: fmtNum(i.n) }), h('small', { text: pct(i.n, t.naoAvancou) }),
+          i.n ? h('a', { class: 'ind-barra__ir', href: Indicadores.linkHistorico(r, { motivo: i.nome }), 'aria-label': `Ver no Histórico: ${desc}` }) : null);
+      }));
     },
 
     /** Origem do lead: barra fina com a divisão e a tabela com os números de cada origem. */
@@ -7227,7 +7318,7 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
       const c = Indicadores.medir(lista);
       return { nome, c, leads: c.total, internos: c.leads, passados: c.passados, agendadas: c.agendadas, teve: c.teve, noshow: c.noshow, direta: c.direta,
         aConfirmar: c.aConfirmar, ganhos: c.ganhos, comp: c.comparecimento, conv: c.total ? c.ganhos / c.total : null,
-        taxaAg: c.leads ? c.agendadas / c.leads : null, ...extra };
+        taxaAg: c.leads ? c.agendadas / c.leads : null, cad: c.cad, taxaResp: c.cad ? c.responderam / c.cad : null, ...extra };
     },
 
     consultores(leads, pulos, t) {
@@ -7275,6 +7366,8 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
         { k: 'direta', rot: 'Neg. direta', num: true, fmt: (r) => fmtNum(r.direta) },
         { k: 'ganhos', rot: 'Ganhos', num: true, fmt: (r) => fmtNum(r.ganhos) },
         { k: 'conv', rot: 'Conversão', num: true, fmt: (r) => I.pct1(r.ganhos, r.leads) },
+        { k: 'cad', rot: 'Na cadência', num: true, fmt: (r) => fmtNum(r.cad), dica: 'Leads na cadência do SDR' },
+        { k: 'taxaResp', rot: 'Resposta', num: true, fmt: p('taxaResp'), dica: 'Taxa de resposta: responderam ÷ leads na cadência' },
       ], linhas, total));
     },
 

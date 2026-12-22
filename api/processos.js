@@ -7,14 +7,12 @@
 // Diretrizes da diretoria (cfg:dec, em "Decisões e diretrizes"): quem edita publica com { acao: 'publicar', id }, que
 // avisa todo mundo no navegador e no celular. Ao abrir o sistema, cada pessoa logada (com ou sem o Processos liberado)
 // pede { acao: 'novidades' } e vê numa janela o que ainda não marcou com { acao: 'nao-ver', ids }.
-// Leads na cadência do SDR (ações "cad-..."): em api/_cadencia.js.
 import { waitUntil } from '@vercel/functions';
 import { blob, resposta, deOutroSite, lerCorpo, lerJson, gravarJson, conflito, slug } from './_comum.js';
 import { registrar, quemDe } from './_registro.js';
 import { exigir, pode } from './_sessao.js';
 import { avisarTodos } from './_push.js';
 import { alcanca, PUBLICOS } from './_permissoes.js';
-import { ehCadencia, cadencia } from './_cadencia.js';
 
 export const registro = { depois: waitUntil, registrar: registrar };   // trocado no teste
 export const push = { avisarTodos: avisarTodos };                        // trocado no teste
@@ -192,9 +190,6 @@ export async function POST(request) {
   const eu = await exigir(request, corpo, 'processos');
   if (eu instanceof Response) return eu;
   try {
-    if (ehCadencia(corpo.acao)) {
-      return await cadencia(eu, corpo, function (textos) { registro.depois(registro.registrar(request, quemDe(corpo), 'processos', textos)); });
-    }
     if (corpo.acao === 'publicar') {
       if (!pode(eu, 'processos.editar')) return resposta(403, { erro: 'Só quem edita o Processos publica diretriz.', codigo: 'sem_permissao' });
       return await publicar(request, eu, corpo);
