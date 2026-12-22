@@ -1058,12 +1058,70 @@ body.editing .nav-home:hover .nav-ed{display:inline-block}
 .fu-res b{font-size:12px;color:var(--red, #E8003D)}
 .fu-res span{font-size:13.5px;color:var(--text-heading, #111827);font-weight:600}
 @media (max-width:1100px){.fu-linha{grid-template-columns:repeat(4,minmax(0,1fr))}}
-/* Follow-up SDR: as mesmas peças do Follow-up (fu-campos, fu-passo, fu-caixa), com a contagem nas abas */
+/* Follow-up SDR: as mesmas peças do Follow-up (fu-campos, fu-passo, fu-caixa), mais as tags, os contatos da cadência, os leads e os indicadores */
 .fs-n{display:inline-grid;place-items:center;min-width:20px;height:18px;margin-left:7px;padding:0 6px;border-radius:999px;font-size:11px;font-weight:700;background:color-mix(in srgb,var(--text-heading, #111827) 9%,transparent);color:var(--text-label, #444)}
+.fs-n:empty{display:none}
 .tab.active .fs-n{background:var(--red, #E8003D);color:#fff}
 .tab:focus-visible{outline:2px solid var(--red, #E8003D);outline-offset:2px}
 .fs-dica{margin-top:10px;font-size:12.5px;color:var(--text-muted, #6b7280)}
+.fs-solta{display:block;margin-top:6px}
+.fs-solta button{font:inherit;font-weight:600;color:var(--red, #E8003D);background:none;border:0;padding:4px 0;margin-left:6px;cursor:pointer;text-decoration:underline}
 .fu-linha.fs-linha{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
+.fu-dia b.fs-av{font-size:19px;letter-spacing:-.01em;line-height:1.25}
+.fu-meta .lnk{font-size:13px}
+.fs-tags{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.fs-tag{display:inline-flex;align-items:center;gap:7px;min-height:34px;padding:0 11px 0 6px;border:1px solid var(--border, #eceef2);border-radius:10px;font-size:12.5px;color:var(--text-label, #444)}
+.fs-tag code{font-family:inherit;font-size:12.5px;font-weight:600;color:var(--text-heading, #111827);background:var(--field, #f5f6f8);border-radius:7px;padding:4px 7px}
+.fs-tags .btn-sec{font-size:12.5px;padding:8px 14px}
+.fs-tag button,.fs-ct-h button,.fs-x{display:inline-grid;place-items:center;width:26px;height:26px;flex:none;padding:0;border:0;background:none;color:var(--text-muted, #6b7280);cursor:pointer;border-radius:8px!important}
+.fs-tag button:hover,.fs-ct-h button:hover,.fs-x:hover{background:var(--bg-hover, #f3f4f6);color:var(--red, #E8003D)}
+.fs-tag button svg,.fs-ct-h button svg,.fs-x svg{width:14px;height:14px}
+.fs-tag button{margin-right:-5px}
+.fs-ct{display:flex;flex-direction:column;gap:3px;min-width:0}
+.fs-ct-h{display:flex;align-items:center;min-height:26px}
+.fs-ct-h .fu-cad-t{flex:1;min-width:0}
+.fs-mais{align-self:end;height:40px;font:inherit;font-size:12.5px;font-weight:600;color:var(--red, #E8003D);background:none;border:1.5px dashed color-mix(in srgb,var(--red, #E8003D) 40%,transparent);cursor:pointer;border-radius:10px!important}
+.fs-mais:hover{background:var(--red-light, rgba(232,0,61,.08))}
+.fs-ins{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:0 0 10px;font-size:12px;color:var(--text-muted, #6b7280)}
+.fs-ins button{font:inherit;font-weight:600;color:var(--text-heading, #111827);background:var(--field, #f5f6f8);border:0;padding:5px 9px;cursor:pointer;border-radius:8px!important}
+.fs-ins button:hover{color:var(--red, #E8003D)}
+.fs-nacad{display:contents}
+.fs-nacad .btn-start{margin:0}
+.fs-na{font-size:12.5px;color:var(--text-muted, #6b7280);align-self:center}
+.fs-na b{color:var(--text-heading, #111827)}
+.fs-frase p{font-size:13.5px;color:var(--text-heading, #111827)}
+.fs-barra{align-items:center;margin:0 0 14px}
+.fs-barra .chip{font-family:inherit}
+.fs-barra select{height:36px;border:1px solid var(--border, #eceef2);color:var(--text-heading, #111827);border-radius:12px;max-width:100%}
+.fs-leads{background:var(--bg-card, #fff);border:1px solid var(--border, #eceef2);border-radius:22px;overflow:hidden}
+.fs-lead{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1.1fr) minmax(0,1.3fr) auto;gap:6px 18px;align-items:center;padding:14px 20px}
+.fs-lead + .fs-lead{border-top:1px solid var(--border, #eceef2)}
+.fs-lead b{display:block;font-size:13px;font-weight:600;color:var(--text-heading, #111827);overflow-wrap:anywhere}
+.fs-lead .fs-l-n b{font-size:14.5px}
+.fs-lead small{display:block;font-size:12px;color:var(--text-muted, #6b7280);margin-top:2px;overflow-wrap:anywhere}
+.fs-lead .fs-sit.hoje,.fs-lead .fs-sit.alerta{color:var(--alerta, #b45309)}
+.fs-lead .fs-sit.resp,.fs-lead .fs-sit.avancou{color:var(--ok, #15803d)}
+.fs-lead .fs-sit.nao{color:var(--no, #b91c1c)}
+.fs-l-a{display:flex;align-items:center;justify-content:flex-end;gap:6px}
+.fs-l-a .btn-copy,.fs-l-a .btn-sec{font-size:12.5px;padding:8px 12px;white-space:nowrap}
+.fs-l-a .btn-sec{box-shadow:none;background:var(--field, #f5f6f8)!important}
+.fs-l-a button:disabled{opacity:.5;cursor:default}
+.pb-stats.fs-kpis{grid-template-columns:minmax(0,1.5fr) repeat(4,minmax(0,1fr));margin-top:0}
+.fs-m{display:grid;grid-template-columns:190px minmax(0,1fr) 46px;gap:14px;align-items:center;min-height:34px;font-size:13px;color:var(--text-heading, #111827)}
+.fs-m-t{display:flex;align-items:center;gap:8px;min-width:0;padding-right:30px;border-left:1px solid var(--border, #eceef2)}
+.fs-m-t i{height:14px;min-width:4px;flex:none;border-radius:0 4px 4px 0;background:var(--info, #4f52b2)}
+.fs-m-t b{font-weight:600}
+.fs-m-t b:only-child{padding-left:8px;color:var(--text-muted, #6b7280);font-weight:400}
+.fs-m em{font-style:normal;text-align:right;color:var(--text-muted, #6b7280);font-variant-numeric:tabular-nums}
+.fs-tb{overflow-x:auto;position:relative}
+.fs-tb th:not(:first-child),.fs-tb td:not(:first-child){text-align:right;font-variant-numeric:tabular-nums}
+@media (max-width:1180px){.fs-lead{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.fs-l-a{justify-content:flex-start;flex-wrap:wrap}}
+@media (max-width:860px){
+  .pb-stats.fs-kpis .hl{grid-column:1/-1}
+  .fs-m{grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;padding:6px 0}
+  .fs-m-t{grid-column:1/-1;grid-row:2}
+}
+@media (max-width:560px){.fs-lead{grid-template-columns:minmax(0,1fr);padding:14px 16px}.fs-l-a .fs-x{margin-left:auto}}
 @media (max-width:860px){
   .fu-passo{grid-template-columns:minmax(0,1fr);gap:10px;padding:16px}
   .fu-dia{flex-direction:row;flex-wrap:wrap;align-items:baseline;gap:4px 10px}
@@ -1155,7 +1213,7 @@ document.addEventListener('DOMContentLoaded', function () {
       const n = w.currentNode; EMOJI.lastIndex = 0;
       if (!EMOJI.test(n.nodeValue)) continue;
       // mensagens prontas para o cliente (WhatsApp) mantêm os emojis, para sair igual no Copiar
-      if (n.parentElement && n.parentElement.closest('.fu-msg')) continue;
+      if (n.parentElement && n.parentElement.closest('.fu-msg, textarea')) continue;
       // botões que são só o emoji (lápis, lixeira do modo edição) ficam como estão
       if (!n.nodeValue.replace(EMOJI, '').trim() && n.parentElement && n.parentElement.closest('button, .nav-ed, .row-del, .step-del')) continue;
       nos.push(n);
@@ -2220,7 +2278,9 @@ function renderTut(){ const g=state.tutG&&tutG(state.tutG);
   ${guia?tutGuia(guia,abas):''}
   <h2 class="tut-sub">Um vídeo para cada aba</h2>
   <div class="tut-grade">${abas.map((x,i)=>tutCard(x,i+1)).join('')}</div>`;
-  const ab=$('#view .tabs .tab.active'); if(ab){ const c=ab.parentNode; c.scrollLeft=ab.offsetLeft-(c.clientWidth-ab.offsetWidth)/2; } }
+  abaAVista(); }
+/* celular: a barra de abas rola para o lado; deixa a aba aberta à vista */
+function abaAVista(){ const ab=$('#view .tabs .tab.active'); if(ab){ const c=ab.parentNode; c.scrollLeft=ab.offsetLeft-(c.clientWidth-ab.offsetWidth)/2; } }
 function playTut(id){ const x=TUT_DEF.find(v=>v.id===id); if(!x) return; const k='tut:'+id;
   $('#vbox').innerHTML=`<div class="vm" onclick="event.stopPropagation()"><div class="vm-h"><b>${esc(tutG(x.g).n+' · '+x.t)}</b><button onclick="closeVid()">✕</button></div>
     <div class="vm-p"><video src="${TUT_DIR+id}.mp4" poster="${TUT_DIR+id}.jpg" controls autoplay playsinline preload="metadata"></video></div>
@@ -2519,7 +2579,7 @@ async function exportNovato(){
   if(!inc.has('dor')) strip1(/const DOR_DEF=\{[\s\S]*?\n\};/,'const '+'DOR_DEF={};');
   if(!inc.has('lib')) strip1(/const MAT_SEEDS=\[[\s\S]*?\n\]\}\];/,'const '+'MAT_SEEDS=[];');
   // dados salvos (prints, textos, arquivos)
-  const merged={...IMAGES}; for(const k in USER){ if(/^(declidas:|dec:avisadas$)/.test(k)) continue; /* quem leu cada diretriz fica só no servidor */ if(USER[k]) merged[k]=USER[k]; else delete merged[k]; }
+  const merged={...IMAGES}; for(const k in USER){ if(/^(declidas:|dec:avisadas$|cadsdr:)/.test(k)) continue; /* quem leu cada diretriz e a cadência de cada SDR ficam só no servidor */ if(USER[k]) merged[k]=USER[k]; else delete merged[k]; }
   await embutir(merged);
   const out={}; const pre=(k,arr)=>arr.some(p=>k.startsWith(p));
   const drop=[]; exTopics.forEach(t=>drop.push('txt:'+t+'.')); exTuts.forEach(t=>drop.push(t+'-','hide:'+t+'-','txt:'+t+'-','txt:'+t+'.'));
@@ -3250,7 +3310,8 @@ function fuDiasOk(a){ return Array.isArray(a)&&a.length===FU_PASSOS.length&&a[0]
 function fuDiasPadrao(){ try{ const a=JSON.parse(img('cfg:fu.dias')||'null'); if(fuDiasOk(a)) return a; }catch(e){} return FU_PASSOS.map(s=>s.dia); }
 function fuDias(){ const a=fuV().dias; return fuDiasOk(a)?a:fuDiasPadrao(); }
 /* dia de cada contato a partir do envio da proposta; o que cai no fim de semana passa para segunda */
-function fuDia(n){ const d=fuData(fuV().envio)||new Date(); d.setDate(d.getDate()+n); let mov=false; if(n) while(d.getDay()===0||d.getDay()===6){ d.setDate(d.getDate()+1); mov=true; } return {d,mov}; }
+function fuDia(n){ return fuDiaDe(fuV().envio,n); }
+function fuDiaDe(ini,n){ const d=fuData(ini)||new Date(); d.setDate(d.getDate()+n); let mov=false; if(n) while(d.getDay()===0||d.getDay()===6){ d.setDate(d.getDate()+1); mov=true; } return {d,mov}; }
 function fuValor(k){ const v=(fuV()[k]||'').trim(); if(!v) return ''; if(k==='data'){ const d=fuData(v); return d?fuDdmm(d)+' ('+FU_SEM_L[d.getDay()]+')':v; } return v; }
 /* materiais: o escolhido no contato ou o primeiro sugerido pela trilha */
 function fuMat(id){ for(const g of FU_MAT){ const m=g.itens.find(x=>x.id===id); if(m) return m; } return null; }
@@ -3264,9 +3325,11 @@ function fuPreencher(h,m){ const C={Nome:'nome',Dor:'dor',Data:'data'};
 function fuTitulo(tr,i){ const s=FU_PASSOS[i], p=tr.passos[s.id]||{}; return strip(txt('fu.'+tr.id+'.'+s.id+'.t',p.t||s.t)).trim(); }
 function fuTemMat(tr,s){ return /\[(Material|Link)\]/.test(strip(txt('fu.'+tr.id+'.'+s.id+'.msg',(tr.passos[s.id]||{}).msg||''))); }
 function fuLinhaHTML(tr){ const D=fuDias(); return FU_PASSOS.map((s,i)=>{ const n=D[i], {d}=fuDia(n); return `<a class="fu-etapa" onclick="fuIr(${i})"><b>${n?'D+'+n:'D0'}</b><span>${fuTitulo(tr,i)}</span><small>${FU_SEM[d.getDay()]}, ${fuDdmm(d)}</small></a>`; }).join(''); }
-function fuMatSelHTML(tr,s,i){ const p=tr.passos[s.id]||{}, sug=(p.mats||[]).map(fuMat).filter(Boolean), ids=new Set(sug.map(m=>m.id)), at=fuMatEscolhido(tr,s);
-  const op=m=>`<option value="${m.id}"${at&&at.id===m.id?' selected':''}>${esc(m.t)}</option>`;
-  return `<label class="fu-matsel"><span>Material deste contato</span><select data-fumat="${i}" onchange="fuMatTrocar(this,${i})">${at?'':'<option value="" selected>Escolha um material</option>'}${sug.length?`<optgroup label="Sugeridos para ${esc(tr.n)}">${sug.map(op).join('')}</optgroup>`:''}${FU_MAT.map(g=>{ const r=g.itens.filter(m=>!ids.has(m.id)); return r.length?`<optgroup label="${esc(g.n)}">${r.map(op).join('')}</optgroup>`:''; }).join('')}</select></label>${at?`<a class="mat-open fu-matver" href="${esc(at.u)}" target="_blank" rel="noopener">Abrir o material ↗</a>`:''}`; }
+/* opções da lista de materiais: os sugeridos primeiro, depois os outros por assunto (Follow-up e Follow-up SDR) */
+function fuMatOps(sug,at,nome){ const ids=new Set(sug.map(m=>m.id)), op=m=>`<option value="${m.id}"${at&&at.id===m.id?' selected':''}>${esc(m.t)}</option>`;
+  return `${sug.length?`<optgroup label="Sugeridos para ${esc(nome)}">${sug.map(op).join('')}</optgroup>`:''}${FU_MAT.map(g=>{ const r=g.itens.filter(m=>!ids.has(m.id)); return r.length?`<optgroup label="${esc(g.n)}">${r.map(op).join('')}</optgroup>`:''; }).join('')}`; }
+function fuMatSelHTML(tr,s,i){ const p=tr.passos[s.id]||{}, sug=(p.mats||[]).map(fuMat).filter(Boolean), at=fuMatEscolhido(tr,s);
+  return `<label class="fu-matsel"><span>Material deste contato</span><select data-fumat="${i}" onchange="fuMatTrocar(this,${i})">${at?'':'<option value="" selected>Escolha um material</option>'}${fuMatOps(sug,at,tr.n)}</select></label>${at?`<a class="mat-open fu-matver" href="${esc(at.u)}" target="_blank" rel="noopener">Abrir o material ↗</a>`:''}`; }
 function fuPassoHTML(tr,i){ const s=FU_PASSOS[i], p=tr.passos[s.id]||{}, n=fuDias()[i], k='fu.'+tr.id+'.'+s.id, E=state.edit, {d,mov}=fuDia(n), temMat=fuTemMat(tr,s);
   const corpo=T('pre',k+'.msg',fmtTpl(p.msg||''),`id="fu-${tr.id}-${s.id}" class="fu-msg"`);
   return `<div class="fu-passo" id="fu-p-${i}">
@@ -3368,26 +3431,27 @@ function fuBusca(q){ const r=[], ws=q.split(/\s+/);
   return r; }
 function fuBuscaHTML(q){ const r=fuBusca(q), P=fuDiasPadrao(); return r.length?`<div class="section-title" style="margin-top:24px">Follow-up (${r.length})</div><div class="fu-busca">${r.map(({tr,i})=>`<a class="fu-res" onclick="fuAbrir('${tr.id}',${i})"><b>${esc(tr.n)} · ${P[i]?'D+'+P[i]:'D0'}</b><span>Follow-up ${i+1}: ${fuTitulo(tr,i)}</span></a>`).join('')}</div>`:''; }
 /* ---------- Follow-up SDR: mensagens prontas do SDR por situação do lead (WhatsApp) ----------
-   Nas mensagens, [Nome], [Comercial], [SDR] e a saudação entram sozinhos: [Saudação] começa a frase ("Bom dia")
-   e [saudação] fica no meio ("Olá, bom dia"). Quem edita muda os textos pelo modo edição (txt:fs.<aba>.<id>.msg, .t, .tag). */
+   dia: dias depois do início da cadência (null = avulsa, sem dia). Nas mensagens, as tags entram sozinhas: [Nome], [Comercial],
+   [SDR], as que o time ou a pessoa criou, [Material] e a saudação ([Saudação] começa a frase, "Bom dia"; [saudação] fica no
+   meio, "Olá, bom dia"). Quem edita muda os textos pelo modo edição (txt:fs.<aba>.<id>.msg, .t, .tag). */
 const FS_TR=[
  {id:'rec', n:'Recebeu demonstração', cad:'Biaresgate',
   d:'O lead <b>já viu o sistema</b> com um comercial e ficou sem retorno. Cadência <b>Biaresgate</b>: retome, tente de novo e, se precisar, entenda o motivo.',
   msgs:[
-   {id:'m1', tag:'Abertura', t:'Modelo 1', msg:`Olá [Nome], como vão as coisas na loja? Sou a [SDR] da Revenda Mais 👋🏻
+   {id:'m1', dia:0, tag:'Abertura', t:'Modelo 1', msg:`Olá [Nome], como vão as coisas na loja? Sou a [SDR] da Revenda Mais 👋🏻
 
 Há um tempo vocês receberam a apresentação do nosso sistema gerencial para loja de veículos e também dos websites através de um dos nossos comerciais, gostaria de retomar esse contato e ver o que faltou para fecharmos essa bela parceria? 🔥
 
 Estamos com algumas condições especiais esse mês 🔥`},
-   {id:'m2', tag:'Abertura alternativa', t:'Modelo 2', msg:`[Saudação] [Nome], tudo bem?
+   {id:'m2', dia:0, tag:'Abertura alternativa', t:'Modelo 2', msg:`[Saudação] [Nome], tudo bem?
 
 Eu sou a [SDR] da Revenda Mais, eu vi que você estava em contato com o [Comercial], ele te apresentou o sistema, mas ainda não teve retorno, gostaria de retomar esse contato e ver o que faltou para fecharmos essa bela parceria?
 
 Estamos com algumas condições especiais esse mês 😊`},
-   {id:'t2', tag:'2ª tentativa', t:'Segunda tentativa', msg:`Olá, [saudação] [Nome], tudo bem?
+   {id:'t2', dia:2, tag:'2ª tentativa', t:'Segunda tentativa', msg:`Olá, [saudação] [Nome], tudo bem?
 
 Consegue nos dar um retorno? Estamos com condições especiais esse final do mês! Caso não tenha interesse vamos finalizar nosso contato 😊`},
-   {id:'diag', tag:'Diagnóstico', t:'Sem retorno para o comercial', msg:`Oi, tudo bem? 😊
+   {id:'diag', dia:5, tag:'Diagnóstico', t:'Sem retorno para o comercial', msg:`Oi, tudo bem? 😊
 
 Aqui é a [SDR] da Revenda Mais.
 
@@ -3403,30 +3467,30 @@ Fique à vontade para me detalhar o motivo exato do por quê não avançamos. �
  {id:'nao', n:'Não recebeu demonstração', cad:'Biaresgate',
   d:'O lead <b>pediu contato mas não viu a demo</b> (imprevisto ou falta à reunião). Cadência <b>Biaresgate</b>: reagende e acompanhe até o encerramento.',
   msgs:[
-   {id:'m1', tag:'Abertura', t:'Modelo 1', msg:`Olá, tudo bem? Sou a [SDR] da Revenda Mais 👋🏻!
+   {id:'m1', dia:0, tag:'Abertura', t:'Modelo 1', msg:`Olá, tudo bem? Sou a [SDR] da Revenda Mais 👋🏻!
 
 Há um tempo você encaminhou uma solicitação de contato com interesse em conhecer nossas soluções, acredito que você possa ter tido algum imprevisto e não conseguiu comparecer na demonstração 🙁.
 
 Mas fique tranquilo, estou aqui para agendarmos uma nova demonstração 😃 e aproveitando nesse mês temos condições especiais na contratação do nosso sistema 🔥
 
 Só me responder com "SIM" que irei agendar sua demonstração.`},
-   {id:'m2', tag:'Abertura alternativa', t:'Modelo 2', msg:`Olá, [Nome]! Tudo bem?
+   {id:'m2', dia:0, tag:'Abertura alternativa', t:'Modelo 2', msg:`Olá, [Nome]! Tudo bem?
 
 Sou a [SDR], da Revenda Mais. Você solicitou contato com interesse no nosso sistema de gestão para lojas de veículos. Podemos agendar uma reunião para te mostrar como ele funciona na prática e tirar suas dúvidas? 😊`},
-   {id:'falta', tag:'Faltou à demo', t:'Faltou demo', msg:`Olá, tudo bem?
+   {id:'falta', dia:null, tag:'Faltou à demo', t:'Faltou demo', msg:`Olá, tudo bem?
 
 Verifiquei que não foi possível comparecer à reunião de demonstração agendada com nosso especialista. Gostaríamos de saber se deseja dar continuidade.
 
 Nossos especialistas reservam um horário exclusivo para cada cliente, por isso precisamos que o agendamento seja feito conforme a sua disponibilidade. Caso tenha interesse, pode nos informar um dia e horário em que consiga participar?`},
-   {id:'t2', tag:'2ª tentativa', t:'Segunda tentativa', msg:`Olá, [saudação] [Nome], tudo bem?
+   {id:'t2', dia:2, tag:'2ª tentativa', t:'Segunda tentativa', msg:`Olá, [saudação] [Nome], tudo bem?
 
 Consegue nos dar um retorno? Estamos com condições especiais esse mês!`},
-   {id:'ult', tag:'Última tentativa', t:'Última tentativa', msg:`Oiii, [Nome]!
+   {id:'ult', dia:5, tag:'Última tentativa', t:'Última tentativa', msg:`Oiii, [Nome]!
 
 Poderia, por gentileza, nos dar um retorno sobre o processo ou nos informar se pretendem dar continuidade à contratação?
 
 Caso não haja mais interesse, pedimos apenas que nos avisem para que possamos encerrar o contato. Assim, evitamos novas mensagens ou tentativas de ligação. 🙃`},
-   {id:'ext', tag:'Prospecção externa', t:'Externo prospecção', msg:`[Saudação], [Nome]!
+   {id:'ext', dia:null, tag:'Prospecção externa', t:'Externo prospecção', msg:`[Saudação], [Nome]!
 
 Aqui é a [SDR], da Revenda Mais. Estou entrando em contato para dar continuidade ao atendimento iniciado com o [Comercial] e apresentar melhor nossas soluções.
 
@@ -3437,94 +3501,365 @@ Aproveito para informar que estamos com condições especiais neste mês 😊`},
  {id:'limbo', n:'Limbo', cad:'Bialimbo',
   d:'O lead <b>pediu contato e ainda não foi trabalhado</b>. Cadência <b>Bialimbo</b>: apresente a Revenda Mais e descubra a necessidade.',
   msgs:[
-   {id:'m1', tag:'Abertura', t:'Modelo 1', msg:`Olá [Nome], tudo bem? 👋
+   {id:'m1', dia:0, tag:'Abertura', t:'Modelo 1', msg:`Olá [Nome], tudo bem? 👋
 
 Aqui é a [SDR], da Revenda Mais. Recebi sua solicitação de contato para conhecer nossas soluções para lojas de veículos 😊
 
 Há mais de 20 anos ajudamos lojistas em todo o Brasil a melhorar a gestão e aumentar as vendas.
 
 Para eu te apresentar algo bem direcionado, pode me contar rapidamente o que você está buscando melhorar de processo na sua rotina diária? Assim nós conseguimos apresentar na prática como o sistema funciona 😊`},
-   {id:'m2', tag:'Abertura alternativa', t:'Modelo 2', msg:`Olá [Nome], tudo bem contigo?
+   {id:'m2', dia:0, tag:'Abertura alternativa', t:'Modelo 2', msg:`Olá [Nome], tudo bem contigo?
 
 Sou a [SDR], da Revenda Mais. Você pediu contato com interesse em nossas soluções. 😊
 
 Estamos há mais de 20 anos ajudando lojistas na gestão e organização, facilitando o dia a dia corrido da loja!
 
 Podemos agendar uma reunião rápida pra te apresentar as soluções conforme sua necessidade atual?`},
-   {id:'t2', tag:'2ª tentativa', t:'Segunda tentativa', msg:`Olá, [saudação] [Nome], tudo bem?
+   {id:'t2', dia:2, tag:'2ª tentativa', t:'Segunda tentativa', msg:`Olá, [saudação] [Nome], tudo bem?
 
 Consegue nos dar um retorno? Estamos com condições especiais esse final do mês!`},
   ]},
 ];
-const FS_N=()=>FS_TR.reduce((a,t)=>a+t.msgs.length,0);
-const FS_SDR_KEY='rm_fusdr_sdr';   // o nome do SDR fica neste navegador; o do cliente e o do comercial, só na tela
-/* campo de cada marcação e o nome dele no aviso "Faltam preencher" */
-const FS_CAMPO={Nome:['nome','Nome do cliente'], Comercial:['comercial','Comercial'], SDR:['sdr','Seu nome (SDR)']};
+/* ---- contas da cadência: sem tela, para o testes/cadencia.test.js rodar este trecho sozinho ---- */
+const FS_DIA_MAX=180;
+/* iguais a MOTIVOS e FINS em api/_cadencia.js */
+const FS_MOTIVOS={preco:'Preço', momento:'Momento', concorrencia:'Concorrência', necessidade:'Ausência de necessidade', aderencia:'Falta de aderência'};
+const FS_FINS={avancou:'Avançou', nao:'Não avançou', sem:'Sem resposta'};
+/* contatos na ordem dos dias; os avulsos (sem dia) ficam no fim */
+function fsOrdem(ms){ return ms.map((m,i)=>({m,i,d:m.dia==null?Infinity:m.dia})).sort((a,b)=>a.d===b.d?a.i-b.i:a.d-b.d).map(x=>x.m); }
+/* O que foi mudado numa cadência, sempre por cima da lista de baixo: { abas: { <cadência>: { dias, fora, mais } }, novas, fora, tags }.
+   dias: contato → dia (null = avulso); fora: tirados; mais e novas: incluídos. Só passa o que tem o formato certo */
+function fsCfgOk(x){ const o=v=>v&&typeof v==='object'&&!Array.isArray(v)?v:{}, l=v=>Array.isArray(v)?v:[], id=v=>/^[a-z0-9]{1,40}$/i.test(v||''), s=v=>typeof v==='string'?v:'';
+  const dia=v=>Number.isInteger(v)&&v>=0&&v<=FS_DIA_MAX?v:null, c=o(x), abas={};
+  Object.keys(o(c.abas)).filter(id).forEach(k=>{ const a=o(c.abas[k]), dias={}; Object.keys(o(a.dias)).filter(id).forEach(m=>{ dias[m]=dia(a.dias[m]); });
+    abas[k]={dias, fora:l(a.fora).filter(id), mais:l(a.mais).filter(m=>m&&id(m.id)).map(m=>({id:m.id, dia:dia(m.dia), tag:s(m.tag), t:s(m.t), msg:s(m.msg), mat:id(m.mat)?m.mat:''}))}; });
+  return {abas, novas:l(c.novas).filter(a=>a&&id(a.id)).map(a=>({id:a.id, n:s(a.n), cad:s(a.cad), d:s(a.d)})), fora:l(c.fora).filter(id),
+    tags:l(c.tags).filter(t=>t&&id(t.id)&&s(t.k)).map(t=>({id:t.id, k:t.k, r:s(t.r)||t.k, ex:s(t.ex)}))}; }
+/* quem: 'time' ou 'meu', para saber de quem é o que foi incluído */
+function fsAplicar(base,C,quem){ return base.concat(C.novas.map(a=>({...a,msgs:[],novo:quem}))).filter(a=>!C.fora.includes(a.id)).map(a=>{ const c=C.abas[a.id]; if(!c) return {...a,msgs:fsOrdem(a.msgs)};
+  const ms=a.msgs.concat(c.mais.map(m=>({...m,novo:quem}))).filter(m=>!c.fora.includes(m.id)).map(m=>Object.hasOwn(c.dias,m.id)?{...m,dia:c.dias[m.id]}:m);
+  return {...a,msgs:fsOrdem(ms)}; }); }
+/* taxa de resposta = quem respondeu ÷ quem entrou na cadência; os motivos são só dos que não avançaram */
+function fsMedir(leads){ const r={n:leads.length, resp:0, taxa:null, avancou:0, nao:0, sem:0, and:0, motivos:{}}; Object.keys(FS_MOTIVOS).forEach(k=>{ r.motivos[k]=0; });
+  leads.forEach(l=>{ if(l.resp) r.resp++; const f=l.fim; if(!f){ r.and++; return; } r[f.tipo]++; if(f.tipo==='nao') r.motivos[f.motivo]++; });
+  r.taxa=r.n?r.resp/r.n:null; return r; }
+/* período pela data de início da cadência: [de, até] em AAAA-MM-DD ('' = sem limite) */
+function fsPeriodo(p,h){ const z=n=>String(n).padStart(2,'0'), iso=d=>d.getFullYear()+'-'+z(d.getMonth()+1)+'-'+z(d.getDate()), a=h.getFullYear(), m=h.getMonth();
+  if(p==='mes') return [iso(new Date(a,m,1)), iso(new Date(a,m+1,0))];
+  if(p==='passado') return [iso(new Date(a,m-1,1)), iso(new Date(a,m,0))];
+  if(p==='90') return [iso(new Date(a,m,h.getDate()-89)), iso(h)];
+  if(p==='ano') return [a+'-01-01', a+'-12-31'];
+  return ['','']; }
+/* ---- fim das contas da cadência ---- */
+const FS_PERIODOS=[['mes','Este mês'],['passado','Mês passado'],['90','Últimos 90 dias'],['ano','Este ano'],['tudo','Desde o começo']];
+/* materiais sugeridos em cada cadência (ids do FU_MAT, os mesmos do Follow-up); os outros vêm depois na lista */
+const FS_MATS={rec:['teca','dipivel','planestoque','indicadores'], nao:['gestao','whats','indicadores'], limbo:['gestao','todas','planleads']};
+/* pontos de partida de um contato novo (mat: o material que já vem escolhido) */
+const FS_MODELOS=[
+ {n:'Nova tentativa', t:'Nova tentativa', msg:`Oi, [Nome], tudo bem?
+
+Conseguiu ver a minha mensagem? Se ficar melhor pra você, a gente fala por ligação, é rapidinho.
+
+Prefere hoje ou amanhã?`},
+ {n:'Conteúdo de valor', mat:'whats', t:'Conteúdo de valor', msg:`Oi, [Nome]!
+
+Separei uma leitura que tem a ver com o dia a dia da loja:
+
+[Material]
+
+É rapidinho. Depois me fala o que achou?`},
+ {n:'História de cliente', mat:'teca', t:'História de cliente', msg:`Oi, [Nome]!
+
+Queria te mostrar a história de uma loja que usa o Revenda Mais:
+
+[Material]
+
+Acontece algo parecido aí na loja?`},
+ {n:'Encerramento', t:'Encerramento', msg:`Oi, [Nome]!
+
+Como não consegui falar com você nos últimos dias, vou parar de te mandar mensagem, pra não ficar enchendo.
+
+Se quiser retomar, é só me chamar aqui que a gente continua de onde parou. Abraço e boas vendas!`},
+];
+const FS_LAPIS=()=>SVG(DLG_IC.lapis), FS_LIXO=()=>SVG(DLG_IC.lixo);
+
+/* ---------- a cadência que vale: a do código, com o que o time mudou (cfg:fs, no modo edição) e, por cima, o que cada SDR
+   mudou só para ele (cadsdr:<e-mail>). No modo edição aparece só a do time ---------- */
+const FS_MEMO={};
+function fsCfg(k){ const s=img(k)||'', m=FS_MEMO[k]; if(m&&m.s===s) return m.c; let x={}; try{ x=JSON.parse(s||'{}'); }catch(e){} return (FS_MEMO[k]={s,c:fsCfgOk(x)}).c; }
+const fsChaveMinha=()=>minhaChave('cadsdr')||'cadsdr:aqui';
+const fsChave=()=>state.edit?'cfg:fs':fsChaveMinha();
+const fsTime=()=>fsAplicar(FS_TR,fsCfg('cfg:fs'),'time');
+const fsBase=()=>state.edit?FS_TR:fsTime();
+const fsTrs=dono=>state.edit&&!dono?fsTime():fsAplicar(fsTime(),fsCfg(dono||fsChaveMinha()),'meu');
+const fsDono=()=>state.edit?'time':'meu';
+const FS_N=()=>fsTrs().reduce((a,t)=>a+t.msgs.length,0);
+const fsAb=(C,id)=>C.abas[id]=C.abas[id]||{dias:{},fora:[],mais:[]};
+let FS_ESPERA=null;
+/* muda a cadência (do time no modo edição, ou a minha). depois: grava em seguida e não redesenha a tela (dias digitados) */
+function fsMudar(fn,depois){ const k=fsChave(), C=JSON.parse(JSON.stringify(fsCfg(k))); fn(C);
+  Object.keys(C.abas).forEach(a=>{ const c=C.abas[a]; if(!Object.keys(c.dias).length&&!c.fora.length&&!c.mais.length) delete C.abas[a]; });
+  USER[k]=Object.keys(C.abas).length||C.novas.length||C.fora.length||C.tags.length?JSON.stringify(C):'';
+  if(depois){ clearTimeout(FS_ESPERA); FS_ESPERA=setTimeout(()=>DB.put(k,USER[k]),700); return; }
+  DB.put(k,USER[k]); rerender(); }
+
+/* ---------- tags: cada uma é um campo de Dados do cliente. As três primeiras são fixas; as outras, de quem criou ---------- */
+const FS_FIXAS=[{id:'nome', k:'Nome', r:'Nome do cliente', ex:'Carlos'},{id:'comercial', k:'Comercial', r:'Comercial que fez a demo / contato', ex:'Thyago'},{id:'sdr', k:'SDR', r:'Seu nome (SDR)', ex:'Beatriz'}];
+const FS_RESERVADAS=['saudacao','material','link'];
+const FS_SDR_KEY='rm_fusdr_sdr';   // o nome do SDR fica neste navegador; o resto, só na tela (ou no lead, quando entra na cadência)
+function fsTags(dono){ const time=fsCfg('cfg:fs').tags.map(t=>({...t,novo:'time'})); if(state.edit&&!dono) return time;
+  const tem=new Set(time.map(t=>norm(t.k))); return time.concat(fsCfg(dono||fsChaveMinha()).tags.filter(t=>!tem.has(norm(t.k))).map(t=>({...t,novo:'meu'}))); }
+const fsCampos=()=>FS_FIXAS.concat(fsTags());
 function fsV(){ if(!state.fsV){ let sdr=''; try{ sdr=localStorage.getItem(FS_SDR_KEY)||''; }catch(e){}
     if(!sdr&&NO_SITE){ const u=RM.sessao&&RM.sessao.usuario; if(u&&u.nome) sdr=String(u.nome).trim().split(/\s+/)[0]; }
-    state.fsV={nome:'', comercial:'', sdr, saud:'auto'}; }
+    state.fsV={v:{sdr}, saud:'auto', ini:fuIso(new Date()), mat:{}, lead:''}; }
   return state.fsV; }
-function fsTr(){ return FS_TR.find(x=>x.id===(state.fsTab||'rec'))||FS_TR[0]; }
+const fsVal=id=>(fsV().v[id]||'').trim();
+function fsTr(){ const L=fsTrs(); return L.find(x=>x.id===(state.fsTab||'rec'))||L[0]; }
 function fsSaud(){ const s=fsV().saud; if(s&&s!=='auto') return s; const h=new Date().getHours(); return h<12?'Bom dia':h<18?'Boa tarde':'Boa noite'; }
-function fsValor(k){ if(k==='Saudação') return fsSaud(); if(k==='saudação') return fsSaud().toLowerCase(); const c=FS_CAMPO[k]; return c?(fsV()[c[0]]||'').trim():null; }
-function fsTitulo(tr,m){ return strip(txt('fs.'+tr.id+'.'+m.id+'.t',m.t)).trim(); }   // texto em HTML (com &amp;): vai direto na página
-function fsMsgTxt(tr,m){ return strip(txt('fs.'+tr.id+'.'+m.id+'.msg',m.msg)); }
-/* o que falta preencher numa lista de mensagens (nomes dos campos, sem repetir) */
-function fsFaltam(tr,ms){ const f=[]; ms.forEach(m=>{ (fsMsgTxt(tr,m).match(/\[(Nome|Comercial|SDR)\]/g)||[]).forEach(x=>{ const k=x.slice(1,-1), n=FS_CAMPO[k][1]; if(!fsValor(k)&&!f.includes(n)) f.push(n); }); }); return f; }
-/* troca as marcações pelo que foi preenchido; o que falta fica em vermelho */
-function fsPreencher(h){ return h.replace(/(?:<span class="var">)?\[(Nome|Comercial|SDR|Saudação|saudação)\](?:<\/span>)?/g,(x,k)=>{ const v=fsValor(k); return v?`<span class="var ok">${esc(v)}</span>`:`<span class="var">[${k}]</span>`; }); }
-function fsLinhaHTML(tr){ return tr.msgs.map((m,i)=>`<a class="fu-etapa" onclick="fsIr(${i})"><b>${i+1}</b><span>${fsTitulo(tr,m)}</span><small>${strip(txt('fs.'+tr.id+'.'+m.id+'.tag',m.tag)).trim()}</small></a>`).join(''); }
-function fsPassoHTML(tr,m,i){ const k='fs.'+tr.id+'.'+m.id, E=state.edit, corpo=T('pre',k+'.msg',fmtTpl(m.msg),`id="fs-${tr.id}-${m.id}" class="fu-msg"`);
+const FS_RE='\\[([^\\[\\]<>\\n]{1,40})\\]';
+/* o que está entre colchetes: um campo, a saudação ou o material. null = tag que não existe */
+function fsTag(nome){ const c=nome.replace(/&nbsp;|\u00a0/g,' ').replace(/\s+/g,' ').trim(), n=norm(c);
+  if(n==='saudacao') return {saud:c[0]==='S'?'inicio':'meio'}; if(n==='material'||n==='link') return {mat:n};
+  return fsCampos().find(x=>norm(x.k)===n)||null; }
+/* mensagem padrão em HTML: a do código vai como está; a incluída pela pessoa é texto */
+const fsEsc=s=>String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+const fsPad=(m,c)=>m.novo?fsEsc(m[c]):m[c];
+const fsPlano=h=>desesc(h.replace(/<br\s*\/?>/gi,'\n').replace(/<(div|p)\b[^>]*>/gi,'\n').replace(/<[^>]+>/g,''));
+function fsTitulo(tr,m){ return strip(txt('fs.'+tr.id+'.'+m.id+'.t',fsPad(m,'t'))).trim(); }   // texto em HTML (com &amp;): vai direto na página
+function fsEtiqueta(tr,m){ return strip(txt('fs.'+tr.id+'.'+m.id+'.tag',fsPad(m,'tag'))).trim(); }
+function fsMsgTxt(tr,m){ return strip(txt('fs.'+tr.id+'.'+m.id+'.msg',fsPad(m,'msg'))); }
+const fsUsa=(tr,m)=>(fsMsgTxt(tr,m).match(new RegExp(FS_RE,'g'))||[]).map(x=>x.slice(1,-1));
+/* material do contato: o escolhido; sem escolha, o do modelo ou o primeiro sugerido, só se a mensagem tem [Material] ou [Link] */
+const fsTemMat=(tr,m)=>fsUsa(tr,m).some(x=>(fsTag(x)||{}).mat);
+const fsSug=tr=>(FS_MATS[tr.id]||FS_MATS.limbo).map(fuMat).filter(Boolean);
+function fsMat(tr,m){ return fuMat(fsV().mat[tr.id+'.'+m.id])||(fsTemMat(tr,m)?fuMat(m.mat)||fsSug(tr)[0]:null); }
+/* o que falta preencher numa lista de mensagens (nomes dos campos, sem repetir) e as tags que ainda não têm campo */
+function fsFaltam(tr,ms){ const f=[]; ms.forEach(m=>fsUsa(tr,m).forEach(x=>{ const t=fsTag(x); if(t&&t.id&&!fsVal(t.id)&&!f.includes(t.r)) f.push(t.r); })); return f; }
+function fsSoltas(tr){ const s=[]; tr.msgs.forEach(m=>fsUsa(tr,m).forEach(x=>{ const n=x.replace(/\s+/g,' ').trim(); if(!fsTag(n)&&!s.some(y=>norm(y)===norm(n))) s.push(n); })); return s; }
+/* troca as tags pelo que foi preenchido; o que falta fica em vermelho */
+function fsPreencher(h,mat){ return h.replace(new RegExp('(?:<span class="var">)?'+FS_RE+'(?:</span>)?','g'),(x,k)=>{ const t=fsTag(k); if(!t) return x;
+  const v=t.saud?(t.saud==='inicio'?fsSaud():fsSaud().toLowerCase()):t.mat?(mat?(t.mat==='link'?mat.u:fuMatTexto(mat)):''):fsVal(t.id);
+  return v?`<span class="var ok">${esc(v)}</span>`:`<span class="var">[${k}]</span>`; }); }
+
+/* ---------- telas ---------- */
+const fsDiaTxt=n=>n==null?'Avulsa':n?'D+'+n:'D0';
+function fsLinhaHTML(tr){ return tr.msgs.map((m,i)=>{ const d=m.dia==null?null:fuDiaDe(fsV().ini,m.dia).d; return `<a class="fu-etapa" onclick="fsIr(${i})"><b>${fsDiaTxt(m.dia)}</b><span>${fsTitulo(tr,m)}</span><small>${d?FU_SEM[d.getDay()]+', '+fuDdmm(d):'quando precisar'}</small></a>`; }).join(''); }
+function fsMatSelHTML(tr,m){ const at=fsMat(tr,m), tem=fsTemMat(tr,m);
+  return `<div class="fu-matl"><label class="fu-matsel"><span>Material deste contato</span><select data-fsmat="${m.id}" onchange="fsMatTrocar(this)">${tem?'':`<option value=""${at?'':' selected'}>Sem material</option>`}${fuMatOps(fsSug(tr),at,tr.n)}</select></label>${at?`<a class="mat-open fu-matver" href="${esc(at.u)}" target="_blank" rel="noopener">Abrir o material ↗</a>`:''}</div>`; }
+function fsPassoHTML(tr,m,i){ const k='fs.'+tr.id+'.'+m.id, E=state.edit, {d,mov}=m.dia==null?{}:fuDiaDe(fsV().ini,m.dia), mat=fsMat(tr,m);
+  let corpo=T('pre',k+'.msg',fmtTpl(fsPad(m,'msg')),`id="fs-${tr.id}-${m.id}" class="fu-msg"`);
+  if(!E){ corpo=fsPreencher(corpo,mat);
+    /* mensagem sem [Material]: o material escolhido entra no fim, depois da frase de Conteúdos para enviar */
+    if(mat&&!fsTemMat(tr,m)) corpo=corpo.replace(/<\/pre>$/,()=>`\n\n${esc(fsPlano(txt('fs.mat.frase',FS_MAT_FRASE)).trim())}\n\n<span class="var ok">${esc(fuMatTexto(mat))}</span></pre>`); }
   return `<div class="fu-passo" id="fs-p-${i}">
-    <div class="fu-dia"><b>${i+1}</b>${T('span',k+'.tag',m.tag)}</div>
+    <div class="fu-dia"><b${d?'':' class="fs-av"'}>${fsDiaTxt(m.dia)}</b><span>${d?FU_SEM[d.getDay()]+', '+fuDdmm(d):'Use quando a situação pedir'}</span>${mov?'<em>Caiu no fim de semana: foi para segunda</em>':''}</div>
     <div class="fu-corpo">
-      <div class="fu-top"><small>${esc(tr.n)} · Cadência ${esc(tr.cad)}</small>${T('h3',k+'.t',m.t)}</div>
-      <div class="fu-meta"><span><b>Canal:</b> WhatsApp</span></div>
-      <div class="fu-caixa">${E?corpo:fsPreencher(corpo)}<button class="btn-copy" onclick="fsCopiarMsg('${tr.id}','${m.id}',this)">Copiar mensagem</button></div>
+      <div class="fu-top"><small>Contato ${i+1} · ${T('span',k+'.tag',fsPad(m,'tag'))}</small>${T('h3',k+'.t',fsPad(m,'t'))}</div>
+      <div class="fu-meta"><span><b>Canal:</b> WhatsApp</span>${tr.cad?`<span><b>Cadência:</b> ${esc(tr.cad)}</span>`:''}${m.novo==='meu'?`<a class="lnk" onclick="fsContato('${m.id}')">Editar mensagem</a>`:''}</div>
+      ${E?`<div class="fs-ins"><span>Inserir tag:</span>${fsCampos().map(c=>c.k).concat(['Saudação','saudação','Material']).map(c=>`<button type="button" onmousedown="event.preventDefault()" onclick="fsInserir('fs-${tr.id}-${m.id}',this.textContent)">[${esc(c)}]</button>`).join('')}</div>`:fsMatSelHTML(tr,m)}
+      <div class="fu-caixa">${corpo}<button class="btn-copy" onclick="fsCopiarMsg('${m.id}',this)">Copiar mensagem</button></div>
     </div></div>`; }
-function fsDicaTexto(tr){ const f=fsFaltam(tr,tr.msgs); return f.length?'Faltam preencher: '+f.join(', ')+'.':'Tudo preenchido. É só copiar e colar no WhatsApp.'; }
-function renderFsdr(){
-  const tr=fsTr(), V=fsV(), E=state.edit, N=FS_N();
-  $('#view').innerHTML=`<div class="crumb"><a onclick="go('home')">Visão geral</a> / Follow-up SDR</div>
-    <div class="t-head"><div><div class="eyebrow">Trilha de follow-up · SDR</div>${T('h1','fs.title','Follow-up do SDR')}${T('p','fs.lead','Escolha a aba conforme a situação do lead, preencha os dados do cliente uma vez e copie a mensagem pronta para colar no WhatsApp. Nome, comercial e saudação já entram sozinhos.','class="lead"')}</div>
-    <div class="rule"><div class="q">“</div><div class="t"><small>Regra de ouro</small>${T('b','fs.regra.b','Uma situação, uma aba, uma mensagem por vez.')}${T('p','fs.regra.p','Comece pelo modelo 1. Se não houver resposta, siga para a segunda tentativa e, por último, para a mensagem de encerramento.')}</div></div></div>
-    <div class="pb-stats">${[[FS_TR.length,'abas por situação do lead'],[3,'campos para preencher'],[3,'tentativas até o encerramento'],[N,'mensagens prontas']].map((s,i)=>`<div class="pb-stat ${i===3?'hl':''}"><b>${s[0]}</b><span>${s[1]}</span></div>`).join('')}</div>
-    <div class="tabs" role="tablist">${FS_TR.map(x=>`<div class="tab ${x===tr?'active':''}" role="tab" aria-selected="${x===tr}" tabindex="0" onclick="fsAba('${x.id}')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();fsAba('${x.id}')}">${esc(x.n)}<span class="fs-n">${x.msgs.length}</span></div>`).join('')}</div>
-    ${T('p','fs.'+tr.id+'.d',tr.d,'class="pb-intro"')}
-    ${E?'<div class="box tip"><b class="h">Modo edição</b>As mensagens aparecem com os campos entre colchetes. Mantenha [Nome], [Comercial], [SDR], [Saudação] (começo da frase, “Bom dia”) e [saudação] (no meio, “bom dia”) onde o preenchimento automático deve entrar.</div>':''}
+const FS_MAT_FRASE='Separei um material que pode te ajudar aí na loja:';
+function fsDicaHTML(tr){ const f=fsFaltam(tr,tr.msgs), s=fsSoltas(tr);
+  return `${esc(f.length?'Faltam preencher: '+f.join(', ')+'.':'Tudo preenchido. É só copiar e colar no WhatsApp.')}${s.length?`<span class="fs-solta">Sem campo para preencher: ${s.map(x=>`<button type="button" data-k="${esc(desesc(x))}" onclick="fsTagNova(this.dataset.k)">Criar o campo [${x}]</button>`).join(' ')}</span>`:''}`; }
+function fsTagsHTML(){ const eu=fsDono();
+  return `<div class="fu-cad"><div class="fu-campos-h"><b>Tags das mensagens</b><span>O que vai entre colchetes é trocado pelo que você preenche acima. ${state.edit?'As tags criadas aqui valem para o time todo.':'As tags que você cria aparecem só para você.'}</span></div>
+    <div class="fs-tags">${fsCampos().map(t=>`<span class="fs-tag"><code>[${esc(t.k)}]</code>${esc(t.r)}${t.novo===eu?`<button type="button" title="Editar o campo" aria-label="Editar o campo ${esc(t.r)}" onclick="fsTagEditar('${t.id}')">${FS_LAPIS()}</button><button type="button" title="Remover a tag" aria-label="Remover a tag ${esc(t.k)}" onclick="fsTagTirar('${t.id}')">${FS_LIXO()}</button>`:''}</span>`).join('')}<span class="fs-tag"><code>[Saudação]</code>Bom dia, pelo horário</span><span class="fs-tag"><code>[Material]</code>Material do contato, com o link</span><button type="button" class="btn-sec" onclick="fsTagNova()">＋ Nova tag</button></div></div>`; }
+function fsCadHTML(tr){ const E=state.edit, eu=fsDono(), C=fsCfg(fsChave()), c=C.abas[tr.id], B=fsBase(), b=(B.find(x=>x.id===tr.id)||{msgs:[]}).msgs;
+  const fora=c?c.fora.map(id=>b.find(m=>m.id===id)).filter(Boolean):[], abasFora=C.fora.map(id=>B.find(x=>x.id===id)).filter(Boolean);
+  return `<div class="fu-campos-h"><b>Dias e contatos da cadência</b><span>${E?'Modo edição: vale para o time todo.':'Os seus ajustes valem só para você.'} O que cair no fim de semana passa para segunda; sem dia, a mensagem fica avulsa.</span></div>
+    <div class="fu-cad-g">${tr.msgs.map((m,i)=>{ const t=fsTitulo(tr,m); return `<div class="fs-ct"><div class="fs-ct-h"><span class="fu-cad-t" title="${t}">${i+1}. ${t}</span>${m.novo===eu&&!E?`<button type="button" title="Editar contato" aria-label="Editar ${t}" onclick="fsContato('${m.id}')">${FS_LAPIS()}</button>`:''}<button type="button" title="Tirar da cadência" aria-label="Tirar ${t} da cadência" onclick="fsContatoTirar('${m.id}')">${FS_LIXO()}</button></div>
+      <label><span class="fu-cad-i"><em>D+</em><input type="number" inputmode="numeric" min="0" max="${FS_DIA_MAX}" step="1" value="${m.dia==null?'':m.dia}" placeholder="avulsa" data-fsdia="${m.id}" oninput="fsDia(this)" onblur="fsDiaFim(this)" aria-label="${t}: dias depois do início"></span></label></div>`; }).join('')}
+      <button type="button" class="fs-mais" onclick="fsContato()">＋ Incluir contato</button></div>
+    ${fora.length?`<div class="fu-dores"><span>Tirados desta cadência:</span>${fora.map(m=>`<button type="button" class="chip" title="Voltar para a cadência" onclick="fsContatoVoltar('${m.id}')">＋ ${fsTitulo(tr,m)}</button>`).join('')}</div>`:''}
+    ${abasFora.length?`<div class="fu-dores"><span>Cadências tiradas:</span>${abasFora.map(a=>`<button type="button" class="chip" title="Voltar para as abas" onclick="fsAbaVoltar('${a.id}')">＋ ${esc(a.n)}</button>`).join('')}</div>`:''}
+    <div class="fu-cad-a"><button class="btn-sec" onclick="fsAbaNova()">＋ Nova cadência</button>${tr.novo===eu?`<button class="btn-sec" onclick="fsAbaEditar()">Renomear cadência</button>`:''}<button class="btn-sec" onclick="fsAbaTirar()">Tirar esta cadência</button>${c&&tr.novo!==eu?`<button class="btn-sec" onclick="fsVoltar()">${E?'Voltar à cadência original':'Voltar à cadência do time'}</button>`:''}</div>`; }
+/* o lead destes dados já está numa cadência? */
+const fsLeadAberto=()=>{ const id=fsV().lead; return id?FSL.leads.find(l=>l.id===id)||null:null; };
+function fsNaCadHTML(tr){ if(!NO_SITE) return ''; const l=fsLeadAberto();
+  if(!l) return `<button class="btn-start" onclick="fsPor(this)">Colocar na cadência</button>`;
+  return `<button class="btn-start" onclick="fsSalvarLead(this)">${l.aba===tr.id?'Salvar dados do lead':'Passar o lead para esta cadência'}</button><span class="fs-na"><b>${esc(l.nome)}</b> está na cadência desde ${fuDdmm(fuData(l.ini))}. <a class="lnk" onclick="fsAba('leads')">Ver leads</a></span>`; }
+function fsCadenciaHTML(tr){ const V=fsV(), E=state.edit;
+  return `${T('p','fs.'+tr.id+'.d',tr.novo?fsEsc(tr.d):tr.d,`class="pb-intro" data-ph="${E?'Descrição da cadência (opcional)':''}"`)}
+    ${E?'<div class="box tip"><b class="h">Modo edição</b>As mensagens aparecem com as tags entre colchetes: mantenha onde o preenchimento automático deve entrar. [Saudação] começa a frase (“Bom dia”) e [saudação] fica no meio (“bom dia”). O que você muda aqui vale para o time todo.</div>':''}
     <div class="fu-campos">
-      <div class="fu-campos-h"><b>Dados do cliente</b><span>Preencha uma vez: as mensagens já saem com o nome, o comercial e a saudação.</span></div>
+      <div class="fu-campos-h"><b>Dados do cliente</b><span>Preencha uma vez: as mensagens já saem com os dados e a saudação.</span></div>
       <div class="fu-grid">
-        <label>Nome do cliente<input data-fs="nome" value="${esc(V.nome)}" placeholder="Ex.: Carlos" autocomplete="off" oninput="fsCampo(this)"></label>
-        <label>Comercial que fez a demo / contato<input data-fs="comercial" value="${esc(V.comercial)}" placeholder="Ex.: Thyago" autocomplete="off" oninput="fsCampo(this)"></label>
-        <label>Seu nome (SDR)<input data-fs="sdr" value="${esc(V.sdr)}" placeholder="Ex.: Beatriz" autocomplete="off" oninput="fsCampo(this)"></label>
+        ${fsCampos().map(c=>`<label>${esc(c.r)}<input data-fs="${c.id}" value="${esc(V.v[c.id]||'')}"${c.ex?` placeholder="Ex.: ${esc(c.ex)}"`:''} maxlength="200" autocomplete="off" oninput="fsCampo(this)"></label>`).join('')}
         <label>Saudação<select data-fs="saud" onchange="fsCampo(this)">${[['auto','Automática (pelo horário)'],['Bom dia','Bom dia'],['Boa tarde','Boa tarde'],['Boa noite','Boa noite']].map(([v,l])=>`<option value="${v}"${V.saud===v?' selected':''}>${l}</option>`).join('')}</select></label>
+        <label>Início da cadência (D0)<input type="date" data-fs="ini" value="${esc(V.ini)}" onchange="fsCampo(this)"></label>
       </div>
-      <p class="fs-dica" id="fsDica" aria-live="polite">${esc(fsDicaTexto(tr))}</p>
-      <div class="fu-acoes"><button class="btn-copy" onclick="fsCopiarTudo(this)">Copiar toda a sequência</button><button class="btn-sec" onclick="fsLimpar()">Limpar dados</button></div>
+      <p class="fs-dica" id="fsDica" aria-live="polite">${fsDicaHTML(tr)}</p>
+      ${fsTagsHTML()}
+      <div class="fu-cad" id="fsCad">${fsCadHTML(tr)}</div>
+      <div class="fu-acoes"><button class="btn-copy" onclick="fsCopiarTudo(this)">Copiar toda a sequência</button><button class="btn-sec" onclick="fsLimpar()">Limpar dados</button><span class="fs-nacad" id="fsNaCad">${fsNaCadHTML(tr)}</span></div>
     </div>
     <div class="fu-linha fs-linha" id="fsLinha">${fsLinhaHTML(tr)}</div>
-    <div class="fu-passos" id="fsPassos">${tr.msgs.map((m,i)=>fsPassoHTML(tr,m,i)).join('')}</div>`;
+    <div class="fu-passos" id="fsPassos">${fsPassosHTML(tr)}</div>`; }
+const fsPassosHTML=tr=>tr.msgs.length?tr.msgs.map((m,i)=>fsPassoHTML(tr,m,i)).join(''):'<div class="empty">Nenhum contato nesta cadência ainda. Use “Incluir contato”.</div>';
+function renderFsdr(){
+  const L=fsTrs(), extra=['mat','leads','ind'].includes(state.fsTab)&&(NO_SITE||state.fsTab==='mat')?state.fsTab:'', tr=extra?null:fsTr(), N=FS_N(), fim=Math.max(0,...L.flatMap(t=>t.msgs.map(m=>m.dia||0)));
+  if(NO_SITE&&!FSL.st) fsCarregar();
+  const aba=(id,n,cont,idc)=>{ const on=extra?extra===id:!!tr&&tr.id===id; return `<div class="tab ${on?'active':''}" role="tab" aria-selected="${on}" tabindex="0" onclick="fsAba('${id}')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();fsAba('${id}')}">${n}${cont==null&&!idc?'':`<span class="fs-n"${idc?` id="${idc}"`:''}>${cont==null?'':cont}</span>`}</div>`; };
+  $('#view').innerHTML=`<div class="crumb"><a onclick="go('home')">Visão geral</a> / Follow-up SDR</div>
+    <div class="t-head"><div><div class="eyebrow">Trilha de follow-up · SDR</div>${T('h1','fs.title','Follow-up do SDR')}${T('p','fs.lead2','Escolha a cadência conforme a situação do lead, preencha os dados do cliente uma vez e copie a mensagem pronta para colar no WhatsApp. Coloque o lead na cadência para acompanhar quem respondeu e por que não avançou.','class="lead"')}</div>
+    <div class="rule"><div class="q">“</div><div class="t"><small>Regra de ouro</small>${T('b','fs.regra.b','Uma situação, uma aba, uma mensagem por vez.')}${T('p','fs.regra.p','Comece pelo modelo 1. Se não houver resposta, siga para a segunda tentativa e, por último, para a mensagem de encerramento.')}</div></div></div>
+    <div class="pb-stats">${[[L.length,'cadências por situação do lead'],[fsCampos().length,'tags que preenchem as mensagens'],[fim,'dias até o último contato'],[N,'mensagens prontas']].map((s,i)=>`<div class="pb-stat ${i===3?'hl':''}"><b>${s[0]}</b><span>${s[1]}</span></div>`).join('')}</div>
+    <div class="tabs" role="tablist">${L.map(x=>aba(x.id,esc(x.n),x.msgs.length)).join('')}${aba('mat','Conteúdos para enviar')}${NO_SITE?aba('leads','Leads na cadência',fsAbertos(),'fsNLeads')+aba('ind','Indicadores'):''}</div>
+    ${extra==='mat'?`<div class="fu-campos fs-frase"><div class="fu-campos-h"><b>Frase antes do material</b><span>Entra quando a mensagem não tem a tag [Material] e você escolhe um material no contato.${state.edit?' Clique para editar.':''}</span></div>${T('p','fs.mat.frase',FS_MAT_FRASE)}</div>${fuMatHTML()}`
+      :extra==='leads'?fsLeadsHTML():extra==='ind'?fsIndHTML():tr?fsCadenciaHTML(tr):`<div class="fu-campos">${fsCadVaziaHTML()}</div>`}`;
+  abaAVista();
 }
-function fsAba(id){ state.fsTab=id; render(); }
-/* campos: atualiza só as mensagens e o aviso, para não perder o foco do campo */
-function fsAtualizar(){ const tr=fsTr(), p=$('#fsPassos'), d=$('#fsDica'); if(p) p.innerHTML=tr.msgs.map((m,i)=>fsPassoHTML(tr,m,i)).join(''); if(d) d.textContent=fsDicaTexto(tr); }
-function fsCampo(el){ const k=el.dataset.fs; fsV()[k]=el.value; if(k==='sdr'){ try{ localStorage.setItem(FS_SDR_KEY,el.value.trim()); }catch(e){} } fsAtualizar(); }
-function fsLimpar(){ const V=fsV(); V.nome=''; V.comercial=''; render(); toast('Dados do cliente limpos'); }
+/* todas as cadências foram tiradas: dá para voltar ou criar */
+function fsCadVaziaHTML(){ const C=fsCfg(fsChave()), f=C.fora.map(id=>fsBase().find(x=>x.id===id)).filter(Boolean);
+  return `<div class="fu-campos-h"><b>Nenhuma cadência</b><span>Volte uma das que foram tiradas ou crie outra.</span></div><div class="fu-dores">${f.map(a=>`<button type="button" class="chip" onclick="fsAbaVoltar('${a.id}')">＋ ${esc(a.n)}</button>`).join('')}</div><div class="fu-cad-a"><button class="btn-sec" onclick="fsAbaNova()">＋ Nova cadência</button></div>`; }
+function fsAba(id){ state.fsTab=id; render(); if(id==='leads'||id==='ind') fsCarregar(); }
+/* campos: atualiza só as mensagens e os avisos, para não perder o foco do campo */
+function fsAtualizar(){ const tr=fsTr(), p=$('#fsPassos'), d=$('#fsDica'), l=$('#fsLinha'); if(!tr) return; if(p) p.innerHTML=fsPassosHTML(tr); if(l) l.innerHTML=fsLinhaHTML(tr); if(d) d.innerHTML=fsDicaHTML(tr); }
+function fsCampo(el){ const k=el.dataset.fs, V=fsV(); if(k==='saud') V.saud=el.value; else if(k==='ini'){ if(!fuData(el.value)) return; V.ini=el.value; } else V.v[k]=el.value;
+  if(k==='sdr'){ try{ localStorage.setItem(FS_SDR_KEY,el.value.trim()); }catch(e){} } fsAtualizar(); }
+function fsLimpar(){ const sdr=fsV().v.sdr; state.fsV=null; fsV().v.sdr=sdr; render(); toast('Dados do cliente limpos'); }
 function fsIr(i){ const el=document.getElementById('fs-p-'+i); if(el) el.scrollIntoView({behavior:'smooth',block:'start'}); }
+function fsMatTrocar(sel){ const tr=fsTr(), id=sel.dataset.fsmat, i=tr.msgs.findIndex(m=>m.id===id), el=document.getElementById('fs-p-'+i); if(!el) return; fsV().mat[tr.id+'.'+id]=sel.value;
+  el.outerHTML=fsPassoHTML(tr,tr.msgs[i],i); const n=document.querySelector(`[data-fsmat="${id}"]`); if(n) n.focus({preventScroll:true}); }
 function fsTexto(tr,m){ const el=document.getElementById('fs-'+tr.id+'-'+m.id); return el?el.innerText.replace(/\n{3,}/g,'\n\n').trim():''; }
-function fsCopiarMsg(tid,mid,btn){ const tr=FS_TR.find(x=>x.id===tid), m=tr&&tr.msgs.find(x=>x.id===mid); if(!m) return; const f=fsFaltam(tr,[m]);
+function fsCopiarMsg(mid,btn){ const tr=fsTr(), m=tr.msgs.find(x=>x.id===mid); if(!m) return; const f=fsFaltam(tr,[m]);
   fuCopiar(fsTexto(tr,m),btn); if(f.length) toast('Copiado, mas falta preencher: '+f.join(', ')); }
 function fsCopiarTudo(btn){ const tr=fsTr(), f=fsFaltam(tr,tr.msgs);
-  fuCopiar(tr.msgs.map((m,i)=>`${i+1}. ${desesc(fsTitulo(tr,m)).replace(/\s+/g,' ')}\n${fsTexto(tr,m)}`).join('\n\n———\n\n'),btn); toast(f.length?'Sequência copiada, mas falta preencher: '+f.join(', '):'Sequência da aba copiada'); }
+  fuCopiar(tr.msgs.map((m,i)=>`${i+1}. ${desesc(fsTitulo(tr,m)).replace(/\s+/g,' ')} (${fsDiaTxt(m.dia)})\n${fsTexto(tr,m)}`).join('\n\n———\n\n'),btn); toast(f.length?'Sequência copiada, mas falta preencher: '+f.join(', '):'Sequência da aba copiada'); }
 function fsAbrir(tab,i){ state.fsTab=tab; go('fusdr'); setTimeout(()=>fsIr(i),80); }
+/* modo edição: põe a tag onde está o cursor (ou no fim da mensagem) */
+function fsInserir(id,t){ const el=document.getElementById(id); if(!el) return; const s=getSelection();
+  if(!s.rangeCount||!el.contains(s.getRangeAt(0).commonAncestorContainer)){ el.focus(); const r=document.createRange(); r.selectNodeContents(el); r.collapse(false); s.removeAllRanges(); s.addRange(r); }
+  document.execCommand('insertText',false,t); }
+/* ao sair de um texto que mudou: a tag digitada fica destacada como as outras (roda antes de salvar) */
+document.addEventListener('focusout',e=>{ const el=e.target.closest&&e.target.closest('.fu-msg[data-tk^="fs."]'); if(!el||!state.edit||el.contentEditable!=='true') return;
+  const k=el.dataset.tk; if(!el._salvou&&valorDoCampo(el)===(img('txt:'+k)||DEF[k]||'').trim()) return;
+  el.innerHTML=el.innerHTML.replace(new RegExp('(?:<span class="var">)?'+FS_RE+'(?:</span>)?','g'),(x,t)=>fsTag(t)?`<span class="var">[${t}]</span>`:x); },true);
+
+/* ---------- incluir, tirar e mudar os dias dos contatos e das cadências ---------- */
+const fsDiaOk=el=>{ const v=el.value.trim(); return !el.validity.badInput&&(v===''||(Number.isInteger(+v)&&+v>=0&&+v<=FS_DIA_MAX)); };
+function fsDia(el){ el.dataset.mudou='1'; if(!fsDiaOk(el)) return; const id=el.dataset.fsdia, t=fsTr().id, v=el.value.trim();
+  fsMudar(C=>{ fsAb(C,t).dias[id]=v===''?null:+v; },true); fsAtualizar(); }
+/* ao sair do campo: arruma a ordem e volta o que não vale, depois do clique que tirou o foco */
+function fsDiaFim(el){ if(!el.dataset.mudou) return; if(!fsDiaOk(el)) toast('Use de 0 a '+FS_DIA_MAX+' dias, ou deixe vazio para a mensagem ficar avulsa.');
+  setTimeout(()=>{ const cx=$('#fsCad'), tr=fsTr(), f=document.activeElement, id=cx&&cx.contains(f)?f.dataset.fsdia:''; if(!cx||!tr) return; cx.innerHTML=fsCadHTML(tr);
+    const n=id&&cx.querySelector(`[data-fsdia="${id}"]`); if(n) n.focus({preventScroll:true}); },250); }
+async function fsContato(id){ const tr=fsTr(), C=fsCfg(fsChave()), at=id?(C.abas[tr.id]||{mais:[]}).mais.find(m=>m.id===id):null, E=state.edit; if(id&&!at) return;
+  const vale=tr.msgs.find(m=>m.id===id), ult=Math.max(0,...tr.msgs.map(m=>m.dia||0)), dia=at?(vale?vale.dia:at.dia):tr.msgs.length?Math.min(FS_DIA_MAX,ult+3):0;
+  const r=await Dlg.pedir({titulo:at?'Editar contato':'Incluir contato', icone:at?'lapis':'mais', texto:`Entra na cadência <b>${esc(tr.n)}</b>${E?', para o time todo.':', só para você.'}`, ok:at?'Salvar':'Incluir contato', campos:[
+    ...(at?[]:[{k:'mod', tipo:'modelos', rotulo:'Começar por um modelo', modelos:FS_MODELOS.map(m=>({n:m.n, v:{t:m.t, msg:m.msg}}))}]),
+    {k:'dia', rotulo:'Dias depois do início', valor:dia==null?'':dia, numero:true, max:3, placeholder:'avulsa', ajuda:'0 é o dia do início. Vazio deixa a mensagem avulsa, para usar quando precisar.'},
+    {k:'t', rotulo:'Título', valor:at?at.t:'', placeholder:'Ex.: Terceira tentativa', obrigatorio:true, max:80},
+    {k:'msg', rotulo:'Mensagem', tipo:'textarea', linhas:9, valor:at?at.msg:'', placeholder:'Oi, [Nome], tudo bem?', obrigatorio:true, inserir:fsCampos().map(c=>c.k).concat(['Saudação','saudação','Material']).map(k=>'['+k+']')}],
+    validar:v=>v.dia!==''&&!(/^\d+$/.test(v.dia)&&+v.dia<=FS_DIA_MAX)?{erro:'Use de 0 a '+FS_DIA_MAX+' dias, ou deixe vazio.',campo:'dia'}:null}); if(!r) return;
+  const novo={id:id||uid('c'), dia:r.dia===''?null:+r.dia, tag:at?at.tag:E?'Novo contato':'Incluído por você', t:r.t, msg:r.msg, mat:at?at.mat:(FS_MODELOS.find(x=>x.t===r.t)||{}).mat||''};
+  fsMudar(C=>{ const c=fsAb(C,tr.id), i=c.mais.findIndex(m=>m.id===novo.id); delete c.dias[novo.id]; if(i<0) c.mais.push(novo); else c.mais[i]=novo; });
+  toast(at?'Contato salvo ✓':'Contato incluído na cadência ✓'); const t2=fsTr(), p=t2.msgs.findIndex(m=>m.id===novo.id); if(!at&&p>=0) setTimeout(()=>fsIr(p),80); }
+async function fsContatoTirar(id){ const tr=fsTr(), m=tr.msgs.find(x=>x.id===id); if(!m) return;
+  if(m.novo===fsDono()){ if(!(await Dlg.confirmar({titulo:'Excluir este contato?', texto:`${dlgNome(desesc(fsTitulo(tr,m)))} e a mensagem dele são apagados.`, ok:'Excluir contato'}))) return;
+    fsMudar(C=>{ const c=fsAb(C,tr.id); c.mais=c.mais.filter(x=>x.id!==id); delete c.dias[id]; }); toast('Contato excluído'); return; }
+  fsMudar(C=>{ const c=fsAb(C,tr.id); if(!c.fora.includes(id)) c.fora.push(id); }); toast('Contato tirado. Dá para voltar em “Tirados desta cadência”.'); }
+function fsContatoVoltar(id){ const t=fsTr().id; fsMudar(C=>{ const c=fsAb(C,t); c.fora=c.fora.filter(x=>x!==id); }); toast('Contato de volta à cadência ✓'); }
+async function fsVoltar(){ const tr=fsTr(); if(!(await Dlg.confirmar({titulo:state.edit?'Voltar à cadência original?':'Voltar à cadência do time?', icone:'volta', texto:`Os dias mudados, os contatos tirados e os incluídos ${state.edit?'pelo time':'por você'} em ${dlgNome(tr.n)} são desfeitos.`, ok:'Voltar'}))) return; fsMudar(C=>{ delete C.abas[tr.id]; }); toast('Cadência de volta ao padrão ✓'); }
+const fsAbaCampos=a=>[{k:'n', rotulo:'Situação do lead (nome da aba)', valor:a?a.n:'', placeholder:'Ex.: Pediu para falar depois', obrigatorio:true, max:40},{k:'cad', rotulo:'Nome da cadência', valor:a?a.cad:'', placeholder:'Ex.: Biaretomada', opcional:true, max:40}];
+async function fsAbaNova(){ const tr=fsTr(), E=state.edit, DE='Copiar os contatos desta aba';
+  const r=await Dlg.pedir({titulo:'Nova cadência', icone:'aba', texto:E?'Ela aparece para o time todo.':'Ela aparece só para você.', ok:'Criar cadência', campos:[...fsAbaCampos(),{k:'d', rotulo:'Quando usar', placeholder:'Ex.: O lead pediu para retomar no mês que vem.', opcional:true, max:300},...(tr?[{k:'de', tipo:'opcoes', rotulo:'Começar com', opcoes:['Sem contatos',DE]}]:[])]}); if(!r) return;
+  const id=uid('a'), mais=r.de===DE?tr.msgs.map(m=>{ const k='fs.'+tr.id+'.'+m.id, p=(c,d)=>fsPlano(txt(k+c,d)).trim(); return {id:uid('c'), dia:m.dia, tag:p('.tag',fsPad(m,'tag')), t:p('.t',fsPad(m,'t')), msg:p('.msg',fsPad(m,'msg')), mat:m.mat||''}; }):[];
+  state.fsTab=id; fsMudar(C=>{ C.novas.push({id, n:r.n, cad:r.cad, d:r.d}); if(mais.length) fsAb(C,id).mais=mais; }); toast('Cadência criada ✓'); }
+async function fsAbaEditar(){ const tr=fsTr(), r=await Dlg.pedir({titulo:'Renomear cadência', icone:'lapis', ok:'Salvar', campos:fsAbaCampos(tr)}); if(!r) return; fsMudar(C=>{ const a=C.novas.find(x=>x.id===tr.id); if(a){ a.n=r.n; a.cad=r.cad; } }); toast('Nome salvo ✓'); }
+async function fsAbaTirar(){ const tr=fsTr(), meu=tr.novo===fsDono(), n=FSL.leads.filter(l=>!l.fim&&l.aba===tr.id).length;
+  if(!(await Dlg.confirmar({titulo:meu?'Excluir esta cadência?':'Tirar esta cadência?', texto:`${dlgNome(tr.n)} sai das abas${state.edit?' do time todo':''}. ${meu?'Os contatos e as mensagens dela são apagados.':'Dá para voltar em “Cadências tiradas”.'}${n?` ${n===1?'O lead':'Os '+n+' leads'} em andamento ${n===1?'continua':'continuam'} em Leads na cadência.`:''}`, ok:meu?'Excluir cadência':'Tirar cadência'}))) return;
+  state.fsTab=''; fsMudar(C=>{ if(meu){ C.novas=C.novas.filter(x=>x.id!==tr.id); delete C.abas[tr.id]; } else C.fora.push(tr.id); }); toast(meu?'Cadência excluída':'Cadência tirada'); }
+function fsAbaVoltar(id){ state.fsTab=id; fsMudar(C=>{ C.fora=C.fora.filter(x=>x!==id); }); toast('Cadência de volta ✓'); }
+/* tags */
+async function fsTagNova(k){ const r=await Dlg.pedir({titulo:'Nova tag', icone:'mais', texto:`Vira um campo em <b>Dados do cliente</b>${state.edit?', para o time todo':', só para você'}. O que for preenchido entra no lugar da tag nas mensagens.`, ok:'Criar tag', campos:[
+    {k:'k', rotulo:'Tag', valor:k||'', placeholder:'Ex.: Loja', obrigatorio:true, max:30, previa:v=>`Na mensagem, escreva <b>[${esc(v.replace(/[\[\]]/g,'').trim()||'Loja')}]</b>.`},
+    {k:'r', rotulo:'Nome do campo', placeholder:'Ex.: Nome da loja', opcional:true, max:60},{k:'ex', rotulo:'Exemplo para mostrar no campo', placeholder:'Ex.: Auto Center Silva', opcional:true, max:60}],
+    validar:v=>{ const n=v.k.replace(/[\[\]]/g,'').trim(); if(!/^[\p{L}\d][\p{L}\d _.-]*$/u.test(n)) return {erro:'Use só letras, números e espaços na tag.',campo:'k'}; if(FS_RESERVADAS.includes(norm(n))||fsCampos().some(c=>norm(c.k)===norm(n))) return {erro:'Essa tag já existe.',campo:'k'}; }}); if(!r) return;
+  const n=r.k.replace(/[\[\]]/g,'').replace(/\s+/g,' ').trim(), id=uid('t'); fsMudar(C=>{ C.tags.push({id, k:n, r:r.r||n, ex:r.ex}); }); toast('Tag ['+n+'] criada ✓'); const el=document.querySelector(`[data-fs="${id}"]`); if(el) el.focus({preventScroll:true}); }
+async function fsTagEditar(id){ const t=fsCfg(fsChave()).tags.find(x=>x.id===id); if(!t) return; const r=await Dlg.pedir({titulo:'Campo da tag ['+t.k+']', icone:'lapis', ok:'Salvar', campos:[{k:'r', rotulo:'Nome do campo', valor:t.r, obrigatorio:true, max:60},{k:'ex', rotulo:'Exemplo para mostrar no campo', valor:t.ex, opcional:true, max:60}]}); if(!r) return;
+  fsMudar(C=>{ const x=C.tags.find(y=>y.id===id); if(x){ x.r=r.r; x.ex=r.ex; } }); toast('Campo salvo ✓'); }
+async function fsTagTirar(id){ const t=fsCfg(fsChave()).tags.find(x=>x.id===id); if(!t) return; const n=fsTrs().reduce((a,tr)=>a+tr.msgs.filter(m=>fsUsa(tr,m).some(x=>(fsTag(x)||{}).id===id)).length,0);
+  if(!(await Dlg.confirmar({titulo:'Remover a tag ['+t.k+']?', texto:n?`O campo some, e ${n===1?'a mensagem que usa':'as '+n+' mensagens que usam'} <b>[${esc(t.k)}]</b> ${n===1?'fica':'ficam'} com a tag sem preencher.`:'O campo some de Dados do cliente. Nenhuma mensagem usa essa tag.', ok:'Remover tag'}))) return; fsMudar(C=>{ C.tags=C.tags.filter(x=>x.id!==id); }); toast('Tag removida'); }
+
+/* ---------- leads na cadência (api/_cadencia.js): cada SDR vê os seus; a gestão, os de todos ---------- */
+const FSL={leads:[], tudo:false, st:'', erro:''};
+const fsAbertos=()=>FSL.st==='ok'?FSL.leads.filter(l=>!l.fim).length:null;
+async function fsCarregar(){ if(!NO_SITE||FSL.st==='lendo') return; const antes=FSL.st==='ok'?JSON.stringify(FSL.leads):null; if(antes===null) FSL.st='lendo';
+  try{ const r=await RM.api('processos',{acao:'cad-ler'}); FSL.leads=r.leads||[]; FSL.tudo=!!r.tudo; FSL.st='ok'; }catch(e){ if(antes!==null) return; FSL.st='erro'; FSL.erro=e.message; }
+  if(antes!==JSON.stringify(FSL.leads)) fsLeadsMudou(); }
+/* só redesenha a tela dos leads e dos indicadores: na cadência a pessoa pode estar digitando */
+function fsLeadsMudou(){ if(state.view!=='fusdr'||$('#q').value.trim()) return; if(state.fsTab==='leads'||state.fsTab==='ind'){ rerender(); return; }
+  const n=$('#fsNLeads'), a=$('#fsNaCad'), tr=fsTr(); if(n) n.textContent=fsAbertos()==null?'':fsAbertos(); if(a&&tr) a.innerHTML=fsNaCadHTML(tr); }
+/* pede ao servidor e atualiza a lista; o botão fica travado enquanto isso, para não gravar duas vezes */
+async function fsPedir(corpo,btn,ok){ if(btn) btn.disabled=true;
+  try{ const r=await RM.api('processos',corpo), i=FSL.leads.findIndex(l=>l.id===(corpo.id||(r.lead&&r.lead.id))); if(corpo.acao==='cad-tirar'){ if(i>=0) FSL.leads.splice(i,1); } else if(i>=0) FSL.leads[i]=r.lead; else FSL.leads.push(r.lead); toast(ok); return r.lead||true; }
+  catch(e){ toast(e.message); return null; } finally{ if(btn&&btn.isConnected) btn.disabled=false; } }
+function fsDadosLead(tr){ const V=fsV(), campos={}; fsCampos().forEach(c=>{ if(c.id!=='nome'&&c.id!=='sdr'&&fsVal(c.id)) campos[c.id]=fsVal(c.id); }); return {nome:fsVal('nome'), aba:tr.id, cad:tr.n, ini:V.ini, campos}; }
+function fsSemNome(){ if(fsVal('nome')) return false; toast('Preencha o nome do cliente primeiro.'); const el=document.querySelector('[data-fs="nome"]'); if(el) el.focus(); return true; }
+async function fsPor(btn){ if(fsSemNome()) return; const V=fsV(), l=await fsPedir({acao:'cad-por', lead:fsDadosLead(fsTr())},btn,fsVal('nome')+' entrou na cadência ✓'); if(l){ V.lead=l.id; fsLeadsMudou(); } }
+async function fsSalvarLead(btn){ if(fsSemNome()) return; if(await fsPedir({acao:'cad-mudar', id:fsV().lead, lead:fsDadosLead(fsTr())},btn,'Lead salvo ✓')) fsLeadsMudou(); }
+const fsLead=id=>FSL.leads.find(l=>l.id===id);
+async function fsRespondeu(id,sim,btn){ if(await fsPedir({acao:'cad-mudar', id, respondeu:sim},btn,sim?'Resposta registrada ✓':'Resposta desfeita')) fsLeadsMudou(); }
+async function fsReabrir(id,btn){ if(await fsPedir({acao:'cad-mudar', id, fim:null},btn,'Lead reaberto ✓')) fsLeadsMudou(); }
+async function fsTirarLead(id,btn){ const l=fsLead(id); if(!l||!(await Dlg.confirmar({titulo:'Excluir este lead da cadência?', texto:`${dlgNome(l.nome)} sai da lista e dos indicadores. Use só para corrigir um lançamento errado: se a cadência acabou, use Encerrar.`, ok:'Excluir lead'}))) return;
+  if(await fsPedir({acao:'cad-tirar', id},btn,'Lead excluído')){ if(fsV().lead===id) fsV().lead=''; fsLeadsMudou(); } }
+async function fsEncerrar(id,btn){ const l=fsLead(id); if(!l) return; const OP=[['avancou','','Avançou'],...Object.keys(FS_MOTIVOS).map(m=>['nao',m,'Não avançou: '+FS_MOTIVOS[m].toLowerCase()]),...(l.resp?[]:[['sem','','Sem resposta']])];
+  const r=await Dlg.pedir({titulo:'Como terminou a cadência?', icone:'check', texto:`${dlgNome(l.nome)}, em ${esc(l.cad)}.`, ok:'Encerrar', campos:[{k:'r', tipo:'opcoes', valor:' ', opcoes:OP.map(o=>o[2]), obrigatorio:true, vazio:'Escolha como terminou.', ajuda:'<b>Avançou:</b> agendou ou voltou para o comercial. <b>Momento:</b> quer, mas não agora. <b>Ausência de necessidade:</b> não vê o que resolver. <b>Falta de aderência:</b> o sistema não atende o que a loja precisa.'},{k:'obs', rotulo:'Observação', opcional:true, max:300, placeholder:'Ex.: renova com o sistema atual em março'}]}); if(!r) return;
+  const o=OP.find(x=>x[2]===r.r); if(await fsPedir({acao:'cad-mudar', id, fim:{tipo:o[0], motivo:o[1], obs:r.obs}},btn,'Cadência encerrada ✓')) fsLeadsMudou(); }
+const fsChaveDe=l=>'cadsdr:'+RM.slug((l.sdr||{}).email||'');
+/* o próximo contato pela data: o primeiro que cai hoje ou depois */
+function fsProximo(l){ const tr=fsTrs(fsChaveDe(l)).find(x=>x.id===l.aba); if(!tr) return null; const hoje=fuIso(new Date()), i=tr.msgs.findIndex(m=>m.dia!=null&&fuIso(fuDiaDe(l.ini,m.dia).d)>=hoje);
+  if(i<0) return {tr, fim:true}; const d=fuDiaDe(l.ini,tr.msgs[i].dia).d; return {tr, i, m:tr.msgs[i], d, iso:fuIso(d), hoje:fuIso(d)===hoje}; }
+/* abre as mensagens com os dados do lead, no contato da vez */
+function fsMensagens(id){ const l=fsLead(id), p=l&&fsProximo(l); if(!l) return; if(!fsTrs().some(x=>x.id===l.aba)){ toast('Essa cadência não está nas suas abas.'); return; }
+  const sdr=fsV().v.sdr; state.fsV=null; const V=fsV(); V.v={...l.campos, nome:l.nome, sdr}; V.ini=l.ini; V.lead=l.id; state.fsTab=l.aba; render(); setTimeout(()=>fsIr(p&&p.i||0),80); }
+const FS_FILTROS=[['and','Em andamento',l=>!l.fim],['resp','Responderam',l=>!!l.resp],['enc','Encerrados',l=>!!l.fim],['todos','Todos',()=>true]];
+const fsSdrs=()=>{ const m=new Map(); FSL.leads.forEach(l=>m.set(l.sdr.email,l.sdr.nome)); return [...m].sort((a,b)=>a[1].localeCompare(b[1])); };
+const fsDoSdr=()=>FSL.leads.filter(l=>!FSL.tudo||!state.fsSdr||l.sdr.email===state.fsSdr);
+function fsSelSdr(){ const S=fsSdrs(); return FSL.tudo&&S.length>1?`<select aria-label="SDR" onchange="state.fsSdr=this.value;render()"><option value="">Todos os SDRs</option>${S.map(([e,n])=>`<option value="${esc(e)}"${state.fsSdr===e?' selected':''}>${esc(n)}</option>`).join('')}</select>`:''; }
+function fsEsperaHTML(){ return FSL.st==='ok'?'':FSL.st==='erro'?`<div class="box warn"><b class="h">Não consegui carregar os leads</b>${esc(FSL.erro)} <a class="lnk" onclick="fsCarregar()">Tentar de novo</a></div>`:'<div class="empty">Carregando os leads...</div>'; }
+function fsLeadHTML(l){ const p=l.fim?null:fsProximo(l), n=Math.round((fuData(fuIso(new Date()))-fuData(l.ini))/864e5), nomes={}; fsCampos().concat(fsTags(fsChaveDe(l))).forEach(c=>{ nomes[c.id]=c.r; });
+  const cp=Object.keys(l.campos||{}).map(k=>`<span${nomes[k]?` title="${esc(nomes[k])}"`:''}>${esc(l.campos[k])}</span>`).join(' · ');
+  const sit=l.fim?`<b class="fs-sit ${l.fim.tipo}">${l.fim.tipo==='nao'?'Não avançou: '+FS_MOTIVOS[l.fim.motivo].toLowerCase():FS_FINS[l.fim.tipo]}</b><small>${fuDdmm(fuData(l.fim.em))}${l.fim.obs?' · '+esc(l.fim.obs):''}</small>`
+    :l.resp?`<b class="fs-sit resp">Respondeu</b><small>em ${fuDdmm(fuData(l.resp))}</small>`
+    :!p?'<b class="fs-sit">Cadência fora das abas</b><small>Encerre ou passe para outra</small>'
+    :p.fim?'<b class="fs-sit alerta">Cadência no fim</b><small>Encerre ou inclua mais dias</small>'
+    :`<b class="fs-sit${p.hoje?' hoje':''}">${p.hoje?'Contato hoje':'Próximo: '+FU_SEM[p.d.getDay()]+', '+fuDdmm(p.d)}</b><small>${fsDiaTxt(p.m.dia)} · ${fsTitulo(p.tr,p.m)}</small>`;
+  return `<div class="fs-lead"><div class="fs-l-n"><b>${esc(l.nome)}</b><small>${cp||'Sem outros dados'}</small></div>
+    <div><b>${esc(l.cad)}</b><small>Desde ${fuDdmm(fuData(l.ini))}${l.fim||n<0?'':` · dia ${n}`}${FSL.tudo?' · '+esc(l.sdr.nome):''}</small></div><div>${sit}</div>
+    <div class="fs-l-a">${l.fim?`<button class="btn-sec" onclick="fsReabrir('${l.id}',this)">Reabrir</button>`:`<button class="btn-copy" onclick="fsMensagens('${l.id}')">Mensagens</button>${l.resp?`<button class="btn-sec" onclick="fsRespondeu('${l.id}',false,this)">Desfazer resposta</button>`:`<button class="btn-sec" onclick="fsRespondeu('${l.id}',true,this)">Respondeu</button>`}<button class="btn-sec" onclick="fsEncerrar('${l.id}',this)">Encerrar</button>`}<button class="fs-x" title="Excluir lead" aria-label="Excluir ${esc(l.nome)}" onclick="fsTirarLead('${l.id}',this)">${FS_LIXO()}</button></div></div>`; }
+function fsLeadsHTML(){ const esp=fsEsperaHTML(); if(esp) return esp; const f=FS_FILTROS.find(x=>x[0]===state.fsFiltro)||FS_FILTROS[0], T0=fsDoSdr(), MAX=state.fsMais||60;
+  /* em andamento: quem tem contato hoje, depois a cadência no fim, depois pela data; quem respondeu espera o desfecho no alto */
+  const peso=l=>{ if(l.fim) return ['9',l.fim.em]; if(l.resp) return ['0','']; const p=fsProximo(l); return !p||p.fim?['2','']:p.hoje?['1','']:['3',p.iso]; };
+  const lista=T0.filter(f[2]).map(l=>({l,p:peso(l)})).sort((a,b)=>a.p[0]!==b.p[0]?(a.p[0]<b.p[0]?-1:1):a.p[0]==='9'?b.p[1].localeCompare(a.p[1]):a.p[1].localeCompare(b.p[1])).map(x=>x.l);
+  return `<p class="pb-intro">${FSL.tudo?'Os leads de todos os SDRs.':'Os leads que você colocou na cadência.'} Marque quem respondeu e encerre com o desfecho: é daqui que saem os Indicadores.</p>
+    <div class="chips fs-barra">${FS_FILTROS.map(x=>`<button type="button" class="chip ${x===f?'on':''}" onclick="state.fsFiltro='${x[0]}';state.fsMais=0;render()">${x[1]} (${T0.filter(x[2]).length})</button>`).join('')}${fsSelSdr()}</div>
+    ${lista.length?`<div class="fs-leads">${lista.slice(0,MAX).map(fsLeadHTML).join('')}</div>${lista.length>MAX?`<button class="add-row" onclick="state.fsMais=${MAX+60};rerender()">Mostrar mais ${Math.min(60,lista.length-MAX)}</button>`:''}`
+      :`<div class="empty">${FSL.leads.length?'Nenhum lead aqui.':'Nenhum lead na cadência ainda. Preencha os dados do cliente numa das cadências e clique em “Colocar na cadência”.'}</div>`}`; }
+const fsPct=(a,b)=>b?Math.round(a/b*100)+'%':'–';
+function fsTabela(tit,col,grupos){ return `<div class="tb fs-tb"><div class="tb-title">${tit}</div><table><thead><tr>${[col,'Leads','Responderam','Taxa de resposta','Avançaram','Não avançaram','Sem resposta','Em andamento'].map(x=>`<th>${x}</th>`).join('')}</tr></thead><tbody>${grupos.map(([n,ls])=>{ const m=fsMedir(ls); return `<tr><td>${esc(n)}</td>${[m.n,m.resp,fsPct(m.resp,m.n),m.avancou,m.nao,m.sem,m.and].map(x=>`<td>${x}</td>`).join('')}</tr>`; }).join('')}</tbody></table></div>`; }
+function fsIndHTML(){ const esp=fsEsperaHTML(); if(esp) return esp; const per=FS_PERIODOS.some(x=>x[0]===state.fsPer)?state.fsPer:'mes', [de,ate]=fsPeriodo(per,new Date());
+  const noP=fsDoSdr().filter(l=>(!de||l.ini>=de)&&(!ate||l.ini<=ate)), nomes=new Map(); FSL.leads.forEach(l=>nomes.set(l.aba,l.cad)); fsTrs().forEach(t=>nomes.set(t.id,t.n));
+  const cad=nomes.has(state.fsCad)?state.fsCad:'', ls=noP.filter(l=>!cad||l.aba===cad), m=fsMedir(ls), mot=Object.keys(FS_MOTIVOS).map(k=>[k,m.motivos[k]]).sort((a,b)=>b[1]-a[1]), max=Math.max(1,...mot.map(x=>x[1]));
+  const grupo=(ch,nm)=>{ const g=new Map(); ls.forEach(l=>{ const k=ch(l); if(!g.has(k)) g.set(k,[]); g.get(k).push(l); }); return [...g].map(([k,v])=>[nm(k,v),v]).sort((a,b)=>b[1].length-a[1].length); };
+  const op=(l,v)=>l.map(([k,n])=>`<option value="${esc(k)}"${k===v?' selected':''}>${esc(n)}</option>`).join('');
+  return `<div class="chips fs-barra"><select aria-label="Período" onchange="state.fsPer=this.value;render()">${op(FS_PERIODOS,per)}</select><select aria-label="Cadência" onchange="state.fsCad=this.value;render()"><option value="">Todas as cadências</option>${op([...nomes],cad)}</select>${fsSelSdr()}</div>
+    ${!ls.length?`<div class="empty">${FSL.leads.length?'Nenhum lead começou a cadência neste período.':'Ainda não há leads na cadência. Os números aparecem quando o primeiro entrar.'}</div>`:`
+    <div class="pb-stats fs-kpis"><div class="pb-stat hl"><b>${fsPct(m.resp,m.n)}</b><span>Taxa de resposta: ${m.resp} de ${m.n} lead${m.n===1?'':'s'}</span></div>${[[m.avancou,'Avançaram'],[m.nao,'Não avançaram'],[m.sem,'Sem resposta até o fim'],[m.and,'Em andamento']].map(s=>`<div class="pb-stat"><b>${s[0]}</b><span>${s[1]}</span></div>`).join('')}</div>
+    <div class="fu-campos fs-mot"><div class="fu-campos-h"><b>Motivos de não avanço</b><span>${m.nao===1?'Só 1 lead não avançou neste período.':m.nao?`Quantos dos ${m.nao} leads que não avançaram deram cada motivo.`:'Nenhum lead encerrado como “Não avançou” neste período.'}</span></div>
+      ${m.nao?mot.map(([k,n])=>`<div class="fs-m" title="${esc(FS_MOTIVOS[k])}: ${n} de ${m.nao} (${fsPct(n,m.nao)})"><span>${esc(FS_MOTIVOS[k])}</span><div class="fs-m-t">${n?`<i style="width:${(n/max*100).toFixed(1)}%"></i>`:''}<b>${n}</b></div><em>${fsPct(n,m.nao)}</em></div>`).join(''):''}</div>
+    ${fsTabela('Por cadência','Cadência',grupo(l=>l.aba,k=>nomes.get(k)))}
+    ${FSL.tudo&&!state.fsSdr?fsTabela('Por SDR','SDR',grupo(l=>l.sdr.email,(k,v)=>v[0].sdr.nome)):''}
+    <p class="fs-dica">Taxa de resposta = leads que responderam ÷ leads que entraram na cadência. O período conta pela data de início da cadência, e quem ainda está em andamento entra na conta: o número sobe conforme as respostas chegam.</p>`}`; }
 /* busca do topo: as mensagens de todas as abas */
 function fsBusca(q){ const r=[], ws=q.split(/\s+/);
-  FS_TR.forEach(tr=>tr.msgs.forEach((m,i)=>{ const k='fs.'+tr.id+'.'+m.id;
-    const hay=norm(strip(txt(k+'.t',m.t)+' '+txt(k+'.tag',m.tag)+' '+txt(k+'.msg',m.msg))+' '+tr.n+' '+tr.cad+' follow-up follow up followup sdr mensagem whatsapp');
+  fsTrs().forEach(tr=>tr.msgs.forEach((m,i)=>{ const hay=norm(fsTitulo(tr,m)+' '+fsEtiqueta(tr,m)+' '+fsMsgTxt(tr,m)+' '+tr.n+' '+tr.cad+' follow-up follow up followup sdr mensagem whatsapp');
     if(ws.every(w=>hay.includes(w))) r.push({tr,m,i}); }));
   return r; }
-function fsBuscaHTML(q){ if(NOV) return ''; const r=fsBusca(q); return r.length?`<div class="section-title" style="margin-top:24px">Follow-up SDR (${r.length})</div><div class="fu-busca">${r.map(({tr,m,i})=>`<a class="fu-res" onclick="fsAbrir('${tr.id}',${i})"><b>${esc(tr.n)} · ${strip(txt('fs.'+tr.id+'.'+m.id+'.tag',m.tag)).trim()}</b><span>${i+1}. ${fsTitulo(tr,m)}</span></a>`).join('')}</div>`:''; }
+function fsBuscaHTML(q){ if(NOV) return ''; const r=fsBusca(q); return r.length?`<div class="section-title" style="margin-top:24px">Follow-up SDR (${r.length})</div><div class="fu-busca">${r.map(({tr,m,i})=>`<a class="fu-res" onclick="fsAbrir('${tr.id}',${i})"><b>${esc(tr.n)} · ${fsDiaTxt(m.dia)}</b><span>${i+1}. ${fsTitulo(tr,m)}</span></a>`).join('')}</div>`:''; }
 /* materiais do módulo dentro dos tópicos */
 const modMats = mid => getL().mats.filter(m=>m.mod===mid);
 
@@ -3790,7 +4125,7 @@ async function delImg(k){ if(!(await Dlg.confirmar({titulo:'Remover este print?'
 function toast(t){ let el=$('#toast'); if(!el){el=document.createElement('div');el.id='toast';document.body.appendChild(el);} el.textContent=t; el.classList.add('on'); clearTimeout(el._t); el._t=setTimeout(()=>el.classList.remove('on'),2200); }
 const SOURCE = '<!DOCTYPE html>\n'+document.documentElement.outerHTML;
 async function exportFile(){
-  const merged={...IMAGES}; for(const k in USER){ if(/^(declidas:|dec:avisadas$)/.test(k)) continue; /* quem leu cada diretriz fica só no servidor */ if(USER[k]) merged[k]=USER[k]; else delete merged[k]; }
+  const merged={...IMAGES}; for(const k in USER){ if(/^(declidas:|dec:avisadas$|cadsdr:)/.test(k)) continue; /* quem leu cada diretriz e a cadência de cada SDR ficam só no servidor */ if(USER[k]) merged[k]=USER[k]; else delete merged[k]; }
   await embutir(merged);
   const embed='<script id="embed">window.EMBED='+JSON.stringify(merged)+';window.START_EDIT=false;<\/script>';
   const out=SOURCE.replace(/<script id="embed">[\s\S]*?<\/script>/, ()=>embed);
@@ -4162,6 +4497,7 @@ function simVoltar(){ if(!qEdSair(simVoltar)) return; state.simSel=null; render(
 addEventListener('beforeunload',e=>{ if(state.qEd&&state.qEd.sujo){ e.preventDefault(); e.returnValue=''; } });
 /* ---------- JANELAS DO SITE: no lugar do prompt, confirm e alert do navegador ---------- */
 // Dlg.pedir({titulo, texto, icone, campos:[{k, rotulo, valor, tipo:'texto'|'url'|'textarea'|'opcoes'|'data', opcoes, sugestoes, placeholder, ajuda, obrigatorio, previa}], ok, extra, validar})
+//   também: tipo 'modelos' com modelos:[{n, v:{campo: texto}}] (preenche outros campos), inserir:[textos] (põe no cursor) e numero:true
 //   devolve os valores ({k: texto}) ou null se a pessoa cancelou; com extra, o botão da esquerda devolve {extra:true}
 // Dlg.texto({titulo, rotulo, valor, ok}) → texto ou null · Dlg.confirmar({titulo, texto, ok, perigo}) → true/false
 const DLG_IC={
@@ -4181,11 +4517,12 @@ const DLG_IC={
 const Dlg={ atual:null,
   url(x){ x=String(x||'').trim(); if(!x) return ''; if(/^\s*(javascript|data|vbscript):/i.test(x)) return ''; return /^(https?:|mailto:|tel:|\/|#)/i.test(x)?x:'https://'+x; },
   campo(c,i){ const id='dlg-c'+i, v=c.valor==null?'':String(c.valor), ph=c.placeholder?` placeholder="${esc(c.placeholder)}"`:'';
+    if(c.tipo==='modelos') return `<div class="dlg-campo" data-k="${c.k}"><span class="dlg-rot">${esc(c.rotulo)}</span><div class="dlg-sug">${c.modelos.map((m,j)=>`<button type="button" data-mod="${j}" data-de="${c.k}">${esc(m.n)}</button>`).join('')}</div></div>`;
     let ctl;
     if(c.tipo==='textarea') ctl=`<textarea id="${id}" name="${c.k}" rows="${c.linhas||4}"${ph} maxlength="${c.max||4000}">${esc(v)}</textarea>`;
     else if(c.tipo==='opcoes') ctl=`<div class="dlg-ops" role="radiogroup" aria-labelledby="${id}">${c.opcoes.map(o=>`<label class="dlg-op"><input type="radio" name="${c.k}" value="${esc(o)}"${(v||c.opcoes[0])===o?' checked':''}><span>${esc(o)}</span></label>`).join('')}</div>`;
-    else ctl=`<input id="${id}" name="${c.k}" type="${c.tipo==='data'?'date':'text'}"${c.tipo==='url'?' inputmode="url" autocapitalize="off" spellcheck="false"':''} value="${esc(v)}"${ph} maxlength="${c.max||400}" autocomplete="off">`;
-    const sug=(c.sugestoes||[]).length?`<div class="dlg-sug">${c.sugestoes.map(x=>`<button type="button" data-sug="${esc(x)}" data-para="${c.k}"${x===v?' class="on"':''}>${esc(x)}</button>`).join('')}</div>`:'';
+    else ctl=`<input id="${id}" name="${c.k}" type="${c.tipo==='data'?'date':'text'}"${c.tipo==='url'?' inputmode="url" autocapitalize="off" spellcheck="false"':c.numero?' inputmode="numeric"':''} value="${esc(v)}"${ph} maxlength="${c.max||400}" autocomplete="off">`;
+    const sug=(c.sugestoes||[]).length?`<div class="dlg-sug">${c.sugestoes.map(x=>`<button type="button" data-sug="${esc(x)}" data-para="${c.k}"${x===v?' class="on"':''}>${esc(x)}</button>`).join('')}</div>`:(c.inserir||[]).length?`<div class="dlg-sug" aria-label="Inserir na mensagem">${c.inserir.map(x=>`<button type="button" data-ins="${esc(x)}" data-em="${c.k}">${esc(x)}</button>`).join('')}</div>`:'';
     const rot=!c.rotulo?'':c.tipo==='opcoes'?`<span class="dlg-rot" id="${id}">${esc(c.rotulo)}</span>`:`<label class="dlg-rot" for="${id}">${esc(c.rotulo)}${c.opcional?' <i>(opcional)</i>':''}</label>`;
     return `<div class="dlg-campo" data-k="${c.k}">${rot}${ctl}${sug}${c.ajuda?`<small class="dlg-aj">${c.ajuda}</small>`:''}${c.previa?'<div class="dlg-previa"></div>':''}</div>`; },
   pedir(o){ if(Dlg.atual) Dlg.atual.fim(null);
@@ -4199,7 +4536,7 @@ const Dlg={ atual:null,
         <div class="dlg-bts">${o.extra?`<button type="button" class="dlg-bt dlg-extra">${esc(o.extra)}</button>`:''}${o.so?'':`<button type="button" class="dlg-bt dlg-nao">${esc(o.cancelar||'Cancelar')}</button>`}<button type="submit" class="dlg-bt dlg-sim">${esc(o.ok||'OK')}</button></div></form>`;
       document.body.appendChild(fundo);
       const f=fundo.firstElementChild, erroEl=f.querySelector('.dlg-erro');
-      const valores=()=>{ const v={}; campos.forEach(c=>{ if(c.tipo==='opcoes'){ const r=f.querySelector(`input[name="${c.k}"]:checked`); v[c.k]=r?r.value:''; } else { const x=f.elements[c.k].value.trim(); v[c.k]=c.tipo==='url'?Dlg.url(x):x; } }); return v; };
+      const valores=()=>{ const v={}; campos.forEach(c=>{ if(c.tipo==='modelos') return; if(c.tipo==='opcoes'){ const r=f.querySelector(`input[name="${c.k}"]:checked`); v[c.k]=r?r.value:''; } else { const x=f.elements[c.k].value.trim(); v[c.k]=c.tipo==='url'?Dlg.url(x):x; } }); return v; };
       const erro=(msg,k)=>{ erroEl.textContent=msg; erroEl.hidden=!msg; f.querySelectorAll('[aria-invalid]').forEach(x=>x.removeAttribute('aria-invalid'));
         const el=k&&f.elements[k]; if(el&&el.focus){ el.setAttribute('aria-invalid','true'); el.focus(); } f.classList.remove('treme'); void f.offsetWidth; if(msg) f.classList.add('treme'); };
       const previa=c=>{ const box=f.querySelector(`.dlg-campo[data-k="${c.k}"] .dlg-previa`); if(box) box.innerHTML=c.previa(f.elements[c.k].value.trim())||''; };
@@ -4221,6 +4558,12 @@ const Dlg={ atual:null,
       const nao=f.querySelector('.dlg-nao'); if(nao) nao.onclick=()=>fim(null);
       const ex=f.querySelector('.dlg-extra'); if(ex) ex.onclick=()=>fim({extra:true});
       let baixou=null; fundo.addEventListener('mousedown',e=>{ baixou=e.target; }); fundo.addEventListener('click',e=>{ if(e.target===fundo&&baixou===fundo) fim(null); });
+      f.addEventListener('click',e=>{ const b=e.target.closest('[data-ins],[data-mod]'); if(!b) return;
+        if(b.dataset.ins){ const el=f.elements[b.dataset.em]; el.setRangeText(b.dataset.ins,el.selectionStart,el.selectionEnd,'end'); el.dispatchEvent(new Event('input',{bubbles:true})); el.focus(); return; }
+        const M=campos.find(c=>c.k===b.dataset.de).modelos, v=M[+b.dataset.mod].v;
+        const meu=Object.keys(v).find(k=>{ const x=f.elements[k].value.trim(); return x&&!M.some(m=>m.v[k]===x); });   // não apaga o que a pessoa escreveu
+        if(meu) return erro('Apague o que você escreveu para começar por um modelo.',meu);
+        erro(''); Object.keys(v).forEach(k=>{ f.elements[k].value=v[k]; }); f.querySelectorAll('[data-mod]').forEach(x=>x.classList.toggle('on',x===b)); });
       f.addEventListener('click',e=>{ const b=e.target.closest('[data-sug]'); if(!b) return; const el=f.elements[b.dataset.para]; el.value=b.dataset.sug; el.dispatchEvent(new Event('input',{bubbles:true})); el.focus(); });
       f.addEventListener('input',e=>{ erro(''); const c=campos.find(x=>x.k===e.target.name); if(!c) return; if(c.previa) previa(c);
         if(c.sugestoes) f.querySelectorAll(`[data-para="${c.k}"]`).forEach(b=>b.classList.toggle('on',b.dataset.sug===e.target.value.trim())); });
