@@ -1,5 +1,5 @@
-// Teste do Follow-up SDR: quem grava os ajustes da cadência (api/processos.js), as contas da página (o trecho "contas da
-// cadência" de processos.html), o padrão das mensagens e a cadência na ficha do lead (distribuidor.html).
+// Teste do Follow-up SDR: quem grava os ajustes da cadência (api/processos.js), as mensagens e as contas
+// (cadencia-sdr.js), o padrão delas e a cadência na ficha do lead (distribuidor.html).
 // Nomes inventados. Rodar: node testes/cadencia.test.js
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -35,12 +35,12 @@ assert.equal(await salvar({ email: 'ed@x.com', papel: 'gestor', permissoes: ['pr
 assert.equal((await chamar(bia, { acao: 'cad-ler' })).status, 400);
 
 /* ---------- As contas da página ---------- */
-const html = fs.readFileSync(new URL('../processos.html', import.meta.url), 'utf8');
+const html = fs.readFileSync(new URL('../processos.html', import.meta.url), 'utf8'), comum = fs.readFileSync(new URL('../cadencia-sdr.js', import.meta.url), 'utf8');
 const trecho = function (t, de, ate) { const i = t.indexOf(de), f = t.indexOf(ate, i); assert.ok(i > 0 && f > i, de); return t.slice(i, f); };
 const p = {};
 vm.createContext(p);
-vm.runInContext("const FU_RM='https://x';" + trecho(html, 'const FU_MAT=[', '\n];') + '\n];' + trecho(html, 'const FS_MSG_VALOR=', '/* ---- fim das contas da cadência')
-  + trecho(html, 'const FS_SUG=', 'const FS_LAPIS=') + ';Object.assign(this, { FU_MAT, FS_TR, FS_SUG, FS_MODELOS, FS_BOAS, fsCfgOk, fsAplicar, fsNumeros });', p);
+vm.runInContext("const FU_RM='https://x';" + trecho(html, 'const FU_MAT=[', '\n];') + '\n];' + comum
+  + trecho(html, 'const FS_SUG=', 'const FS_LAPIS=') + ';Object.assign(this, { FU_MAT, FS_TR, FS_SUG, FS_MODELOS, FS_BOAS, fsCfgOk, fsAplicar, fsNumeros, fsLista });', p);
 const claro = function (v) { return JSON.parse(JSON.stringify(v)); };
 const dias = function (L, id) { return claro(L.find(function (a) { return a.id === id; }).msgs.map(function (m) { return [m.id, m.dia]; })); };
 
@@ -79,18 +79,55 @@ assert.equal(meu[0].msgs[1].novo, 'time'); assert.equal(meu[0].msgs[4].novo, 'me
 const torto = claro(p.fsCfgOk({ abas: { rec: { dias: { t2: 'x', "a');b": 1 }, fora: 'm1', mais: [null, { id: '<b>' }, { id: 'ok', dia: 999, tag: 'Antiga' }] }, '"': {} }, novas: {}, tags: [{ id: 't1' }, { id: 't2', k: 'Loja' }] }));
 assert.deepEqual(torto, { abas: { rec: { dias: { t2: null }, fora: [], mais: [{ id: 'ok', dia: null, t: '', obj: '', canal: '', dica: '', msg: '', mat: '' }] } }, novas: [], fora: [], tags: [{ id: 't2', k: 'Loja', r: 'Loja', ex: '' }] });
 
-/* ---------- Na ficha do lead (Leads): cadência, resposta e motivo ---------- */
+/* ---------- Na ficha do lead (Leads): cadência, mensagens enviadas, respostas e motivo ---------- */
+// A lista vem do Follow-up SDR: a do time, com o que a pessoa mudou para ela e os títulos editados
+const L = claro(p.fsLista());
+assert.deepEqual(L.map(function (a) { return a.n; }), ['Recebeu demonstração', 'Não recebeu demonstração', 'Limbo']);
+assert.deepEqual(L[2].msgs[2], { id: 'valor', dia: 3, t: 'Conteúdo de valor' });
+const LM = claro(p.fsLista(JSON.stringify({ novas: [{ id: 'nova', n: 'Reativação' }], abas: { limbo: { fora: ['caso'] } } }),
+  JSON.stringify({ abas: { limbo: { mais: [{ id: 'cx', dia: 20, t: 'Ligação & café', msg: 'Oi' }] } } }), { 'fs.limbo.valor.t': '<b>Dica</b> &amp; leitura' }));
+assert.deepEqual(LM[2].msgs.map(function (m) { return m.t; }), ['Abertura: modelo 1', 'Abertura: modelo 2', 'Dica & leitura', 'Segunda tentativa', 'Encerramento', 'Ligação & café']);
+assert.equal(LM[3].n, 'Reativação');
+assert.deepEqual(claro(p.fsLista('{torto', 'null')), L);
+// O servidor só devolve os ajustes do time, os da própria pessoa e os títulos
+mem.set('processos/conteudo.json', { etag: 'z', corpo: JSON.stringify({ itens: { 'cfg:fs': '{"a":1}', 'cadsdr:bia-x-com': '{"b":2}', 'cadsdr:outra': '{"c":3}', 'txt:fs.rec.t2.t': 'Novo', 'txt:fs.rec.t2.msg': 'x', 'cfg:dec': '[]' }, arquivos: {} }) });
+assert.deepEqual((await chamar(bia, { acao: 'cadencias' })).json, { time: '{"a":1}', meu: '{"b":2}', textos: { 'fs.rec.t2.t': 'Novo' } });
+assert.equal((await chamar({ email: 'c@x.com', papel: 'personalizado', permissoes: ['distribuidor'] }, { acao: 'cadencias' })).json.meu, '');   // basta abrir Leads
+assert.equal((await chamar({ email: 'c@x.com', papel: 'personalizado', permissoes: ['calculadora'] }, { acao: 'cadencias' })).status, 403);
+
 const dist = fs.readFileSync(new URL('../distribuidor.html', import.meta.url), 'utf8');
 const q = {};
 vm.createContext(q);
-vm.runInContext(trecho(dist, 'const CADENCIAS = ', '/* Reunião do lead (campo realizada)') + ';Object.assign(this, { CADENCIAS, MOTIVOS_NAO, cadenciaDoLead });', q);
-assert.deepEqual(claro(q.CADENCIAS), claro(p.FS_TR.map(function (a) { return a.n; })));   // os mesmos nomes das abas do Follow-up SDR
+vm.runInContext(trecho(dist, 'const MOTIVOS_NAO = ', '/* Reunião do lead (campo realizada)') + ';Object.assign(this, { MOTIVOS_NAO, MIN_ENVIOS, respondeuCad, cadenciaDoLead, porMensagem });', q);
 q.MOTIVOS_NAO.forEach(function (m) { assert.ok(p.FS_BOAS.resp.some(function (r) { return r[1].includes('motivo é ' + m); }), 'Boas práticas sem o motivo ' + m); });
-const cad = function (x, novo) { const c = q.cadenciaDoLead(x, novo); return [c.cadenciaSdr, c.respondeu, c.motivoNao]; };
-assert.deepEqual(cad({}, { cadenciaSdr: 'Limbo' }), ['Limbo', '', '']);
-assert.deepEqual(cad({ cadenciaSdr: 'Limbo' }, { motivoNao: 'Preço' }), ['Limbo', 'Sim', 'Preço']);                         // deu o motivo: respondeu
-assert.deepEqual(cad({ cadenciaSdr: 'Limbo', respondeu: 'Sim', motivoNao: 'Preço' }, { motivoNao: '' }), ['Limbo', 'Sim', '']);
-assert.deepEqual(cad({ cadenciaSdr: 'Limbo', respondeu: 'Sim', motivoNao: 'Preço' }, { respondeu: '' }), ['Limbo', '', '']);   // não respondeu: sem motivo
-assert.deepEqual(cad({ cadenciaSdr: 'Limbo', respondeu: 'Sim', motivoNao: 'Preço' }, { cadenciaSdr: '' }), ['', '', '']);
-assert.deepEqual(cad({ cadenciaSdr: 'Limbo', respondeu: 'Sim' }, { cadenciaSdr: 'Recebeu demonstração' }), ['Recebeu demonstração', 'Sim', '']);   // trocar de cadência mantém a resposta
+const passos = function (x, ...ops) { return claro(ops.reduce(function (y, op) { return Object.assign({}, y, q.cadenciaDoLead(y, op)); }, x)); };
+const msg = function (id, em, c) { return { c: c || 'Limbo', id: id, t: 'Msg ' + id, dia: 0, em: em || '2026-12-01T10:00:00Z', por: 'Bia' }; };
+const ver = function (x) { return [x.cadenciaSdr, x.cadMsgs.map(function (m) { return m.id + (m.r ? '+' : ''); }).join(' '), x.motivoNao, q.respondeuCad(x)]; };
+assert.deepEqual(ver(passos({}, { cadencia: 'Limbo' })), ['Limbo', '', '', false]);
+assert.deepEqual(ver(passos({}, { cadencia: 'Limbo' }, { enviar: msg('m1') }, { enviar: msg('m1') })), ['Limbo', 'm1', '', false]);          // marcar duas vezes não duplica
+assert.deepEqual(ver(passos({}, { cadencia: 'Limbo' }, { enviar: msg('m1') }, { enviar: msg('t2') }, { resposta: msg('m1'), r: 'agora' })), ['Limbo', 'm1+ t2', '', true]);
+assert.deepEqual(ver(passos({}, { cadencia: 'Limbo' }, { resposta: msg('m1'), r: 'agora' })), ['Limbo', '', '', false]);                     // sem envio, sem resposta
+assert.deepEqual(ver(passos({}, { cadencia: 'Limbo' }, { enviar: msg('m1') }, { resposta: msg('m1'), r: 'agora' }, { tirar: msg('m1') })), ['Limbo', '', '', false]);
+// Motivo: quem deu o motivo respondeu; sem a mensagem marcada, vale a última enviada. Com uma marcada, não mexe
+const dois = [{ cadencia: 'Limbo' }, { enviar: msg('m1', '2026-12-01') }, { enviar: msg('t2', '2026-12-05') }];
+assert.deepEqual(ver(passos({}, ...dois, { motivo: 'Preço', em: 'x' })), ['Limbo', 'm1 t2+', 'Preço', true]);
+assert.deepEqual(ver(passos({}, ...dois, { resposta: msg('m1'), r: 'x' }, { motivo: 'Preço', em: 'x' })), ['Limbo', 'm1+ t2', 'Preço', true]);
+assert.deepEqual(ver(passos({}, { cadencia: 'Limbo' }, { motivo: 'Preço' })), ['Limbo', '', 'Preço', true]);
+// Trocar de cadência guarda o que foi enviado na outra; sair, só sem mensagem enviada
+assert.deepEqual(ver(passos({}, ...dois, { cadencia: 'Recebeu demonstração' })), ['Recebeu demonstração', 'm1 t2', '', false]);
+assert.deepEqual(ver(passos({}, ...dois, { cadencia: '' })), ['Limbo', 'm1 t2', '', false]);
+assert.deepEqual(ver(passos({}, { cadencia: 'Limbo' }, { motivo: 'Preço' }, { cadencia: '' })), ['', '', '', false]);
+
+// Indicadores: dentro de cada cadência, quantas de cada mensagem foram enviadas e respondidas, e qual responde mais
+const leads = [];
+for (let i = 0; i < 12; i++) leads.push(passos({}, { cadencia: 'Limbo' }, { enviar: msg('m1') }, { enviar: msg('valor') }, ...(i < 6 ? [{ resposta: msg('valor'), r: 'x' }] : i < 9 ? [{ resposta: msg('m1'), r: 'x' }] : [])));
+leads.push(passos({}, { cadencia: 'Limbo' }, { enviar: msg('t2') }, { resposta: msg('t2'), r: 'x' }));                                          // 100%, mas só 1 envio: não é a melhor
+leads.push(passos({}, { cadencia: 'Limbo' }, { enviar: msg('m1') }, { enviar: msg('velha') }, { cadencia: 'Recebeu demonstração' }));           // passou por duas
+leads.push({}, { cadenciaSdr: '', motivoNao: '' });
+const G = claro(q.porMensagem(leads, L));
+assert.deepEqual(G.map(function (g) { return [g.nome, g.leads, g.responderam, g.enviadas, g.respondidas]; }), [['Recebeu demonstração', 1, 0, 0, 0], ['Limbo', 14, 10, 27, 10]]);
+assert.deepEqual(G[1].msgs.map(function (m) { return [m.id, m.nome, m.dia, m.enviadas, m.respondidas, m.melhor]; }), [
+  ['m1', 'Abertura: modelo 1', 0, 13, 3, false], ['valor', 'Conteúdo de valor', 3, 12, 6, true], ['t2', 'Segunda tentativa', 10, 1, 1, false], ['velha', 'Msg velha', 0, 1, 0, false]]);
+assert.equal(q.porMensagem(leads.slice(0, 5), L)[0].msgs.some(function (m) { return m.melhor; }), false);                                      // poucos envios: sem melhor
+assert.deepEqual(claro(q.porMensagem([{}], L)), []);
 console.log('ok: Follow-up SDR');

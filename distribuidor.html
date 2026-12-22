@@ -6,6 +6,7 @@
 <link rel="apple-touch-icon" sizes="180x180" href="/icones/icone-180.png"/>
 <link rel="stylesheet" href="/comum.css"/>
 <script src="/comum.js"></script>
+<script src="/cadencia-sdr.js"></script>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="description" content="Distribuidor de leads Revenda Mais: encontra o consultor responsável por cidade, bairro ou rodízio, registra cada distribuição e mede a conversão por consultor e canal.">
@@ -559,6 +560,20 @@ select.input { cursor: pointer; padding-right: 32px; }
 @media (min-width:1024px) { .ind-kpis { grid-template-columns:repeat(3,minmax(0,1fr)); } }
 .ind-cad { display:grid; gap:12px; align-items:start; }
 .ind-kpis--dois { grid-template-columns:repeat(2,minmax(0,1fr)); }
+.ind-cad > .ind-largo { grid-column:1 / -1; }
+.ind-msg__abas { flex-wrap:wrap; }
+.ind-msg__melhor { margin:4px 0 12px; font-size:14.5px; color:var(--text-heading, #111827); }
+#indMensagens { margin-bottom:10px; }
+.ind-melhor { display:inline-block; margin-left:8px; padding:2px 8px; border-radius:99px; background:var(--ok-bg, #e7f6ec); color:var(--ok, #15803d); font-size:11px; font-weight:700; }
+.ind-taxa__trilho { display:inline-block; vertical-align:middle; width:clamp(48px, 12vw, 160px); height:8px; margin-right:10px; border-radius:4px; background:var(--field, #f2f3f6); overflow:hidden; }
+.ind-taxa__pct { display:inline-block; min-width:4.2ch; }
+/* No celular a taxa, que é o que importa, cabe sem rolar a tabela: sai a barra e a coluna do dia */
+@media (max-width:640px) {
+  .ind-taxa__trilho, #indMensagens :is(th, td):nth-child(2) { display:none; }
+  #indMensagens :is(th, td) { padding-left:4px; padding-right:4px; }
+  #indMensagens .ind-ordem { white-space:normal; text-align:inherit; }
+}
+.ind-taxa__trilho i { display:block; height:100%; border-radius:0 4px 4px 0; background:var(--ind-int); }
 @media (min-width:1024px) { .ind-cad { grid-template-columns:minmax(0,1fr) minmax(0,1fr); align-items:stretch; } }
 .ind-cor { display:inline-block; width:10px; height:10px; border-radius:3px; margin-right:7px; flex:none; }
 .ind-cor--int, .ind-chave--int { background:var(--ind-int); }
@@ -1037,6 +1052,9 @@ html{scrollbar-gutter:stable}
 .toast { background:var(--text-heading, #111827); color:#fff; }
 .toast--ok { background:var(--text-heading, #111827); }
 .toast--error { background:var(--error, #dc2626); }
+/* no escuro o fundo do aviso é claro: o texto e o ícone precisam ser escuros */
+:root[data-tema="escuro"] .toast:not(.toast--error) { color:var(--sobre-ink, #111113); }
+:root[data-tema="escuro"] .toast--ok .icon { color:#15803d; }
 /* Tela de 1024 a 1439 px: o chip do próximo sem o rótulo "Próximo:", para caber numa linha */
 @media (min-width:1024px) and (max-width:1439px){
   .next-chip__label{display:none!important}
@@ -1294,7 +1312,21 @@ a.funil__linha:hover > span:first-child{text-decoration:underline}
 .ficha__acao{display:flex;flex-direction:column;gap:6px;min-width:0}
 .ficha__reunioes{display:flex;flex-wrap:wrap;gap:6px}
 .ficha__acao--larga{grid-column:1/-1}
-.ficha__reuniao:disabled{cursor:default;opacity:.6}
+.ficha__reuniao:disabled,.ficha__resp:disabled{cursor:default;opacity:.6}
+.ficha__msgs-topo{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 12px;align-items:baseline}
+.ficha__abrir{font-size:12.5px;font-weight:600;color:var(--red, #E8003D)}
+.ficha__msgs{list-style:none;margin:0;padding:0;border:1px solid var(--border, #eceef2);border-radius:14px;overflow:hidden}
+.ficha__msg{display:flex;align-items:center;gap:10px;min-height:44px;padding:4px 12px}
+.ficha__msg + .ficha__msg{border-top:1px solid var(--border, #eceef2)}
+.ficha__msg label{flex:1;min-width:0;display:flex;align-items:center;gap:10px;min-height:36px;cursor:pointer;font-size:13.5px;color:var(--text-muted, #6b7280)}
+.ficha__msg input{flex:none;width:18px;height:18px;margin:0;accent-color:var(--red, #E8003D);cursor:pointer}
+.ficha__msg label b{flex:none;min-width:44px;font-size:12px;font-weight:600;font-variant-numeric:tabular-nums}
+.ficha__msg label span{min-width:0;overflow-wrap:anywhere}
+.ficha__msg.is-env label{color:var(--text-heading, #111827)}
+.ficha__resp{flex:none;display:inline-flex;align-items:center;gap:5px;border:1.5px solid var(--border, #eceef2);background:var(--bg-card, #fff);border-radius:99px;padding:6px 12px;font:600 12.5px 'Poppins',sans-serif;color:var(--text-label, #4b5563);cursor:pointer}
+.ficha__resp:hover{border-color:var(--ok, #15803d)}
+.ficha__resp.is-on{background:var(--ok-bg, #e7f6ec);border-color:var(--ok, #15803d);color:var(--ok, #15803d)}
+.ficha__resp .icon{width:14px;height:14px}
 .ficha__reuniao{flex:1;border:1.5px solid var(--border, #eceef2);background:var(--bg-card, #fff);border-radius:12px;padding:9px 6px;font:600 13px 'Poppins',sans-serif;color:var(--text-label, #4b5563);cursor:pointer}
 .ficha__reuniao:hover{border-color:rgba(232,0,61,.35)}
 .ficha__reuniao.is-on{background:rgba(232,0,61,.08);border-color:rgba(232,0,61,.45);color:#E8003D}
@@ -1957,6 +1989,16 @@ a.funil__linha:hover > span:first-child{text-decoration:underline}
         <article class="card">
           <h2 class="card__title">Motivos de não avanço <small id="indMotivosSub"></small></h2>
           <ul class="ind-barras" id="indMotivos"></ul>
+        </article>
+        <article class="card ind-largo">
+          <div class="ind-card__topo">
+            <h2 class="card__title">Resposta por mensagem <small>dentro de cada cadência</small></h2>
+            <div class="reunioes__abas ind-msg__abas" id="indMsgCads" role="group" aria-label="Cadência"></div>
+          </div>
+          <p class="ind-msg__melhor" id="indMsgMelhor"></p>
+          <div id="indMensagens"></div>
+          <p class="hint" id="indMsgResumo"></p>
+          <p class="hint">Cada mensagem conta uma vez por lead. As últimas só vão para quem ainda não respondeu, por isso é normal terem taxa menor.</p>
         </article>
       </div>
 
@@ -3020,17 +3062,57 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
   const STATUS_SUGERIDOS = ['Aguardando', 'Demonstração agendada', 'Em negociação', 'Ganho', 'Perdido'];
   /* Linha do tempo de cada lead: o que mudou no status, na reunião, na demonstração e no consultor, quando e quem fez */
   const MOVIDOS = { status: 'Status', realizada: 'Reunião', demonstracao: 'Demonstração', consultor: 'Consultor',
-    cadenciaSdr: 'Cadência do SDR', respondeu: 'Respondeu na cadência', motivoNao: 'Motivo de não avanço' };
-  /* Cadência do SDR (as mensagens ficam no Processos, Follow-up SDR): em qual o lead está, se respondeu ('Sim' ou '') e, se
-     não avançou, o motivo. Quem deu o motivo respondeu; fora da cadência, os dois ficam vazios (cadenciaDoLead). */
-  const CADENCIAS = ['Recebeu demonstração', 'Não recebeu demonstração', 'Limbo'];
+    cadenciaSdr: 'Cadência do SDR', motivoNao: 'Motivo de não avanço' };
+  /* Cadência do SDR: em qual o lead está (cadenciaSdr), as mensagens enviadas (cadMsgs) e, se não avançou, o motivo (motivoNao).
+     Mensagem enviada: { c: cadência, id, t: título, dia, em, por, r: quando marcou a resposta ou '' }. As de uma cadência ficam
+     quando o lead passa para outra. As mensagens vêm do Follow-up SDR (cadencia-sdr.js, com os ajustes do time e da pessoa). */
   const MOTIVOS_NAO = ['Preço', 'Momento', 'Concorrência', 'Ausência de necessidade', 'Falta de aderência'];
+  /** O lead respondeu: a alguma mensagem, ou deu o motivo de não avançar. */
+  const respondeuCad = (x) => !!(x.cadenciaSdr && (x.motivoNao || (x.cadMsgs || []).some((m) => m.r)));
+  /** Aplica uma marcação da ficha: { cadencia }, { enviar: msg }, { tirar: msg }, { resposta: msg, r } ou { motivo, em }. */
   const cadenciaDoLead = (x, novo) => {
-    const c = { cadenciaSdr: x.cadenciaSdr || '', respondeu: x.respondeu || '', motivoNao: x.motivoNao || '', ...novo };
-    if (!c.cadenciaSdr) return { cadenciaSdr: '', respondeu: '', motivoNao: '' };
-    if (novo.motivoNao) c.respondeu = 'Sim';
-    if (!c.respondeu) c.motivoNao = '';
+    const c = { cadenciaSdr: x.cadenciaSdr || '', motivoNao: x.motivoNao || '', cadMsgs: (x.cadMsgs || []).map((m) => ({ ...m })) };
+    const acha = (m) => c.cadMsgs.find((y) => y.c === m.c && y.id === m.id);
+    if ('cadencia' in novo && (novo.cadencia || !c.cadMsgs.length)) c.cadenciaSdr = novo.cadencia;   // com mensagem enviada, não sai: troca
+    if (novo.enviar && !acha(novo.enviar)) c.cadMsgs.push({ r: '', ...novo.enviar });
+    if (novo.tirar) c.cadMsgs = c.cadMsgs.filter((y) => y !== acha(novo.tirar));
+    if (novo.resposta && acha(novo.resposta)) acha(novo.resposta).r = novo.r || '';
+    if ('motivo' in novo) {
+      c.motivoNao = novo.motivo;
+      // Deu o motivo sem marcar qual mensagem respondeu: vale a última enviada (dá para corrigir na lista)
+      const aqui = c.cadMsgs.filter((m) => m.c === c.cadenciaSdr);
+      if (novo.motivo && aqui.length && !aqui.some((m) => m.r)) aqui.reduce((a, m) => (m.em >= a.em ? m : a)).r = novo.em || new Date().toISOString();
+    }
+    if (!c.cadenciaSdr) c.motivoNao = '';
     return c;
+  };
+  /** Os números de cada cadência e de cada mensagem dela. lista: as cadências do Follow-up SDR, na ordem da tela.
+   *  Taxa de uma mensagem = respondidas ÷ enviadas, uma vez por lead. A melhor só sai entre as que têm MIN_ENVIOS ou mais. */
+  const MIN_ENVIOS = 10;
+  const porMensagem = (leads, lista) => {
+    const grupos = new Map(lista.map((a) => [a.n, { nome: a.n, leads: 0, responderam: 0, msgs: new Map(), def: a.msgs }]));
+    const pega = (n) => { if (!grupos.has(n)) grupos.set(n, { nome: n, leads: 0, responderam: 0, msgs: new Map(), def: [] }); return grupos.get(n); };
+    leads.forEach((x) => {
+      const ms = x.cadMsgs || [];
+      new Set([x.cadenciaSdr, ...ms.map((m) => m.c)].filter(Boolean)).forEach((n) => {
+        const g = pega(n), aqui = ms.filter((m) => m.c === n);
+        g.leads++;
+        if (aqui.some((m) => m.r) || (x.cadenciaSdr === n && x.motivoNao)) g.responderam++;
+        aqui.forEach((m) => {
+          if (!g.msgs.has(m.id)) g.msgs.set(m.id, { id: m.id, nome: m.t, dia: m.dia ?? null, enviadas: 0, respondidas: 0 });
+          const l = g.msgs.get(m.id); l.enviadas++; if (m.r) l.respondidas++;
+        });
+      });
+    });
+    return [...grupos.values()].filter((g) => g.leads).map((g) => {
+      const msgs = [...g.msgs.values()].map((m) => {
+        const i = g.def.findIndex((d) => d.id === m.id), d = g.def[i];
+        return { ...m, nome: d ? d.t : m.nome, dia: d ? d.dia : m.dia, ordem: d ? i : 1000 + (m.dia ?? 999), taxa: m.respondidas / m.enviadas };
+      }).sort((a, b) => a.ordem - b.ordem);
+      const soma = (k) => msgs.reduce((n, m) => n + m[k], 0), da = msgs.filter((m) => m.enviadas >= MIN_ENVIOS), max = Math.max(0, ...da.map((m) => m.taxa));
+      msgs.forEach((m) => { m.melhor = da.length > 1 && max > 0 && m.enviadas >= MIN_ENVIOS && m.taxa === max; });
+      return { nome: g.nome, leads: g.leads, responderam: g.responderam, enviadas: soma('enviadas'), respondidas: soma('respondidas'), comparadas: da.length, msgs };
+    });
   };
   /* Reunião do lead (campo realizada): '' pendente, 'Sim' teve, 'Não' no-show e 'Negociação direta' (foi direto para a
      negociação, sem demonstração). Lead de consultor externo não tem reunião: só é passado, e o externo faz a visita. */
@@ -3048,10 +3130,22 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
         const de = item[campo] || '', para = novo[campo] || '';
         if (de !== para) (item.movimentos = item.movimentos || []).push({ em, por: quem || '', campo, de, para });
       });
+      if (novo.cadMsgs) {
+        const mapa = (l) => new Map((l || []).map((m) => [`${m.c}|${m.id}`, m])), A = mapa(item.cadMsgs), D = mapa(novo.cadMsgs);
+        const anota = (campo, de, para) => (item.movimentos = item.movimentos || []).push({ em, por: quem || '', campo, de, para });
+        D.forEach((m, k) => {
+          const a = A.get(k);
+          if (!a) anota('msgEnviada', '', m.t);
+          if (!!(a && a.r) !== !!m.r) anota('msgResposta', m.r ? '' : m.t, m.r ? m.t : '');
+        });
+        A.forEach((m, k) => { if (!D.has(k)) anota('msgEnviada', m.t, ''); });
+      }
       Object.assign(item, novo);
     },
     texto(m) {
-      const v = (x) => (m.campo === 'realizada' ? REUNIAO[x] || x : m.campo === 'demonstracao' ? fmtLocalDT(x) || '—' : x || (m.campo === 'status' ? 'sem status' : m.campo === 'cadenciaSdr' ? 'fora' : m.campo === 'respondeu' ? 'Não' : '—'));
+      if (m.campo === 'msgEnviada') return m.para ? `Mensagem enviada: ${m.para}` : `Envio desmarcado: ${m.de}`;
+      if (m.campo === 'msgResposta') return m.para ? `Respondeu à mensagem: ${m.para}` : `Resposta desmarcada: ${m.de}`;
+      const v = (x) => (m.campo === 'realizada' ? REUNIAO[x] || x : m.campo === 'demonstracao' ? fmtLocalDT(x) || '—' : x || (m.campo === 'status' ? 'sem status' : m.campo === 'cadenciaSdr' ? 'fora' : '—'));
       return `${MOVIDOS[m.campo] || m.campo}: ${v(m.de)} → ${v(m.para)}`;
     },
   };
@@ -5472,11 +5566,11 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
       valor: (x) => Historico.reuniaoDe(x) },
     { k: 'cadencia', nome: 'Cadência do SDR', lead: true,
       dica: 'Marcada na ficha do lead. As mensagens de cada cadência ficam no Processos, em Follow-up SDR.',
-      opcoes: () => comVazio(uniqueSorted([...CADENCIAS, ...leadsDoHistorico().map((x) => x.cadenciaSdr)]), 'Fora da cadência', true),
+      opcoes: () => comVazio(uniqueSorted([...Cadencias.nomes(), ...leadsDoHistorico().map((x) => x.cadenciaSdr)]), 'Fora da cadência', true),
       valor: (x) => x.cadenciaSdr || '-' },
     { k: 'resposta', nome: 'Resposta na cadência', lead: true,
       opcoes: () => [{ v: 'sim', rotulo: 'Respondeu' }, { v: 'nao', rotulo: 'Ainda não respondeu' }, { v: '-', rotulo: 'Fora da cadência' }],
-      valor: (x) => (!x.cadenciaSdr ? '-' : x.respondeu ? 'sim' : 'nao') },
+      valor: (x) => (!x.cadenciaSdr ? '-' : respondeuCad(x) ? 'sim' : 'nao') },
     { k: 'motivo', nome: 'Motivo de não avanço', lead: true,
       opcoes: () => comVazio(MOTIVOS_NAO, 'Sem motivo', true),
       valor: (x) => x.motivoNao || '-' },
@@ -5528,8 +5622,10 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
     { id: 'agendamento', rotulo: 'Teve agendamento', v: (x) => (Historico.agendou(x) ? 'Sim' : 'Não') },
     { id: 'situacao', rotulo: 'Situação da reunião', v: (x) => (SITUACAO_REUNIAO[Historico.reuniaoDe(x)] || [''])[0] },
     { id: 'cadenciaSdr', rotulo: 'Cadência do SDR', v: (x) => x.cadenciaSdr || '' },
-    { id: 'respondeu', rotulo: 'Respondeu na cadência', v: (x) => (x.cadenciaSdr ? x.respondeu || 'Não' : '') },
+    { id: 'respondeu', rotulo: 'Respondeu na cadência', v: (x) => (x.cadenciaSdr ? (respondeuCad(x) ? 'Sim' : 'Não') : '') },
     { id: 'motivoNao', rotulo: 'Motivo de não avanço', v: (x) => x.motivoNao || '' },
+    { id: 'msgsEnviadas', rotulo: 'Mensagens enviadas na cadência', v: (x) => (x.cadMsgs || []).map((m) => m.t).join(', ') },
+    { id: 'msgsRespondidas', rotulo: 'Mensagens respondidas na cadência', v: (x) => (x.cadMsgs || []).filter((m) => m.r).map((m) => m.t).join(', ') },
   ];
   /* "Resumida": o que a gestão costuma pedir num relatório de etapa */
   const COLUNAS_RESUMIDA = ['idLead', 'dataLead', 'lead', 'consultor', 'tipo', 'sdr', 'canal', 'origemLead', 'status', 'demonstracao', 'agendamento', 'situacao'];
@@ -5958,7 +6054,7 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
 
     /** Muda campos de um lead (status, reunião...) e guarda na linha do tempo, com quem fez. */
     mudar(id, novo, aviso) {
-      Store.commit((s) => { const it = s.historico.find((y) => y.id === id); if (it) Linha.aplicar(it, novo, Perfil.get()?.nome); });
+      Store.commit((s) => { const it = s.historico.find((y) => y.id === id); if (it) Linha.aplicar(it, typeof novo === 'function' ? novo(it) : novo, Perfil.get()?.nome); });
       if (aviso) Toast.show(aviso);
     },
 
@@ -6061,27 +6157,61 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
             h('p', { class: 'ficha__externo' }, LeadFields.realizadaTag('', x), ` ${x.consultor} é consultor externo: o lead só é passado e ele faz a visita. Sem demonstração nem reunião.`))
           : h('div', { class: 'ficha__acao' }, h('span', { class: 'ficha__rotulo', text: 'Teve a reunião?' }),
             h('div', { class: 'ficha__reunioes' }, reuniaoBtn('Sim', 'Teve'), reuniaoBtn('Não', 'No-show'), reuniaoBtn('Negociação direta', 'Negociação direta'), reuniaoBtn('', 'Pendente')))));
-      const mudarCad = (novo, aviso) => { Historico.mudar(x.id, cadenciaDoLead(x, novo), aviso); reabrir();
-        setTimeout(() => { const el = $('motivoNao' in novo ? '#fichaMotivo' : 'respondeu' in novo ? '.ficha__cadencia .is-on' : '#fichaCadencia'); if (el) el.focus(); }, 60); };
-      const cadSel = h('select', { class: 'input', id: 'fichaCadencia', 'aria-label': 'Cadência do SDR' },
-        h('option', { value: '', text: 'Fora da cadência' }), ...[...new Set([...CADENCIAS, x.cadenciaSdr].filter(Boolean))].map((v) => h('option', { value: v, text: v })));
-      cadSel.value = x.cadenciaSdr || '';
-      cadSel.addEventListener('change', () => mudarCad({ cadenciaSdr: cadSel.value }, cadSel.value ? 'Lead na cadência.' : 'Lead fora da cadência.'));
-      const respBtn = (v, rotulo) => h('button', { type: 'button', class: `ficha__reuniao${(x.respondeu || '') === v ? ' is-on' : ''}`, 'aria-pressed': String((x.respondeu || '') === v),
-        onClick: () => { if ((x.respondeu || '') !== v) mudarCad({ respondeu: v }, v ? 'Marcado: respondeu.' : 'Resposta desfeita.'); } }, rotulo);
-      const motSel = h('select', { class: 'input', id: 'fichaMotivo' },
-        h('option', { value: '', text: 'Nenhum, segue em andamento' }), ...MOTIVOS_NAO.map((v) => h('option', { value: v, text: v })));
-      motSel.value = x.motivoNao || '';
-      motSel.addEventListener('change', () => mudarCad({ motivoNao: motSel.value }, motSel.value ? 'Motivo registrado.' : 'Motivo retirado.'));
-      corpo.querySelector('.ficha__acoes').after(h('div', { class: 'ficha__acoes ficha__cadencia' },
-        h('label', { class: 'ficha__acao' }, h('span', { class: 'ficha__rotulo', text: 'Cadência do SDR' }), cadSel),
-        x.cadenciaSdr ? h('div', { class: 'ficha__acao' }, h('span', { class: 'ficha__rotulo', text: 'Respondeu na cadência?' }),
-          h('div', { class: 'ficha__reunioes' }, respBtn('Sim', 'Respondeu'), respBtn('', 'Ainda não'))) : null,
-        x.cadenciaSdr ? h('label', { class: 'ficha__acao ficha__acao--larga' }, h('span', { class: 'ficha__rotulo', text: 'Motivo de não avanço' }), motSel) : null));
-      if (!Permissao.pode('distribuidor.editar')) corpo.querySelectorAll('.ficha__cadencia select, .ficha__cadencia button').forEach((el) => { el.disabled = true; });
-      const mov = [{ em: x.data, texto: `Distribuído para ${x.consultor}`, por: x.por }, ...(x.movimentos || []).map((m) => ({ em: m.em, texto: Linha.texto(m), por: m.por }))];
-      corpo.append(h('div', { class: 'ficha__linha' }, h('span', { class: 'ficha__rotulo', text: 'Histórico do lead' }),
-        h('ol', {}, ...mov.map((m) => h('li', {}, h('b', { text: m.texto }), h('small', { text: `${fmtDateTime(m.em)}${m.por ? ' · ' + m.por : ''}` }))))));
+      // Cadência do SDR e histórico do lead: redesenham no lugar a cada marcação, sem reabrir a ficha
+      const atual = () => Store.state.historico.find((z) => z.id === x.id) || x;
+      const cadBox = h('div', { class: 'ficha__acoes ficha__cadencia' }), linhaBox = h('div', { class: 'ficha__linha' });
+      const mudarCad = (novo, foco, aviso) => {
+        Historico.mudar(x.id, (it) => cadenciaDoLead(it, novo), aviso);
+        desenhar();
+        const el = cadBox.querySelector(`[data-foco="${foco}"]`); if (el) el.focus();
+      };
+      const desenhar = () => {
+        const y = atual(), msgs = y.cadMsgs || [], def = Cadencias.de(y.cadenciaSdr), pode = Permissao.pode('distribuidor.editar');
+        const cadSel = h('select', { class: 'input', id: 'fichaCadencia', 'data-foco': 'cad' },
+          h('option', { value: '', disabled: !!msgs.length, text: msgs.length ? 'Fora da cadência (antes, desmarque as mensagens)' : 'Fora da cadência' }),
+          ...[...new Set([...Cadencias.nomes(), y.cadenciaSdr].filter(Boolean))].map((v) => h('option', { value: v, text: v })));
+        cadSel.value = y.cadenciaSdr || '';
+        cadSel.addEventListener('change', () => mudarCad({ cadencia: cadSel.value }, 'cad'));
+        const motSel = h('select', { class: 'input', id: 'fichaMotivo', 'data-foco': 'motivo' },
+          h('option', { value: '', text: 'Em andamento' }), ...MOTIVOS_NAO.map((v) => h('option', { value: v, text: v })));
+        motSel.value = y.motivoNao || '';
+        motSel.addEventListener('change', () => {
+          const novo = { motivo: motSel.value, em: new Date().toISOString() };
+          const tinha = new Set((atual().cadMsgs || []).filter((m) => m.r).map((m) => m.id)), auto = cadenciaDoLead(atual(), novo).cadMsgs.find((m) => m.r && m.c === y.cadenciaSdr && !tinha.has(m.id));
+          mudarCad(novo, 'motivo', !motSel.value ? 'Motivo retirado.' : auto ? `Motivo registrado. A resposta ficou em “${auto.t}”, a última enviada.` : 'Motivo registrado.');
+        });
+        // Todas as mensagens da cadência; no fim, as enviadas que não estão mais nela
+        const aqui = msgs.filter((m) => m.c === y.cadenciaSdr), lista = def ? def.msgs : [];
+        const linhas = [...lista, ...aqui.filter((m) => !lista.some((d) => d.id === m.id))].map((d) => {
+          const m = aqui.find((v) => v.id === d.id), chave = { c: y.cadenciaSdr, id: d.id };
+          const cb = h('input', { type: 'checkbox', checked: !!m, 'data-foco': `env-${d.id}` });
+          cb.addEventListener('change', () => mudarCad(cb.checked ? { enviar: { ...chave, t: d.t, dia: d.dia ?? null, em: new Date().toISOString(), por: Perfil.get()?.nome || '' } } : { tirar: chave }, `env-${d.id}`));
+          return h('li', { class: `ficha__msg${m ? ' is-env' : ''}` },
+            h('label', { title: m ? `Marcada como enviada em ${fmtDateTime(m.em)}${m.por ? ' por ' + m.por : ''}` : 'Marcar como enviada' }, cb,
+              h('b', { text: d.dia == null ? 'Avulsa' : d.dia ? `D+${d.dia}` : 'D0' }), h('span', { text: d.t })),
+            m ? h('button', { type: 'button', class: `ficha__resp${m.r ? ' is-on' : ''}`, 'aria-pressed': String(!!m.r), 'data-foco': `resp-${d.id}`, 'aria-label': `Respondeu à mensagem ${d.t}`,
+              onClick: () => mudarCad({ resposta: chave, r: m.r ? '' : new Date().toISOString() }, `resp-${d.id}`) }, m.r ? icon('check') : null, 'Respondeu') : null);
+        });
+        const outras = [...new Set(msgs.filter((m) => m.c !== y.cadenciaSdr).map((m) => m.c))];
+        const nResp = aqui.filter((m) => m.r).length;
+        cadBox.replaceChildren(...[
+          h('label', { class: 'ficha__acao' }, h('span', { class: 'ficha__rotulo', text: 'Cadência do SDR' }), cadSel),
+          y.cadenciaSdr ? h('label', { class: 'ficha__acao' }, h('span', { class: 'ficha__rotulo', text: 'Motivo de não avanço' }), motSel) : null,
+          y.cadenciaSdr ? h('div', { class: 'ficha__acao ficha__acao--larga' },
+            h('div', { class: 'ficha__msgs-topo' }, h('span', { class: 'ficha__rotulo', text: `Mensagens da cadência · ${contar(aqui.length, 'enviada', 'enviadas')} · ${contar(nResp, 'respondida', 'respondidas')}` }),
+              def && RM.pode('processos') ? h('a', { class: 'ficha__abrir', href: `/processos?aba=fusdr&cad=${encodeURIComponent(def.id)}`, target: '_blank', rel: 'noopener', text: 'Abrir as mensagens' }) : null),
+            linhas.length ? h('ul', { class: 'ficha__msgs' }, ...linhas) : h('p', { class: 'hint', text: 'Esta cadência ainda não tem mensagens no Follow-up SDR.' }),
+            ...outras.map((c) => h('p', { class: 'hint', text: `Antes, em ${c}: ${msgs.filter((m) => m.c === c).map((m) => m.t + (m.r ? ' (respondeu)' : '')).join(', ')}.` }))) : null,
+        ].filter(Boolean));
+        if (!pode) cadBox.querySelectorAll('select, input, button').forEach((el) => { el.disabled = true; });
+        const mov = [{ em: y.data, texto: `Distribuído para ${y.consultor}`, por: y.por }, ...(y.movimentos || []).map((m) => ({ em: m.em, texto: Linha.texto(m), por: m.por }))];
+        linhaBox.replaceChildren(h('span', { class: 'ficha__rotulo', text: 'Histórico do lead' }),
+          h('ol', {}, ...mov.map((m) => h('li', {}, h('b', { text: m.texto }), h('small', { text: `${fmtDateTime(m.em)}${m.por ? ' · ' + m.por : ''}` })))));
+      };
+      corpo.querySelector('.ficha__acoes').after(cadBox);
+      corpo.append(linhaBox);
+      desenhar();
+      Cadencias.carregar().then((mudou) => { if (mudou && corpo.isConnected) desenhar(); });
       Modal.open({ title: x.lead.nome, body: corpo,
         actions: [{ label: 'Fechar' }, ...(Permissao.pode('distribuidor.editar') ? [{ label: 'Editar', variant: 'btn--accent', icon: 'edit', onClick: () => { setTimeout(() => Historico.edit(x), 0); } }] : [])] });
     },
@@ -6965,6 +7095,26 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
     },
   };
 
+  /* ---------- As cadências do Follow-up SDR (cadencia-sdr.js), com os ajustes do time e os da pessoa que está aqui ---------- */
+  const Cadencias = {
+    lista: fsLista(),
+    lidoEm: 0,
+    nomes: () => Cadencias.lista.map((a) => a.n),
+    de: (nome) => Cadencias.lista.find((a) => a.n === nome),
+    /** Relê do servidor, no máximo uma vez por minuto. Devolve true se a lista mudou. Sem conexão, fica a que já tem. */
+    async carregar() {
+      if (Date.now() - Cadencias.lidoEm < 60000) return false;
+      Cadencias.lidoEm = Date.now();
+      try {
+        const r = await fetch('/api/processos', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ acao: 'cadencias' }) });
+        if (!r.ok) throw new Error(`HTTP ${r.status}`);
+        const j = await r.json(), nova = fsLista(j.time, j.meu, j.textos), mudou = JSON.stringify(nova) !== JSON.stringify(Cadencias.lista);
+        Cadencias.lista = nova;
+        return mudou;
+      } catch (err) { console.warn('Cadências do SDR:', err); Cadencias.lidoEm = 0; return false; }
+    },
+  };
+
   /* ---------- Indicadores: os números da distribuição e das reuniões, para a gestão ----------
      As mesmas regras do Dashboard e do Histórico:
        - o período é o da data do lead; a comparação é com o período anterior do mesmo tamanho;
@@ -6974,8 +7124,9 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
   const PERIODOS_IND = [['hoje', 'Hoje'], ['7d', '7 dias'], ['mes', 'Este mês'], ['mesAnt', 'Mês passado'], ['90d', '90 dias'], ['ano', 'Este ano']];
   const Indicadores = {
     periodo: 'mes',
-    ordem: { consultor: ['leads', -1], sdr: ['leads', -1], canal: ['leads', -1] },
+    ordem: { consultor: ['leads', -1], sdr: ['leads', -1], canal: ['leads', -1], mensagem: ['ordem', 1] },
     verTabela: false,
+    cad: '',
 
     init() {
       const muda = () => Indicadores.render();
@@ -7059,7 +7210,7 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
         else if (e === 'Em negociação') c.negociacao++;
         if (x.cadenciaSdr) {
           c.cad++;
-          if (x.respondeu) c.responderam++;
+          if (respondeuCad(x)) c.responderam++;
           if (x.motivoNao) { c.naoAvancou++; c.motivos[x.motivoNao] = (c.motivos[x.motivoNao] || 0) + 1; }
         }
         if (x.demonstracao && !passadoExterno(x) && x.realizada !== 'Negociação direta') {
@@ -7150,6 +7301,7 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
       $('#indFunil').replaceChildren(...funilLinhas(t, t.ganhosInt, ir).filter(Boolean));
 
       I.cadencia(t, a, r, ir);
+      I.mensagens(leads);
       I.origens(leads, t);
       I.serie(leads, r.de, r.ate);
       I.consultores(leads, pulos, t);
@@ -7183,6 +7335,29 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
           h('b', { text: fmtNum(i.n) }), h('small', { text: pct(i.n, t.naoAvancou) }),
           i.n ? h('a', { class: 'ind-barra__ir', href: Indicadores.linkHistorico(r, { motivo: i.nome }), 'aria-label': `Ver no Histórico: ${desc}` }) : null);
       }));
+    },
+
+    /** Dentro de uma cadência: cada mensagem enviada, quantas foram respondidas e qual responde mais. */
+    mensagens(leads) {
+      const I = Indicadores, grupos = porMensagem(leads, Cadencias.lista);
+      if (!grupos.length) return;   // sem ninguém na cadência a seção já some
+      const g = grupos.find((v) => v.nome === I.cad) || grupos.reduce((a, v) => (v.enviadas > a.enviadas ? v : a));
+      $('#indMsgCads').replaceChildren(...grupos.map((v) => h('button', { type: 'button', class: 'reunioes__aba', 'aria-pressed': String(v === g),
+        onClick: () => { I.cad = v.nome; I.mensagens(leads); $('#indMsgCads [aria-pressed="true"]').focus(); } }, v.nome)));
+      $('#indMsgResumo').textContent = `${contar(g.leads, 'lead', 'leads')} nesta cadência · ${contar(g.enviadas, 'mensagem enviada', 'mensagens enviadas')} · ${contar(g.responderam, 'lead respondeu', 'leads responderam')} (${I.pct(g.responderam, g.leads)})`;
+      const taxa = (m) => `${Math.round(m.taxa * 100)}%`, top = g.msgs.filter((m) => m.melhor), p = $('#indMsgMelhor');
+      p.hidden = !g.enviadas;
+      p.replaceChildren(...(top.length
+        ? [top.length > 1 ? 'Empate na melhor resposta: ' : 'Melhor resposta até agora: ', h('b', { text: top.map((m) => m.nome).join(' e ') }), `, com ${taxa(top[0])}${top.length > 1 ? '.' : ` (${fmtNum(top[0].respondidas)} de ${fmtNum(top[0].enviadas)}).`}`]
+        : [g.comparadas > 1 ? 'Nenhuma mensagem teve resposta ainda.' : `Ainda é cedo para dizer qual é a melhor: a comparação começa quando duas mensagens tiverem ${MIN_ENVIOS} envios ou mais.`]));
+      $('#indMensagens').replaceChildren(g.enviadas ? I.tabela('mensagem', [
+        { k: 'nome', rot: 'Mensagem', fmt: (m) => [m.nome, m.melhor ? h('span', { class: 'ind-melhor', text: 'melhor' }) : null] },
+        { k: 'ordem', rot: 'Dia', num: true, fmt: (m) => (m.total ? '' : m.dia == null ? 'Avulsa' : m.dia ? `D+${m.dia}` : 'D0'), dica: 'Ordenar pela ordem da cadência' },
+        { k: 'enviadas', rot: 'Enviadas', num: true, fmt: (m) => fmtNum(m.enviadas), dica: 'Leads que receberam a mensagem' },
+        { k: 'respondidas', rot: 'Respondidas', num: true, fmt: (m) => fmtNum(m.respondidas), dica: 'Leads que responderam a essa mensagem' },
+        { k: 'taxa', rot: 'Taxa de resposta', num: true, cls: () => 'ind-taxa', dica: 'Respondidas ÷ enviadas', fmt: (m) => [h('span', { class: 'ind-taxa__trilho', 'aria-hidden': 'true' }, h('i', { style: `width:${m.taxa * 100}%` })), h('span', { class: 'ind-taxa__pct', text: taxa(m) })] },
+      ], g.msgs, { total: true, nome: 'Total', enviadas: g.enviadas, respondidas: g.respondidas, taxa: g.respondidas / g.enviadas })
+        : h('p', { class: 'hint', text: 'Nenhuma mensagem marcada como enviada. Dê o check em cada uma na ficha do lead.' }));
     },
 
     /** Origem do lead: barra fina com a divisão e a tabela com os números de cada origem. */
@@ -7519,6 +7694,7 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
     Header.render();
     Router.go();
     Sync.start();
+    Cadencias.carregar().then((mudou) => { if (mudou) Router.refresh(); });
     Aviso.render();
     Aviso.inscrever();   // renova a inscrição a cada visita (o navegador pode trocar)
     $('#avisoChip').addEventListener('click', Aviso.ativar);

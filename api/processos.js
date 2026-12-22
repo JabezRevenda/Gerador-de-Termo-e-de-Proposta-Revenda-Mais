@@ -121,6 +121,13 @@ export function novidadesDe(d, eu, agora) {
     });
 }
 
+/** O que muda a lista padrão de cadencia-sdr.js: os ajustes do time, os da pessoa e os títulos editados. */
+export function cadenciasDe(itens, eu) {
+  const textos = {};
+  Object.keys(itens).forEach(function (k) { if (/^txt:fs\.[^.]+\.[^.]+\.t$/.test(k) && itens[k]) textos[k.slice(4)] = itens[k]; });
+  return { time: itens['cfg:fs'] || '', meu: itens['cadsdr:' + slug(eu.email)] || '', textos: textos };
+}
+
 async function novidades(eu) {
   const c = await lerJson(CONTEUDO);
   const d = c ? c.dados : { itens: {}, arquivos: {} };
@@ -184,6 +191,13 @@ export async function POST(request) {
     const quem = await exigir(request, corpo);
     if (quem instanceof Response) return quem;
     try { return corpo.acao === 'novidades' ? await novidades(quem) : await naoVer(request, quem, corpo); }
+    catch (e) { console.error(e); return resposta(502, { erro: 'Não consegui agora. Tente de novo.' }); }
+  }
+  // As cadências do SDR para a ficha do lead, na ferramenta Leads (com ou sem o Processos liberado): só os ajustes e os títulos
+  if (corpo.acao === 'cadencias') {
+    const quem = await exigir(request, corpo, 'distribuidor', 'processos');
+    if (quem instanceof Response) return quem;
+    try { const c = await lerJson(CONTEUDO); return resposta(200, cadenciasDe((c && c.dados.itens) || {}, quem)); }
     catch (e) { console.error(e); return resposta(502, { erro: 'Não consegui agora. Tente de novo.' }); }
   }
   // Ler e guardar o próprio progresso: permissão "processos". Mudar o conteúdo do time: "processos.editar".

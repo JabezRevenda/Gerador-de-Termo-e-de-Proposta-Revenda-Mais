@@ -6,6 +6,7 @@
 <link rel="apple-touch-icon" sizes="180x180" href="/icones/icone-180.png"/>
 <link rel="stylesheet" href="/comum.css"/>
 <script src="/comum.js"></script>
+<script src="/cadencia-sdr.js"></script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Central de FAQs Comerciais · Revenda Mais</title>
@@ -2528,7 +2529,7 @@ function renderCfg(){ const c=getNov(), tops=[['lib','📚 Materiais'],['prod','
     </div>
     <div class="lib-actions"><button class="btn-start" onclick="exportNovato()">⬇ Gerar versão do novato</button><span class="lib-hint">Baixa o arquivo <b>FAQ_Novato_Revenda_Mais.html</b>. Gere de novo sempre que atualizar a trilha.</span></div>`; }
 async function exportNovato(){
-  const c=getNov(), inc=new Set(c.inc), mods=new Set(c.mods); let s=SOURCE; const strip1=(re,rep)=>{ s=s.replace(re,()=>rep); };
+  const c=getNov(), inc=new Set(c.inc), mods=new Set(c.mods); let s; try{ s=await fonteInteira(); }catch(e){ console.error(e); toast('Não consegui baixar agora. Tente de novo.'); return; } const strip1=(re,rep)=>{ s=s.replace(re,()=>rep); };
   const exTopics=[]; MODULES_DEF.concat(MODULES.filter(m=>!MODULES_DEF.some(d=>d.id===m.id))).forEach(m=>{ if(!mods.has(m.id)) (MODULES.find(x=>x.id===m.id)||m).topics.forEach(t=>exTopics.push(t.id)); });
   MODULES_DEF.forEach(m=>{ if(!mods.has(m.id)) m.topics.forEach(t=>{ if(!exTopics.includes(t.id)) exTopics.push(t.id); }); });
   const exTuts=[]; exTopics.forEach(id=>{ const cc=CONTENT[id]; if(cc) (cc.tutorials||[]).forEach(t=>exTuts.push(t.id)); strip1(new RegExp("CONTENT\\['"+id+"'\\] = \\{[\\s\\S]*?\\n\\};"),''); });
@@ -3407,158 +3408,7 @@ function fuBuscaHTML(q){ const r=fuBusca(q), P=fuDiasPadrao(); return r.length?`
    dia: dias depois do início da cadência (null = avulsa, sem dia). Nas mensagens, as tags entram sozinhas: [Nome], [Comercial],
    [SDR], as que o time ou a pessoa criou, [Material] e a saudação ([Saudação] começa a frase, "Bom dia"; [saudação] fica no
    meio, "Olá, bom dia"). Quem edita muda os textos pelo modo edição (txt:fs.<aba>.<id>.msg, .t, .obj, .canal, .dica). */
-/* mensagens iguais nas três cadências */
-const FS_MSG_VALOR=`Oi, [Nome], tudo bem?
-
-Separei uma leitura que tem a ver com o dia a dia da loja:
-
-[Material]
-
-É rapidinho. Depois me fala o que achou? 😊`;
-const FS_MSG_CASO=`Oi, [Nome]!
-
-Queria te mostrar a história de uma loja que usa o Revenda Mais:
-
-[Material]
-
-Acontece algo parecido aí na loja?`;
-const FS_MSG_FIM=`Oi, [Nome]!
-
-Como não consegui falar com você nos últimos dias, vou parar de te mandar mensagem, pra não ficar enchendo.
-
-Se quiser retomar, é só me chamar aqui que a gente continua de onde parou. Abraço e boas vendas!`;
-const FS_TR=[
- {id:'rec', n:'Recebeu demonstração', cad:'Biaresgate',
-  d:'O lead <b>já viu o sistema</b> com um comercial e ficou sem retorno. Cadência <b>Biaresgate</b>: retome, tente de novo e, se precisar, entenda o motivo.',
-  msgs:[
-   {id:'m1', dia:0, t:'Abertura: modelo 1', obj:'Retomar o contato depois da demonstração.',
-    dica:'Leia antes, na ficha do lead, o que o comercial registrou. Mande o modelo 1 ou o modelo 2, nunca os dois para o mesmo lead. Se a mensagem fala em condição especial, confirme antes qual é e até quando vale.', msg:`Olá [Nome], como vão as coisas na loja? Sou a [SDR] da Revenda Mais 👋🏻
-
-Há um tempo vocês receberam a apresentação do nosso sistema gerencial para loja de veículos e também dos websites através de um dos nossos comerciais, gostaria de retomar esse contato e ver o que faltou para fecharmos essa bela parceria? 🔥
-
-Estamos com algumas condições especiais esse mês 🔥`},
-   {id:'m2', dia:0, opcao:true, t:'Abertura: modelo 2', obj:'Retomar o contato citando o comercial que apresentou o sistema.',
-    dica:'Use no lugar do modelo 1 quando o lead conhece o comercial: citar o nome mostra que é a mesma conversa. Se a mensagem fala em condição especial, confirme antes qual é e até quando vale.', msg:`[Saudação] [Nome], tudo bem?
-
-Eu sou a [SDR] da Revenda Mais, eu vi que você estava em contato com o [Comercial], ele te apresentou o sistema, mas ainda não teve retorno, gostaria de retomar esse contato e ver o que faltou para fecharmos essa bela parceria?
-
-Estamos com algumas condições especiais esse mês 😊`},
-   {id:'valor', dia:3, t:'Conteúdo de valor', obj:'Mostrar que você quer ajudar, não só vender.', mats:['whats','indicadores','planestoque','oquerenave'],
-    dica:'Escolha o material pela situação do lead, na lista acima da mensagem. Neste contato não fale de preço nem cobre resposta: é só para ajudar.', msg:FS_MSG_VALOR},
-   {id:'caso', dia:6, t:'Caso real', obj:'Mostrar que funciona numa loja parecida.', mats:['teca','dipivel','fj','jovens'],
-    dica:'Escolha a história que mais se parece com a loja do lead, em porte e em dor. Não invente números.', msg:FS_MSG_CASO},
-   {id:'t2', dia:10, t:'Segunda tentativa', obj:'Pedir um retorno.', canal:'WhatsApp. Sem resposta até o dia seguinte, ligue',
-    dica:'Se a mensagem fala em condição especial, confirme antes qual é e até quando vale. No começo do mês, troque “final do mês” pelo prazo certo.', msg:`Olá, [saudação] [Nome], tudo bem?
-
-Consegue nos dar um retorno? Estamos com condições especiais esse final do mês! Caso não tenha interesse vamos finalizar nosso contato 😊`},
-   {id:'diag', dia:14, t:'Sem retorno para o comercial', obj:'Descobrir por que não avançou.',
-    dica:'A resposta é o motivo de não avanço. Marque na ficha do lead, em Leads: Respondeu e o motivo.', msg:`Oi, tudo bem? 😊
-
-Aqui é a [SDR] da Revenda Mais.
-
-Estou entrando em contato para entender melhor sua decisão após a demonstração.
-
-Foi mais questão de:
-• Preço fora do orçamento?
-• Entendimento sobre os benefícios do sistema?
-• Algum outro motivo específico, por exemplo: irá deixar para o outro mês?
-
-Fique à vontade para me detalhar o motivo exato do por quê não avançamos. 🙌🏽`},
-  ]},
- {id:'nao', n:'Não recebeu demonstração', cad:'Biaresgate',
-  d:'O lead <b>pediu contato mas não viu a demo</b> (imprevisto ou falta à reunião). Cadência <b>Biaresgate</b>: reagende e acompanhe até o encerramento.',
-  msgs:[
-   {id:'m1', dia:0, t:'Abertura: modelo 1', obj:'Remarcar a demonstração que não aconteceu.',
-    dica:'Mande o modelo 1 ou o modelo 2, nunca os dois para o mesmo lead. Se a mensagem fala em condição especial, confirme antes qual é e até quando vale.', msg:`Olá, tudo bem? Sou a [SDR] da Revenda Mais 👋🏻!
-
-Há um tempo você encaminhou uma solicitação de contato com interesse em conhecer nossas soluções, acredito que você possa ter tido algum imprevisto e não conseguiu comparecer na demonstração 🙁.
-
-Mas fique tranquilo, estou aqui para agendarmos uma nova demonstração 😃 e aproveitando nesse mês temos condições especiais na contratação do nosso sistema 🔥
-
-Só me responder com "SIM" que irei agendar sua demonstração.`},
-   {id:'m2', dia:0, opcao:true, t:'Abertura: modelo 2', obj:'Agendar a primeira demonstração.',
-    dica:'Use no lugar do modelo 1 quando o lead pediu contato e nem chegou a marcar. Se ele topar, já ofereça dois horários.', msg:`Olá, [Nome]! Tudo bem?
-
-Sou a [SDR], da Revenda Mais. Você solicitou contato com interesse no nosso sistema de gestão para lojas de veículos. Podemos agendar uma reunião para te mostrar como ele funciona na prática e tirar suas dúvidas? 😊`},
-   {id:'falta', dia:null, t:'Faltou demo', obj:'Saber se ele quer remarcar.',
-    dica:'Mande no mesmo dia da falta e marque No-show na ficha do lead, em Leads.', msg:`Olá, tudo bem?
-
-Verifiquei que não foi possível comparecer à reunião de demonstração agendada com nosso especialista. Gostaríamos de saber se deseja dar continuidade.
-
-Nossos especialistas reservam um horário exclusivo para cada cliente, por isso precisamos que o agendamento seja feito conforme a sua disponibilidade. Caso tenha interesse, pode nos informar um dia e horário em que consiga participar?`},
-   {id:'valor', dia:3, t:'Conteúdo de valor', obj:'Mostrar que você quer ajudar, não só vender.', mats:['whats','gestao','indicadores','oquerenave'],
-    dica:'Escolha o material pela situação do lead, na lista acima da mensagem. Neste contato não fale de preço nem cobre resposta: é só para ajudar.', msg:FS_MSG_VALOR},
-   {id:'caso', dia:6, t:'Caso real', obj:'Mostrar que funciona numa loja parecida.', mats:['teca','dipivel','fj','jovens'],
-    dica:'Escolha a história que mais se parece com a loja do lead, em porte e em dor. Não invente números.', msg:FS_MSG_CASO},
-   {id:'t2', dia:10, t:'Segunda tentativa', obj:'Pedir um retorno.', canal:'WhatsApp. Sem resposta até o dia seguinte, ligue',
-    dica:'Se a mensagem fala em condição especial, confirme antes qual é e até quando vale.', msg:`Olá, [saudação] [Nome], tudo bem?
-
-Consegue nos dar um retorno? Estamos com condições especiais esse mês!`},
-   {id:'ult', dia:14, t:'Última tentativa', obj:'Fechar o ciclo e deixar a porta aberta.',
-    dica:'Se não responder a esta, pare a cadência. Se disser que não quer, marque o motivo na ficha do lead, em Leads.', msg:`Oiii, [Nome]!
-
-Poderia, por gentileza, nos dar um retorno sobre o processo ou nos informar se pretendem dar continuidade à contratação?
-
-Caso não haja mais interesse, pedimos apenas que nos avisem para que possamos encerrar o contato. Assim, evitamos novas mensagens ou tentativas de ligação. 🙃`},
-   {id:'ext', dia:null, t:'Externo prospecção', obj:'Agendar a visita do consultor externo.',
-    dica:'Confirme a cidade da loja antes de oferecer a visita. Se a mensagem fala em condição especial, confirme antes qual é e até quando vale.', msg:`[Saudação], [Nome]!
-
-Aqui é a [SDR], da Revenda Mais. Estou entrando em contato para dar continuidade ao atendimento iniciado com o [Comercial] e apresentar melhor nossas soluções.
-
-Nosso especialista pode agendar e realizar uma visita? Tenho certeza de que podemos construir uma excelente parceria.
-
-Aproveito para informar que estamos com condições especiais neste mês 😊`},
-  ]},
- {id:'limbo', n:'Limbo', cad:'Bialimbo',
-  d:'O lead <b>pediu contato e ainda não foi trabalhado</b>. Cadência <b>Bialimbo</b>: apresente a Revenda Mais e descubra a necessidade.',
-  msgs:[
-   {id:'m1', dia:0, t:'Abertura: modelo 1', obj:'Apresentar a Revenda Mais e descobrir a necessidade.',
-    dica:'Mande o modelo 1 ou o modelo 2, nunca os dois para o mesmo lead. A resposta diz qual material mandar no próximo contato: anote com as palavras do lojista.', msg:`Olá [Nome], tudo bem? 👋
-
-Aqui é a [SDR], da Revenda Mais. Recebi sua solicitação de contato para conhecer nossas soluções para lojas de veículos 😊
-
-Há mais de 20 anos ajudamos lojistas em todo o Brasil a melhorar a gestão e aumentar as vendas.
-
-Para eu te apresentar algo bem direcionado, pode me contar rapidamente o que você está buscando melhorar de processo na sua rotina diária? Assim nós conseguimos apresentar na prática como o sistema funciona 😊`},
-   {id:'m2', dia:0, opcao:true, t:'Abertura: modelo 2', obj:'Agendar a reunião direto.',
-    dica:'Use no lugar do modelo 1 quando o lead já disse o que procura. Se ele topar, já ofereça dois horários.', msg:`Olá [Nome], tudo bem contigo?
-
-Sou a [SDR], da Revenda Mais. Você pediu contato com interesse em nossas soluções. 😊
-
-Estamos há mais de 20 anos ajudando lojistas na gestão e organização, facilitando o dia a dia corrido da loja!
-
-Podemos agendar uma reunião rápida pra te apresentar as soluções conforme sua necessidade atual?`},
-   {id:'valor', dia:3, t:'Conteúdo de valor', obj:'Mostrar que você quer ajudar, não só vender.', mats:['whats','gestao','planleads','oquerenave'],
-    dica:'Escolha o material pela situação do lead, na lista acima da mensagem. Neste contato não fale de preço nem cobre resposta: é só para ajudar.', msg:FS_MSG_VALOR},
-   {id:'caso', dia:6, t:'Caso real', obj:'Mostrar que funciona numa loja parecida.', mats:['teca','dipivel','fj','jovens'],
-    dica:'Escolha a história que mais se parece com a loja do lead, em porte e em dor. Não invente números.', msg:FS_MSG_CASO},
-   {id:'t2', dia:10, t:'Segunda tentativa', obj:'Pedir um retorno.', canal:'WhatsApp. Sem resposta até o dia seguinte, ligue',
-    dica:'Se a mensagem fala em condição especial, confirme antes qual é e até quando vale. No começo do mês, troque “final do mês” pelo prazo certo.', msg:`Olá, [saudação] [Nome], tudo bem?
-
-Consegue nos dar um retorno? Estamos com condições especiais esse final do mês!`},
-   {id:'fim', dia:14, t:'Encerramento', obj:'Fechar o ciclo e deixar a porta aberta.',
-    dica:'Depois desta, não mande mais nada da cadência. Se ele responder, marque na ficha do lead, em Leads.', msg:FS_MSG_FIM},
-  ]},
-];
-/* ---- contas da cadência: sem tela, para o testes/cadencia.test.js rodar este trecho sozinho ---- */
-const FS_DIA_MAX=180;
-/* contatos na ordem dos dias; os avulsos (sem dia) ficam no fim */
-function fsOrdem(ms){ return ms.map((m,i)=>({m,i,d:m.dia==null?Infinity:m.dia})).sort((a,b)=>a.d===b.d?a.i-b.i:a.d-b.d).map(x=>x.m); }
-/* número de cada contato. O modelo 2 (opcao) no mesmo dia do contato de antes é outra opção dele, não mais um follow-up; o avulso não conta */
-function fsNumeros(ms){ let n=0; return ms.map((m,i)=>{ const op=!!(m.opcao&&i&&m.dia!=null&&ms[i-1].dia===m.dia); if(!op&&m.dia!=null) n++; return {n:m.dia==null?0:n, op}; }); }
-/* O que foi mudado numa cadência, sempre por cima da lista de baixo: { abas: { <cadência>: { dias, fora, mais } }, novas, fora, tags }.
-   dias: contato → dia (null = avulso); fora: tirados; mais e novas: incluídos. Só passa o que tem o formato certo */
-function fsCfgOk(x){ const o=v=>v&&typeof v==='object'&&!Array.isArray(v)?v:{}, l=v=>Array.isArray(v)?v:[], id=v=>/^[a-z0-9]{1,40}$/i.test(v||''), s=v=>typeof v==='string'?v:'';
-  const dia=v=>Number.isInteger(v)&&v>=0&&v<=FS_DIA_MAX?v:null, c=o(x), abas={};
-  Object.keys(o(c.abas)).filter(id).forEach(k=>{ const a=o(c.abas[k]), dias={}; Object.keys(o(a.dias)).filter(id).forEach(m=>{ dias[m]=dia(a.dias[m]); });
-    abas[k]={dias, fora:l(a.fora).filter(id), mais:l(a.mais).filter(m=>m&&id(m.id)).map(m=>({id:m.id, dia:dia(m.dia), t:s(m.t), obj:s(m.obj), canal:s(m.canal), dica:s(m.dica), msg:s(m.msg), mat:id(m.mat)?m.mat:''}))}; });
-  return {abas, novas:l(c.novas).filter(a=>a&&id(a.id)).map(a=>({id:a.id, n:s(a.n), cad:s(a.cad), d:s(a.d)})), fora:l(c.fora).filter(id),
-    tags:l(c.tags).filter(t=>t&&id(t.id)&&s(t.k)).map(t=>({id:t.id, k:t.k, r:s(t.r)||t.k, ex:s(t.ex)}))}; }
-/* quem: 'time' ou 'meu', para saber de quem é o que foi incluído */
-function fsAplicar(base,C,quem){ return base.concat(C.novas.map(a=>({...a,msgs:[],novo:quem}))).filter(a=>!C.fora.includes(a.id)).map(a=>{ const c=C.abas[a.id]; if(!c) return {...a,msgs:fsOrdem(a.msgs)};
-  const ms=a.msgs.concat(c.mais.map(m=>({...m,novo:quem}))).filter(m=>!c.fora.includes(m.id)).map(m=>Object.hasOwn(c.dias,m.id)?{...m,dia:c.dias[m.id]}:m);
-  return {...a,msgs:fsOrdem(ms)}; }); }
-/* ---- fim das contas da cadência ---- */
+/* As mensagens (FS_TR) e as contas da cadência ficam em cadencia-sdr.js, que a ferramenta Leads também usa */
 /* materiais sugeridos num contato incluído (ids do FU_MAT, os mesmos do Follow-up); os de FS_TR têm os seus em mats */
 const FS_SUG=['whats','indicadores','gestao','teca'];
 /* pontos de partida de um contato novo (mat: o material que já vem escolhido) */
@@ -3577,7 +3427,7 @@ const FS_BOAS={quem:'lead', intro:'O que vale para qualquer cadência: como prep
  antes:[
   ['Leia a ficha do lead','Em Leads, veja de onde ele veio, com quem falou e se a demonstração aconteceu.'],
   ['Escolha a aba pela situação','Viu o sistema: Recebeu demonstração. Marcou e não viu: Não recebeu demonstração. Pediu contato e ninguém trabalhou: Limbo.'],
-  ['Marque a cadência na ficha','Em Leads, abra o lead e escolha a cadência. É assim que ele entra nos Indicadores.'],
+  ['Marque a cadência e o que enviou','Em Leads, abra a ficha do lead, escolha a cadência e dê o check em cada mensagem enviada. É dali que saem os Indicadores.'],
   ['Preencha os dados uma vez','Nome, comercial e o seu nome entram sozinhos em todas as mensagens da aba.'],
   ['Agende os contatos','Ajuste os dias se precisar, use Copiar agenda e crie as tarefas no CRM. Follow-up que depende de memória não acontece.'],
  ],
@@ -3592,7 +3442,7 @@ const FS_BOAS={quem:'lead', intro:'O que vale para qualquer cadência: como prep
   ['Pare quando disser que vai parar','Depois do encerramento, não mande mais nada da cadência. Volte só com um motivo novo.'],
  ],
  resp:[
-  ['“Quero ver o sistema” ou “pode marcar”','Ofereça dois horários e já agende com o comercial. Marque Respondeu na ficha do lead.',''],
+  ['“Quero ver o sistema” ou “pode marcar”','Ofereça dois horários e já agende com o comercial. Na ficha do lead, marque Respondeu na mensagem que ele respondeu.',''],
   ['“Achei caro”','Pergunte com o que ele comparou e leve essa informação para o comercial. Se parar aqui, o motivo é Preço.','pb02'],
   ['“Agora não” ou “mais para a frente”','Pergunte quando faz sentido retomar e registre a data no CRM. O motivo é Momento.',''],
   ['“Já uso outro sistema” ou “fechei com outro”','Pergunte o que pesou na escolha, sem falar mal do concorrente. O motivo é Concorrência.',''],
@@ -3607,7 +3457,7 @@ const FS_BOAS={quem:'lead', intro:'O que vale para qualquer cadência: como prep
   ['Sumir sem encerrar','O encerramento fecha o ciclo com educação e deixa a porta aberta.'],
  ],
  depois:[
-  ['Registre a resposta e o motivo','Na ficha do lead, em Leads: marque Respondeu e, se não avançou, o motivo. É dali que saem os Indicadores.'],
+  ['Registre a resposta e o motivo','Na ficha do lead, em Leads: marque Respondeu na mensagem que teve resposta e, se não avançou, o motivo. Assim dá para ver qual mensagem funciona melhor.'],
   ['Programe a retomada','Em 90 dias, ou na data que o lead indicou.'],
   ['Volte com um motivo novo','Mudança de regra (Renave, IBS e CBS), novidade do produto ou fim do contrato com o sistema atual.'],
  ]};
@@ -4070,11 +3920,15 @@ function setImg(k,file){
 async function delImg(k){ if(!(await Dlg.confirmar({titulo:'Remover este print?', texto:'O espaço do print continua aí para você colocar outro.', ok:'Remover print'}))) return; USER[k]=''; DB.put(k,''); rerender(); }
 function toast(t){ let el=$('#toast'); if(!el){el=document.createElement('div');el.id='toast';document.body.appendChild(el);} el.textContent=t; el.classList.add('on'); clearTimeout(el._t); el._t=setTimeout(()=>el.classList.remove('on'),2200); }
 const SOURCE = '<!DOCTYPE html>\n'+document.documentElement.outerHTML;
+/* a página para baixar, com o cadencia-sdr.js dentro: a cópia abre sem internet e sem o site */
+async function fonteInteira(){ const tag='<script src="/cadencia-sdr.js"><\/script>', r=await fetch('/cadencia-sdr.js'); if(!r.ok) throw new Error('cadencia-sdr.js: '+r.status);
+  const js=await r.text(); return SOURCE.replace(tag,()=>'<script>'+js.replace(/<\/script/gi,'<\\/script')+'<\/script>'); }
 async function exportFile(){
+  let fonte; try{ fonte=await fonteInteira(); }catch(e){ console.error(e); toast('Não consegui baixar agora. Tente de novo.'); return; }
   const merged={...IMAGES}; for(const k in USER){ if(/^(declidas:|dec:avisadas$|cadsdr:)/.test(k)) continue; /* quem leu cada diretriz e a cadência de cada SDR ficam só no servidor */ if(USER[k]) merged[k]=USER[k]; else delete merged[k]; }
   await embutir(merged);
   const embed='<script id="embed">window.EMBED='+JSON.stringify(merged)+';window.START_EDIT=false;<\/script>';
-  const out=SOURCE.replace(/<script id="embed">[\s\S]*?<\/script>/, ()=>embed);
+  const out=fonte.replace(/<script id="embed">[\s\S]*?<\/script>/, ()=>embed);
   const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([out],{type:'text/html'}));
   a.download='FAQ_ProcessosComerciais_Revenda_Mais.html'; document.body.appendChild(a); a.click(); a.remove();
   toast('Arquivo baixado com todos os prints ✓');
@@ -4552,7 +4406,7 @@ if(!window.NOVATO){ try{ const m=localStorage.getItem('rm_processos_edicao')??lo
 syncEditUI();
 if(NO_SITE){ RM.sessao.aoMudar(semEdicaoSemPermissao); RM.sessao.pronto.then(semEdicaoSemPermissao); }
 // /processos?aba=dec (a entrada abre #processos/dec, como no "Ver em Decisões e diretrizes" da janela da diretriz)
-(()=>{ const a=new URLSearchParams(location.search).get('aba'); if(a&&TOP_DEF[a]) state.view=a; })();
+(()=>{ const q=new URLSearchParams(location.search), a=q.get('aba'); if(a&&TOP_DEF[a]) state.view=a; if(a==='fusdr'&&q.get('cad')) state.fsTab=q.get('cad'); })();
 DB.open().then(()=>DB.all()).then(u=>{ USER=u; render(); });
 render();
 </script>
