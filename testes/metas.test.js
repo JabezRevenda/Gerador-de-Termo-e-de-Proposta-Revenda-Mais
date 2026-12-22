@@ -182,6 +182,23 @@ r = await gravar({ meses: { '2027-01': { 'bia-moura': { pesos: { novas: 60, reno
 r = await gravar({ meses: { '2026-12': { 'bia-moura': { pesos: { novas: 50, ia: 10, renov: 20, reun: 20 } } } } });
 assert.deepEqual(pesosDe(r, '2027-01', 'bia-moura'), { novas: 60, ia: 12.5, renov: 27.5, reun: 0 });
 assert.equal((await gravar({ meses: { '2026-12': { 'bia-moura': { pesos: { novas: 0, ia: 0, renov: 0, reun: 0 } } } } })).status, 400);
+// Sem o indicador só num mês: no seguinte ele volta, com os pesos de antes
+const P4_ = { novas: 50, ia: 10, renov: 20, reun: 20 }, semReun_ = { novas: 62.5, ia: 12.5, renov: 25, reun: 0 }, noMes = async function (id, m, c_) { const x = await gravar({ meses: { [m]: { [id]: c_ } } }); assert.equal(x.status, 200, x.json.erro); return x; };
+await noMes('caio-prado', '2027-01', { meta: { reun: 15 } });
+eventos.length = 0;
+r = await noMes('caio-prado', '2026-12', { pesos: semReun_, depois: P4_ });
+assert.deepEqual([pesosDe(r, '2026-12', 'caio-prado'), pesosDe(r, '2027-01', 'caio-prado')], [semReun_, P4_]);
+assert.deepEqual([r.json.meses['2026-12']['caio-prado'].depois, r.json.meses['2026-12']['caio-prado'].proprio, r.json.meses['2027-01']['caio-prado'].proprio], [P4_, true, undefined]);
+assert.match(JSON.stringify(eventos), /Caio Prado em dez\/2026: .*tirou Reuniões, só neste mês; nos próximos, Lojas novas 50, IA 10, Renovações 20, Reuniões 20/);
+const doCaio = (await chamar(caio, { acao: 'metas-minhas' })).json.meses;   // a pessoa vê o mês atual sem a linha, e nada do que vem depois
+assert.deepEqual([Object.keys(doCaio), doCaio['2026-12'].pesos.reun, doCaio['2026-12'].depois, doCaio['2026-12'].proprio], [['2026-12'], 0, undefined, undefined]);
+// Dali em diante: passa para os próximos; e o contrário, dezembro sem e janeiro com, sem mexer em dezembro
+r = await noMes('caio-prado', '2026-12', { pesos: semReun_ }); assert.equal(pesosDe(r, '2027-01', 'caio-prado').reun, 0); assert.equal(r.json.meses['2026-12']['caio-prado'].depois, undefined);
+r = await noMes('caio-prado', '2026-12', { pesos: semReun_, depois: P4_ }); assert.deepEqual([pesosDe(r, '2026-12', 'caio-prado').reun, pesosDe(r, '2027-01', 'caio-prado').reun], [0, 20]);
+// Mudar só a meta não desfaz a escolha; pesos inválidos para os próximos não entram
+r = await noMes('caio-prado', '2026-12', { meta: { novas: 8 } }); assert.equal(pesosDe(r, '2027-01', 'caio-prado').reun, 20);
+for (const x of [{ novas: 0, ia: 0, renov: 0, reun: 0 }, { novas: 'x' }]) assert.equal((await gravar({ meses: { '2026-12': { 'caio-prado': { pesos: semReun_, depois: x } } } })).status, 400);
+await noMes('caio-prado', '2026-12', { pesos: P4_ }); await noMes('caio-prado', '2027-01', { meta: { reun: '' } });
 // Trocar o próprio nome no perfil não abre a calculadora de outra pessoa: a ligação é pelo e-mail
 const esperto = await usuario('Dora Lins', 'esperto@x.com', 'consultor');
 r = await chamar(esperto, { acao: 'metas-minhas' });

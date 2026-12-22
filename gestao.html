@@ -119,8 +119,8 @@ const $ = (id) => document.getElementById(id);
 const ABAS = { geral: ['Visão geral', vGeral], calc: ['Calculadoras', vCalc], metas: ['Metas e realizado', vMetas], planilhas: ['Planilhas', vPlanilhas], time: ['Time e regras', vTime] };
 const GRUPO = { interno: 'Interno', externo: 'Externo' };
 let P = null;                      // o painel, como veio do servidor
-let aba = 'geral', mes = '', filtro = 'todos', pid = '', verPesos = false;
-let ed = {};                       // o que mudou em Metas e realizado e ainda não foi salvo: { mes: { id: { meta, pesos, real, aus } } }
+let aba = 'geral', mes = '', filtro = 'todos', pid = '', verPesos = false, soMes = true;   // soMes: os pesos mudados valem só no mês aberto
+let ed = {};                       // o que mudou em Metas e realizado e ainda não foi salvo: { mes: { id: { meta, pesos, so, real, aus } } }
 let pre = null, antiga = null;     // planilhas lidas (e a calculadora antiga) esperando a conferência
 let lidoEm = 0;
 
@@ -287,26 +287,45 @@ function depoisCalc() {
   const meus = {};
   Object.keys(P.meses).forEach((m) => { if (P.meses[m][pid]) meus[m] = P.meses[m][pid]; });
   const id = pid, m = mes;
-  RMMetas.montar(el, { reg: meus[mes], mes, ctx: ctx(), linhas: () => RM.api('controle', { acao: 'metas-linhas', mes: m, id }), linha: trocarLinha });
+  RMMetas.montar(el, { reg: meus[mes], mes, ctx: ctx(), linhas: () => RM.api('controle', { acao: 'metas-linhas', mes: m, id }), linha: trocarLinha, seguinte: { mes: RMMetas.somaMes(mes, 1), pesos: pesosEm(RMMetas.somaMes(mes, 1), pid) } });
   $('evolucao').innerHTML = RMMetas.evolucao({ meses: meus, ctx: ctx() });
 }
 
-/** Tira ou põe de volta um indicador na calculadora da pessoa aberta. O peso vai para os outros (ou sai deles). */
+/** Os pesos gravados da pessoa no mês: os dele ou os que passam do último mês antes dele. */
+function pesosEm(m, id) {
+  if ((P.meses[m] || {})[id]) return P.meses[m][id].pesos;
+  const a = Object.keys(P.meses).filter((x) => x < m && P.meses[x][id]).sort().pop();
+  return a ? P.meses[a][id].depois || P.meses[a][id].pesos : Object.fromEntries(LINHAS.map((l) => [l.k, l.peso]));
+}
+/** Tira ou põe de volta um indicador na calculadora da pessoa aberta: só no mês, dele em diante ou a partir do seguinte. O peso
+ *  vai para os outros (ou sai deles). */
 async function trocarLinha(k, fora) {
-  const p = P.pessoas.find((x) => x.id === pid), nome = LINHAS.find((l) => l.k === k).nome, m = mes;
+  const p = P.pessoas.find((x) => x.id === pid), nome = LINHAS.find((l) => l.k === k).nome, m = mes, prox = RMMetas.somaMes(m, 1);
   if (((ed[m] || {})[p.id] || {}).pesos) { recado('Os pesos de ' + p.nome + ' têm mudança não salva. Salve ou descarte antes.', true); return; }
-  const novos = RMMetas.trocarLinha(P.meses[m][p.id].pesos, k, fora);
+  const r = P.meses[m][p.id], novos = RMMetas.trocarLinha(r.pesos, k, fora);
   if (!novos) return;
-  if (!await RM.janela.confirmar({ titulo: (fora ? 'Tirar ' : 'Colocar ') + nome + (fora ? '?' : ' de volta?'), ok: fora ? 'Tirar' : 'Colocar',
-    texto: '<b>' + esc(p.nome) + '</b> ' + (fora ? 'fica sem ' + nome + ' na calculadora' : 'volta a ter ' + nome) + ', e os pesos ficam: ' + LINHAS.filter((l) => novos[l.k]).map((l) => l.nome + ' ' + n1(novos[l.k]) + '%').join(', ') + '.<br><br>Vale em ' + nomeMes(m) + ' e nos próximos meses, até você mudar. Os anteriores ficam como estão.' })) return;
-  await gravarERedesenhar({ meses: { [m]: { [p.id]: { pesos: novos } } } }, fora ? nome + ' fora da calculadora de ' + p.nome : nome + ' de volta para ' + p.nome);
+  const tem = !!pesosEm(prox, p.id)[k], M = nomeMes(m), X = nomeMes(prox);
+  const v = await RM.janela.pedir({ titulo: (fora ? 'Tirar ' : 'Colocar ') + nome + (fora ? ' de ' : ' de volta para ') + p.nome + '?', icone: fora ? 'volta' : 'mais', ok: fora ? 'Tirar' : 'Colocar',
+    texto: 'Os pesos ficam: ' + LINHAS.filter((l) => novos[l.k]).map((l) => l.nome + ' ' + n1(novos[l.k]) + '%').join(', ') + '. Os meses anteriores não mudam.',
+    campos: [{ k: 'v', rotulo: 'Quando vale', tipo: 'escolha', valor: fora ? 'so' : 'diante', opcoes: (fora
+      ? [['so', 'Só em ' + M, tem ? 'Em ' + X + ', ' + nome + ' volta' : 'Em ' + X + ' já está sem ' + nome], ['diante', 'De ' + M + ' em diante', 'Fica sem ' + nome + ' até você colocar de volta']]
+      : [['diante', 'De ' + M + ' em diante', '']].concat(tem ? [] : [['prox', 'A partir de ' + X, M + ' continua sem ' + nome]], [['so', 'Só em ' + M, tem ? 'Em ' + X + ' já está com ' + nome : 'Em ' + X + ' sai de novo']])) }] });
+  if (!v) return;
+  const muda = (x) => !!x[k] === !fora ? x : RMMetas.trocarLinha(x, k, fora) || x, meses = {};
+  if (v.v === 'so') meses[m] = { [p.id]: { pesos: novos, depois: r.depois || r.pesos } };
+  else {
+    meses[m] = { [p.id]: v.v === 'prox' ? { pesos: r.pesos, depois: muda(r.depois || r.pesos) } : { pesos: novos, depois: r.depois ? muda(r.depois) : null } };
+    // Mês mais para a frente que já tem pesos próprios: muda também, senão ele continuaria como estava
+    Object.keys(P.meses).filter((x) => x > m && (P.meses[x][p.id] || {}).proprio).forEach((x) => { const y = P.meses[x][p.id]; meses[x] = { [p.id]: { pesos: muda(y.pesos), depois: y.depois ? muda(y.depois) : null } }; });
+  }
+  await gravarERedesenhar({ meses }, fora ? nome + ' fora da calculadora de ' + p.nome + (v.v === 'so' ? ' só em ' + M : '') : nome + ' de volta para ' + p.nome + (v.v === 'prox' ? ' em ' + X : v.v === 'so' ? ' só em ' + M : ''));
 }
 
 /* ---------- Metas e realizado ---------- */
 /** O mês da pessoa com o que ainda não foi salvo por cima. */
 function comEdicao(m, id) {
   const base = (P.meses[m] || {})[id], e = (ed[m] || {})[id] || {}, r = base ? JSON.parse(JSON.stringify(base)) : { meta: {}, pesos: {}, real: {}, lido: {}, ajuste: {}, aus: 0 };
-  if (!base) { const a = Object.keys(P.meses).filter((x) => x < m && P.meses[x][id]).sort().pop(); if (a) Object.assign(r.pesos, P.meses[a][id].pesos); }   // os pesos seguem os do último mês
+  if (!base) Object.assign(r.pesos, pesosEm(m, id));
   LINHAS.forEach((l) => {
     const num = (v, vazio) => v === '' ? vazio : Number(v);
     if (e.meta && e.meta[l.k] !== undefined) r.meta[l.k] = num(e.meta[l.k], 0);
@@ -331,16 +350,18 @@ function vMetas() {
     : !r.pesos[k.k] ? '<span class="nao-tem">não tem</span>' : '<span class="par">' + campo(p, r, 'meta', k.k, 'Meta em ' + k.nome) + campo(p, r, 'real', k.k, 'Realizado em ' + k.nome) + '</span>') + '</td>').join('');
   const todosIn = (t, k, nome) => '<input type="number" min="0" step="any" data-todos="' + t + '" data-k="' + k + '" aria-label="' + esc(nome + ' para todos da lista') + '"/>';
   let g = '';
-  return titulo(verPesos ? 'Pesos de ' + nomeMes(mes) : 'Metas e realizado de ' + nomeMes(mes), 'O comercial vê, mas não muda, e só acompanha o mês atual.',
-      (ant ? '<button type="button" class="mt-b" data-a="copiarMes">Copiar metas de ' + nomeMes(ant) + '</button>' : '') + '<button type="button" class="mt-b' + (verPesos ? ' on' : '') + '" data-a="pesos" aria-pressed="' + verPesos + '">' + (verPesos ? 'Voltar às metas' : 'Pesos') + '</button>') +
+  return titulo(verPesos ? 'Linhas e pesos de ' + nomeMes(mes) : 'Metas e realizado de ' + nomeMes(mes), 'O comercial vê, mas não muda, e só acompanha o mês atual.',
+      (ant ? '<button type="button" class="mt-b" data-a="copiarMes">Copiar metas de ' + nomeMes(ant) + '</button>' : '') + '<button type="button" class="mt-b' + (verPesos ? ' on' : '') + '" data-a="pesos" aria-pressed="' + verPesos + '">' + (verPesos ? 'Voltar às metas' : 'Linhas e pesos') + '</button>') +
+    (verPesos ? '<section class="mt-card solto"><h2>Quem tem cada linha</h2><div class="mt-sub">O × tira a linha da pessoa, e o + põe de volta. O que você mudar vale:</div><div class="linha-f" role="group" aria-label="Até quando vale a mudança" style="margin:12px 0 0">' +
+      [[1, 'Só em ' + nomeMes(mes)], ['', 'De ' + nomeMes(mes) + ' em diante']].map(([v, t]) => '<button type="button" class="mt-b' + (soMes === !!v ? ' on' : '') + '" aria-pressed="' + (soMes === !!v) + '" data-a="soMes" data-v="' + v + '">' + t + '</button>').join('') + '</div></section>' : '') +
     filtros() + '<section class="mt-card"><div class="mt-rola"><table class="mt-tab edit"><thead><tr><th>Comercial</th>' + LINHAS.map((k) => '<th>' + k.nome + '<small>' + (verPesos ? 'peso %' : 'meta · realizado') + '</small></th>').join('') + (verPesos ? '<th>Soma</th>' : '<th>Dias úteis<small>ausente</small></th><th>Resultado</th>') + '</tr></thead><tbody>' +
     '<tr class="todos"><td><b>Preencher todos</b><small>os da lista abaixo</small></td>' + LINHAS.map((k) => '<td>' + (verPesos ? '<span class="par">' + todosIn('pesos', k.k, 'Peso em ' + k.nome) + '<i class="tira"></i></span>' : '<span class="par">' + todosIn('meta', k.k, 'Meta em ' + k.nome) + '<input type="number" disabled style="visibility:hidden" aria-hidden="true"/></span>') + '</td>').join('') + (verPesos ? '<td></td>' : '<td></td><td></td>') + '</tr>' +
     (l.map((p) => {
       const r = comEdicao(mes, p.id), topo = p.grupo !== g ? '<tr class="faixa"><td colspan="7"><span class="mt-ponto ' + p.grupo + '"></span> ' + GRUPO[p.grupo] + 's</td></tr>' : '';
       g = p.grupo;
-      return topo + '<tr><td>' + esc(p.nome) + (p.semLogin ? '<small>sem login ativo</small>' : '') + '</td>' + cel(p, r) + (verPesos ? '<td data-soma="' + esc(p.id) + '"></td>' : '<td>' + campo(p, r, 'aus', '', 'Dias ausentes') + '</td><td data-res="' + esc(p.id) + '"></td>') + '</tr>';
+      return topo + '<tr><td>' + esc(p.nome) + (p.semLogin ? '<small>sem login ativo</small>' : '') + (verPesos && r.depois ? '<small>só em ' + nomeMes(mes) + '</small>' : '') + '</td>' + cel(p, r) + (verPesos ? '<td data-soma="' + esc(p.id) + '"></td>' : '<td>' + campo(p, r, 'aus', '', 'Dias ausentes') + '</td><td data-res="' + esc(p.id) + '"></td>') + '</tr>';
     }).join('') || '<tr><td colspan="7">Ninguém neste grupo. Coloque as pessoas em Time e regras.</td></tr>') + '</tbody></table></div>' +
-    '<p class="mt-sub mt-legenda">' + (verPesos ? 'Os pesos de cada pessoa precisam somar 100%. O × tira o indicador só daquela pessoa e divide o peso entre os outros; o + põe de volta. Os pesos valem neste mês e nos próximos, até você mudar.' : 'Lojas novas, IA e Reuniões vêm das planilhas (o número cinza). Digite só para corrigir; apague para voltar ao da planilha. Renovações são lançadas aqui. Dias ausentes (férias, entrada no meio do mês) reduzem a meta na mesma proporção.') + '</p></section>';
+    '<p class="mt-sub mt-legenda">' + (verPesos ? 'Os pesos de cada pessoa precisam somar 100%. Ao tirar uma linha, o peso dela vai para as outras. "Só em ' + nomeMes(mes) + '": no mês seguinte a pessoa volta ao que era. "Em diante": passa para os próximos meses, até um em que ela já tenha pesos próprios.' : 'Lojas novas, IA e Reuniões vêm das planilhas (o número cinza). Digite só para corrigir; apague para voltar ao da planilha. Renovações são lançadas aqui. Dias ausentes (férias, entrada no meio do mês) reduzem a meta na mesma proporção.') + '</p></section>';
 }
 function resultados() {
   document.querySelectorAll('[data-res]').forEach((x) => { const c = RMMetas.calcular(comEdicao(mes, x.dataset.res), mes, ctx()); x.innerHTML = c.tem ? '<b>' + pct(c.total) + '</b>' : '–'; });
@@ -355,6 +376,7 @@ function resultados() {
 function anotar(id, t, k, v) {
   const e = (ed[mes] = ed[mes] || {})[id] = (ed[mes] || {})[id] || {};
   if (t === 'aus') e.aus = v; else (e[t] = e[t] || {})[k] = v;
+  if (t === 'pesos') e.so = soMes;
 }
 function barraSalvar() {
   const n = Object.keys(ed).reduce((s, m) => s + Object.keys(ed[m]).length, 0);
@@ -634,6 +656,10 @@ const ACOES = {
   filtro: (b) => { filtro = b.dataset.v; render(); const x = document.querySelector('[data-a="filtro"][data-v="' + filtro + '"]'); if (x) x.focus({ preventScroll: true }); },
   ver: (b) => { pid = b.dataset.v; irAba('calc'); },
   pesos: () => { verPesos = !verPesos; render(); },
+  soMes: (b) => {   // vale também para o que já foi mudado neste mês e ainda não foi salvo
+    soMes = !!b.dataset.v; Object.values(ed[mes] || {}).forEach((e) => { if (e.pesos) e.so = soMes; }); render();
+    const x = document.querySelector('[data-a="soMes"].on'); if (x) x.focus({ preventScroll: true });
+  },
   linha: (b) => {
     const id = b.dataset.p, k = b.dataset.k, antes = comEdicao(mes, id).pesos, novos = RMMetas.trocarLinha(antes, k, !!antes[k]);
     if (!novos) return;
@@ -646,15 +672,17 @@ const ACOES = {
   },
   copiarMes: () => {
     const ant = mesAnterior();
-    let n = 0;
+    let n = 0; const faltam = [];
     doTime().forEach((p) => {
       const de = P.meses[ant][p.id], r = comEdicao(mes, p.id);
       if (!de || LINHAS.some((l) => r.meta[l.k])) return;   // quem já tem meta neste mês fica como está
       n++;
-      LINHAS.forEach((l) => { anotar(p.id, 'meta', l.k, String(de.meta[l.k] || '')); if (LINHAS.some((x) => de.pesos[x.k] !== r.pesos[x.k])) anotar(p.id, 'pesos', l.k, String(de.pesos[l.k])); });
+      // Só as metas: os pesos já passam sozinhos de um mês para o outro, e quem ficou sem uma linha só naquele mês volta a ter
+      LINHAS.forEach((l) => anotar(p.id, 'meta', l.k, String(de.meta[l.k] || '')));
+      if (LINHAS.some((l) => r.pesos[l.k] && !de.meta[l.k])) faltam.push(p.nome);
     });
     render();
-    recado(n ? 'Metas e pesos de ' + plural(n, 'pessoa copiados', 'pessoas copiados') + '. Confira e salve.' : 'Todos da lista já têm meta neste mês (ou não tinham em ' + nomeMes(ant) + ').');
+    recado(n ? 'Metas de ' + plural(n, 'pessoa copiadas', 'pessoas copiadas') + '. ' + (faltam.length ? 'Falta alguma meta para: ' + faltam.slice(0, 6).join(', ') + (faltam.length > 6 ? ' e mais ' + (faltam.length - 6) : '') + '.' : 'Confira e salve.') : 'Todos da lista já têm meta neste mês (ou não tinham em ' + nomeMes(ant) + ').');
   },
   descartar: async () => { if (await RM.janela.confirmar({ titulo: 'Descartar as mudanças?', texto: 'O que você digitou e não salvou se perde.', ok: 'Descartar', icone: 'volta' })) { ed = {}; render(); } },
   salvarMetas: async (b) => {
@@ -663,6 +691,11 @@ const ACOES = {
       if (ed[m][id].pesos && Math.abs(s - 100) > 0.01) { recado('Os pesos de ' + P.pessoas.find((p) => p.id === id).nome + ' em ' + nomeMes(m) + ' somam ' + n1(s) + '%. Precisam somar 100%.', true); return; }
     }
     const meses = JSON.parse(JSON.stringify(ed));
+    Object.keys(meses).forEach((m) => Object.keys(meses[m]).forEach((id) => {
+      const e = meses[m][id], b = (P.meses[m] || {})[id];
+      if (e.pesos && e.so) e.depois = (b && b.depois) || pesosEm(m, id);   // só neste mês: nos próximos fica o que já valia
+      delete e.so;
+    }));
     if (await gravar({ meses }, 'Salvo', b)) { ed = {}; topo(); render(); }
   },
   copiar: async (b) => {

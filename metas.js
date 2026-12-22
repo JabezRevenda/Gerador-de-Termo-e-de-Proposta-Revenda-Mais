@@ -174,12 +174,19 @@ const RMMetas = (function () {
   }
 
   /** A calculadora. o = { reg, mes, ctx, sub, linhas: () => Promise<{ vendas, reunioes, ia }>, propria: a pessoa digitou (antes do painel),
-   *  linha: (k, fora) => tirar ou pôr de volta um indicador (só no painel) } */
+   *  linha: (k, fora) => tirar ou pôr de volta um indicador (só no painel), seguinte: { mes, pesos } do mês que vem } */
   function montar(el, o) {
     const R = o.ctx.regras, ate = (o.ctx.ate || {})[o.mes] || {}, of = calcular(o.reg, o.mes, o.ctx), lido = o.reg.lido || {}, ajuste = o.reg.ajuste || {};
     const tem = function (k) { return of.ls.some(function (l) { return l.k === k; }); }, sem = LINHAS.filter(function (l) { return !tem(l.k); });
     const doDele = {}; Object.keys(ate).forEach(function (k) { if (tem(k)) doDele[k] = ate[k]; });
     const aMao = ['ia', 'renov'].filter(function (k) { return tem(k) && lido[k] === undefined; });   // a gestão lança
+    /** O que muda nos indicadores da pessoa no mês seguinte. */
+    const noSeguinte = function () {
+      const s = o.seguinte, nomes = function (l) { return lista(l.map(function (x) { return x.nome; })); };
+      if (!s) return '';
+      const volta = sem.filter(function (l) { return s.pesos[l.k]; }), sai = LINHAS.filter(function (l) { return tem(l.k) && !s.pesos[l.k]; });
+      return 'Em ' + nomeMes(s.mes) + (volta.length || sai.length ? ' ' + [volta.length && (volta.length > 1 ? 'voltam ' : 'volta ') + nomes(volta), sai.length && (sai.length > 1 ? 'saem ' : 'sai ') + nomes(sai)].filter(Boolean).join(' e ') : ' continua assim') + '.';
+    };
     let sim = null, aberta = '';
 
     const partes = function () {
@@ -222,7 +229,7 @@ const RMMetas = (function () {
             '</td><td>' + S('p-' + l.k) + '</td><td class="mt-vale">' + (l.meta ? pts(l.vale) : '–') + '</td><td>' + S('t-' + l.k) + '</td></tr>';
         }).join('') +
         '<tr class="mt-tot"><td colspan="2">Realizado mensal</td><td colspan="2"></td><td class="mt-vale"></td><td>' + S('total') + '</td></tr></tbody></table></div>' +
-        (o.linha && !sim && sem.length ? '<div class="mt-fora"><span>Fora desta calculadora:</span>' + sem.map(function (l) { return '<button type="button" class="mt-b" data-mt="por" data-k="' + l.k + '" aria-label="Colocar ' + esc(l.nome) + ' de volta">+ ' + esc(l.nome) + '</button>'; }).join('') + '</div>' : '') + L('obs') + '</section>' +
+        (o.linha && !sim && (sem.length || /(volta|voltam|sai|saem) /.test(noSeguinte())) ? '<div class="mt-fora">' + (sem.length ? '<span>Fora desta calculadora:</span>' : '') + sem.map(function (l) { return '<button type="button" class="mt-b" data-mt="por" data-k="' + l.k + '" aria-label="Colocar ' + esc(l.nome) + ' de volta">+ ' + esc(l.nome) + '</button>'; }).join('') + '<span class="mt-sub">' + noSeguinte() + '</span></div>' : '') + L('obs') + '</section>' +
         '<section class="mt-card"><h2>Resultado do mês</h2><div class="mt-sub mt-espaco">A marca indica 100% da meta · teto de ' + n1(R.teto) + '%</div>' + L('medidor') + '</section></div>' +
         '<div class="mt-g mt-g3"><section class="mt-card"><h2>' + (c.aberto ? 'Quanto falta' : 'Quanto faltou') + '</h2><div class="mt-sub mt-espaco">Para 100% em cada indicador</div>' + L('falta') + '</section>' +
         '<section class="mt-card"><h2>Ritmo e projeção</h2>' + L('ritmo') + '</section>' +

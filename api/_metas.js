@@ -8,7 +8,8 @@
 //   metas-linhas   { mes, id? }       as lojas, reuniões e IAs do mês (outra pessoa ou outro mês: só com gestao)
 //
 //   gestao/metas.json   { pessoas: [{ id, nome, email, grupo, situacao }], regras, nomes: { 'nome na planilha': id | '' },
-//                         meses: { 'AAAA-MM': { id: { meta, pesos, real, base, aus } } },
+//                         meses: { 'AAAA-MM': { id: { meta, pesos, depois, real, base, aus } } },   depois: os pesos dos meses seguintes, quando os
+//                         deste valem só neste mês (ex.: sem Reuniões em dezembro, com Reuniões em janeiro)
 //                         planilhas: { 'AAAA-MM': { vendas|reunioes|ia: { arquivo, em, por, novas, linhas, ate, porNome } } } }
 //                         porNome: { nome: [todas, sem repetir] }; na de IA, [todas, sem as canceladas no mesmo mês, sem nenhuma cancelada]
 //   gestao/planilhas/<AAAA-MM>-<vendas|reunioes|ia>.json   { linhas: [{ c, l, r, d, x, fim? }] }   código, loja, responsável, dia, plano, nota
@@ -55,6 +56,7 @@ function juntar(d, de, para) {
     delete d.meses[m][de];
     if (!a) return;
     if (!b) { d.meses[m][para] = a; return; }
+    if (!b.pesos && a.depois) b.depois = a.depois;
     ['meta', 'pesos'].forEach(function (t) { if (a[t]) b[t] = Object.assign({}, a[t], b[t]); });
     Object.keys(a.real || {}).forEach(function (k) {   // a correção à mão anda junto com a base dela
       if ((b.real || {})[k] !== undefined) return;
@@ -120,9 +122,10 @@ export function contagens(d, mes) {
 const corrigido = function (digitado, base, lido) { return lido === undefined ? digitado : base === undefined ? Math.max(digitado, lido) : Math.max(0, digitado + lido - base); };
 
 /** Os pesos da pessoa no mês: os do próprio mês ou, se ele não tem, os do último mês antes dele que tem (quem ficou sem um
- *  indicador continua sem ele nos meses seguintes). Peso 0 = a pessoa não tem aquele indicador. */
+ *  indicador continua sem ele nos meses seguintes, a não ser que tenha saído só naquele mês: aí vale o "depois" dele).
+ *  Peso 0 = a pessoa não tem aquele indicador. */
 function pesosDe(d, mes, id) {
-  const m = Object.keys(d.meses).filter(function (x) { return x <= mes && (d.meses[x][id] || {}).pesos; }).sort().pop(), p = m ? d.meses[m][id].pesos : {}, o = {};
+  const m = Object.keys(d.meses).filter(function (x) { return x <= mes && (d.meses[x][id] || {}).pesos; }).sort().pop(), g = m ? d.meses[m][id] : {}, p = (m < mes && g.depois) || g.pesos || {}, o = {};
   CHAVES.forEach(function (k) { o[k] = p[k] === undefined ? LINHAS[k].peso : p[k]; });
   return o;
 }
@@ -139,6 +142,8 @@ export function doMes(d, mes) {
       if (ajuste[k] !== undefined) ajuste[k] = corrigido(ajuste[k], (g.base || {})[k], lido[k]);
     });
     const r = { meta: {}, pesos: pesosDe(d, mes, id), real: {}, lido: lido, ajuste: ajuste, aus: g.aus || 0 };
+    if (g.pesos) r.proprio = true;   // pesos do próprio mês, e não os que vieram do anterior
+    if (g.depois) r.depois = g.depois;
     CHAVES.forEach(function (k) {
       r.meta[k] = (g.meta || {})[k] || 0;
       r.real[k] = ajuste[k] !== undefined ? ajuste[k] : (lido[k] || 0);
@@ -240,6 +245,16 @@ function gravarMeses(d, corpo, idDe, ev) {
         });
         if (!CHAVES.some(function (k) { return novos[k]; })) throw new Invalido('Deixe pelo menos um indicador na calculadora.');
         g.pesos = novos;
+        // depois: os pesos dos próximos meses, quando estes valem só neste. Sem ele, os deste mês passam para os próximos
+        const era = JSON.stringify(g.depois || null), segue = obj(c.depois);
+        delete g.depois;
+        if (c.depois) {
+          const x = {};
+          CHAVES.forEach(function (k) { x[k] = vazio(segue[k]) ? 0 : numero(segue[k], 100, LINHAS[k].nome); });
+          if (!CHAVES.some(function (k) { return x[k]; })) throw new Invalido('Deixe pelo menos um indicador na calculadora.');
+          if (CHAVES.some(function (k) { return x[k] !== novos[k]; })) g.depois = x;
+        }
+        if (JSON.stringify(g.depois || null) !== era) o.push(g.depois ? 'só neste mês; nos próximos, ' + CHAVES.filter(function (k) { return g.depois[k]; }).map(function (k) { return LINHAS[k].nome + ' ' + g.depois[k]; }).join(', ') : 'os mesmos pesos nos próximos meses');
       }
       [['meta', 100000, 'meta de '], ['real', 100000, 'realizado de ']].forEach(function (t) {
         const campo = obj(c[t[0]]);
@@ -309,7 +324,7 @@ function zerar(d, z, ev) {
   meses.forEach(function (m) {
     tipos.forEach(function (t) { if (d.planilhas[m]) delete d.planilhas[m][t]; });
     if (d.planilhas[m] && !Object.keys(d.planilhas[m]).length) delete d.planilhas[m];
-    limparMes(d, m, Object.assign({ real: real, base: real }, z.metas === true ? { meta: true, pesos: true, aus: true } : {}));
+    limparMes(d, m, Object.assign({ real: real, base: real }, z.metas === true ? { meta: true, pesos: true, depois: true, aus: true } : {}));
   });
   if (tipos.length) o.push(tipos.length === 1 ? 'a planilha de ' + NOME_PLANILHA[tipos[0]] : 'as planilhas de ' + tipos.map(function (t) { return NOME_PLANILHA[t]; }).join(', '));
   if (real.length) o.push('o realizado lançado à mão' + (real.length < CHAVES.length ? ' em ' + real.map(function (k) { return LINHAS[k].nome; }).join(', ') : ''));
@@ -464,7 +479,7 @@ export async function metas(request, corpo, anotar) {
     if (acao === 'metas-minhas') {
       // O comercial acompanha só o mês atual; os outros meses são da gestão, no painel
       const meses = {}, ate = {}, m = diaDe().slice(0, 7), r = minha && doMes(d, m)[minha.id];
-      if (r) { meses[m] = r; ate[m] = ateDe(d, m); }
+      if (r) { delete r.depois; delete r.proprio; meses[m] = r; ate[m] = ateDe(d, m); }
       return resposta(200, { pessoa: minha && { id: minha.id, nome: minha.nome, grupo: minha.grupo }, meses: meses, ate: ate, regras: d.regras, hoje: diaDe() });
     }
     // metas-linhas: as da própria pessoa, no mês atual; as de outra ou de outro mês, só a gestão

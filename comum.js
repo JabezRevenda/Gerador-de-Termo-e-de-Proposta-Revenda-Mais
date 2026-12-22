@@ -283,7 +283,7 @@
   // Janela do site (no lugar das caixas do navegador: confirm, prompt e alert). Mesmo desenho em todas as ferramentas.
   //   await RM.janela.confirmar({ titulo, texto, ok, perigo })  → true/false   (perigo: botão vermelho, foco no Cancelar)
   //   await RM.janela.texto({ titulo, rotulo, valor, ok })       → texto ou null
-  //   await RM.janela.pedir({ titulo, texto, icone, campos: [{ k, rotulo, valor, tipo: 'texto'|'textarea', placeholder, ajuda, obrigatorio, opcional, max }], ok, validar })
+  //   await RM.janela.pedir({ titulo, texto, icone, campos: [{ k, rotulo, valor, tipo: 'texto'|'textarea'|'escolha' (opcoes: [[valor, título, detalhe]]), placeholder, ajuda, obrigatorio, opcional, max }], ok, validar })
   //         → { k: valor } ou null;  validar(v) devolve '' ou { erro, campo }
   //   await RM.janela.aviso({ titulo, texto })                    → só um botão
   //   texto aceita HTML: passe nomes e mensagens por RM.esc.
@@ -302,6 +302,10 @@
     atual: null,
     campo: function (c, i) {
       const id = 'rmDlgC' + i, v = c.valor == null ? '' : String(c.valor), ph = c.placeholder ? ' placeholder="' + esc(c.placeholder) + '"' : '';
+      if (c.tipo === 'escolha') {
+        return '<div class="rm-dlg-campo" data-k="' + c.k + '" role="radiogroup" aria-label="' + esc(c.rotulo || '') + '">' + (c.rotulo ? '<span class="rm-dlg-rot">' + esc(c.rotulo) + '</span>' : '') +
+          c.opcoes.map(function (x) { return '<label class="rm-dlg-op"><input type="radio" name="' + c.k + '" value="' + esc(x[0]) + '"' + (x[0] === v ? ' checked' : '') + '/><span><b>' + esc(x[1]) + '</b>' + (x[2] ? '<small>' + esc(x[2]) + '</small>' : '') + '</span></label>'; }).join('') + '</div>';
+      }
       const ctl = c.tipo === 'textarea'
         ? '<textarea id="' + id + '" name="' + c.k + '" rows="' + (c.linhas || 4) + '"' + ph + ' maxlength="' + (c.max || 4000) + '"' + (c.somenteLer ? ' readonly' : '') + '>' + esc(v) + '</textarea>'
         : '<input id="' + id + '" name="' + c.k + '" type="text" value="' + esc(v) + '"' + ph + ' maxlength="' + (c.max || 400) + '" autocomplete="off"/>';
@@ -375,7 +379,7 @@
         fundo.addEventListener('click', function (e) { if (e.target === fundo && baixou === fundo) fim(null); });
         f.addEventListener('input', function () { erro(''); });
         requestAnimationFrame(function () {
-          const p = f.querySelector('.rm-dlg-campos input, .rm-dlg-campos textarea');
+          const p = f.querySelector('.rm-dlg-campos input:checked') || f.querySelector('.rm-dlg-campos input, .rm-dlg-campos textarea');
           if (p) { p.focus(); if (p.value && p.select) p.select(); return; }
           ((o.perigo && nao) || f.querySelector('.rm-dlg-sim')).focus();
         });
