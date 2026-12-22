@@ -12,7 +12,8 @@
 //                         planilhas: { 'AAAA-MM': { vendas|reunioes: { arquivo, em, por, novas, linhas, ate, porNome: { nome: [todas, semRepetir] } } } } }
 //   gestao/planilhas/<AAAA-MM>-<vendas|reunioes>.json   { linhas: [{ c, l, r, d, x }] }   código, loja, responsável, dia, plano ou nota
 import { resposta, lerJson, gravarJson, conflito, norm, nomeDe, emailDe, slug } from './_comum.js';
-import { banco, exigir, pode } from './_sessao.js';
+import { banco, exigir, pode, esquecer } from './_sessao.js';
+import { marcaComercial, comercialDe, comComercial } from './_permissoes.js';
 import { diaDe } from './_registro.js';
 
 export const CAMINHO = 'gestao/metas.json';
@@ -33,7 +34,6 @@ const MAX_LINHAS = 5000;
 
 const mesOk = function (m) { return /^20\d{2}-(0[1-9]|1[0-2])$/.test(m || ''); };
 const nomeMes = function (m) { return ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'][+m.slice(5) - 1] + '/' + m.slice(0, 4); };
-const grupoDoPapel = function (papel) { return ({ consultor: 'interno', externo: 'externo' })[papel] || ''; };
 const obj = function (v) { return v && typeof v === 'object' && !Array.isArray(v) ? v : {}; };
 class Invalido extends Error {}
 
@@ -52,21 +52,23 @@ function juntar(d, de, para) {
   d.pessoas = d.pessoas.filter(function (p) { return p.id !== de; });
 }
 
-/** O time do painel: quem está gravado mais todo consultor interno e externo ativo de Usuários.
- *  Nome e grupo de quem tem login vêm de Usuários (consultor → interno, externo → externo). */
+/** O time do painel: quem está gravado mais todo usuário ativo marcado como comercial em Usuários (interno ou externo).
+ *  Nome e grupo de quem tem usuário vêm sempre de lá. */
 export function comUsuarios(d, usuarios) {
   const porEmail = new Map(usuarios.map(function (u) { return [u.email, u]; }));
   usuarios.forEach(function (u) {
-    if (!u.ativo || !grupoDoPapel(u.papel) || d.pessoas.some(function (p) { return p.email === u.email; })) return;
+    if (!u.ativo || !comercialDe(u) || d.pessoas.some(function (p) { return p.email === u.email; })) return;
     // Só pelo e-mail: cada um muda o próprio nome no perfil, então ligar pelo nome deixaria ver a calculadora de outro.
     // Pessoa sem login com o nome de um usuário novo: a gestão liga as duas em Time e regras
-    d.pessoas.push({ id: idNovo(d, u.nome), nome: u.nome, email: u.email, grupo: grupoDoPapel(u.papel), situacao: 'ativo' });
+    d.pessoas.push({ id: idNovo(d, u.nome), nome: u.nome, email: u.email, grupo: comercialDe(u), situacao: 'ativo' });
   });
   d.pessoas.forEach(function (p) {
     const u = p.email ? porEmail.get(p.email) : null;
-    if (u) { p.nome = u.nome || p.nome; p.grupo = grupoDoPapel(u.papel) || p.grupo; }
+    if (u) { p.nome = u.nome || p.nome; p.grupo = comercialDe(u) || p.grupo; }
     // Login desativado ou excluído: fica nos meses que já tem, sai dos próximos
     p.semLogin = !u || !u.ativo;
+    // Marcado como "não é comercial" em Usuários: fica nos meses que já tem, sai dos próximos
+    if (u && marcaComercial(u) === 'nao') p.naoVende = true; else delete p.naoVende;
   });
   return d;
 }
@@ -143,7 +145,7 @@ function paraPainel(d, usuarios) {
 }
 
 /** A pessoa do painel que é este usuário (ou null: não está no time). */
-const pessoaDe = function (d, eu) { return comUsuarios(d, [eu]).pessoas.find(function (p) { return p.email === eu.email && p.situacao !== 'fora'; }) || null; };
+const pessoaDe = function (d, eu) { return comUsuarios(d, [eu]).pessoas.find(function (p) { return p.email === eu.email && p.situacao !== 'fora' && !p.naoVende; }) || null; };
 
 /* ---------- Gravar ---------- */
 const numero = function (v, max, o) {
@@ -153,14 +155,16 @@ const numero = function (v, max, o) {
 };
 const vazio = function (v) { return v === null || v === undefined || v === ''; };
 
-function gravarPessoas(d, corpo, usuarios, refs, ev) {
+/** marcar(usuário, grupo): interno e externo de quem tem usuário ficam em Usuários; mudar aqui muda lá. */
+function gravarPessoas(d, corpo, usuarios, refs, ev, marcar) {
   (Array.isArray(corpo.novos) ? corpo.novos : []).slice(0, 200).forEach(function (n) {
     const email = emailDe(n.email), u = email ? usuarios.find(function (x) { return x.email === email; }) : null;
     if (email && !u) throw new Invalido('Não achei o usuário ' + email + '.');
     const nome = u ? u.nome : nomeDe(n.nome);
     if (!nome) throw new Invalido('Preencha o nome da pessoa.');
     const ja = email && d.pessoas.find(function (p) { return p.email === email; });
-    const p = ja || { id: idNovo(d, nome), nome: nome, email: email, grupo: n.grupo === 'externo' ? 'externo' : 'interno', situacao: 'ativo' };
+    const p = ja || { id: idNovo(d, nome), nome: nome, email: email, grupo: n.grupo === 'externo' || n.grupo === 'interno' ? n.grupo : comercialDe(u) || 'interno', situacao: 'ativo' };
+    if (u && (n.grupo === 'interno' || n.grupo === 'externo') && comercialDe(u) !== n.grupo) { p.grupo = n.grupo; marcar(u, n.grupo); }
     if (!ja) { d.pessoas.push(p); ev.push('Colocou ' + nome + ' no time (' + p.grupo + ')'); }
     if (n.ref) refs[NOVO + n.ref] = p.id;
   });
@@ -170,14 +174,21 @@ function gravarPessoas(d, corpo, usuarios, refs, ev) {
     if (!p) throw new Invalido('Pessoa não encontrada no time.');
     if (c.email !== undefined && emailDe(c.email) !== (p.email || '')) {
       const email = emailDe(c.email);
-      if (email && !usuarios.some(function (u) { return u.email === email; })) throw new Invalido('Não achei o usuário ' + email + '.');
+      const u = usuarios.find(function (x) { return x.email === email; });
+      if (email && !u) throw new Invalido('Não achei o usuário ' + email + '.');
       const outra = email && d.pessoas.find(function (x) { return x.email === email && x.id !== id; });
       if (outra) juntar(d, outra.id, id);
       p.email = email;
-      ev.push(email ? 'Ligou ' + p.nome + ' ao login ' + email : 'Tirou o login de ' + p.nome);
+      if (u && !comercialDe(u)) marcar(u, p.grupo);   // o administrador que também vende passa a constar como comercial em Usuários
+      ev.push(email ? 'Ligou ' + p.nome + ' ao usuário ' + email : 'Tirou o usuário de ' + p.nome);
     }
     if (c.nome !== undefined && nomeDe(c.nome) && nomeDe(c.nome) !== p.nome) { ev.push('Renomeou ' + p.nome + ' para ' + nomeDe(c.nome)); p.nome = nomeDe(c.nome); }
-    if ((c.grupo === 'interno' || c.grupo === 'externo') && c.grupo !== p.grupo) { p.grupo = c.grupo; ev.push('Passou ' + p.nome + ' para os ' + c.grupo + 's'); }
+    const dono = p.email && usuarios.find(function (x) { return x.email === p.email; });
+    if (c.grupo === 'nao' && dono) { marcar(dono, 'nao'); ev.push('Marcou que ' + p.nome + ' não é comercial'); }
+    if ((c.grupo === 'interno' || c.grupo === 'externo') && (c.grupo !== p.grupo || p.naoVende)) {
+      p.grupo = c.grupo; ev.push('Passou ' + p.nome + ' para os ' + c.grupo + 's');
+      if (dono) marcar(dono, c.grupo);
+    }
     if (SITUACOES.indexOf(c.situacao) !== -1 && c.situacao !== p.situacao) {
       p.situacao = c.situacao;
       ev.push(({ ativo: 'Voltou ' + p.nome + ' para o painel', saiu: 'Marcou que ' + p.nome + ' saiu do time', fora: 'Tirou ' + p.nome + ' do painel' })[c.situacao]);
@@ -298,7 +309,8 @@ const limpas = function (l) { return (Array.isArray(l) ? l : []).slice(0, 24).ma
  *  soVazios: não troca o que já estava lançado nos meses. */
 async function gravar(corpo, eu) {
   const planilhas = limpas(corpo.planilhas);
-  const usuarios = await banco.listar();
+  const usuarios = await banco.listar(), marcas = new Map();
+  const marcar = function (u, grupo) { u.permissoes = comComercial(u.permissoes, grupo); marcas.set(u.id, grupo); };
   tentar: for (let tentativa = 0; tentativa < 6; tentativa++) {
     const a = await lerJson(CAMINHO), d = comUsuarios(completo(a && a.dados), usuarios), ev = [], refs = {};
     const idDe = function (ref) {
@@ -306,7 +318,7 @@ async function gravar(corpo, eu) {
       if (!d.pessoas.some(function (p) { return p.id === id; })) throw new Invalido('Pessoa não encontrada no time.');
       return id;
     };
-    gravarPessoas(d, corpo, usuarios, refs, ev);
+    gravarPessoas(d, corpo, usuarios, refs, ev, marcar);
     comUsuarios(d, usuarios);   // quem ganhou ou perdeu o login agora: nome e grupo certos já na resposta
     const nomes = obj(corpo.nomes);
     Object.keys(nomes).forEach(function (n) {
@@ -327,6 +339,10 @@ async function gravar(corpo, eu) {
       d.planilhas[p.mes] = d.planilhas[p.mes] || {};
       d.planilhas[p.mes][p.tipo] = Object.assign({ arquivo: p.arquivo, em: new Date().toISOString(), por: eu.nome, novas: p.novas }, resumoDe(j.linhas));
       ev.push('Subiu a planilha de ' + (p.tipo === 'vendas' ? 'vendas' : 'reuniões') + ' de ' + nomeMes(p.mes) + ': ' + p.novas + (p.novas === 1 ? ' nova, ' : ' novas, ') + j.linhas.length + ' no mês' + (p.trocar ? ' (trocou as que estavam)' : ''));
+    }
+    for (const [id, grupo] of marcas) {   // só a marca: o resto do usuário fica como está agora no banco
+      const u = await banco.porId(id);
+      if (u && marcaComercial(u) !== grupo) { await banco.mudar(id, { permissoes: comComercial(u.permissoes, grupo) }); esquecer(id); }
     }
     const guardar = Object.assign({}, d, { pessoas: d.pessoas.map(function (p) { return { id: p.id, nome: p.nome, email: p.email || '', grupo: p.grupo, situacao: p.situacao || 'ativo' }; }) });
     try { await gravarJson(CAMINHO, guardar, { etag: a && a.etag }); }

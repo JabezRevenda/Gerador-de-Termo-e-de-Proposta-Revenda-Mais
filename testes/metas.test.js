@@ -200,6 +200,34 @@ r = await chamar(gestor, { acao: 'metas-ler' });
 assert.equal(r.json.pessoas.find(function (p) { return p.id === 'caio-prado'; }).semLogin, true); assert.ok(r.json.meses['2026-12']['caio-prado']);
 assert.ok(mem.has(caminhoLinhas('2026-12', 'vendas')));
 
+/* ---------- O time vem de Usuários: interno e externo não dependem do papel ---------- */
+const grupoDe = function (x, nome) { const p = x.json.pessoas.find(function (y) { return y.nome === nome; }); return p && !p.naoVende ? p.grupo : null; };
+const chefe = await usuario('Chefe Vendas', 'chefe@x.com', 'admin', ['comercial.interno']), leo = await usuario('Leo Souza', 'leo@x.com', 'personalizado', ['hub.controle']);
+await usuario('Fer Rocha', 'fer@x.com', 'consultor', ['hub.controle', 'comercial.externo']);
+r = await chamar(gestor, { acao: 'metas-ler' });
+assert.deepEqual([grupoDe(r, 'Chefe Vendas'), grupoDe(r, 'Fer Rocha'), grupoDe(r, 'Leo Souza')], ['interno', 'externo', null]);
+assert.ok(r.json.logins.some(function (u) { return u.email === 'leo@x.com'; }));   // quem ficou de fora aparece para a gestão incluir
+// Mudar no painel muda em Usuários, só a marca: papel e permissões ficam como estão
+r = await gravar({ novos: [{ ref: 'l', email: 'leo@x.com', grupo: 'interno' }], nomes: { 'LEO - MATRIZ': 'novo:l' } });
+assert.equal(grupoDe(r, 'Leo Souza'), 'interno');
+let u = await banco.porId(leo.id);
+assert.deepEqual([u.papel, u.permissoes], ['personalizado', ['hub.controle', 'comercial.interno']]);
+const idLeo = r.json.pessoas.find(function (p) { return p.email === 'leo@x.com'; }).id;
+r = await gravar({ pessoas: { [idLeo]: { grupo: 'externo' } } });
+assert.equal(grupoDe(r, 'Leo Souza'), 'externo'); assert.deepEqual((await banco.porId(leo.id)).permissoes, ['hub.controle', 'comercial.externo']);
+// Deixou de ser comercial em Usuários: sai do time e não vê mais a calculadora
+await banco.mudar(leo.id, { permissoes: ['hub.controle', 'comercial.nao'] });
+assert.equal(grupoDe(await chamar(gestor, { acao: 'metas-ler' }), 'Leo Souza'), null);
+assert.equal((await chamar(await banco.porId(leo.id), { acao: 'metas-minhas' })).json.pessoa, null);
+// Quem veio da calculadora antiga (sem usuário) é ligado ao administrador que também vende: junta tudo numa pessoa só
+const outro = await usuario('Nina Prado Reis', 'nina@x.com', 'gestor', ['gestao']);
+r = await gravar({ novos: [{ ref: 'n', nome: 'Nina', grupo: 'interno' }], meses: { '2026-12': { 'novo:n': { meta: { novas: 7 } } } } });
+r = await gravar({ pessoas: { nina: { email: 'nina@x.com' } } });
+assert.equal(r.json.pessoas.filter(function (p) { return /^Nina/.test(p.nome); }).length, 1); assert.equal(grupoDe(r, 'Nina Prado Reis'), 'interno'); assert.equal(r.json.meses['2026-12'].nina.meta.novas, 7);
+assert.deepEqual((await banco.porId(outro.id)).permissoes, ['gestao', 'comercial.interno']);
+// Erro no pedido não muda ninguém em Usuários
+assert.equal((await gravar({ pessoas: { nina: { grupo: 'externo' } }, nomes: { X: 'nao-existe' } })).status, 400); assert.deepEqual((await banco.porId(outro.id)).permissoes, ['gestao', 'comercial.interno']);
+
 /* ---------- As contas (metas.js, a mesma no hub e no painel) ---------- */
 const c = {};
 vm.createContext(c);

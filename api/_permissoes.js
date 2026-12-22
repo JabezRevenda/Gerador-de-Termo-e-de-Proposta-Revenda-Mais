@@ -82,6 +82,27 @@ export function pode(u, ...quais) {
 }
 export const PERMISSOES_HUB = HUB;
 
+/* ---------- Comercial: interno, externo ou não é comercial (metas e Painel de gestão) ----------
+ * Não é permissão e não depende do papel: administrador e gestor também vendem. Escolhe-se em Usuários e fica como uma
+ * marca na coluna "permissoes" ('comercial.interno'), para não precisar mudar a tabela; o normalizar() não a enxerga. */
+const MARCA = 'comercial.';
+export const COMERCIAL = ['interno', 'externo', 'nao'];
+/** O que foi escolhido em Usuários ('' = ninguém escolheu ainda). */
+export function marcaComercial(u) {
+  const m = ((u && Array.isArray(u.permissoes) && u.permissoes) || []).filter(function (p) { return String(p).indexOf(MARCA) === 0; }).pop();
+  const v = m ? m.slice(MARCA.length) : '';
+  return COMERCIAL.indexOf(v) === -1 ? '' : v;
+}
+/** 'interno', 'externo' ou '' (não é comercial). Sem escolha, vale o papel: consultor interno e externo já são. */
+export function comercialDe(u) {
+  const m = marcaComercial(u);
+  return m === 'nao' ? '' : m || ({ consultor: 'interno', externo: 'externo' })[u && u.papel] || '';
+}
+/** As permissões com a marca trocada (v: 'interno', 'externo', 'nao'; '' tira a marca). */
+export function comComercial(permissoes, v) {
+  return (Array.isArray(permissoes) ? permissoes : []).filter(function (p) { return String(p).indexOf(MARCA) !== 0; }).concat(COMERCIAL.indexOf(v) === -1 ? [] : [MARCA + v]);
+}
+
 /* ---------- Público dos avisos (diretrizes da diretoria): sai do papel, não das permissões ----------
  * Consultor interno, consultor externo e SDR recebem o que é para todos e o que é para o grupo deles.
  * Administrador e gestor (a liderança) recebem tudo. Personalizado: só o que é para todos. */
