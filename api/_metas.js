@@ -5,12 +5,14 @@
 //   metas-gravar   { ... }            permissão gestao       uma ou várias mudanças de uma vez (ver gravar)
 //   metas-conferir { planilhas }      permissão gestao       o que cada planilha traz de novo, sem gravar nada
 //   metas-minhas   {}                 permissão hub.controle só a calculadora de quem está logado, só do mês atual
-//   metas-linhas   { mes, id? }       as lojas e reuniões contadas no mês (outra pessoa ou outro mês: só com gestao)
+//   metas-linhas   { mes, id? }       as lojas, reuniões e IAs do mês (outra pessoa ou outro mês: só com gestao)
 //
 //   gestao/metas.json   { pessoas: [{ id, nome, email, grupo, situacao }], regras, nomes: { 'nome na planilha': id | '' },
 //                         meses: { 'AAAA-MM': { id: { meta, pesos, real, base, aus } } },
-//                         planilhas: { 'AAAA-MM': { vendas|reunioes: { arquivo, em, por, novas, linhas, ate, porNome: { nome: [todas, semRepetir] } } } } }
-//   gestao/planilhas/<AAAA-MM>-<vendas|reunioes>.json   { linhas: [{ c, l, r, d, x }] }   código, loja, responsável, dia, plano ou nota
+//                         planilhas: { 'AAAA-MM': { vendas|reunioes|ia: { arquivo, em, por, novas, linhas, ate, porNome } } } }
+//                         porNome: { nome: [todas, sem repetir] }; na de IA, [todas, sem as canceladas no mesmo mês, sem nenhuma cancelada]
+//   gestao/planilhas/<AAAA-MM>-<vendas|reunioes|ia>.json   { linhas: [{ c, l, r, d, x, fim? }] }   código, loja, responsável, dia, plano, nota
+//                         ou situação; fim (só IA): o dia do cancelamento, ou 'sim' quando a planilha não diz o dia
 import { resposta, lerJson, gravarJson, conflito, norm, nomeDe, emailDe, slug } from './_comum.js';
 import { banco, exigir, pode, esquecer } from './_sessao.js';
 import { marcaComercial, comercialDe, comComercial } from './_permissoes.js';
@@ -22,12 +24,15 @@ export const caminhoLinhas = function (mes, tipo) { return 'gestao/planilhas/' +
 // As linhas da calculadora e o peso de cada uma (%), iguais a CTL_LINHAS em precos.js (o teste confere)
 export const LINHAS = { novas: { nome: 'Lojas novas', peso: 50 }, ia: { nome: 'IA', peso: 10 }, renov: { nome: 'Renovações', peso: 20 }, reun: { nome: 'Reuniões', peso: 20 } };
 const CHAVES = Object.keys(LINHAS);
-// Qual linha cada planilha preenche; as outras (IA e Renovações) a gestão lança à mão
-const DA_PLANILHA = { vendas: 'novas', reunioes: 'reun' };
+// Qual linha cada planilha preenche; Renovações a gestão lança à mão (e IA, no mês que não tem planilha)
+const DA_PLANILHA = { vendas: 'novas', reunioes: 'reun', ia: 'ia' };
+const NOME_PLANILHA = { vendas: 'vendas', reunioes: 'reuniões', ia: 'IA' };
 // verde/amarelo: faixas da cor; teto: máximo do resultado; tetoPor: o teto vale em cada linha ou só no total;
 // repetida: a mesma loja, no mesmo dia, com o mesmo comercial, conta cada linha da planilha ou uma vez só;
+// iaCancelada: 'mes' = não conta a IA cancelada no mesmo mês da contratação (cancelada depois, continua contando no mês em
+// que foi vendida); 'nunca' = cancelada não conta, seja quando for; 'sempre' = conta do mesmo jeito;
 // feriados: dias sem expediente além dos feriados nacionais (que o metas.js já conhece)
-export const REGRAS = { verde: 100, amarelo: 85, teto: 150, tetoPor: 'linha', repetida: 'todas', feriados: [] };
+export const REGRAS = { verde: 100, amarelo: 85, teto: 150, tetoPor: 'linha', repetida: 'todas', iaCancelada: 'mes', feriados: [] };
 const SITUACOES = ['ativo', 'saiu', 'fora'];
 const NOVO = 'novo:';                  // pessoa criada no mesmo pedido: 'novo:<qualquer coisa>' vira o id dela
 const MAX_LINHAS = 5000;
@@ -89,7 +94,12 @@ function idNovo(d, nome) {
   return id;
 }
 
-/** Quantas lojas e reuniões as planilhas do mês dão para cada pessoa: { id: { novas, reun } }. */
+/** Qual das contagens do porNome vale, pelas regras. */
+const qual = function (tipo, regras) { return tipo === 'reunioes' ? (regras.repetida === 'uma' ? 1 : 0) : tipo === 'ia' ? { sempre: 0, mes: 1, nunca: 2 }[regras.iaCancelada] : 0; };
+/** Quais contagens a linha de IA entra: [todas, sem as canceladas no mesmo mês, sem nenhuma cancelada]. */
+const contaIA = function (l) { return [true, !l.fim || (l.fim !== 'sim' && l.fim.slice(0, 7) > l.d.slice(0, 7)), !l.fim]; };
+
+/** Quantas lojas, reuniões e IAs as planilhas do mês dão para cada pessoa: { id: { novas, reun, ia } }. */
 export function contagens(d, mes) {
   const saida = {}, pl = d.planilhas[mes] || {};
   Object.keys(DA_PLANILHA).forEach(function (tipo) {
@@ -97,7 +107,7 @@ export function contagens(d, mes) {
     Object.keys(porNome).forEach(function (nome) {
       const id = d.nomes[norm(nome)];
       if (!id) return;
-      const n = porNome[nome][tipo === 'reunioes' && d.regras.repetida === 'uma' ? 1 : 0];
+      const n = porNome[nome][qual(tipo, d.regras)];
       saida[id] = saida[id] || {};
       saida[id][DA_PLANILHA[tipo]] = (saida[id][DA_PLANILHA[tipo]] || 0) + n;
     });
@@ -105,7 +115,7 @@ export function contagens(d, mes) {
   return saida;
 }
 
-/** Lojas novas ou Reuniões que a gestão digitou: o que chegar depois na planilha soma por cima (base = o que a planilha
+/** Lojas novas, Reuniões ou IA que a gestão digitou: o que chegar depois na planilha soma por cima (base = o que a planilha
  *  tinha quando foi digitado). Digitado antes de existir planilha: vale o maior dos dois. */
 const corrigido = function (digitado, base, lido) { return lido === undefined ? digitado : base === undefined ? Math.max(digitado, lido) : Math.max(0, digitado + lido - base); };
 
@@ -246,7 +256,7 @@ function gravarMeses(d, corpo, idDe, ev) {
           g[t[0]] = g[t[0]] || {};
           if (novo === undefined) delete g[t[0]][k]; else g[t[0]][k] = novo;
           if (!Object.keys(g[t[0]]).length) delete g[t[0]];
-          o.push(t[2] + LINHAS[k].nome + ' ' + (antes === undefined ? '—' : antes) + ' → ' + (novo === undefined ? (t[0] === 'real' && (k === 'novas' || k === 'reun') ? 'o da planilha' : '—') : novo));
+          o.push(t[2] + LINHAS[k].nome + ' ' + (antes === undefined ? '—' : antes) + ' → ' + (novo === undefined ? (t[0] === 'real' && (daPlanilha || k === 'novas' || k === 'reun') ? 'o da planilha' : '—') : novo));
         });
       });
       if (c.aus !== undefined) { const n = vazio(c.aus) ? 0 : numero(c.aus, 31, 'dias ausentes'); if (n !== (g.aus || 0)) { o.push('dias ausentes ' + (g.aus || 0) + ' → ' + n); g.aus = n; } }
@@ -265,10 +275,55 @@ function gravarRegras(d, r, ev) {
   if (n.teto < 100) throw new Invalido('O teto precisa ser de pelo menos 100%.');
   if (r.tetoPor) n.tetoPor = r.tetoPor === 'total' ? 'total' : 'linha';
   if (r.repetida) n.repetida = r.repetida === 'uma' ? 'uma' : 'todas';
+  if (r.iaCancelada) n.iaCancelada = ['mes', 'nunca', 'sempre'].indexOf(r.iaCancelada) !== -1 ? r.iaCancelada : 'mes';
   if (r.feriados) n.feriados = Array.from(new Set((Array.isArray(r.feriados) ? r.feriados : []).filter(function (x) { return /^20\d{2}-\d{2}-\d{2}$/.test(x); }))).sort().slice(0, 100);
   if (JSON.stringify(n) !== JSON.stringify(d.regras)) ev.push('Mudou as regras: verde a partir de ' + n.verde + '%, amarelo de ' + n.amarelo + '%, teto de ' + n.teto + '% ' + (n.tetoPor === 'total' ? 'só no total' : 'em cada linha') +
-    ', reunião repetida no dia conta ' + (n.repetida === 'uma' ? 'uma vez' : 'cada uma') + (n.feriados.length ? ', dias sem expediente: ' + n.feriados.join(', ') : ''));
+    ', reunião repetida no dia conta ' + (n.repetida === 'uma' ? 'uma vez' : 'cada uma') + ', IA cancelada ' + { mes: 'no mesmo mês não conta', nunca: 'nunca conta', sempre: 'conta' }[n.iaCancelada] + (n.feriados.length ? ', dias sem expediente: ' + n.feriados.join(', ') : ''));
   d.regras = n;
+}
+
+/** Tira do mês o que foi lançado de cada um nestes campos ({ real: ['novas'], meta: [...] }) ou o campo todo (true). */
+function limparMes(d, mes, campos) {
+  const pessoas = d.meses[mes] || {};
+  Object.keys(pessoas).forEach(function (id) {
+    const g = pessoas[id];
+    Object.keys(campos).forEach(function (t) {
+      if (campos[t] === true) delete g[t];
+      else campos[t].forEach(function (k) { if (g[t]) delete g[t][k]; });
+      if (g[t] && typeof g[t] === 'object' && !Object.keys(g[t]).length) delete g[t];
+    });
+    if (!Object.keys(g).length) delete pessoas[id];
+  });
+  if (d.meses[mes] && !Object.keys(pessoas).length) delete d.meses[mes];
+}
+/** Apaga dados do painel. z = { meses: ['AAAA-MM'] ou 'todos', planilhas: [tipos], real: [linhas], metas, nomes, soltos }.
+ *  planilhas e real (o lançado à mão) e metas (com pesos e dias ausentes) são dos meses pedidos; nomes (quem é quem) e soltos
+ *  (os nomes antigos sem usuário, com o que eles têm) são do painel todo. O time não muda: vem de Usuários.
+ *  Devolve os arquivos de linhas a esvaziar. */
+function zerar(d, z, ev) {
+  if (!z) return [];
+  const lista = function (v, ok) { return (Array.isArray(v) ? v : []).filter(function (x) { return ok.indexOf(x) !== -1; }); };
+  const todos = z.meses === 'todos', tipos = lista(z.planilhas, Object.keys(DA_PLANILHA)), real = lista(z.real, CHAVES), o = [];
+  const meses = todos ? Array.from(new Set(todosOsMeses(d).concat(diaDe().slice(0, 7)))) : (Array.isArray(z.meses) ? z.meses : []);
+  if (!meses.every(mesOk) || (!meses.length && (tipos.length || real.length || z.metas))) throw new Invalido('Escolha o mês para apagar.');
+  meses.forEach(function (m) {
+    tipos.forEach(function (t) { if (d.planilhas[m]) delete d.planilhas[m][t]; });
+    if (d.planilhas[m] && !Object.keys(d.planilhas[m]).length) delete d.planilhas[m];
+    limparMes(d, m, Object.assign({ real: real, base: real }, z.metas === true ? { meta: true, pesos: true, aus: true } : {}));
+  });
+  if (tipos.length) o.push(tipos.length === 1 ? 'a planilha de ' + NOME_PLANILHA[tipos[0]] : 'as planilhas de ' + tipos.map(function (t) { return NOME_PLANILHA[t]; }).join(', '));
+  if (real.length) o.push('o realizado lançado à mão' + (real.length < CHAVES.length ? ' em ' + real.map(function (k) { return LINHAS[k].nome; }).join(', ') : ''));
+  if (z.metas === true) o.push('metas, pesos e dias ausentes');
+  if (o.length) ev.push('Apagou ' + o.join(' e ') + ' de ' + (todos ? 'todos os meses' : meses.map(nomeMes).join(', ')));
+  if (z.soltos === true) {
+    const fora = d.pessoas.filter(function (p) { return !p.email; }).map(function (p) { return p.id; });
+    d.pessoas = d.pessoas.filter(function (p) { return p.email; });
+    Object.keys(d.meses).forEach(function (m) { fora.forEach(function (id) { delete d.meses[m][id]; }); if (!Object.keys(d.meses[m]).length) delete d.meses[m]; });
+    Object.keys(d.nomes).forEach(function (n) { if (fora.indexOf(d.nomes[n]) !== -1) delete d.nomes[n]; });
+    if (fora.length) ev.push('Apagou ' + fora.length + (fora.length === 1 ? ' nome antigo que não estava' : ' nomes antigos que não estavam') + ' em Usuários');
+  }
+  if (z.nomes === true && Object.keys(d.nomes).length) { d.nomes = {}; ev.push('Apagou quem é quem nas planilhas'); }
+  return meses.flatMap(function (m) { return tipos.map(function (t) { return caminhoLinhas(m, t); }); });
 }
 
 /** Confere uma planilha já lida pela página: um tipo e um mês, com as linhas dele. */
@@ -280,14 +335,16 @@ export function planilhaLimpa(p) {
   const linhas = p.linhas.map(function (l) {
     const x = { c: txt(l.c, 20), l: txt(l.l, 80), r: txt(l.r, 80), d: txt(l.d, 10), x: txt(l.x, 60) };
     if (!x.r || !/^\d{4}-\d{2}-\d{2}$/.test(x.d) || x.d.slice(0, 7) !== p.mes) throw new Invalido('A planilha tem linhas fora do mês ou sem responsável.');
+    if (tipo === 'ia' && /^(sim|\d{4}-\d{2}-\d{2})$/.test(l.fim)) x.fim = l.fim;
     return x;
   });
-  return { tipo: tipo, mes: p.mes, linhas: linhas, arquivo: txt(p.arquivo, 80), trocar: p.trocar === true };
+  return { tipo: tipo, mes: p.mes, linhas: linhas, arquivo: txt(p.arquivo, 80), trocar: p.trocar === true || p.substituir === true, substituir: p.substituir === true };
 }
-/** O que as contas usam das linhas do mês: quantas, até que dia e quantas de cada nome (todas e sem repetir). */
-function resumoDe(linhas) {
+/** O que as contas usam das linhas do mês: quantas, até que dia e quantas de cada nome (ver porNome, lá em cima). */
+function resumoDe(linhas, tipo) {
   const porNome = Object.create(null), vistas = new Set();   // sem protótipo: o nome vem da planilha
   linhas.forEach(function (l) {
+    if (tipo === 'ia') { const n = porNome[l.r] = porNome[l.r] || [0, 0, 0]; contaIA(l).forEach(function (sim, i) { if (sim) n[i]++; }); return; }
     const chave = [norm(l.r), l.c || norm(l.l), l.d].join('|'), n = porNome[l.r] = porNome[l.r] || [0, 0];
     n[0]++;
     if (!vistas.has(chave)) { vistas.add(chave); n[1]++; }
@@ -305,14 +362,17 @@ export function somarLinhas(antes, novas, nomes) {
   const ficaram = Array.from(filas.values()).flat();
   return { novas: n, ficaram: ficaram, linhas: ficaram.concat(novas).sort(function (a, b) { return a.d.localeCompare(b.d); }) };
 }
-/** O que as planilhas trazem de novo, na ordem em que seriam gravadas. */
+const queContam = function (linhas, regras) { return linhas.filter(function (l) { return contaIA(l)[qual('ia', regras)]; }).length; };
+/** O que as planilhas trazem de novo, na ordem em que seriam gravadas. Na de IA, também quantas contam no mês (contam) e quais
+ *  linhas da planilha não contam, por estarem canceladas (fora: as posições). */
 async function conferir(planilhas) {
-  const a = await lerJson(CAMINHO), nomes = completo(a && a.dados).nomes, mem = {}, saida = [];
+  const a = await lerJson(CAMINHO), d = completo(a && a.dados), nomes = d.nomes, mem = {}, saida = [];
   for (const p of planilhas) {
     const c = caminhoLinhas(p.mes, p.tipo);
     if (!mem[c]) { const f = await lerJson(c); mem[c] = f ? f.dados.linhas : []; }
     const j = somarLinhas(mem[c], p.linhas, nomes);
     saida.push({ tipo: p.tipo, mes: p.mes, novas: j.novas, ja: p.linhas.length - j.novas, total: j.linhas.length, ficaram: j.ficaram.length, quais: j.ficaram.slice(0, 50) });
+    if (p.tipo === 'ia') Object.assign(saida[saida.length - 1], { contam: queContam(j.linhas, d.regras), fora: p.linhas.map(function (l, i) { return contaIA(l)[qual('ia', d.regras)] ? -1 : i; }).filter(function (i) { return i !== -1; }) });
     mem[c] = j.linhas;
   }
   return saida;
@@ -320,7 +380,8 @@ async function conferir(planilhas) {
 const limpas = function (l) { return (Array.isArray(l) ? l : []).slice(0, 24).map(planilhaLimpa); };
 
 /** Várias mudanças de uma vez, tudo ou nada: novos (pessoas), pessoas, nomes (nome na planilha → pessoa, '' = não contar),
- *  meses (metas, pesos, realizado...), regras e planilhas (somam ao mês; trocar: true põe no lugar do que havia).
+ *  meses (metas, pesos, realizado...), regras e planilhas (somam ao mês; trocar: true põe no lugar do que havia;
+ *  substituir: true também tira o que foi corrigido à mão naquele indicador) e zerar (apaga antes do resto; ver zerar).
  *  soVazios: não troca o que já estava lançado nos meses. */
 async function gravar(corpo, eu) {
   const planilhas = limpas(corpo.planilhas);
@@ -333,6 +394,8 @@ async function gravar(corpo, eu) {
       if (!d.pessoas.some(function (p) { return p.id === id; })) throw new Invalido('Pessoa não encontrada no time.');
       return id;
     };
+    const esvaziar = zerar(d, corpo.zerar, ev);
+    planilhas.forEach(function (p) { if (p.substituir) { const k = [DA_PLANILHA[p.tipo]]; limparMes(d, p.mes, { real: k, base: k }); } });
     gravarPessoas(d, corpo, usuarios, refs, ev, marcar);
     comUsuarios(d, usuarios);   // quem ganhou ou perdeu o login agora: nome e grupo certos já na resposta
     const nomes = obj(corpo.nomes);
@@ -346,14 +409,21 @@ async function gravar(corpo, eu) {
     gravarRegras(d, corpo.regras, ev);
     // As linhas só depois de conferir tudo, e antes do resumo: se der erro aqui, o painel continua com os números de antes.
     // Tentar de novo não soma duas vezes: o que já entrou é reconhecido
+    for (const c of esvaziar) {   // sem isto, a próxima planilha acharia as linhas apagadas e não contaria como novas
+      const f = await lerJson(c);
+      if (!f || !f.dados.linhas.length) continue;
+      try { await gravarJson(c, { linhas: [] }, { etag: f.etag }); } catch (e) { if (conflito(e)) continue tentar; throw e; }
+    }
     for (const p of planilhas) {
       const c = caminhoLinhas(p.mes, p.tipo), f = await lerJson(c), j = somarLinhas(f && !p.trocar ? f.dados.linhas : [], p.linhas, d.nomes);
       try { await gravarJson(c, { linhas: j.linhas }, { etag: f && f.etag }); }
       catch (e) { if (conflito(e) || !f) continue tentar; throw e; }
       if (p.novas === undefined) p.novas = p.trocar && f ? somarLinhas(f.dados.linhas, p.linhas, d.nomes).novas : j.novas;
+      const fora = p.tipo === 'ia' ? j.linhas.length - queContam(j.linhas, d.regras) : 0;
+      if (p.tipo === 'ia' && p.mudou === undefined) p.mudou = !!f && queContam(f.dados.linhas, d.regras) !== j.linhas.length - fora;
       d.planilhas[p.mes] = d.planilhas[p.mes] || {};
-      d.planilhas[p.mes][p.tipo] = Object.assign({ arquivo: p.arquivo, em: new Date().toISOString(), por: eu.nome, novas: p.novas }, resumoDe(j.linhas));
-      ev.push('Subiu a planilha de ' + (p.tipo === 'vendas' ? 'vendas' : 'reuniões') + ' de ' + nomeMes(p.mes) + ': ' + p.novas + (p.novas === 1 ? ' nova, ' : ' novas, ') + j.linhas.length + ' no mês' + (p.trocar ? ' (trocou as que estavam)' : ''));
+      d.planilhas[p.mes][p.tipo] = Object.assign({ arquivo: p.arquivo, em: new Date().toISOString(), por: eu.nome, novas: p.novas }, resumoDe(j.linhas, p.tipo));
+      ev.push('Subiu a planilha de ' + NOME_PLANILHA[p.tipo] + ' de ' + nomeMes(p.mes) + ': ' + p.novas + (p.novas === 1 ? ' nova, ' : ' novas, ') + j.linhas.length + ' no mês' + (fora ? ', ' + fora + (fora === 1 ? ' cancelada não conta' : ' canceladas não contam') : '') + (p.substituir ? ' (substituiu os dados que estavam)' : p.trocar ? ' (trocou as que estavam)' : ''));
     }
     for (const [id, grupo] of marcas) {   // só a marca: o resto do usuário fica como está agora no banco
       const u = await banco.porId(id);
@@ -362,7 +432,7 @@ async function gravar(corpo, eu) {
     const guardar = Object.assign({}, d, { pessoas: d.pessoas.map(function (p) { return { id: p.id, nome: p.nome, email: p.email || '', grupo: p.grupo, situacao: p.situacao || 'ativo' }; }) });
     try { await gravarJson(CAMINHO, guardar, { etag: a && a.etag }); }
     catch (e) { if (conflito(e) || !a) continue; throw e; }
-    return { painel: Object.assign(paraPainel(d, usuarios), { entraram: planilhas.map(function (p) { return { tipo: p.tipo, mes: p.mes, novas: p.novas }; }) }), eventos: ev };
+    return { painel: Object.assign(paraPainel(d, usuarios), { entraram: planilhas.map(function (p) { return Object.assign({ tipo: p.tipo, mes: p.mes, novas: p.novas }, p.tipo === 'ia' ? { mudou: p.mudou } : {}); }) }), eventos: ev };
   }
   return null;
 }
@@ -405,7 +475,7 @@ export async function metas(request, corpo, anotar) {
     for (const tipo of Object.keys(DA_PLANILHA)) {
       const f = await lerJson(caminhoLinhas(corpo.mes, tipo));
       saida[tipo] = (f ? f.dados.linhas : []).filter(function (l) { return d.nomes[norm(l.r)] === id; })
-        .map(function (l) { return { c: l.c, l: l.l, d: l.d, x: l.x }; }).sort(function (x, y) { return x.d.localeCompare(y.d) || x.l.localeCompare(y.l); });
+        .map(function (l) { return { c: l.c, l: l.l, d: l.d, x: tipo === 'ia' && !contaIA(l)[qual(tipo, d.regras)] ? l.x + ' (não conta)' : l.x }; }).sort(function (x, y) { return x.d.localeCompare(y.d) || x.l.localeCompare(y.l); });
     }
     return resposta(200, saida);
   } catch (e) {
