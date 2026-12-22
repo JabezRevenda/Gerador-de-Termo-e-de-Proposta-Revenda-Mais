@@ -1059,6 +1059,9 @@ body.editing .nav-home:hover .nav-ed{display:inline-block}
 .fu-res span{font-size:13.5px;color:var(--text-heading, #111827);font-weight:600}
 @media (max-width:1100px){.fu-linha{grid-template-columns:repeat(4,minmax(0,1fr))}}
 /* Follow-up SDR: as mesmas peças do Follow-up (fu-campos, fu-passo, fu-caixa), mais as tags, os contatos da cadência, os leads e os indicadores */
+/* muitas abas: numa tela menor passam para outra linha inteiras, sem quebrar o nome (no celular a barra rola) */
+.fs-abas .tab{white-space:nowrap}
+@media (min-width:861px){.fs-abas{flex-wrap:wrap}}
 .fs-n{display:inline-grid;place-items:center;min-width:20px;height:18px;margin-left:7px;padding:0 6px;border-radius:999px;font-size:11px;font-weight:700;background:color-mix(in srgb,var(--text-heading, #111827) 9%,transparent);color:var(--text-label, #444)}
 .fs-n:empty{display:none}
 .tab.active .fs-n{background:var(--red, #E8003D);color:#fff}
@@ -3706,7 +3709,7 @@ function renderFsdr(){
     <div class="t-head"><div><div class="eyebrow">Trilha de follow-up · SDR</div>${T('h1','fs.title','Follow-up do SDR')}${T('p','fs.lead2','Escolha a cadência conforme a situação do lead, preencha os dados do cliente uma vez e copie a mensagem pronta para colar no WhatsApp. Coloque o lead na cadência para acompanhar quem respondeu e por que não avançou.','class="lead"')}</div>
     <div class="rule"><div class="q">“</div><div class="t"><small>Regra de ouro</small>${T('b','fs.regra.b','Uma situação, uma aba, uma mensagem por vez.')}${T('p','fs.regra.p','Comece pelo modelo 1. Se não houver resposta, siga para a segunda tentativa e, por último, para a mensagem de encerramento.')}</div></div></div>
     <div class="pb-stats">${[[L.length,'cadências por situação do lead'],[fsCampos().length,'tags que preenchem as mensagens'],[fim,'dias até o último contato'],[N,'mensagens prontas']].map((s,i)=>`<div class="pb-stat ${i===3?'hl':''}"><b>${s[0]}</b><span>${s[1]}</span></div>`).join('')}</div>
-    <div class="tabs" role="tablist">${L.map(x=>aba(x.id,esc(x.n),x.msgs.length)).join('')}${aba('mat','Conteúdos para enviar')}${NO_SITE?aba('leads','Leads na cadência',fsAbertos(),'fsNLeads')+aba('ind','Indicadores'):''}</div>
+    <div class="tabs fs-abas" role="tablist">${L.map(x=>aba(x.id,esc(x.n),x.msgs.length)).join('')}${aba('mat','Conteúdos para enviar')}${NO_SITE?aba('leads','Leads na cadência',fsAbertos(),'fsNLeads')+aba('ind','Indicadores'):''}</div>
     ${extra==='mat'?`<div class="fu-campos fs-frase"><div class="fu-campos-h"><b>Frase antes do material</b><span>Entra quando a mensagem não tem a tag [Material] e você escolhe um material no contato.${state.edit?' Clique para editar.':''}</span></div>${T('p','fs.mat.frase',FS_MAT_FRASE)}</div>${fuMatHTML()}`
       :extra==='leads'?fsLeadsHTML():extra==='ind'?fsIndHTML():tr?fsCadenciaHTML(tr):`<div class="fu-campos">${fsCadVaziaHTML()}</div>`}`;
   abaAVista();
