@@ -28,12 +28,12 @@ const CHAVES = Object.keys(LINHAS);
 // Qual linha cada planilha preenche; Renovações a gestão lança à mão (e IA, no mês que não tem planilha)
 const DA_PLANILHA = { vendas: 'novas', reunioes: 'reun', ia: 'ia' };
 const NOME_PLANILHA = { vendas: 'vendas', reunioes: 'reuniões', ia: 'IA' };
-// verde/amarelo: faixas da cor; teto: máximo do resultado; tetoPor: o teto vale em cada linha ou só no total;
+// verde/amarelo: faixas da cor; tetos: até quantos % cada linha conta (0 = sem limite); a soma do mês não tem limite;
 // repetida: a mesma loja, no mesmo dia, com o mesmo comercial, conta cada linha da planilha ou uma vez só;
 // iaCancelada: 'mes' = não conta a IA cancelada no mesmo mês da contratação (cancelada depois, continua contando no mês em
 // que foi vendida); 'nunca' = cancelada não conta, seja quando for; 'sempre' = conta do mesmo jeito;
 // feriados: dias sem expediente além dos feriados nacionais (que o metas.js já conhece)
-export const REGRAS = { verde: 100, amarelo: 85, teto: 150, tetoPor: 'linha', repetida: 'todas', iaCancelada: 'mes', feriados: [] };
+export const REGRAS = { verde: 100, amarelo: 85, tetos: { novas: 0, ia: 0, renov: 150, reun: 150 }, repetida: 'todas', iaCancelada: 'mes', feriados: [] };
 const SITUACOES = ['ativo', 'saiu', 'fora'];
 const NOVO = 'novo:';                  // pessoa criada no mesmo pedido: 'novo:<qualquer coisa>' vira o id dela
 const MAX_LINHAS = 5000;
@@ -44,8 +44,10 @@ const obj = function (v) { return v && typeof v === 'object' && !Array.isArray(v
 class Invalido extends Error {}
 
 function completo(d) {
-  const x = obj(d);
-  return { pessoas: Array.isArray(x.pessoas) ? x.pessoas : [], regras: Object.assign({}, REGRAS, x.regras), nomes: obj(x.nomes), meses: obj(x.meses), planilhas: obj(x.planilhas) };
+  const x = obj(d), regras = Object.assign({}, REGRAS, x.regras);
+  regras.tetos = Object.assign({}, REGRAS.tetos, obj(regras.tetos));
+  delete regras.teto; delete regras.tetoPor;   // como era antes: um limite só, para todas as linhas
+  return { pessoas: Array.isArray(x.pessoas) ? x.pessoas : [], regras: regras, nomes: obj(x.nomes), meses: obj(x.meses), planilhas: obj(x.planilhas) };
 }
 
 /** Passa os meses e os nomes de uma pessoa para outra e tira a primeira. Campo a campo: o que a outra já tem vale mais, o
@@ -285,14 +287,18 @@ function gravarMeses(d, corpo, idDe, ev) {
 function gravarRegras(d, r, ev) {
   if (!r) return;
   const n = Object.assign({}, d.regras);
-  ['verde', 'amarelo', 'teto'].forEach(function (k) { if (r[k] !== undefined) n[k] = numero(r[k], 1000, k); });
+  ['verde', 'amarelo'].forEach(function (k) { if (r[k] !== undefined) n[k] = numero(r[k], 1000, k); });
   if (n.amarelo > n.verde) throw new Invalido('O amarelo precisa começar antes do verde.');
-  if (n.teto < 100) throw new Invalido('O teto precisa ser de pelo menos 100%.');
-  if (r.tetoPor) n.tetoPor = r.tetoPor === 'total' ? 'total' : 'linha';
+  n.tetos = Object.assign({}, n.tetos);
+  CHAVES.forEach(function (k) {
+    if (!(k in obj(r.tetos))) return;
+    n.tetos[k] = vazio(r.tetos[k]) ? 0 : numero(r.tetos[k], 1000, 'limite de ' + LINHAS[k].nome);
+    if (n.tetos[k] && n.tetos[k] < 100) throw new Invalido('O limite de ' + LINHAS[k].nome + ' precisa ser de pelo menos 100%, ou vazio para não ter limite.');
+  });
   if (r.repetida) n.repetida = r.repetida === 'uma' ? 'uma' : 'todas';
   if (r.iaCancelada) n.iaCancelada = ['mes', 'nunca', 'sempre'].indexOf(r.iaCancelada) !== -1 ? r.iaCancelada : 'mes';
   if (r.feriados) n.feriados = Array.from(new Set((Array.isArray(r.feriados) ? r.feriados : []).filter(function (x) { return /^20\d{2}-\d{2}-\d{2}$/.test(x); }))).sort().slice(0, 100);
-  if (JSON.stringify(n) !== JSON.stringify(d.regras)) ev.push('Mudou as regras: verde a partir de ' + n.verde + '%, amarelo de ' + n.amarelo + '%, teto de ' + n.teto + '% ' + (n.tetoPor === 'total' ? 'só no total' : 'em cada linha') +
+  if (JSON.stringify(n) !== JSON.stringify(d.regras)) ev.push('Mudou as regras: verde a partir de ' + n.verde + '%, amarelo de ' + n.amarelo + '%, limite por linha: ' + CHAVES.map(function (k) { return LINHAS[k].nome + ' ' + (n.tetos[k] ? n.tetos[k] + '%' : 'sem limite'); }).join(', ') +
     ', reunião repetida no dia conta ' + (n.repetida === 'uma' ? 'uma vez' : 'cada uma') + ', IA cancelada ' + { mes: 'no mesmo mês não conta', nunca: 'nunca conta', sempre: 'conta' }[n.iaCancelada] + (n.feriados.length ? ', dias sem expediente: ' + n.feriados.join(', ') : ''));
   d.regras = n;
 }

@@ -224,7 +224,7 @@ function ranking(todos, aberto) {
     LINHAS.map((k) => '<th>' + k.nome + '</th>').join('') + '<th>Situação</th></tr></thead><tbody>' + (l.map(({ p, c }) => {
       const tem = c && c.tem, r = (P.meses[mes] || {})[p.id];
       return '<tr' + (tem ? '' : ' class="sem-meta"') + '><td><button type="button" class="nome" data-a="ver" data-v="' + esc(p.id) + '">' + (tem ? ++pos + '. ' : '') + esc(p.nome) + '</button><small>' + ponto(p.grupo) + '</small></td>' +
-        '<td>' + (tem ? RMMetas.barra(c.total, c.st, P.regras) : '') + '</td><td><b>' + (tem ? pct(c.total) : '–') + '</b></td>' + (aberto ? '<td>' + (tem && c.proj ? pct(c.proj.total) : '–') + '</td>' : '') +
+        '<td>' + (tem ? RMMetas.barra(c.total, c.st) : '') + '</td><td><b>' + (tem ? pct(c.total) : '–') + '</b></td>' + (aberto ? '<td>' + (tem && c.proj ? pct(c.proj.total) : '–') + '</td>' : '') +
         LINHAS.map((k) => { const x = c && c.ls.find((z) => z.k === k.k); return '<td>' + (x && (x.meta || x.real) ? n1(x.real) + (x.meta ? '/' + x.meta : '') : '–') + '</td>'; }).join('') +
         '<td>' + (c ? RMMetas.etiqueta(c) : '<span class="mt-tag t-nd">' + (r ? 'sem meta' : 'nada lançado') + '</span>') + '</td></tr>';
     }).join('') || '<tr><td colspan="9">Ninguém neste grupo.</td></tr>') + '</tbody></table></div></section>';
@@ -552,8 +552,8 @@ function vTime() {
         '<td class="mt-esq"><select id="s' + i + '" ' + d('situacao') + '>' + opcao('ativo', p.situacao, 'No painel') + opcao('saiu', p.situacao, 'Saiu: só nos meses que já tem') + opcao('fora', p.situacao, 'Fora do painel e das médias') + '</select></td></tr>';
     }).join('') + '</tbody></table></div></section>' +
     '<section class="mt-card solto"><h2>Regras</h2><div class="mt-sub">Valem para a calculadora de todo mundo, em todos os meses.</div><form id="fRegras" novalidate><div class="campos">' +
-      '<label>Verde a partir de (%)<input type="number" id="rVerde" min="0" value="' + R.verde + '"/></label><label>Amarelo a partir de (%)<input type="number" id="rAmarelo" min="0" value="' + R.amarelo + '"/></label><label>Teto (%)<input type="number" id="rTeto" min="100" value="' + R.teto + '"/></label>' +
-      '<label>O teto vale<select id="rTetoPor">' + opcao('linha', R.tetoPor, 'em cada indicador e no total') + opcao('total', R.tetoPor, 'só no total') + '</select></label>' +
+      '<label>Verde a partir de (%)<input type="number" id="rVerde" min="0" value="' + R.verde + '"/></label><label>Amarelo a partir de (%)<input type="number" id="rAmarelo" min="0" value="' + R.amarelo + '"/></label>' +
+      LINHAS.map((l) => '<label>' + l.nome + ': conta até (%)<input type="number" id="rTeto_' + l.k + '" min="100" placeholder="sem limite" value="' + (R.tetos[l.k] || '') + '"/></label>').join('') +
       '<label>Mesma loja, mesmo dia e mesmo comercial na planilha de reuniões<select id="rRepetida">' + opcao('todas', R.repetida, 'conta cada linha, como no Power BI') + opcao('uma', R.repetida, 'conta uma vez só') + '</select></label>' +
       '<label>IA cancelada<select id="rIa">' + opcao('mes', R.iaCancelada, 'não conta se cancelou no mês da contratação') + opcao('nunca', R.iaCancelada, 'nunca conta, mesmo cancelada depois') + opcao('sempre', R.iaCancelada, 'conta do mesmo jeito') + '</select></label>' +
       '<label>Dias sem expediente, além dos feriados nacionais<input type="text" id="rFeriados" placeholder="24/12/2026, 31/12/2026" value="' + R.feriados.map((d) => d.split('-').reverse().join('/')).join(', ') + '"/></label></div><button type="submit" class="mt-b on">Salvar regras</button></form></section>' +
@@ -792,7 +792,7 @@ document.addEventListener('submit', (e) => {
   if (e.target.id === 'fRegras') {
     const datas = $('rFeriados').value.split(/[,;\s]+/).filter(Boolean), iso = datas.map(RMMetas.dataDe), ruim = datas.filter((d, i) => !iso[i]);
     if (ruim.length) { recado('Não entendi esta data: ' + ruim[0] + '. Use dd/mm/aaaa.', true); return; }
-    gravarERedesenhar({ regras: { verde: $('rVerde').value, amarelo: $('rAmarelo').value, teto: $('rTeto').value, tetoPor: $('rTetoPor').value, repetida: $('rRepetida').value, iaCancelada: $('rIa').value, feriados: iso } }, 'Regras salvas');
+    gravarERedesenhar({ regras: { verde: $('rVerde').value, amarelo: $('rAmarelo').value, tetos: Object.fromEntries(LINHAS.map((l) => [l.k, $('rTeto_' + l.k).value])), repetida: $('rRepetida').value, iaCancelada: $('rIa').value, feriados: iso } }, 'Regras salvas');
   }
 });
 ['dragover', 'dragleave', 'drop'].forEach((n) => document.addEventListener(n, (e) => {
