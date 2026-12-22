@@ -4,6 +4,8 @@ import assert from 'node:assert/strict';
 process.env.SESSAO_SEGREDO = 'segredo-de-teste';
 const { POST: sessao, registro: regSessao } = await import('../api/sessao.js');
 const { POST: usuarios, registro: regUsuarios } = await import('../api/usuarios.js');
+const { blob } = await import('../api/_comum.js');
+blob.get = async function () { return null; };   // o time do Painel de gestão, que a lista de usuários consulta
 const { banco, exigir, hashCodigo, hashSenha, confereSenha, senhaFraca } = await import('../api/_sessao.js');
 const { criarToken, lerToken } = await import('../api/_token.js');
 const { normalizar, efetivas, pode } = await import('../api/_permissoes.js');
@@ -150,4 +152,25 @@ for (const [papel, fica] of [['consultor', false], ['externo', false], ['sdr', f
   r = await chamar(usuarios, { acao: 'salvar', usuario: { nome: 'Pessoa ' + papel, email: papel + '.gestao@revendamais.com.br', papel: papel, permissoes: ['processos', 'gestao'] } }, gestoraCookie);
   assert.equal(r.json.usuario.permissoes.includes('gestao'), fica, papel);
 }
+/* ---------- Comercial interno ou externo: não depende do papel e não é acesso ---------- */
+const lista = async function () { const x = await chamar(usuarios, { acao: 'listar' }, gestoraCookie); return Object.fromEntries(x.json.usuarios.map(function (u) { return [u.email, u]; })); };
+blob.get = async function () { return { statusCode: 200, stream: new Response(JSON.stringify({ pessoas: [{ id: 'g', email: 'gestora@revendamais.com.br', grupo: 'externo', situacao: 'ativo' }] })).body, blob: { etag: 'e' } }; };
+let us = await lista();
+assert.equal(us['carla@revendamais.com.br'].comercial, 'externo');   // sem escolha, vale o papel
+assert.equal(us['gestora@revendamais.com.br'].comercial, 'externo');  // posta no time pelo painel, antes de existir a escolha
+// O próprio administrador se marca, sem mudar o papel nem o acesso
+const minhas = us['gestora@revendamais.com.br'].permissoes.length;
+r = await chamar(usuarios, { acao: 'comercial', id: gestora.id, comercial: 'interno' }, gestoraCookie);
+assert.equal(r.status, 200); assert.equal(r.json.usuario.comercial, 'interno'); assert.equal(r.json.usuario.papel, 'admin'); assert.equal(r.json.usuario.permissoes.length, minhas);
+r = await chamar(usuarios, { acao: 'salvar', usuario: { id: gestora.id, nome: 'Gestora', email: gestora.email, papel: 'admin', comercial: 'externo' } }, gestoraCookie);
+assert.equal(r.status, 200); assert.equal(r.json.usuario.comercial, 'externo');
+assert.equal((await chamar(usuarios, { acao: 'comercial', id: gestora.id, comercial: 'chefe' }, gestoraCookie)).status, 400);
+// A marca não vira permissão, e salvar sem dizer nada (tela antiga aberta) não apaga a escolha
+const carla = us['carla@revendamais.com.br'];
+r = await chamar(usuarios, { acao: 'comercial', id: carla.id, comercial: 'nao' }, gestoraCookie);
+assert.equal(r.json.usuario.comercial, ''); assert.deepEqual(r.json.usuario.permissoes, carla.permissoes); assert.deepEqual(r.json.usuario.permissoesSalvas, carla.permissoesSalvas);
+r = await chamar(usuarios, { acao: 'salvar', usuario: { id: carla.id, nome: 'Carla Externa', email: carla.email, papel: 'personalizado', permissoes: ['hub.crm', 'comercial.interno', 'inventada'] } }, gestoraCookie);
+assert.equal(r.json.usuario.comercial, ''); assert.deepEqual(r.json.usuario.permissoes, ['hub.crm']);
+assert.ok(eventos.some(function (e) { return e === 'usuarios: Alterou o usuário Carla Externa: comercial: não é comercial'; }));
+
 console.log('ok: sessao e usuarios');

@@ -55,6 +55,9 @@ table { width: 100%; border-collapse: collapse; font-size: 14px; }
 th { text-align: left; font-size: 12px; font-weight: 500; color: var(--muted); padding: 12px; border-bottom: 1px solid var(--border); white-space: nowrap; }
 td { padding: 12px; border-bottom: 1px solid var(--border); color: var(--heading); vertical-align: middle; }
 tr:last-child td { border-bottom: 0; }
+td select { height: 34px; font-size: 13px; color: var(--heading); background: var(--card); border: 1px solid var(--border-input); border-radius: 10px; padding: 0 8px; max-width: 100%; }
+td select.nao { color: var(--muted); } td select:disabled { opacity: .55; }
+.recado { font-size: 13px; color: var(--muted); padding: 8px 20px 2px; min-height: 27px; }
 tbody tr { cursor: pointer; }
 tbody tr:hover td { background: var(--bg-hover); }
 td.pessoa b { display: block; font-weight: 600; white-space: nowrap; }
@@ -146,6 +149,7 @@ td .t-soft { color: var(--muted); font-size: 13px; white-space: nowrap; }
   td.pessoa { grid-column: 1 / -1; }
   td.pessoa b { white-space: normal; }
   td.so-largo { display: none; }
+  td.comercial { grid-column: 1 / -1; order: 9; } td.comercial select { width: 100%; height: 40px; }
   td.vazio { grid-column: 1 / -1; }
 }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; } }
@@ -172,6 +176,7 @@ td .t-soft { color: var(--muted); font-size: 13px; white-space: nowrap; }
     <div class="filtros">
       <input id="busca" type="search" placeholder="Buscar por nome ou e-mail" aria-label="Buscar"/>
       <select id="fPapel" aria-label="Papel"></select>
+      <select id="fComercial" aria-label="Comercial"></select>
       <select id="fSituacao" aria-label="Situação">
         <option value="">Todas as situações</option>
         <option value="ativo">Ativos</option>
@@ -179,10 +184,11 @@ td .t-soft { color: var(--muted); font-size: 13px; white-space: nowrap; }
         <option value="inativo">Desativados</option>
       </select>
     </div>
+    <p class="recado" id="recado" role="status">Em <b>Comercial</b>, escolha quem é interno e quem é externo: é o que vale nas metas e no Painel de gestão. Não muda o que a pessoa acessa.</p>
     <div class="tabela-wrap">
       <table>
-        <thead><tr><th scope="col">Pessoa</th><th scope="col">Papel</th><th scope="col" class="so-largo">Pode usar</th><th scope="col">Situação</th><th scope="col" class="so-largo">Último acesso</th><th scope="col"><span class="sr-only">Ações</span></th></tr></thead>
-        <tbody id="lista"><tr><td colspan="6" class="vazio">Carregando…</td></tr></tbody>
+        <thead><tr><th scope="col">Pessoa</th><th scope="col">Papel</th><th scope="col">Comercial</th><th scope="col" class="so-largo">Pode usar</th><th scope="col">Situação</th><th scope="col" class="so-largo">Último acesso</th><th scope="col"><span class="sr-only">Ações</span></th></tr></thead>
+        <tbody id="lista"><tr><td colspan="7" class="vazio">Carregando…</td></tr></tbody>
       </table>
     </div>
   </section>
@@ -201,6 +207,7 @@ const quando = (iso) => {
   return dias < 1 && d.getDate() === new Date().getDate() ? 'Hoje, ' + h : dias < 2 ? 'Ontem, ' + h : d.toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit', year: '2-digit' });
 };
 const papelNome = (id) => (catalogo.papeis.find((p) => p.id === id) || {}).nome || id;
+const COMERCIAL = [['interno', 'Interno'], ['externo', 'Externo'], ['', 'Não é comercial']];
 const nomePerm = (() => { const m = {}; return (id) => { if (!Object.keys(m).length) catalogo.grupos.forEach((g) => { g.itens.forEach((i) => { m[i.id] = g.tipo === 'nivel' ? g.nome.split(' ')[0] + ': ' + i.nome : i.nome; }); (g.extras || []).forEach((i) => { m[i.id] = i.nome; }); }); return m[id] || id; }; })();
 
 function situacao(u) {
@@ -236,19 +243,22 @@ async function carregar() {
   } catch (e) {
     el('erro').textContent = e.message;
     el('erro').classList.remove('hidden');
-    el('lista').innerHTML = '<tr><td colspan="6" class="vazio">Não consegui carregar os usuários.</td></tr>';
+    el('lista').innerHTML = '<tr><td colspan="7" class="vazio">Não consegui carregar os usuários.</td></tr>';
   }
 }
 
 function desenhar() {
-  const q = RM.norm(el('busca').value), papel = el('fPapel').value, sit = el('fSituacao').value;
+  const q = RM.norm(el('busca').value), papel = el('fPapel').value, sit = el('fSituacao').value, com = el('fComercial').value;
   const ativos = usuarios.filter((u) => u.ativo);
+  el('fComercial').innerHTML = [['', 'Comerciais ou não'], ['interno', 'Internos'], ['externo', 'Externos'], ['nao', 'Não são comerciais']].map(([v, t]) =>
+    '<option value="' + v + '"' + (v === com ? ' selected' : '') + '>' + t + (v ? ' (' + ativos.filter((u) => (u.comercial || 'nao') === v).length + ')' : '') + '</option>').join('');
   el('kpis').innerHTML = [
     ['Usuários', usuarios.length], ['Ativos', ativos.length],
     ['Aguardando o 1º acesso', ativos.filter((u) => !u.temSenha).length], ['Entraram nos últimos 7 dias', ativos.filter((u) => u.ultimoAcesso && Date.now() - new Date(u.ultimoAcesso) < 7 * 864e5).length]
   ].map((k) => '<div class="kpi"><div class="kpi-l">' + k[0] + '</div><div class="kpi-v">' + k[1] + '</div></div>').join('');
   const lista = usuarios.filter((u) => {
     if (papel && u.papel !== papel) return false;
+    if (com && (!u.ativo || (u.comercial || 'nao') !== com)) return false;
     if (sit === 'ativo' && !u.ativo) return false;
     if (sit === 'inativo' && u.ativo) return false;
     if (sit === 'aguardando' && (!u.ativo || u.temSenha)) return false;
@@ -258,22 +268,39 @@ function desenhar() {
     const s = situacao(u), podeMexer = podeAlterar(u);
     return '<tr data-id="' + u.id + '"><td class="pessoa"><b>' + esc(u.nome || '—') + (u.id === euId ? ' <span class="tag neutro">você</span>' : '') + '</b><small>' + esc(u.email) + '</small></td>' +
       '<td><span class="papel' + (u.admin ? ' admin' : '') + '">' + esc(papelNome(u.papel)) + '</span></td>' +
+      '<td class="comercial"><select data-comercial="' + u.id + '"' + (u.comercial ? '' : ' class="nao"') + (podeMexer ? '' : ' disabled') + ' aria-label="Comercial: ' + esc(u.nome || u.email) + '">' + COMERCIAL.map((c) => '<option value="' + c[0] + '"' + (c[0] === u.comercial ? ' selected' : '') + '>' + c[1] + '</option>').join('') + '</select></td>' +
       '<td class="so-largo"><div class="chips">' + resumo(u).map((t) => '<span class="chip">' + esc(t) + '</span>').join('') + '</div></td>' +
       '<td><span class="tag ' + s[0] + '">' + s[1] + '</span></td>' +
       '<td class="so-largo"><span class="t-soft">' + quando(u.ultimoAcesso) + '</span></td>' +
       '<td class="acoes">' + (podeMexer ? '<button type="button" class="btn pequeno" data-link="' + u.id + '">' + (u.temSenha ? 'Novo link' : 'Link de acesso') + '</button>' : '') + '</td></tr>';
-  }).join('') : '<tr><td colspan="6" class="vazio">' + (usuarios.length ? 'Ninguém com esse filtro.' : 'Nenhum usuário ainda.') + '</td></tr>';
+  }).join('') : '<tr><td colspan="7" class="vazio">' + (usuarios.length ? 'Ninguém com esse filtro.' : 'Nenhum usuário ainda.') + '</td></tr>';
 }
 /** Quem não é administrador não mexe em administrador (nem em quem cuida de usuários). */
 const podeAlterar = (u) => souAdmin || !(u.admin || u.permissoesSalvas.includes('usuarios')) || u.id === euId;
 
 el('lista').addEventListener('click', (e) => {
+  if (e.target.closest('td.comercial')) return;
   const b = e.target.closest('[data-link]');
   if (b) { e.stopPropagation(); gerarLink(usuarios.find((u) => u.id === b.dataset.link)); return; }
   const tr = e.target.closest('tr[data-id]');
   if (tr) editar(usuarios.find((u) => u.id === tr.dataset.id));
 });
-['busca', 'fPapel', 'fSituacao'].forEach((id) => el(id).addEventListener(id === 'busca' ? 'input' : 'change', desenhar));
+el('lista').addEventListener('change', async (e) => {
+  const s = e.target.closest('[data-comercial]');
+  if (!s) return;
+  const id = s.dataset.comercial, v = s.value;
+  s.disabled = true;
+  try {
+    const r = await RM.api('usuarios', { acao: 'comercial', id, comercial: v || 'nao' });
+    usuarios = usuarios.map((u) => u.id === id ? r.usuario : u);
+    el('recado').innerHTML = '<b>' + esc(r.usuario.nome || r.usuario.email) + '</b> ' + ({ interno: 'agora é comercial interno', externo: 'agora é comercial externo', '': 'não é comercial' })[v] + '. Já vale no Painel de gestão.';
+    el('erro').classList.add('hidden');
+  } catch (x) { el('erro').textContent = x.message; el('erro').classList.remove('hidden'); }
+  desenhar();
+  const de = document.querySelector('[data-comercial="' + id + '"]');
+  if (de) de.focus();
+});
+['busca', 'fPapel', 'fComercial', 'fSituacao'].forEach((id) => el(id).addEventListener(id === 'busca' ? 'input' : 'change', desenhar));
 el('btnNovo').addEventListener('click', () => editar(null));
 
 /* ---------- Janela ---------- */
@@ -297,7 +324,7 @@ function abrirJanela(html, estreita) {
 function editar(u) {
   const novo = !u, eu = u && u.id === euId, travaAcesso = !!eu;
   const presetDe = (id) => catalogo.papeis.find((p) => p.id === id);
-  let papel = u ? u.papel : 'consultor';
+  let papel = u ? u.papel : 'consultor', comercial = u ? u.comercial : 'interno', escolheu = false;
   let marcadas = new Set(u ? u.permissoesSalvas : presetDe('consultor').permissoes);
   const html =
     '<div class="j-topo"><div><h2>' + (novo ? 'Novo usuário' : esc(u.nome || u.email)) + '</h2><p>' +
@@ -311,6 +338,8 @@ function editar(u) {
         (novo ? '' : '<small>Trocar o e-mail muda o login. O Controle e os documentos gerados ficam guardados pelo e-mail antigo.</small>') + '</div>' +
       '<div class="campo"><span class="rotulo">Papel</span><div class="papeis" id="uPapeis">' + catalogo.papeis.map((p) =>
         '<button type="button" data-papel="' + p.id + '" aria-pressed="false"' + (travaAcesso || (p.id === 'admin' && !souAdmin) ? ' disabled' : '') + '><b>' + esc(p.nome) + '</b><small>' + esc(p.desc) + '</small></button>').join('') + '</div></div>' +
+      '<div class="campo"><span class="rotulo">Comercial</span><div class="papeis" id="uComercial">' + COMERCIAL.map((c) => '<button type="button" data-com="' + c[0] + '" aria-pressed="false"><b>' + c[1] + '</b></button>').join('') + '</div>' +
+        '<small>Para as metas e o Painel de gestão. Serve para qualquer papel (administrador e gestor também vendem) e não muda o que a pessoa acessa.</small></div>' +
       '<div class="campo"><span class="rotulo">O que pode usar</span><div class="grupos" id="uGrupos"></div></div>' +
       (novo ? '' : '<label class="chave"><input type="checkbox" id="uAtivo"' + (u.ativo ? ' checked' : '') + (travaAcesso ? ' disabled' : '') + '/> Acesso ativo <span class="t-soft">(desmarcado, a pessoa sai na hora e não entra mais)</span></label>') +
       '<p class="erro-j hidden" id="uErro" role="alert"></p>' +
@@ -372,8 +401,13 @@ function editar(u) {
     if (!b || b.disabled) return;
     papel = b.dataset.papel;
     if (papel !== 'personalizado' && papel !== 'admin') marcadas = new Set(presetDe(papel).permissoes);
+    const doPapel = { consultor: 'interno', externo: 'externo' }[papel];
+    if (!escolheu && (doPapel || novo)) { comercial = doPapel || ''; mostrarComercial(); }   // acompanha o papel até alguém escolher
     desenharGrupos();
   });
+  const mostrarComercial = () => r.querySelectorAll('[data-com]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.com === comercial)));
+  r.querySelector('#uComercial').addEventListener('click', (e) => { const b = e.target.closest('[data-com]'); if (b && !b.disabled) { comercial = b.dataset.com; escolheu = true; mostrarComercial(); } });
+  mostrarComercial();
   desenharGrupos();
 
   const erroJ = (msg, campo) => {
@@ -395,7 +429,7 @@ function editar(u) {
     btn.disabled = true;
     try {
       const resp = await RM.api('usuarios', { acao: 'salvar', usuario: {
-        id: u ? u.id : undefined, nome, email, fone: r.querySelector('#uFone').value, papel, permissoes,
+        id: u ? u.id : undefined, nome, email, fone: r.querySelector('#uFone').value, papel, permissoes, comercial: comercial || 'nao',
         ativo: u ? r.querySelector('#uAtivo').checked : true } });
       j.fechar();
       await carregar();
@@ -410,7 +444,7 @@ function editar(u) {
       texto: '<b>' + RM.esc(u.nome || u.email) + '</b> não entra mais. Os dados da pessoa (Controle, documentos) continuam guardados pelo e-mail.<br><br>Se for só por um tempo, prefira desmarcar <b>Acesso ativo</b>.' })) return;
     try { await RM.api('usuarios', { acao: 'excluir', id: u.id }); j.fechar(); carregar(); } catch (e) { erroJ(e.message); }
   });
-  if (!podeAlterar(u || {})) { r.querySelectorAll('input, button.principal, #uExcluir, [data-papel]').forEach((x) => { x.disabled = true; }); erroJ('Só um administrador altera este usuário.'); }
+  if (!podeAlterar(u || {})) { r.querySelectorAll('input, button.principal, #uExcluir, [data-papel], [data-com]').forEach((x) => { x.disabled = true; }); erroJ('Só um administrador altera este usuário.'); }
   r.querySelector('#uNome').focus();
 }
 
