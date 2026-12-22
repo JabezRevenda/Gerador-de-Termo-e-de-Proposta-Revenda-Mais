@@ -13,7 +13,7 @@ export const config = {
     '/', '/index', '/index.html',
     '/hub', '/hub.html', '/processos', '/processos.html', '/distribuidor', '/distribuidor.html',
     '/calculadora', '/calculadora.html', '/custos', '/custos.html', '/acessos', '/acessos.html',
-    '/usuarios', '/usuarios.html', '/midia/:caminho*'
+    '/usuarios', '/usuarios.html', '/gestao', '/gestao.html', '/midia/:caminho*'
   ]
 };
 

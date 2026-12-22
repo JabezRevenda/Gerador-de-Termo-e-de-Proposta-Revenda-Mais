@@ -78,7 +78,7 @@
    * pergunta ao servidor quem é ("eu"); até a resposta, vale a cópia guardada no navegador.
    * Permissão na página só esconde o que a pessoa não usa: quem barra de verdade é o servidor. */
   const HUB = ['hub.renovacao', 'hub.crm', 'hub.propostas', 'hub.termoIa', 'hub.controle'];
-  const PRECISA = { hub: HUB, processos: ['processos'], distribuidor: ['distribuidor'], calculadora: ['calculadora'], custos: ['custos'], acessos: ['acessos'], usuarios: ['usuarios'] };
+  const PRECISA = { hub: HUB, processos: ['processos'], distribuidor: ['distribuidor'], calculadora: ['calculadora'], gestao: ['gestao'], custos: ['custos'], acessos: ['acessos'], usuarios: ['usuarios'] };
   function lerCopia() {
     try { const u = JSON.parse(localStorage.getItem(CHAVE_USUARIO) || 'null'); return u && u.email && Array.isArray(u.permissoes) ? u : null; } catch (e) { return null; }
   }
@@ -91,7 +91,7 @@
       const u = sessao.usuario, quais = [].slice.call(arguments);
       return !!u && (u.admin || quais.some(function (p) { return u.permissoes.indexOf(p) !== -1; }));
     },
-    /** Pode abrir a ferramenta (hub, processos, distribuidor, calculadora, custos, acessos, usuarios)? */
+    /** Pode abrir a ferramenta (hub, processos, distribuidor, calculadora, gestao, custos, acessos, usuarios)? */
     podeAbrir(id) { const p = PRECISA[id]; return !p || sessao.pode.apply(null, p); },
     /** Guarda o usuário que veio do servidor e avisa quem depende dele (perfil, menu, permissões). */
     definir(u) {
@@ -453,6 +453,7 @@
   ];
   // Administração: aparece no menu só para quem tem a permissão; abre fora da entrada, numa página própria
   const ADMIN = [
+    { id: 'gestao', nome: 'Painel de gestão', ico: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 18a8 8 0 1 1 16 0"/><path d="M12 18l4-5"/><path d="M8 21h8"/></svg>' },
     { id: 'usuarios', nome: 'Usuários e permissões', ico: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 2.9-6 6.5-6 1.4 0 2.7.4 3.7 1"/><rect x="14" y="14" width="7.5" height="6" rx="1.4"/><path d="M15.8 14v-1.5a2 2 0 0 1 4 0V14"/></svg>' },
     { id: 'acessos', nome: 'Acessos', ico: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>' },
     { id: 'custos', nome: 'Custos da IA', ico: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19h16M7 16V9M12 16V5M17 16v-4"/></svg>' }

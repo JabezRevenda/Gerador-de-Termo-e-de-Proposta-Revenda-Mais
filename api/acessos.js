@@ -4,7 +4,7 @@ import { resposta, deOutroSite, lerCorpo, lerJson } from './_comum.js';
 import { registrar, quemDe, diaDe, caminhoDia } from './_registro.js';
 import { exigir } from './_sessao.js';
 
-const FERRAMENTAS = { entrada: 'Entrada', hub: 'Hub Comercial', processos: 'Processos Comerciais', distribuidor: 'Distribuidor de Leads', calculadora: 'Calculadora', custos: 'Custos', acessos: 'Acessos', usuarios: 'Usuários' };
+const FERRAMENTAS = { entrada: 'Entrada', hub: 'Hub Comercial', processos: 'Processos Comerciais', distribuidor: 'Distribuidor de Leads', calculadora: 'Calculadora', gestao: 'Painel de gestão', custos: 'Custos', acessos: 'Acessos', usuarios: 'Usuários' };
 // Só aparecem no registro (não são páginas que se abrem)
 const OUTROS = { login: 'Login' };
 
