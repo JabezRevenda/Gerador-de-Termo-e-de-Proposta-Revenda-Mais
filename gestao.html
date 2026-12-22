@@ -8,7 +8,7 @@
 <script src="/comum.js"></script>
 <style>
 /* Painel de gestão (permissão "gestao"; api/_metas.js): a calculadora de metas de todos os comerciais, as médias dos
-   internos, dos externos e geral, as planilhas de vendas e de reuniões e o time. A calculadora, as contas e a leitura
+   internos, dos externos e geral, as planilhas de vendas, de reuniões e de IA e o time. A calculadora, as contas e a leitura
    das planilhas são do metas.js, as mesmas do Controle do hub. */
 * { box-sizing: border-box; margin: 0; padding: 0; }
 html { scrollbar-gutter: stable; }
@@ -182,13 +182,13 @@ function vGeral() {
   const cab = titulo('Time em ' + nomeMes(mes), esc(RMMetas.fonte(P.ate[mes])));
   const avisos = avisoSoltos() + (semDono.length ? '<div class="mt-dica solto" style="margin-top:0">' + plural(semDono.length, 'nome das planilhas ainda não conta', 'nomes das planilhas ainda não contam') + ' para ninguém: ' + esc(semDono.map((x) => x.nome).join(', ')) + '. <button type="button" class="mt-ver" data-a="aba" data-v="planilhas">Dizer quem é</button></div>' : '');
   if (!l.length) {
-    return cab + avisos + '<section class="mt-card solto"><h2>' + nomeMes(mes) + ' ainda não tem metas</h2><p class="mt-sub mt-espaco">Com as metas de cada um e as duas planilhas, as médias e o ranking aparecem aqui.</p><div class="mt-botoes">' +
+    return cab + avisos + '<section class="mt-card solto"><h2>' + nomeMes(mes) + ' ainda não tem metas</h2><p class="mt-sub mt-espaco">Com as metas de cada um e as planilhas, as médias e o ranking aparecem aqui.</p><div class="mt-botoes">' +
       '<button type="button" class="mt-b on" data-a="aba" data-v="metas">Lançar as metas</button><button type="button" class="mt-b" data-a="aba" data-v="planilhas">Subir as planilhas</button></div></section>' + ranking(todos, aberto);
   }
-  const semDados = l.every((x) => x.c.vazio) ? '<div class="mt-dica solto" style="margin-top:0">As metas de ' + nomeMes(mes) + ' já estão aqui. Agora faltam as planilhas de vendas e de reuniões. <button type="button" class="mt-ver" data-a="aba" data-v="planilhas">Subir as planilhas</button></div>' : '';
-  // IA e Renovações não vêm das planilhas: sem lançamento, contam 0 e puxam as médias para baixo
-  const faltam = semDados ? [] : LINHAS.filter((k) => (k.k === 'ia' || k.k === 'renov') && l.some((x) => x.c.ls.some((z) => z.k === k.k && z.meta && z.peso)) && l.every((x) => P.meses[mes][x.p.id].ajuste[k.k] === undefined));
-  const lancar = faltam.length ? '<div class="mt-dica solto" style="margin-top:0">' + faltam.map((k) => k.nome).join(' e ') + (faltam.length > 1 ? ' ainda não foram lançadas' : ' ainda não foi lançada') + ' em ' + nomeMes(mes) + ' e, por enquanto, contam 0 nas médias. <button type="button" class="mt-ver" data-a="aba" data-v="metas">Lançar</button></div>' : '';
+  const semDados = l.every((x) => x.c.vazio) ? '<div class="mt-dica solto" style="margin-top:0">As metas de ' + nomeMes(mes) + ' já estão aqui. Agora faltam as planilhas de vendas, de reuniões e de IA. <button type="button" class="mt-ver" data-a="aba" data-v="planilhas">Subir as planilhas</button></div>' : '';
+  // Renovações não vêm de planilha, e a de IA pode ainda não ter subido: sem lançamento, contam 0 e puxam as médias para baixo
+  const faltam = semDados ? [] : LINHAS.filter((k) => ((k.k === 'ia' && !(P.planilhas[mes] || {}).ia) || k.k === 'renov') && l.some((x) => x.c.ls.some((z) => z.k === k.k && z.meta && z.peso)) && l.every((x) => P.meses[mes][x.p.id].ajuste[k.k] === undefined));
+  const lancar = faltam.length ? '<div class="mt-dica solto" style="margin-top:0">' + faltam.map((k) => k.nome).join(' e ') + (faltam.length > 1 || faltam[0].k === 'renov' ? ' ainda não foram lançadas em ' + nomeMes(mes) + ' e, por enquanto, contam 0 nas médias. ' : ' ainda não tem planilha em ' + nomeMes(mes) + ' e, por enquanto, conta 0 nas médias. ') + (faltam[0].k === 'ia' ? '<button type="button" class="mt-ver" data-a="aba" data-v="planilhas">Subir a planilha de IA</button>' : '') + (faltam.length > 1 ? ' · ' : '') + (faltam[faltam.length - 1].k === 'renov' ? '<button type="button" class="mt-ver" data-a="aba" data-v="metas">Lançar Renovações</button>' : '') + '</div>' : '';
   const caixa = (t, g) => {
     const x = doGrupo(l, g), pr = x.filter((y) => y.c.proj), time = doGrupo(todos, g).length;   // sem meta no mês fica fora da média
     return RMMetas.kpi(t, x.some((y) => !y.c.vazio) ? pct(mediaDe(x), 1) : '–', (time > x.length ? n1(x.length) + ' de ' + n1(time) + ' com meta' : plural(x.length, 'pessoa', 'pessoas')) + (aberto && pr.length ? ' · projeção ' + pct(media(pr.map((y) => y.c.proj.total))) : ''), g);
@@ -338,7 +338,7 @@ function vMetas() {
       g = p.grupo;
       return topo + '<tr><td>' + esc(p.nome) + (p.semLogin ? '<small>sem login ativo</small>' : '') + '</td>' + cel(p, r) + (verPesos ? '<td data-soma="' + esc(p.id) + '"></td>' : '<td>' + campo(p, r, 'aus', '', 'Dias ausentes') + '</td><td data-res="' + esc(p.id) + '"></td>') + '</tr>';
     }).join('') || '<tr><td colspan="7">Ninguém neste grupo. Coloque as pessoas em Time e regras.</td></tr>') + '</tbody></table></div>' +
-    '<p class="mt-sub mt-legenda">' + (verPesos ? 'Os pesos de cada pessoa precisam somar 100%. O × tira o indicador só daquela pessoa e divide o peso entre os outros; o + põe de volta. Os pesos valem neste mês e nos próximos, até você mudar.' : 'Lojas novas e Reuniões vêm das planilhas (o número cinza). Digite só para corrigir; apague para voltar ao da planilha. IA e Renovações são lançadas aqui. Dias ausentes (férias, entrada no meio do mês) reduzem a meta na mesma proporção.') + '</p></section>';
+    '<p class="mt-sub mt-legenda">' + (verPesos ? 'Os pesos de cada pessoa precisam somar 100%. O × tira o indicador só daquela pessoa e divide o peso entre os outros; o + põe de volta. Os pesos valem neste mês e nos próximos, até você mudar.' : 'Lojas novas, IA e Reuniões vêm das planilhas (o número cinza). Digite só para corrigir; apague para voltar ao da planilha. Renovações são lançadas aqui. Dias ausentes (férias, entrada no meio do mês) reduzem a meta na mesma proporção.') + '</p></section>';
 }
 function resultados() {
   document.querySelectorAll('[data-res]').forEach((x) => { const c = RMMetas.calcular(comEdicao(mes, x.dataset.res), mes, ctx()); x.innerHTML = c.tem ? '<b>' + pct(c.total) + '</b>' : '–'; });
@@ -361,10 +361,10 @@ function barraSalvar() {
 }
 
 /* ---------- Planilhas ---------- */
-/** Os nomes das duas planilhas do mês, com quantas vendas e reuniões cada um tem. */
+/** Os nomes das planilhas do mês, com quantas vendas, reuniões e IAs contam para cada um. */
 function nomesDoMes() {
-  const m = new Map(), pl = P.planilhas[mes] || {}, i = P.regras.repetida === 'uma' ? 1 : 0;
-  Object.keys(PLANILHAS).forEach((t) => { const pn = (pl[t] || {}).porNome || {}; Object.keys(pn).forEach((n) => { const x = m.get(norm(n)) || { nome: n, vendas: 0, reunioes: 0 }; x[t] += pn[n][t === 'reunioes' ? i : 0]; m.set(norm(n), x); }); });
+  const m = new Map(), pl = P.planilhas[mes] || {};
+  Object.keys(PLANILHAS).forEach((t) => { const pn = (pl[t] || {}).porNome || {}; Object.keys(pn).forEach((n) => { const x = m.get(norm(n)) || { nome: n, vendas: 0, reunioes: 0, ia: 0 }; x[t] += pn[n][RMMetas.qual(t, P.regras)]; m.set(norm(n), x); }); });
   return [...m.values()].sort((a, b) => porNome(a, b));
 }
 /** Escolher quem é o nome da planilha, só entre quem está em Usuários, ou não contar. valor: undefined = ainda sem dono. */
@@ -378,18 +378,18 @@ function escolha(id, dados, valor) {
 function vPlanilhas() {
   const pl = P.planilhas[mes] || {};
   const caixa = (t, s) => {
-    const x = pl[t];
+    const x = pl[t], fora = x && t === 'ia' ? x.linhas - Object.values(x.porNome).reduce((n, l) => n + l[RMMetas.qual(t, P.regras)], 0) : 0;
     return '<section class="mt-card"><h2>' + PLANILHAS[t].nome + '</h2><div class="mt-sub">' + s + '</div>' +
-      (x ? '<div class="ficha"><span><b>' + x.linhas + '</b> em ' + nomeMes(mes) + '</span><span>até <b>' + dia(x.ate) + '</b></span><span><b>' + n1(x.novas) + '</b> ' + (x.novas === 1 ? 'nova' : 'novas') + ' na última</span><span>subida em ' + new Date(x.em).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }) + ' por ' + esc(x.por) + '</span></div>'
+      (x ? '<div class="ficha"><span><b>' + x.linhas + '</b> em ' + nomeMes(mes) + (fora ? ', ' + plural(fora, 'cancelada não conta', 'canceladas não contam') : '') + '</span><span>até <b>' + dia(x.ate) + '</b></span><span><b>' + n1(x.novas) + '</b> ' + (x.novas === 1 ? 'nova' : 'novas') + ' na última</span><span>subida em ' + new Date(x.em).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }) + ' por ' + esc(x.por) + '</span></div>'
         : '<div class="ficha"><span>Nenhuma em ' + nomeMes(mes) + ' ainda</span></div>') +
       '<div class="soltar" data-soltar><label class="mt-b' + (x ? '' : ' on') + '"><input type="file" accept=".xlsx,.xlsm,.csv" multiple data-arquivo/>' + (x ? 'Subir a planilha atualizada' : 'Escolher a planilha') + '</label><div>ou solte o arquivo aqui (.xlsx)</div></div></section>';
   };
   const nomes = nomesDoMes().sort((a, b) => (P.nomes[norm(a.nome)] === undefined ? 0 : 1) - (P.nomes[norm(b.nome)] === undefined ? 0 : 1));
-  return titulo('Planilhas', 'Suba o relatório do mês inteiro sempre que quiser atualizar. O painel compara com o que já tem e soma só o que veio a mais. Pode escolher as duas planilhas de uma vez.') + (pre ? '' : avisoSoltos()) + (pre ? conferir() : '<div class="mt-g mt-g2" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr))">' +
-      caixa('vendas', 'Cada linha conta 1 em Lojas novas, no mês da data_venda') + caixa('reunioes', 'Cada linha conta 1 em Reuniões, no mês da data da reunião') + '</div>' +
+  return titulo('Planilhas', 'Suba o relatório do mês inteiro sempre que quiser atualizar. O painel compara com o que já tem e soma só o que veio a mais. Pode escolher as três de uma vez.') + (pre ? '' : avisoSoltos()) + (pre ? conferir() : '<div class="mt-g mt-g2" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))">' +
+      caixa('vendas', 'Cada linha conta 1 em Lojas novas, no mês da data_venda') + caixa('reunioes', 'Cada linha conta 1 em Reuniões, no mês da data da reunião') + caixa('ia', 'Cada linha da aba Controle conta 1 em IA, no mês da Data Contratação') + '</div>' +
     (nomes.length ? '<section class="mt-card"><h2>Quem é quem nas planilhas</h2><div class="mt-sub mt-espaco">Os nomes de ' + nomeMes(mes) + ' e o usuário de cada um. Mudar aqui já refaz as contas.</div>' +
-      '<div class="mt-rola"><table class="mt-tab nomes"><thead><tr><th>Nome na planilha</th><th>Vendas</th><th>Reuniões</th><th class="mt-esq">Conta para</th></tr></thead><tbody>' +
-      nomes.map((x, i) => '<tr><td>' + esc(x.nome) + '</td><td>' + (x.vendas || '–') + '</td><td>' + (x.reunioes || '–') + '</td><td class="mt-esq">' + escolha('nm' + i, 'data-dono="' + esc(x.nome) + '" aria-label="' + esc('Para quem conta ' + x.nome) + '"', P.nomes[norm(x.nome)]) + '</td></tr>').join('') + '</tbody></table></div></section>' : ''));
+      '<div class="mt-rola"><table class="mt-tab nomes"><thead><tr><th>Nome na planilha</th><th>Vendas</th><th>Reuniões</th><th>IA</th><th class="mt-esq">Conta para</th></tr></thead><tbody>' +
+      nomes.map((x, i) => '<tr><td>' + esc(x.nome) + '</td><td>' + (x.vendas || '–') + '</td><td>' + (x.reunioes || '–') + '</td><td>' + (x.ia || '–') + '</td><td class="mt-esq">' + escolha('nm' + i, 'data-dono="' + esc(x.nome) + '" aria-label="' + esc('Para quem conta ' + x.nome) + '"', P.nomes[norm(x.nome)]) + '</td></tr>').join('') + '</tbody></table></div></section>' : ''));
 }
 /** A conferência antes de gravar: meses, contagens e quem é cada nome. */
 function conferir() {
@@ -397,21 +397,25 @@ function conferir() {
   return '<section class="mt-card solto"><h2>Confira antes de gravar</h2>' + pre.arquivos.map((a, i) => {
       const L = a.lido, un = PLANILHAS[L.tipo];
       return '<div style="margin-top:16px"><b>' + un.nome + '</b> <span class="mt-sub">' + esc(a.nome) + '</span>' + Object.keys(L.meses).sort().map((m) => {
-        const x = L.meses[m], c = a.conf[m], un1 = L.tipo === 'vendas' ? 'venda' : 'reunião', uns = L.tipo === 'vendas' ? 'vendas' : 'reuniões', tira = !!a.trocar[m];
+        const x = L.meses[m], c = a.conf[m], [un1, uns] = un.linha, tira = !!a.trocar[m];
         return '<label class="ok-mes"><input type="checkbox" data-mes-ok="' + i + '|' + m + '"' + (a.ok[m] ? ' checked' : '') + '/><span><b>' + nomeMes(m) + '</b>: ' +
           (c.novas ? '<b>' + plural(c.novas, un1 + ' nova', uns + ' novas') + '</b>' + (c.ja ? ' · ' + plural(c.ja, 'já estava', 'já estavam') + ' no painel' : '') : 'nada novo, ' + (c.ja === 1 ? 'a única já está' : 'as ' + c.ja + ' já estão') + ' no painel') +
-          ' · o mês fica com ' + (tira ? x.length : c.total) + '</span></label>' +
+          ' · o mês fica com ' + (L.tipo === 'ia' ? (tira ? x.length - c.fora.length : c.contam) : tira ? x.length : c.total) + '</span></label>' +
+          (c.fora && c.fora.length ? '<div class="mt-dica">' + plural(c.fora.length, 'cancelada não conta', 'canceladas não contam') + ': ' + c.fora.map((j) => esc((x[j].l || 'Loja ' + x[j].c) + ' (' + x[j].r + ', ' + x[j].x + ')')).join(', ') + '. A regra fica em Time e regras.</div>' : '') +
           (c.ficaram ? '<div class="mt-dica">' + plural(c.ficaram, un1 + ' do painel não veio', uns + ' do painel não vieram') + ' nesta planilha' + (tira ? ' e ' + (c.ficaram === 1 ? 'vai sair' : 'vão sair') : ' e ' + (c.ficaram === 1 ? 'continua contando' : 'continuam contando')) + '.<details class="filtros"><summary>Ver quais</summary><p>' +
             c.quais.map((l) => esc(dia(l.d) + ' · ' + (l.l || 'Loja ' + l.c) + ' · ' + l.r)).join('<br>') + (c.ficaram > c.quais.length ? '<br>e mais ' + (c.ficaram - c.quais.length) : '') + '</p></details>' +
-            '<label class="ok-mes" style="border:0;padding-bottom:0"><input type="checkbox" data-trocar="' + i + '|' + m + '"' + (tira ? ' checked' : '') + '/><span>Tirar do painel (marque só se foram canceladas ou corrigidas no Power BI)</span></label></div>' : '');
+            '<label class="ok-mes" style="border:0;padding-bottom:0"><input type="checkbox" data-trocar="' + i + '|' + m + '"' + (tira ? ' checked' : '') + '/><span>Tirar do painel ' + (L.tipo === 'ia' ? '(marque só se foram apagadas ou corrigidas na planilha)' : '(marque só se foram canceladas ou corrigidas no Power BI)') + '</span></label></div>' : '');
       }).join('') +
+        (L.futuras.length ? '<div class="mt-dica"><b>' + plural(L.futuras.length, 'linha tem', 'linhas têm') + ' data no futuro e ' + (L.futuras.length === 1 ? 'ficou' : 'ficaram') + ' de fora:</b> ' + L.futuras.map((l) => esc((l.l || 'Loja ' + l.c) + ' (' + l.r + ', ' + dia(l.d) + '/' + l.d.slice(0, 4) + ')')).join(', ') + '. Corrija a data na planilha e suba de novo.</div>' : '') +
+        (L.notas.length ? '<div class="mt-dica">' + plural(L.notas.length, 'linha tem', 'linhas têm') + ' comentário na planilha. Aqui, cada uma conta no mês da Data Contratação:<br>' + L.notas.map((l) => esc((l.l || 'Loja') + ' (' + l.r + ', ' + dia(l.d) + '): ' + l.t)).join('<br>') + '</div>' : '') +
+        (a.antigos.length ? '<div class="mt-dica">' + esc(a.antigos.length > 2 ? nomeMes(a.antigos[0]) + ' a ' + nomeMes(a.antigos[a.antigos.length - 1]) : a.antigos.map(nomeMes).join(' e ')) + (a.antigos.length === 1 ? ' ficou' : ' ficaram') + ' de fora: o painel não tem metas ' + (a.antigos.length === 1 ? 'desse mês' : 'desses meses') + '.</div>' : '') +
         (L.sem ? '<div class="mt-dica">' + plural(L.sem, 'linha ficou', 'linhas ficaram') + ' de fora: sem responsável ou sem data.</div>' : '') +
         (L.repetidas ? '<div class="mt-dica">' + plural(L.repetidas, 'linha repete', 'linhas repetem') + ' a mesma loja, no mesmo dia, com o mesmo comercial' + (L.tipo === 'reunioes' ? '. Hoje a regra ' + (P.regras.repetida === 'uma' ? '<b>conta uma vez só</b>' : '<b>conta cada uma</b>, como no Power BI') + ' (dá para mudar em Time e regras).' : '. Cada uma conta.') + '</div>' : '') +
         (L.filtros ? '<details class="filtros"><summary>Filtros da exportação</summary><p>' + esc(L.filtros.replace(/^filtros aplicados:?\s*/i, '')) + '</p></details>' : '') + '</div>';
     }).join('') + '</section>' +
     '<section class="mt-card"><h2>Quem é quem</h2><div class="mt-sub mt-espaco">Cada nome da planilha conta para um usuário. O que você escolher fica guardado para as próximas.' + (sem ? ' <b>Não achou alguém na lista?</b> A pessoa ainda não está em ' + (RM.pode('usuarios') ? '<a class="mt-ver" href="/usuarios" target="_blank" rel="noopener">Usuários</a>' : 'Usuários') + ': crie lá, marque como comercial e volte aqui, que a lista se atualiza.' : '') + '</div>' +
-    '<div class="mt-rola"><table class="mt-tab nomes"><thead><tr><th>Nome na planilha</th><th>Vendas</th><th>Reuniões</th><th></th><th class="mt-esq">Conta para</th></tr></thead><tbody>' +
-    nomes.map((x, i) => '<tr><td>' + esc(x.nome) + '</td><td>' + (x.vendas || '–') + '</td><td>' + (x.reunioes || '–') + '</td><td><span class="mt-tag ' + ({ certo: 't-ok', confira: 't-md', novo: 't-nd' })[x.st] + '">' + ({ certo: 'encontrado', confira: 'confira', novo: 'escolha' })[x.st] + '</span></td><td class="mt-esq">' +
+    '<div class="mt-rola"><table class="mt-tab nomes"><thead><tr><th>Nome na planilha</th><th>Vendas</th><th>Reuniões</th><th>IA</th><th></th><th class="mt-esq">Conta para</th></tr></thead><tbody>' +
+    nomes.map((x, i) => '<tr><td>' + esc(x.nome) + '</td><td>' + (x.vendas || '–') + '</td><td>' + (x.reunioes || '–') + '</td><td>' + (x.ia || '–') + '</td><td><span class="mt-tag ' + ({ certo: 't-ok', confira: 't-md', novo: 't-nd' })[x.st] + '">' + ({ certo: 'encontrado', confira: 'confira', novo: 'escolha' })[x.st] + '</span></td><td class="mt-esq">' +
       escolha('pn' + i, 'data-pre="' + esc(norm(x.nome)) + '" aria-label="' + esc('Para quem conta ' + x.nome) + '"', x.para) + '</td></tr>').join('') + '</tbody></table></div>' +
     '<div class="pe"><button type="button" class="mt-b on" data-a="gravarPlanilhas" id="btnGravar">Gravar no painel</button><button type="button" class="mt-b" data-a="cancelarPre">Cancelar</button>' + (sem ? '<span class="mt-sub">' + plural(sem, 'nome ainda sem dono: não vai contar', 'nomes ainda sem dono: não vão contar') + ' para ninguém até você escolher.</span>' : '') + '</div></section>';
 }
@@ -432,6 +436,16 @@ function sugerirDono(x, k) {
   x.st = P.nomes[k] !== undefined || (s && s.certo && !/^u:/.test(s.id)) ? 'certo' : x.para !== undefined ? 'confira' : 'novo';
   x.ordem = { novo: 0, confira: 1, certo: 2 }[x.st];
 }
+/** Os comentários das células, por linha da tabela (na de IA, a gestão anota ali quando uma contou em outro mês). */
+function notasDe(aba) {
+  const o = {}, base = aba['!ref'] ? XLSX.utils.decode_range(aba['!ref']).s.r : 0;
+  Object.keys(aba).forEach((c) => {
+    if (c[0] === '!' || !aba[c].c || !aba[c].c.length) return;
+    const t = aba[c].c.map((x) => { const s = String(x.t || ''), a = x.a ? x.a + ':' : ''; return (a && s.indexOf(a) === 0 ? s.slice(a.length) : s).replace(/\s+/g, ' ').trim(); }).filter(Boolean).join(' · ');
+    if (t) o[XLSX.utils.decode_cell(c).r - base] = t.slice(0, 160);
+  });
+  return o;
+}
 async function lerArquivos(arquivos) {
   const l = [...arquivos];
   if (!l.length) return;
@@ -442,21 +456,34 @@ async function lerArquivos(arquivos) {
       if (!/\.(xlsx|xlsm|csv)$/i.test(f.name)) throw new Error(f.name + ' não é uma planilha .xlsx.');
       let lido = null, erro = null;
       const wb = XLSX.read(new Uint8Array(await f.arrayBuffer()), { type: 'array', cellFormula: false, cellHTML: false });
-      for (const aba_ of wb.SheetNames) {   // a primeira aba que tiver as colunas certas
-        try { lido = RMMetas.lerPlanilha(XLSX.utils.sheet_to_json(wb.Sheets[aba_], { header: 1, raw: true, defval: null })); break; } catch (e) { erro = erro || e; }
+      for (const aba_ of wb.SheetNames) {   // a primeira aba que tiver as colunas certas (na de IA, a Controle: a do TI não tem)
+        try { lido = RMMetas.lerPlanilha(XLSX.utils.sheet_to_json(wb.Sheets[aba_], { header: 1, raw: true, defval: null }), { hoje: P.hoje, notas: notasDe(wb.Sheets[aba_]) }); break; } catch (e) { erro = erro || e; }
       }
       if (!lido) throw new Error(f.name + ': ' + (erro ? erro.message : 'planilha vazia.'));
-      const ok = {};
-      Object.keys(lido.meses).forEach((m) => { ok[m] = true; });
-      novos.push({ nome: f.name, lido, ok, trocar: {}, conf: {} });
+      novos.push({ nome: f.name, lido, ok: {}, trocar: {}, conf: {}, antigos: [] });
     }
     const fica = novos;
+    // A de IA traz o histórico inteiro: entram o mês atual, os últimos que o painel já tem e os das outras planilhas de agora
+    const usa = new Set([P.hoje.slice(0, 7)].concat(Object.keys(P.meses).sort().slice(-6), fica.filter((a) => a.lido.tipo !== 'ia').flatMap((a) => Object.keys(a.lido.meses))));
+    fica.forEach((a) => {
+      if (a.lido.tipo === 'ia') {
+        a.antigos = Object.keys(a.lido.meses).filter((m) => !usa.has(m)).sort();
+        a.antigos.forEach((m) => { delete a.lido.meses[m]; });
+        a.lido.notas = a.lido.notas.filter((l) => usa.has(l.d.slice(0, 7)));
+        if (!Object.keys(a.lido.meses).length && !a.lido.futuras.length) throw new Error(a.nome + ': nenhuma contratação de IA nos meses do painel (' + [...usa].sort().map(nomeMes).join(', ') + ').');
+      }
+      Object.keys(a.lido.meses).forEach((m) => { a.ok[m] = true; });
+    });
     // O servidor compara com o que o painel já tem: quantas são novas, quantas já estavam e quais não vieram
     const pedido = fica.flatMap((a) => Object.keys(a.lido.meses).sort().map((m) => ({ a, m })));
     const j = await RM.api('controle', { acao: 'metas-conferir', planilhas: pedido.map((x) => ({ tipo: x.a.lido.tipo, mes: x.m, linhas: x.a.lido.meses[x.m] })) });
     pedido.forEach((x, i) => { x.a.conf[x.m] = j.planilhas[i]; });
     const nomes = new Map();
-    fica.forEach((a) => Object.values(a.lido.meses).flat().forEach((x) => { const k = norm(x.r), y = nomes.get(k) || { nome: x.r, vendas: 0, reunioes: 0 }; y[a.lido.tipo]++; nomes.set(k, y); }));
+    fica.forEach((a) => Object.keys(a.lido.meses).forEach((m) => a.lido.meses[m].forEach((x, i) => {
+      const k = norm(x.r), y = nomes.get(k) || { nome: x.r, vendas: 0, reunioes: 0, ia: 0 };
+      if ((a.conf[m].fora || []).indexOf(i) === -1) y[a.lido.tipo]++;   // a IA cancelada não conta
+      nomes.set(k, y);
+    })));
     nomes.forEach((x, k) => {
       sugerirDono(x, k);
     });
@@ -488,6 +515,7 @@ function vTime() {
       '<label>Verde a partir de (%)<input type="number" id="rVerde" min="0" value="' + R.verde + '"/></label><label>Amarelo a partir de (%)<input type="number" id="rAmarelo" min="0" value="' + R.amarelo + '"/></label><label>Teto (%)<input type="number" id="rTeto" min="100" value="' + R.teto + '"/></label>' +
       '<label>O teto vale<select id="rTetoPor">' + opcao('linha', R.tetoPor, 'em cada indicador e no total') + opcao('total', R.tetoPor, 'só no total') + '</select></label>' +
       '<label>Mesma loja, mesmo dia e mesmo comercial na planilha de reuniões<select id="rRepetida">' + opcao('todas', R.repetida, 'conta cada linha, como no Power BI') + opcao('uma', R.repetida, 'conta uma vez só') + '</select></label>' +
+      '<label>IA cancelada<select id="rIa">' + opcao('mes', R.iaCancelada, 'não conta se cancelou no mês da contratação') + opcao('nunca', R.iaCancelada, 'nunca conta, mesmo cancelada depois') + opcao('sempre', R.iaCancelada, 'conta do mesmo jeito') + '</select></label>' +
       '<label>Dias sem expediente, além dos feriados nacionais<input type="text" id="rFeriados" placeholder="24/12/2026, 31/12/2026" value="' + R.feriados.map((d) => d.split('-').reverse().join('/')).join(', ') + '"/></label></div><button type="submit" class="mt-b on">Salvar regras</button></form></section>' +
     (antiga ? conferirAntiga() : '<section class="mt-card"><h2>Trazer da calculadora antiga</h2><div class="mt-sub">O arquivo .json com o resultado do bloco 1 de exportar_dados.sql (Calculadora de Variável). Traz as pessoas, as metas, os pesos e os meses, sem mexer no que já foi lançado aqui.</div>' +
       '<div class="pe soltar" style="border:0;padding:0;justify-content:flex-start"><label class="mt-b"><input type="file" accept=".json,application/json" id="arqAntiga"/>Escolher o arquivo</label></div></section>');
@@ -626,8 +654,8 @@ const ACOES = {
       if (c) { novos.push(c); nomes[x.nome] = 'novo:' + k; } else nomes[x.nome] = x.para;
     });
     if (await gravar({ novos, pessoas, nomes, planilhas }, 'Planilhas no painel', b)) {
-      const n = (t) => P.entraram.filter((x) => x.tipo === t).reduce((s, x) => s + x.novas, 0), v = n('vendas'), r = n('reunioes');
-      recado(v || r ? 'Somei ' + [v && plural(v, 'venda nova', 'vendas novas'), r && plural(r, 'reunião nova', 'reuniões novas')].filter(Boolean).join(' e ') : 'Nada novo: tudo já estava no painel');
+      const n = (t) => P.entraram.filter((x) => x.tipo === t).reduce((s, x) => s + x.novas, 0), v = n('vendas'), r = n('reunioes'), ia = n('ia'), t = [v && plural(v, 'venda nova', 'vendas novas'), r && plural(r, 'reunião nova', 'reuniões novas'), ia && plural(ia, 'IA nova', 'IAs novas')].filter(Boolean);
+      recado(t.length ? 'Somei ' + t.join(', ').replace(/, ([^,]*)$/, ' e $1') : P.entraram.some((x) => x.mudou) ? 'Nada novo, mas atualizei as IAs canceladas' : 'Nada novo: tudo já estava no painel');
       pre = null; irAba('geral');
     }
   },
@@ -696,7 +724,7 @@ document.addEventListener('submit', (e) => {
   if (e.target.id === 'fRegras') {
     const datas = $('rFeriados').value.split(/[,;\s]+/).filter(Boolean), iso = datas.map(RMMetas.dataDe), ruim = datas.filter((d, i) => !iso[i]);
     if (ruim.length) { recado('Não entendi esta data: ' + ruim[0] + '. Use dd/mm/aaaa.', true); return; }
-    gravarERedesenhar({ regras: { verde: $('rVerde').value, amarelo: $('rAmarelo').value, teto: $('rTeto').value, tetoPor: $('rTetoPor').value, repetida: $('rRepetida').value, feriados: iso } }, 'Regras salvas');
+    gravarERedesenhar({ regras: { verde: $('rVerde').value, amarelo: $('rAmarelo').value, teto: $('rTeto').value, tetoPor: $('rTetoPor').value, repetida: $('rRepetida').value, iaCancelada: $('rIa').value, feriados: iso } }, 'Regras salvas');
   }
 });
 ['dragover', 'dragleave', 'drop'].forEach((n) => document.addEventListener(n, (e) => {

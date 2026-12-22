@@ -3,13 +3,17 @@
 //   RMMetas.calcular(reg, mes, ctx, sim)   o resultado do mês; ctx = { regras, hoje, ate } e reg = o mês da pessoa (api/_metas.js)
 //   RMMetas.montar(el, o)                  a calculadora na página (com o simulador)
 //   RMMetas.evolucao(o)                    média, melhor mês e o histórico por indicador
-//   RMMetas.lerPlanilha(tabela)            linhas do Excel (listas de células) → vendas ou reuniões, separadas por mês
+//   RMMetas.lerPlanilha(tabela, o)         linhas do Excel (listas de células) → vendas, reuniões ou IA, separadas por mês
 // Testes em testes/metas.test.js.
 const RMMetas = (function () {
   'use strict';
   const LINHAS = CTL_LINHAS.map(function (l) { return { k: l.k, nome: l.nome, peso: Math.round(l.peso * 100) }; });
   const MESES = ['Jan', 'Fev', 'Mar', 'Abr', 'Mai', 'Jun', 'Jul', 'Ago', 'Set', 'Out', 'Nov', 'Dez'];
-  const PLANILHAS = { vendas: { nome: 'Vendas', k: 'novas', um: 'loja', varios: 'lojas' }, reunioes: { nome: 'Reuniões', k: 'reun', um: 'reunião', varios: 'reuniões' } };
+  // linha: como se chama cada linha da planilha; um/varios: como aparece na calculadora
+  const PLANILHAS = { vendas: { nome: 'Vendas', k: 'novas', um: 'loja', varios: 'lojas', linha: ['venda', 'vendas'] }, reunioes: { nome: 'Reuniões', k: 'reun', um: 'reunião', varios: 'reuniões', linha: ['reunião', 'reuniões'] },
+    ia: { nome: 'IA', k: 'ia', um: 'contratação', varios: 'contratações', linha: ['contratação', 'contratações'] } };
+  /** Qual das contagens do porNome de cada planilha vale, pelas regras (igual ao "qual" do api/_metas.js). */
+  const qual = function (tipo, regras) { return tipo === 'reunioes' ? (regras.repetida === 'uma' ? 1 : 0) : tipo === 'ia' ? { sempre: 0, mes: 1, nunca: 2 }[regras.iaCancelada] : 0; };
 
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return '&#' + c.charCodeAt(0) + ';'; }); }
   function norm(s) { return String(s == null ? '' : s).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/\s+/g, ' ').trim(); }
@@ -71,21 +75,22 @@ const RMMetas = (function () {
   const faixa = function (v, regras) { return v >= regras.verde - 1e-6 ? 'ok' : v >= regras.amarelo - 1e-6 ? 'md' : 'no'; };
 
   /** O mês de uma pessoa. No mês em andamento, a cor segue a projeção: o realizado no ritmo dos dias úteis até onde
-   *  vão os dados de cada linha (a data da planilha, não a de hoje: planilha de sexta não derruba o ritmo na terça). */
+   *  vão os dados de cada linha (a data da planilha, não a de hoje: planilha de sexta não derruba o ritmo na terça).
+   *  A IA fica fora disso: são poucas por mês, e a última contratação não diz até quando a planilha foi atualizada. */
   function calcular(reg, mes, ctx, sim) {
     const R = ctx.regras, ate = (ctx.ate || {})[mes] || {}, atual = ctx.hoje.slice(0, 7);
-    const dados = Object.keys(ate).map(function (k) { return ate[k]; }).filter(Boolean).sort().pop() || ctx.hoje;
+    const dados = Object.keys(ate).filter(function (k) { return k !== 'ia'; }).map(function (k) { return ate[k]; }).filter(Boolean).sort().pop() || ctx.hoje;
     const c = { mes: mes, aberto: mes >= atual, d: dias(mes, dados, R.feriados), dados: dados, tem: false };
     const reais = Object.assign({}, reg.real, sim || {});
     Object.assign(c, conta(reg, reais, R, c.d.t));
     c.tem = c.ls.some(function (l) { return l.meta && l.peso; });
     c.proj = c;
     // Mês em andamento sem planilha e sem nada lançado: ainda não dá para dizer se está no ritmo
-    c.vazio = c.aberto && !Object.keys(reg.lido || {}).length && !LINHAS.some(function (l) { return reais[l.k]; });
+    c.vazio = c.aberto && !Object.keys(reg.lido || {}).some(function (k) { return k !== 'ia'; }) && !LINHAS.some(function (l) { return reais[l.k]; });
     if (c.aberto) {
       const no = {}; let da = c.d.p > 0 && !c.vazio;
       LINHAS.forEach(function (l) {
-        const d = ate[l.k] && (reg.ajuste || {})[l.k] === undefined ? dias(mes, ate[l.k], R.feriados) : c.d;
+        const d = l.k !== 'ia' && ate[l.k] && (reg.ajuste || {})[l.k] === undefined ? dias(mes, ate[l.k], R.feriados) : c.d;
         if (!d.p) da = false;
         no[l.k] = d.p ? (reais[l.k] || 0) * d.t / d.p : 0;
       });
@@ -164,15 +169,17 @@ const RMMetas = (function () {
     const o = [];
     if (ate && ate.novas) o.push('Vendas até ' + dia(ate.novas));
     if (ate && ate.reun) o.push('Reuniões até ' + dia(ate.reun));
+    if (ate && ate.ia) o.push('IA até ' + dia(ate.ia));
     return o.join(' · ') || 'Ainda sem planilha neste mês';
   }
 
-  /** A calculadora. o = { reg, mes, ctx, sub, linhas: () => Promise<{ vendas, reunioes }>, propria: a pessoa digitou (antes do painel),
+  /** A calculadora. o = { reg, mes, ctx, sub, linhas: () => Promise<{ vendas, reunioes, ia }>, propria: a pessoa digitou (antes do painel),
    *  linha: (k, fora) => tirar ou pôr de volta um indicador (só no painel) } */
   function montar(el, o) {
     const R = o.ctx.regras, ate = (o.ctx.ate || {})[o.mes] || {}, of = calcular(o.reg, o.mes, o.ctx), lido = o.reg.lido || {}, ajuste = o.reg.ajuste || {};
     const tem = function (k) { return of.ls.some(function (l) { return l.k === k; }); }, sem = LINHAS.filter(function (l) { return !tem(l.k); });
     const doDele = {}; Object.keys(ate).forEach(function (k) { if (tem(k)) doDele[k] = ate[k]; });
+    const aMao = ['ia', 'renov'].filter(function (k) { return tem(k) && lido[k] === undefined; });   // a gestão lança
     let sim = null, aberta = '';
 
     const partes = function () {
@@ -204,7 +211,7 @@ const RMMetas = (function () {
     const desenhar = function () {
       const x = partes(), c = x.c, L = function (k) { return '<div data-vivo="' + k + '">' + x.p[k] + '</div>'; }, S = function (k) { return '<span data-vivo="' + k + '">' + x.p[k] + '</span>'; };
       el.classList.add('mt');
-      el.innerHTML = '<div class="mt-g mt-g2"><section class="mt-card' + (sim ? ' sim' : '') + '"><div class="mt-topo"><div><h2>Indicadores de ' + nomeMes(o.mes) + '</h2><div class="mt-sub">' + (sim ? 'Simulação: os números oficiais não mudam.' : esc(o.sub || (doDele.novas || doDele.reun || !Object.keys(ajuste).length ? fonte(doDele) : 'Realizado lançado pela gestão'))) + '</div></div>' +
+      el.innerHTML = '<div class="mt-g mt-g2"><section class="mt-card' + (sim ? ' sim' : '') + '"><div class="mt-topo"><div><h2>Indicadores de ' + nomeMes(o.mes) + '</h2><div class="mt-sub">' + (sim ? 'Simulação: os números oficiais não mudam.' : esc(o.sub || (Object.keys(doDele).length || !Object.keys(ajuste).length ? fonte(doDele) : 'Realizado lançado pela gestão'))) + '</div></div>' +
           '<div class="mt-botoes"><span class="mt-tag ' + (sim ? 't-md' : c.aberto ? 't-nd' : 't-ok') + '">' + (sim ? 'simulação' : c.aberto ? 'em andamento' : 'mês fechado') + '</span>' +
           (of.tem ? '<button type="button" class="mt-b' + (sim ? ' on' : '') + '" data-mt="sim">' + (sim ? 'Voltar ao oficial' : 'Simular resultado') + '</button>' : '') + '</div></div>' +
         '<div class="mt-rola"><table class="mt-tab"><thead><tr><th>Indicador</th><th>Meta</th><th>Realizado</th><th>% realizado</th><th class="mt-vale">Cada um vale</th><th>% do total</th></tr></thead><tbody>' +
@@ -220,7 +227,7 @@ const RMMetas = (function () {
         '<div class="mt-g mt-g3"><section class="mt-card"><h2>' + (c.aberto ? 'Quanto falta' : 'Quanto faltou') + '</h2><div class="mt-sub mt-espaco">Para 100% em cada indicador</div>' + L('falta') + '</section>' +
         '<section class="mt-card"><h2>Ritmo e projeção</h2>' + L('ritmo') + '</section>' +
         '<section class="mt-card"><h2>De onde vêm os números</h2>' + (o.propria ? '<div class="mt-sub">Metas e realizado que você digitou no Controle. Quando a gestão lançar as metas deste mês, elas entram no lugar.</div>'
-          : '<div class="mt-sub mt-espaco">Clique para conferir uma por uma</div>' + botao('vendas') + botao('reunioes') + (tem('ia') || tem('renov') ? '<div class="mt-lin"><span>' + lista(['ia', 'renov'].filter(tem).map(function (k) { return LINHAS.find(function (l) { return l.k === k; }).nome; })) + '</span><b>pela gestão</b></div>' : '') + '<div data-lista></div>') + '</section></div>';
+          : '<div class="mt-sub mt-espaco">Clique para conferir uma por uma</div>' + botao('vendas') + botao('reunioes') + (lido.ia === undefined ? '' : botao('ia')) + (aMao.length ? '<div class="mt-lin"><span>' + lista(aMao.map(function (k) { return LINHAS.find(function (l) { return l.k === k; }).nome; })) + '</span><b>pela gestão</b></div>' : '') + '<div data-lista></div>') + '</section></div>';
     };
     const vivo = function () { const p = partes().p; el.querySelectorAll('[data-vivo]').forEach(function (x) { x.innerHTML = p[x.dataset.vivo]; }); };
     const ver = async function (b) {
@@ -255,10 +262,11 @@ const RMMetas = (function () {
     desenhar();
   }
 
-  /* ---------- Planilhas (exportação do Power BI) ---------- */
+  /* ---------- Planilhas (exportação do Power BI e, a de IA, o controle feito à mão) ---------- */
   const TITULOS = {
-    c: ['reve cod', 'codigo', 'cod', 'id'], l: ['nome fantasia', 'loja', 'revenda'], r: ['responsavel', 'consultor', 'comercial', 'vendedor'],
-    dv: ['data venda', 'data da venda'], dr: ['data reuniao', 'data da reuniao'], plano: ['nome plano', 'plano'], nota: ['nota'], cadastro: ['data cadastro']
+    c: ['reve cod', 'codigo', 'cod', 'id'], l: ['nome fantasia', 'loja', 'revenda'], r: ['responsavel', 'consultor', 'comercial', 'vendedor', 'representante'],
+    dv: ['data venda', 'data da venda'], dr: ['data reuniao', 'data da reuniao'], dc: ['data contratacao', 'data da contratacao'],
+    fim: ['data cancelamento', 'data do cancelamento'], sit: ['status ia sdr', 'status ia'], obs: ['observacoes', 'observacao'], plano: ['nome plano', 'plano'], nota: ['nota'], cadastro: ['data cadastro']
   };
   /** Data de uma célula: número do Excel, dd/mm/aaaa ou aaaa-mm-dd. '' se não for data. */
   function dataDe(v) {
@@ -268,20 +276,23 @@ const RMMetas = (function () {
     const r = i ? [i[1], i[2], i[3]] : b ? [b[3].length === 2 ? '20' + b[3] : b[3], b[2].padStart(2, '0'), b[1].padStart(2, '0')] : null;
     return r && +r[1] >= 1 && +r[1] <= 12 && +r[2] >= 1 && +r[2] <= 31 ? r.join('-') : '';
   }
-  /** tabela: listas de células, como vêm do Excel. Descobre se é de vendas ou de reuniões pelos títulos das colunas.
-   *  Devolve { tipo, meses: { mes: [linhas] }, sem: linhas de loja sem responsável ou sem data, repetidas, filtros } ou lança erro. */
-  function lerPlanilha(tabela) {
+  /** tabela: listas de células, como vêm do Excel. Descobre se é de vendas, de reuniões ou de IA pelos títulos das colunas.
+   *  o (só para a de IA): { hoje: 'AAAA-MM-DD', notas: { posição da linha: comentário da célula } }.
+   *  Devolve { tipo, meses: { mes: [linhas] }, sem: linhas de loja sem responsável ou sem data, repetidas, filtros,
+   *  futuras: linhas de IA com data depois de hoje (data digitada errado), notas: [{ d, l, r, t }] } ou lança erro. */
+  function lerPlanilha(tabela, o_) {
+    const op = o_ || {};
     let cab = -1, col = {};
     for (let i = 0; i < Math.min(tabela.length, 15) && cab < 0; i++) {
       const t = (tabela[i] || []).map(function (x) { return norm(String(x == null ? '' : x).replace(/_/g, ' ')); }), c = {};
       Object.keys(TITULOS).forEach(function (k) { for (const nome of TITULOS[k]) { const j = t.indexOf(nome); if (j !== -1) { c[k] = j; break; } } });
-      if (c.r !== undefined && (c.dv !== undefined || c.dr !== undefined)) { cab = i; col = c; }
+      if (c.r !== undefined && (c.dv !== undefined || c.dr !== undefined || c.dc !== undefined)) { cab = i; col = c; }
     }
-    if (cab < 0) throw new Error('Não reconheci esta planilha. A de vendas precisa das colunas "responsavel" e "data_venda"; a de reuniões, de "responsável" e "data reunião".');
-    const tipo = col.dv !== undefined ? 'vendas' : 'reunioes', cd = tipo === 'vendas' ? col.dv : col.dr, cx = tipo === 'vendas' ? col.plano : col.nota;
-    const o = { tipo: tipo, meses: {}, sem: 0, repetidas: 0, filtros: '' }, vistas = {};
+    if (cab < 0) throw new Error('Não reconheci esta planilha. A de vendas precisa das colunas "responsavel" e "data_venda"; a de reuniões, de "responsável" e "data reunião"; a de IA, da aba Controle, com "Representante" e "Data Contratação".');
+    const tipo = col.dv !== undefined ? 'vendas' : col.dr !== undefined ? 'reunioes' : 'ia', cd = { vendas: col.dv, reunioes: col.dr, ia: col.dc }[tipo], cx = { vendas: col.plano, reunioes: col.nota, ia: col.sit }[tipo];
+    const o = { tipo: tipo, meses: {}, sem: 0, repetidas: 0, filtros: '', futuras: [], notas: [] }, vistas = {};
     const txt = function (l, j) { return j === undefined || l[j] == null ? '' : String(l[j]).replace(/\s+/g, ' ').trim(); };
-    tabela.slice(cab + 1).forEach(function (l) {
+    tabela.slice(cab + 1).forEach(function (l, i) {
       if (!l || !l.some(function (x) { return x != null && x !== ''; })) return;
       const cheias = l.filter(function (x) { return x != null && x !== ''; });
       if (cheias.length === 1) { if (/^filtros aplicados/i.test(String(cheias[0]))) o.filtros = String(cheias[0]).trim(); return; }   // rodapé do Power BI
@@ -291,11 +302,19 @@ const RMMetas = (function () {
       let x = txt(l, cx);
       if (tipo === 'reunioes') { const n = (x.match(/⭐|★/g) || []).length; x = n ? 'nota ' + n : /^\d/.test(x) ? 'nota ' + x : x; }
       const linha = { c: txt(l, col.c), l: txt(l, col.l), r: r, d: d, x: x }, chave = [norm(r), linha.c || norm(linha.l), d].join('|');
+      if (tipo === 'ia') {
+        const fim = col.fim === undefined ? '' : dataDe(l[col.fim]), nota = (op.notas || {})[cab + 1 + i];
+        // Cancelada: pelo status, pela data ou, com o status por atualizar, por "Cancelado" nas observações
+        if (fim || /^cancelad/.test(norm(x)) || /^cancelad[oa]$/.test(norm(txt(l, col.obs)))) { linha.fim = fim || 'sim'; linha.x = 'cancelada' + (fim ? ' em ' + dia(fim) : ', sem data'); }
+        else linha.x = norm(x) === 'ativo' ? '' : x.toLowerCase();
+        if (op.hoje && d > op.hoje) { o.futuras.push(linha); return; }
+        if (nota) o.notas.push({ d: d, l: linha.l, r: r, t: nota });
+      }
       if (vistas[chave]) o.repetidas++;
       vistas[chave] = true;
       (o.meses[d.slice(0, 7)] = o.meses[d.slice(0, 7)] || []).push(linha);
     });
-    if (!Object.keys(o.meses).length) throw new Error('A planilha não tem nenhuma linha com responsável e data.');
+    if (!Object.keys(o.meses).length && !o.futuras.length) throw new Error('A planilha não tem nenhuma linha com responsável e data.');
     return o;
   }
 
@@ -367,7 +386,7 @@ const RMMetas = (function () {
     document.addEventListener('focusout', sumir);
   }
 
-  return { LINHAS: LINHAS, PLANILHAS: PLANILHAS, esc: esc, norm: norm, n1: n1, pct: pct, pts: pts, nomeMes: nomeMes, mesCurto: mesCurto, dia: dia, media: media, somaMes: somaMes,
+  return { LINHAS: LINHAS, PLANILHAS: PLANILHAS, qual: qual, esc: esc, norm: norm, n1: n1, pct: pct, pts: pts, nomeMes: nomeMes, mesCurto: mesCurto, dia: dia, media: media, somaMes: somaMes,
     feriados: feriados, dias: dias, calcular: calcular, faixa: faixa, rotulo: rotulo, etiqueta: etiqueta, resumo: resumo, barra: barra, celula: celula, legenda: legenda, historico: historico, evolucao: evolucao, kpi: kpi, fonte: fonte, montar: montar,
     trocarLinha: trocarLinha, lerPlanilha: lerPlanilha, dataDe: dataDe, sugerir: sugerir, lerAntiga: lerAntiga };
 })();

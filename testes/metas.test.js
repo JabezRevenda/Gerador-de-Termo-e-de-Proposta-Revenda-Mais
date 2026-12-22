@@ -235,6 +235,34 @@ assert.deepEqual((await banco.porId(outro.id)).permissoes, ['gestao', 'comercial
 // Erro no pedido não muda ninguém em Usuários
 assert.equal((await gravar({ pessoas: { nina: { grupo: 'externo' } }, nomes: { X: 'nao-existe' } })).status, 400); assert.deepEqual((await banco.porId(outro.id)).permissoes, ['gestao', 'comercial.interno']);
 
+/* ---------- A planilha de IA ---------- */
+const ia = function (r_, d, c_, fim) { return Object.assign({ c: c_, l: 'Loja ' + c_, r: r_, d: d, x: fim ? 'cancelada' : '' }, fim ? { fim: fim } : {}); };
+const iaDe = function (x, id) { return x.json.meses['2026-12'][id].real.ia; };
+const lote = [ia('MALU', '2026-12-02', 'i1'), ia('MALU', '2026-12-03', 'i2', '2026-12-09'), ia('MALU', '2026-12-04', 'i3', 'sim'), ia('MALU', '2026-12-05', 'i4', '2027-01-08'), ia('SEM DONO', '2026-12-05', 'i5')];
+await gravar({ nomes: { MALU: 'malu' }, meses: { '2026-12': { malu: { real: { ia: '' } } } } });
+let conf = await confere('ia', lote);
+assert.deepEqual([conf.novas, conf.total, conf.contam, conf.fora], [5, 5, 3, [1, 2]]);
+assert.equal((await confere('vendas', [linha('BIA', '2026-12-28', '90')])).fora, undefined);
+r = await gravar(subir('ia', lote));
+assert.equal(r.status, 200, r.json.erro); assert.deepEqual(r.json.entraram, [{ tipo: 'ia', mes: '2026-12', novas: 5, mudou: false }]);
+assert.equal(iaDe(r, 'malu'), 2);   // a cancelada no mesmo mês (ou sem data) não conta; a cancelada depois continua contando
+assert.equal(r.json.ate['2026-12'].ia, '2026-12-05'); assert.equal(r.json.meses['2026-12']['bia-moura'].lido.ia, 0); assert.equal(iaDe(r, 'bia-moura'), 1);   // não está na planilha; o que a gestão tinha lançado fica
+assert.ok(eventos[eventos.length - 1].some(function (t) { return /Subiu a planilha de IA de dez\/2026: 5 novas, 5 no mês, 2 canceladas não contam/.test(t); }));
+// As outras duas opções da regra, sem subir de novo
+assert.equal(iaDe(await gravar({ regras: { iaCancelada: 'nunca' } }), 'malu'), 1); assert.equal(iaDe(await gravar({ regras: { iaCancelada: 'sempre' } }), 'malu'), 4);
+assert.equal((await gravar({ regras: { iaCancelada: 'xis' } })).json.regras.iaCancelada, 'mes');
+// A mesma planilha de novo não soma; a que cancelou depois sai da conta, e uma nova entra
+r = await gravar(subir('ia', lote)); assert.deepEqual(r.json.entraram, [{ tipo: 'ia', mes: '2026-12', novas: 0, mudou: false }]); assert.equal(iaDe(r, 'malu'), 2);
+lote[0] = ia('MALU', '2026-12-02', 'i1', '2026-12-20');
+r = await gravar(subir('ia', lote)); assert.deepEqual(r.json.entraram, [{ tipo: 'ia', mes: '2026-12', novas: 0, mudou: true }]); assert.equal(iaDe(r, 'malu'), 1);
+// Digitar corrige, e a planilha soma por cima; apagar volta para a planilha
+r = await gravar({ meses: { '2026-12': { malu: { real: { ia: 5 } } } } }); assert.equal(iaDe(r, 'malu'), 5);
+r = await gravar(subir('ia', lote.concat([ia('MALU', '2026-12-21', 'i6')]))); assert.equal(iaDe(r, 'malu'), 6);
+r = await gravar({ meses: { '2026-12': { malu: { real: { ia: '' } } } } }); assert.equal(iaDe(r, 'malu'), 2);
+// O comercial confere as dele, com as que não contam marcadas
+const daMalu = (await chamar({ nome: 'Malu', email: 'malu@x.com', papel: 'consultor', permissoes: ['hub.controle'] }, { acao: 'metas-linhas', mes: '2026-12' })).json;
+assert.deepEqual(daMalu.ia.map(function (l) { return [l.c, l.x]; }), [['i1', 'cancelada (não conta)'], ['i2', 'cancelada (não conta)'], ['i3', 'cancelada (não conta)'], ['i4', 'cancelada'], ['i6', '']]);
+
 /* ---------- As contas (metas.js, a mesma no hub e no painel) ---------- */
 const c = {};
 vm.createContext(c);
@@ -287,6 +315,24 @@ p = M.lerPlanilha([['reve_cod', 'nome_fantasia', 'status', 'data reunião', 'ava
 assert.equal(p.tipo, 'reunioes'); assert.equal(p.repetidas, 1); assert.equal(p.meses['2026-12'][0].x, 'nota 5');
 assert.throws(function () { M.lerPlanilha([['a', 'b'], [1, 2]]); }, /Não reconheci/);
 assert.throws(function () { M.lerPlanilha([['responsavel', 'data_venda']]); }, /nenhuma linha/);
+// IA: o controle feito à mão. Conta o mês da contratação; cancelada pelo status, pela data ou pelas observações; data no futuro fica de fora
+p = M.lerPlanilha([['Revendas que usam o produto IA SDR'], [], ['ID', 'Loja', 'Status Loja', 'Representante', 'Data Contratação', 'Data Cancelamento', 'Data Inicio Cobrança', 'Valor integral', 'Status IA SDR', 'Observações', null, 'Quantidade'],
+  [1, '\tLoja Azul', 'Ativa', 'BIA ', serie('2026-12-02'), '\u00a0', null, 996, 'Ativo', null, null, 68],
+  [2, 'Loja Verde', 'Ativa', 'CAIO', serie('2026-12-03'), serie('2026-12-10'), null, 996, 'cancelado', 'PAGO'],
+  [3, 'Loja Cinza', 'Ativa', 'CAIO', serie('2026-11-05'), null, serie('2026-12-05'), 996, 'Ativo', 'Cancelado'],
+  [4, 'Loja Rosa', 'Ativa', 'BIA', serie('2026-11-06'), serie('2026-12-14'), null, 996, 'Cancelado', 'Tirar desconto'],
+  [5, 'Loja Lilás', 'Ativa', 'BIA', serie('2026-04-06'), null, null, 996, 'Teste', null],
+  [6, 'Loja Torta', 'Ativa', 'BIA', serie('2029-12-10'), null, null, 996, 'Ativo', null],
+  [null, null, null, null, null, null, null, 5976]], { hoje: '2026-12-22', notas: { 3: 'contou no mês passado' } });
+assert.equal(p.tipo, 'ia'); assert.equal(p.sem, 0); assert.deepEqual(Object.keys(p.meses).sort(), ['2026-04', '2026-11', '2026-12']);
+assert.deepEqual(puro(p.meses['2026-12']), [{ c: '1', l: 'Loja Azul', r: 'BIA', d: '2026-12-02', x: '' }, { c: '2', l: 'Loja Verde', r: 'CAIO', d: '2026-12-03', x: 'cancelada em 10/12', fim: '2026-12-10' }]);
+assert.deepEqual(puro(p.meses['2026-11'].map(function (l) { return l.fim; })), ['sim', '2026-12-14']); assert.equal(p.meses['2026-04'][0].x, 'teste');
+assert.deepEqual(puro(p.futuras.map(function (l) { return l.l; })), ['Loja Torta']); assert.deepEqual(puro(p.notas), [{ d: '2026-12-02', l: 'Loja Azul', r: 'BIA', t: 'contou no mês passado' }]);
+// A aba do TI, com as datas de quando o produto mudou de código, não é a de IA
+assert.throws(function () { M.lerPlanilha([['reve_cod', 'reve_fantasia', 'status', 'representante', 'data_contratacao_produto', 'data_cancelamento_produto'], [1, 'Loja', 'Ativa', 'BIA', serie('2026-10-01'), null]]); }, /aba Controle/);
+// A última IA não diz até quando a planilha foi atualizada: não mexe no ritmo
+k = M.calcular(reg([6, 1, 0, 0], [5, 1, 0, 0]), '2026-12', ctx);
+assert.deepEqual(puro(M.calcular(reg([6, 1, 0, 0], [5, 1, 0, 0]), '2026-12', Object.assign({}, ctx, { ate: { '2026-12': { novas: '2026-12-21', reun: '2026-12-21', ia: '2026-12-02' } } }))), puro(k));
 assert.equal(M.dataDe('32/13/2026'), ''); assert.equal(M.dataDe('5/1/27'), '2027-01-05'); assert.equal(M.dataDe(12), '');
 
 // Quem é quem: um nome dentro do outro é certo; só o primeiro nome é palpite; dois candidatos, a gestão escolhe; nenhum, é gente nova
