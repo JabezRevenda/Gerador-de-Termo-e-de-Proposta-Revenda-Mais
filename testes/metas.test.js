@@ -3,10 +3,14 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import vm from 'node:vm';
+import { mock } from 'node:test';
 import { POST, blob, registro } from '../api/controle.js';
 import { sessoes, banco } from '../api/_sessao.js';
 import { LINHAS, CAMINHO, caminhoLinhas } from '../api/_metas.js';
 import { bancoEmMemoria, logar } from './falsos.js';
+
+const hoje = function (d) { mock.timers.setTime(Date.parse(d + 'T15:00:00Z')); };
+mock.timers.enable({ apis: ['Date'], now: Date.parse('2026-12-22T15:00:00Z') });   // o comercial só vê o mês atual: o teste não pode depender do dia
 
 const mem = new Map();
 let n = 0, atrapalhar = null;   // atrapalhar: roda uma vez, no meio de uma gravação (outra pessoa salvando junto)
@@ -148,6 +152,36 @@ assert.equal(r.json.vendas.length, 1); assert.equal(r.json.reunioes.length, 4); 
 assert.equal((await chamar(bia, { acao: 'metas-linhas', mes: '2026-12', id: 'dora-lins' })).status, 400);
 assert.equal((await chamar(gestor, { acao: 'metas-linhas', mes: '2026-12', id: 'caio-prado' })).json.reunioes.length, 2);
 assert.equal((await chamar(gestor, { acao: 'metas-minhas' })).json.pessoa, null);   // não está no time
+// Só o mês atual: os outros meses, nem os dela, só a gestão vê
+r = await chamar(bia, { acao: 'metas-minhas' });
+assert.deepEqual([Object.keys(r.json.meses), Object.keys(r.json.ate)], [['2026-12'], ['2026-12']]);
+assert.ok((await chamar(gestor, { acao: 'metas-ler' })).json.meses['2026-10']['bia-moura']);
+assert.equal((await chamar(bia, { acao: 'metas-linhas', mes: '2026-10' })).status, 403);
+assert.equal((await chamar(gestor, { acao: 'metas-linhas', mes: '2026-10', id: 'bia-moura' })).json.vendas.length, 5);
+hoje('2027-01-04');   // virou o mês: dezembro sai da tela dela
+assert.deepEqual((await chamar(bia, { acao: 'metas-minhas' })).json.meses, {}); assert.equal((await chamar(bia, { acao: 'metas-linhas', mes: '2026-12' })).status, 403);
+hoje('2026-12-22');
+
+/* ---------- Tirar um indicador só de uma pessoa ---------- */
+const pesosDe = function (x, m, id) { return x.json.meses[m][id].pesos; };
+eventos.length = 0;
+r = await gravar({ meses: { '2026-12': { 'bia-moura': { pesos: { novas: 62.5, ia: 12.5, renov: 25, reun: 0 } } } } });
+assert.deepEqual(pesosDe(r, '2026-12', 'bia-moura'), { novas: 62.5, ia: 12.5, renov: 25, reun: 0 });
+assert.deepEqual(pesosDe(r, '2026-10', 'bia-moura'), { novas: 50, ia: 10, renov: 20, reun: 20 });   // os meses de antes não mudam
+assert.deepEqual(pesosDe(r, '2026-12', 'caio-prado'), { novas: 50, ia: 10, renov: 20, reun: 20 });   // nem as outras pessoas
+assert.match(JSON.stringify(eventos), /Bia Moura em dez\/2026: .*tirou Reuniões/);
+assert.equal((await chamar(bia, { acao: 'metas-minhas' })).json.meses['2026-12'].pesos.reun, 0);
+// Continua sem o indicador nos meses seguintes, até a gestão mudar
+r = await gravar({ meses: { '2027-01': { 'bia-moura': { meta: { novas: 9 } } }, '2027-02': { 'bia-moura': { meta: { novas: 9 } } } } });
+assert.equal(pesosDe(r, '2027-01', 'bia-moura').reun, 0);
+eventos.length = 0;
+r = await gravar({ meses: { '2027-02': { 'bia-moura': { pesos: { novas: 50, ia: 10, renov: 20, reun: 20 } } } } });
+assert.deepEqual([pesosDe(r, '2027-01', 'bia-moura').reun, pesosDe(r, '2027-02', 'bia-moura').reun], [0, 20]); assert.match(JSON.stringify(eventos), /voltou com Reuniões \(peso 20\)/);
+// Mudou um peso só: o mês guarda os quatro, e mexer num mês de antes não desfaz a soma dele
+r = await gravar({ meses: { '2027-01': { 'bia-moura': { pesos: { novas: 60, renov: 27.5 } } } } });
+r = await gravar({ meses: { '2026-12': { 'bia-moura': { pesos: { novas: 50, ia: 10, renov: 20, reun: 20 } } } } });
+assert.deepEqual(pesosDe(r, '2027-01', 'bia-moura'), { novas: 60, ia: 12.5, renov: 27.5, reun: 0 });
+assert.equal((await gravar({ meses: { '2026-12': { 'bia-moura': { pesos: { novas: 0, ia: 0, renov: 0, reun: 0 } } } } })).status, 400);
 // Trocar o próprio nome no perfil não abre a calculadora de outra pessoa: a ligação é pelo e-mail
 const esperto = await usuario('Dora Lins', 'esperto@x.com', 'consultor');
 r = await chamar(esperto, { acao: 'metas-minhas' });
@@ -192,6 +226,15 @@ k = M.calcular(reg([6, 1, 1, 9], [0, 0, 0, 0]), '2027-01', ctx);
 assert.equal(k.proj, null); assert.equal(M.rotulo(k), 'aguardando dados');   // sem planilha ainda, ninguém está "abaixo"
 assert.equal(M.rotulo(M.calcular(reg([0, 0, 0, 0], [3, 0, 0, 0]), '2026-12', ctx)), 'sem meta');
 assert.match(M.resumo('Bia Moura', M.calcular(reg([11, 1, 5, 20], [6, 0, 5, 20]), '2026-12', ctx)), /^Oi, Bia! Parcial de Dez\/2026: 67% da meta\.\nFaltam 5 em Lojas novas e 1 em IA\.\nRestam 7 dias úteis\. Maior impacto: cada entrega em IA soma 10 pts\.$/);
+
+// Sem um indicador: a linha some mesmo com meta e com reuniões na planilha, e o peso vai para os outros
+const P4 = { novas: 50, ia: 10, renov: 20, reun: 20 }, soma100 = function (o) { return Math.abs(Object.values(puro(o)).reduce(function (a, b) { return a + b; }, 0) - 100) < 1e-9; };
+const semReun = M.trocarLinha(P4, 'reun', true);
+assert.deepEqual(puro(semReun), { novas: 62.5, ia: 12.5, renov: 25, reun: 0 }); assert.deepEqual(puro(M.trocarLinha(semReun, 'reun', false)), P4);
+['novas', 'ia', 'renov', 'reun'].forEach(function (x) { const o = M.trocarLinha(P4, x, true); assert.ok(soma100(o)); assert.deepEqual(puro(M.trocarLinha(o, x, false)), P4); });
+assert.equal(M.trocarLinha({ novas: 100, ia: 0, renov: 0, reun: 0 }, 'novas', true), null);   // o único que a pessoa tem
+k = M.calcular(reg([10, 1, 4, 20], [10, 1, 4, 0], [62.5, 12.5, 25, 0]), '2026-11', ctx);
+assert.deepEqual(puro(k.ls.map(function (l) { return l.k; })), ['novas', 'ia', 'renov']); assert.equal(k.total, 100);
 
 /* ---------- Ler as planilhas do Power BI ---------- */
 const serie = function (d) { return Math.round((Date.UTC(+d.slice(0, 4), +d.slice(5, 7) - 1, +d.slice(8)) - Date.UTC(1899, 11, 30)) / 864e5); };
