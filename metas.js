@@ -48,17 +48,17 @@ const RMMetas = (function () {
   }
 
   /* ---------- A conta ---------- */
-  // % realizado = realizado ÷ meta (com o teto da linha); % do total = % realizado × peso; o mês é a soma, até o teto.
+  // % realizado = realizado ÷ meta; % do total = % realizado (até o limite da linha, se ela tem) × peso; o mês é a soma, sem limite.
   // Dias ausentes (férias, entrada no meio do mês) diminuem a meta na mesma proporção.
   function conta(reg, reais, regras, uteis) {
     const fator = Math.max(0, 1 - (reg.aus || 0) / (uteis || 1));
     const ls = LINHAS.map(function (l) {
       const cheia = reg.meta[l.k] || 0, meta = cheia ? Math.max(1, Math.round(cheia * fator)) : 0, real = reais[l.k] || 0, peso = reg.pesos[l.k] || 0;
-      const p = meta ? real / meta * 100 : 0;
-      return { k: l.k, nome: l.nome, meta: meta, cheia: cheia, real: real, peso: peso, pct: p, pts: (regras.tetoPor === 'linha' ? Math.min(p, regras.teto) : p) * peso / 100,
+      const p = meta ? real / meta * 100 : 0, teto = regras.tetos[l.k] || 0, vai = teto ? Math.min(p, teto) : p;
+      return { k: l.k, nome: l.nome, meta: meta, cheia: cheia, real: real, peso: peso, pct: p, corte: vai < p ? teto : 0, pts: vai * peso / 100,
         vale: meta ? peso / meta : 0, falta: Math.max(0, meta - real) };
     }).filter(function (l) { return l.peso; });   // peso 0: a pessoa não tem esse indicador
-    return { ls: ls, total: Math.min(regras.teto, ls.reduce(function (s, l) { return s + l.pts; }, 0)) };
+    return { ls: ls, total: ls.reduce(function (s, l) { return s + l.pts; }, 0) };
   }
   /** Tira um indicador da pessoa (peso 0) ou põe de volta (peso padrão); os outros dividem a diferença na proporção de
    *  cada um, e a soma dá sempre 100. null: é o único que ela tem. */
@@ -116,21 +116,22 @@ const RMMetas = (function () {
   }
 
   /* ---------- Desenho ---------- */
-  function medidor(c, regras) {
-    const T = Math.max(regras.teto, 100), cx = 170, cy = 165, r = 125, w = 34;
+  const ESCALA = 150;   // até onde vão o medidor e as barras; quem passa disso estica o medidor (a barra fica cheia)
+  function medidor(c) {
+    const T = Math.max(ESCALA, Math.ceil(c.total / 50) * 50), cx = 170, cy = 165, r = 125, w = 34;
     const pt = function (v, R) { const a = Math.PI * (1 - Math.min(v, T) / T); return [cx + R * Math.cos(a), cy - R * Math.sin(a)]; };
     const arco = function (v) { return 'M' + (cx - r) + ' ' + cy + 'A' + r + ' ' + r + ' 0 0 1 ' + pt(v, r).join(' '); };
     const a = pt(100, r - w / 2 - 4), b = pt(100, r + w / 2 + 4), t = pt(100, r + w / 2 + 13);
-    return '<svg class="mt-medidor" viewBox="0 0 340 192" role="img" aria-label="Resultado de ' + pct(c.total, 1) + ', com teto de ' + n1(T) + '%">' +
+    return '<svg class="mt-medidor" viewBox="0 0 340 192" role="img" aria-label="Resultado de ' + pct(c.total, 1) + '">' +
       '<path d="' + arco(T) + '" fill="none" stroke="var(--mt-trilho)" stroke-width="' + w + '"/>' +
       (c.total > 0 ? '<path d="' + arco(c.total) + '" fill="none" stroke="var(--mt-' + c.st + ')" stroke-width="' + w + '"/>' : '') +
-      '<path d="M' + a.join(' ') + 'L' + b.join(' ') + '" stroke="var(--text-heading)" stroke-width="2"/><text x="' + t[0] + '" y="' + t[1] + '" text-anchor="' + (T > 101 ? 'start' : 'middle') + '">100%</text>' +
+      '<path d="M' + a.join(' ') + 'L' + b.join(' ') + '" stroke="var(--text-heading)" stroke-width="2"/><text x="' + t[0] + '" y="' + t[1] + '" text-anchor="' + (T > 200 ? 'end' : T === 200 ? 'middle' : 'start') + '">100%</text>' +
       '<text class="mt-medidor-v" x="' + cx + '" y="' + (cy - 8) + '" text-anchor="middle">' + pct(c.total, 1) + '</text>' +
-      '<text x="' + (cx - r) + '" y="' + (cy + 20) + '" text-anchor="middle">0%</text>' + (T > 101 ? '<text x="' + (cx + r) + '" y="' + (cy + 20) + '" text-anchor="middle">' + n1(T) + '%</text>' : '') + '</svg>';
+      '<text x="' + (cx - r) + '" y="' + (cy + 20) + '" text-anchor="middle">0%</text>' + '<text x="' + (cx + r) + '" y="' + (cy + 20) + '" text-anchor="middle">' + n1(T) + '%</text></svg>';
   }
-  /** Barra fina de 0 ao teto, com a marca nos 100%. */
-  function barra(v, st, regras) {
-    const T = Math.max(regras.teto, 100);
+  /** Barra fina de 0 a 150%, com a marca nos 100%. */
+  function barra(v, st) {
+    const T = ESCALA;
     return '<div class="mt-barra"><i class="f-' + st + '" style="width:' + Math.min(v, T) / T * 100 + '%"></i><b style="left:calc(' + 100 / T * 100 + '% - 1px)"></b></div>';
   }
   const celula = function (st, a, b, dica) { return '<td><div class="mt-cel t-' + st + '" tabindex="0" data-dica="' + esc(dica) + '">' + a + (b ? '<small>' + b + '</small>' : '') + '</div></td>'; };
@@ -174,23 +175,33 @@ const RMMetas = (function () {
   }
 
   /** A calculadora. o = { reg, mes, ctx, sub, linhas: () => Promise<{ vendas, reunioes, ia }>, propria: a pessoa digitou (antes do painel),
-   *  linha: (k, fora) => tirar ou pôr de volta um indicador (só no painel) } */
+   *  linha: (k, fora) => tirar ou pôr de volta um indicador (só no painel), seguinte: { mes, pesos } do mês que vem } */
   function montar(el, o) {
     const R = o.ctx.regras, ate = (o.ctx.ate || {})[o.mes] || {}, of = calcular(o.reg, o.mes, o.ctx), lido = o.reg.lido || {}, ajuste = o.reg.ajuste || {};
     const tem = function (k) { return of.ls.some(function (l) { return l.k === k; }); }, sem = LINHAS.filter(function (l) { return !tem(l.k); });
     const doDele = {}; Object.keys(ate).forEach(function (k) { if (tem(k)) doDele[k] = ate[k]; });
     const aMao = ['ia', 'renov'].filter(function (k) { return tem(k) && lido[k] === undefined; });   // a gestão lança
+    /** O que muda nos indicadores da pessoa no mês seguinte. */
+    const noSeguinte = function () {
+      const s = o.seguinte, nomes = function (l) { return lista(l.map(function (x) { return x.nome; })); };
+      if (!s) return '';
+      const volta = sem.filter(function (l) { return s.pesos[l.k]; }), sai = LINHAS.filter(function (l) { return tem(l.k) && !s.pesos[l.k]; });
+      return 'Em ' + nomeMes(s.mes) + (volta.length || sai.length ? ' ' + [volta.length && (volta.length > 1 ? 'voltam ' : 'volta ') + nomes(volta), sai.length && (sai.length > 1 ? 'saem ' : 'sai ') + nomes(sai)].filter(Boolean).join(' e ') : ' continua assim') + '.';
+    };
+    // "Renovações e Reuniões contam até 150%"
+    const comLimite = {}; LINHAS.forEach(function (l) { const t = R.tetos[l.k]; if (t && tem(l.k)) (comLimite[t] = comLimite[t] || []).push(l.nome); });
+    const limites = Object.keys(comLimite).map(function (t) { return ' · ' + lista(comLimite[t]) + (comLimite[t].length > 1 || /s$/.test(comLimite[t][0]) ? ' contam' : ' conta') + ' até ' + n1(t) + '%'; }).join('');
     let sim = null, aberta = '';
 
     const partes = function () {
       const c = sim ? calcular(o.reg, o.mes, o.ctx, sim) : of, f = c.ls.filter(function (l) { return l.falta > 0 && l.peso; }).sort(function (a, b) { return b.vale - a.vale; });
       const top = f[0], fim = f[f.length - 1], p = {}, soma = c.ls.reduce(function (s, l) { return s + l.peso; }, 0);
-      c.ls.forEach(function (l) { p['p-' + l.k] = '<b>' + (l.meta ? pct(l.pct) : 'sem meta') + '</b>'; p['t-' + l.k] = pct(l.pts, 1); });
+      c.ls.forEach(function (l) { p['p-' + l.k] = '<b>' + (l.meta ? pct(l.pct) : 'sem meta') + '</b>' + (l.corte ? '<small>conta ' + n1(l.corte) + '%</small>' : ''); p['t-' + l.k] = pct(l.pts, 1); });
       p.total = pct(c.total, 1);
       p.obs = (sim ? '<div class="mt-dica">Oficial <b>' + pct(of.total, 1) + '</b> → simulado <b>' + pct(c.total, 1) + '</b> (' + (c.total >= of.total ? '+' : '−') + n1(Math.abs(c.total - of.total)) + ' pontos)</div>' : '') +
         (Math.abs(soma - 100) > 0.01 ? '<div class="mt-dica">Os pesos deste mês somam ' + n1(soma) + '%, e não 100%.</div>' : '') +
         (o.reg.aus ? '<p class="mt-sub mt-legenda">Meta proporcional: ' + n1(o.reg.aus) + (o.reg.aus === 1 ? ' dia útil' : ' dias úteis') + ' de ausência no mês.</p>' : '');
-      p.medidor = medidor(c, R) + '<div class="mt-centro">' + etiqueta(c) + '</div>';
+      p.medidor = medidor(c) + '<div class="mt-centro">' + etiqueta(c) + '</div>';
       p.falta = f.length ? f.map(function (l) { return '<div class="mt-lin"><span>' + esc(l.nome) + '</span><b>' + n1(l.falta) + ' <small>= ' + pts(l.falta * l.vale) + '</small></b></div>'; }).join('') +
         (c.aberto ? '<div class="mt-dica"><b>Onde focar:</b> cada entrega em ' + esc(top.nome) + ' soma ' + pts(top.vale) + (fim !== top && top.vale / fim.vale >= 1.5 ? ', o mesmo que ' + n1(top.vale / fim.vale) + ' em ' + esc(fim.nome) : '') + '.</div>' : '')
         : '<div class="mt-dica">' + (c.tem ? 'Tudo entregue: todos os indicadores em 100% ou mais.' : 'As metas deste mês ainda não foram lançadas.') + '</div>';
@@ -222,8 +233,8 @@ const RMMetas = (function () {
             '</td><td>' + S('p-' + l.k) + '</td><td class="mt-vale">' + (l.meta ? pts(l.vale) : '–') + '</td><td>' + S('t-' + l.k) + '</td></tr>';
         }).join('') +
         '<tr class="mt-tot"><td colspan="2">Realizado mensal</td><td colspan="2"></td><td class="mt-vale"></td><td>' + S('total') + '</td></tr></tbody></table></div>' +
-        (o.linha && !sim && sem.length ? '<div class="mt-fora"><span>Fora desta calculadora:</span>' + sem.map(function (l) { return '<button type="button" class="mt-b" data-mt="por" data-k="' + l.k + '" aria-label="Colocar ' + esc(l.nome) + ' de volta">+ ' + esc(l.nome) + '</button>'; }).join('') + '</div>' : '') + L('obs') + '</section>' +
-        '<section class="mt-card"><h2>Resultado do mês</h2><div class="mt-sub mt-espaco">A marca indica 100% da meta · teto de ' + n1(R.teto) + '%</div>' + L('medidor') + '</section></div>' +
+        (o.linha && !sim && (sem.length || /(volta|voltam|sai|saem) /.test(noSeguinte())) ? '<div class="mt-fora">' + (sem.length ? '<span>Fora desta calculadora:</span>' : '') + sem.map(function (l) { return '<button type="button" class="mt-b" data-mt="por" data-k="' + l.k + '" aria-label="Colocar ' + esc(l.nome) + ' de volta">+ ' + esc(l.nome) + '</button>'; }).join('') + '<span class="mt-sub">' + noSeguinte() + '</span></div>' : '') + L('obs') + '</section>' +
+        '<section class="mt-card"><h2>Resultado do mês</h2><div class="mt-sub mt-espaco">A marca indica 100% da meta' + limites + '</div>' + L('medidor') + '</section></div>' +
         '<div class="mt-g mt-g3"><section class="mt-card"><h2>' + (c.aberto ? 'Quanto falta' : 'Quanto faltou') + '</h2><div class="mt-sub mt-espaco">Para 100% em cada indicador</div>' + L('falta') + '</section>' +
         '<section class="mt-card"><h2>Ritmo e projeção</h2>' + L('ritmo') + '</section>' +
         '<section class="mt-card"><h2>De onde vêm os números</h2>' + (o.propria ? '<div class="mt-sub">Metas e realizado que você digitou no Controle. Quando a gestão lançar as metas deste mês, elas entram no lugar.</div>'

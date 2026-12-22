@@ -6,7 +6,7 @@ import vm from 'node:vm';
 import { mock } from 'node:test';
 import { POST, blob, registro } from '../api/controle.js';
 import { sessoes, banco } from '../api/_sessao.js';
-import { LINHAS, CAMINHO, caminhoLinhas } from '../api/_metas.js';
+import { LINHAS, REGRAS, CAMINHO, caminhoLinhas } from '../api/_metas.js';
 import { bancoEmMemoria, logar } from './falsos.js';
 
 const hoje = function (d) { mock.timers.setTime(Date.parse(d + 'T15:00:00Z')); };
@@ -132,7 +132,7 @@ assert.equal(r.json.meses['2026-11']['bia-moura'].real.novas, 6);
 /* ---------- Tudo ou nada ---------- */
 const antes = JSON.stringify([...mem]);
 for (const ruim of [
-  { meses: { '2026-12': { 'bia-moura': { meta: { novas: -1 } } } } }, { meses: { '2026-13': {} } }, { meses: { '2026-12': { 'nao-existe': {} } } }, { regras: { amarelo: 120 } }, { regras: { teto: 50 } },
+  { meses: { '2026-12': { 'bia-moura': { meta: { novas: -1 } } } } }, { meses: { '2026-13': {} } }, { meses: { '2026-12': { 'nao-existe': {} } } }, { regras: { amarelo: 120 } }, { regras: { tetos: { reun: 50 } } },
   { novos: [{ email: 'ninguem@x.com' }] }, { planilhas: [{ tipo: 'vendas', mes: '2026-12', linhas: [linha('BIA', '2026-11-30', '1')] }] }, { planilhas: [{ tipo: 'custos', mes: '2026-12', linhas: [] }] },
   { planilhas: [{ tipo: 'vendas', mes: '2026-12', linhas: [linha('BIA', '2026-12-30', '1')] }], nomes: { BIA: 'nao-existe' } }
 ]) assert.equal((await gravar(ruim)).status, 400, JSON.stringify(ruim));
@@ -182,6 +182,23 @@ r = await gravar({ meses: { '2027-01': { 'bia-moura': { pesos: { novas: 60, reno
 r = await gravar({ meses: { '2026-12': { 'bia-moura': { pesos: { novas: 50, ia: 10, renov: 20, reun: 20 } } } } });
 assert.deepEqual(pesosDe(r, '2027-01', 'bia-moura'), { novas: 60, ia: 12.5, renov: 27.5, reun: 0 });
 assert.equal((await gravar({ meses: { '2026-12': { 'bia-moura': { pesos: { novas: 0, ia: 0, renov: 0, reun: 0 } } } } })).status, 400);
+// Sem o indicador só num mês: no seguinte ele volta, com os pesos de antes
+const P4_ = { novas: 50, ia: 10, renov: 20, reun: 20 }, semReun_ = { novas: 62.5, ia: 12.5, renov: 25, reun: 0 }, noMes = async function (id, m, c_) { const x = await gravar({ meses: { [m]: { [id]: c_ } } }); assert.equal(x.status, 200, x.json.erro); return x; };
+await noMes('caio-prado', '2027-01', { meta: { reun: 15 } });
+eventos.length = 0;
+r = await noMes('caio-prado', '2026-12', { pesos: semReun_, depois: P4_ });
+assert.deepEqual([pesosDe(r, '2026-12', 'caio-prado'), pesosDe(r, '2027-01', 'caio-prado')], [semReun_, P4_]);
+assert.deepEqual([r.json.meses['2026-12']['caio-prado'].depois, r.json.meses['2026-12']['caio-prado'].proprio, r.json.meses['2027-01']['caio-prado'].proprio], [P4_, true, undefined]);
+assert.match(JSON.stringify(eventos), /Caio Prado em dez\/2026: .*tirou Reuniões, só neste mês; nos próximos, Lojas novas 50, IA 10, Renovações 20, Reuniões 20/);
+const doCaio = (await chamar(caio, { acao: 'metas-minhas' })).json.meses;   // a pessoa vê o mês atual sem a linha, e nada do que vem depois
+assert.deepEqual([Object.keys(doCaio), doCaio['2026-12'].pesos.reun, doCaio['2026-12'].depois, doCaio['2026-12'].proprio], [['2026-12'], 0, undefined, undefined]);
+// Dali em diante: passa para os próximos; e o contrário, dezembro sem e janeiro com, sem mexer em dezembro
+r = await noMes('caio-prado', '2026-12', { pesos: semReun_ }); assert.equal(pesosDe(r, '2027-01', 'caio-prado').reun, 0); assert.equal(r.json.meses['2026-12']['caio-prado'].depois, undefined);
+r = await noMes('caio-prado', '2026-12', { pesos: semReun_, depois: P4_ }); assert.deepEqual([pesosDe(r, '2026-12', 'caio-prado').reun, pesosDe(r, '2027-01', 'caio-prado').reun], [0, 20]);
+// Mudar só a meta não desfaz a escolha; pesos inválidos para os próximos não entram
+r = await noMes('caio-prado', '2026-12', { meta: { novas: 8 } }); assert.equal(pesosDe(r, '2027-01', 'caio-prado').reun, 20);
+for (const x of [{ novas: 0, ia: 0, renov: 0, reun: 0 }, { novas: 'x' }]) assert.equal((await gravar({ meses: { '2026-12': { 'caio-prado': { pesos: semReun_, depois: x } } } })).status, 400);
+await noMes('caio-prado', '2026-12', { pesos: P4_ }); await noMes('caio-prado', '2027-01', { meta: { reun: '' } });
 // Trocar o próprio nome no perfil não abre a calculadora de outra pessoa: a ligação é pelo e-mail
 const esperto = await usuario('Dora Lins', 'esperto@x.com', 'consultor');
 r = await chamar(esperto, { acao: 'metas-minhas' });
@@ -286,11 +303,20 @@ r = await gravar({ novos: [{ ref: 'a', nome: 'Nome Antigo', grupo: 'interno' }],
 r = await gravar({ zerar: { meses: ['2026-12'], planilhas: ['vendas', 'reunioes', 'ia'], real: Object.keys(LINHAS), metas: true } });
 assert.equal(r.json.meses['2026-12'], undefined); assert.equal(r.json.planilhas['2026-12'], undefined); assert.equal(r.json.meses['2026-11'].malu.real.novas, 3); assert.equal(r.json.nomes.malu, 'malu');
 // Zerar tudo: ficam o time de Usuários e as regras; a próxima planilha começa do zero
-r = await gravar({ regras: { teto: 140 }, zerar: { meses: 'todos', planilhas: ['vendas', 'reunioes', 'ia'], real: Object.keys(LINHAS), metas: true, nomes: true, soltos: true } });
-assert.deepEqual([r.json.meses, r.json.planilhas, r.json.nomes, r.json.regras.teto], [{}, {}, {}, 140]);
+r = await gravar({ regras: { tetos: { reun: 140 } }, zerar: { meses: 'todos', planilhas: ['vendas', 'reunioes', 'ia'], real: Object.keys(LINHAS), metas: true, nomes: true, soltos: true } });
+assert.deepEqual([r.json.meses, r.json.planilhas, r.json.nomes, r.json.regras.tetos], [{}, {}, {}, { novas: 0, ia: 0, renov: 150, reun: 140 }]);
+r = await gravar({ regras: { tetos: { reun: '', ia: 200 } } }); assert.deepEqual(r.json.regras.tetos, { novas: 0, ia: 200, renov: 150, reun: 0 });   // vazio: sem limite
+assert.ok(eventos[eventos.length - 1].some(function (t) { return /limite por linha: Lojas novas sem limite, IA 200%, Renovações 150%, Reuniões sem limite/.test(t); }));
 assert.ok(r.json.pessoas.length && r.json.pessoas.every(function (p) { return p.email; }));
 r = await gravar(Object.assign(subir('vendas', [linha('BIA', '2026-12-02', '1')]), { nomes: { BIA: 'bia-moura' } }));
 assert.deepEqual([r.json.entraram[0].novas, r.json.planilhas['2026-12'].vendas.linhas, r.json.meses['2026-12']['bia-moura'].real.novas], [1, 1, 1]);
+
+// Regras gravadas quando o limite era um só: valem os limites de cada linha, sem a gestão precisar salvar de novo
+const cru = JSON.parse(mem.get(CAMINHO).corpo); cru.regras = { verde: 90, amarelo: 80, teto: 150, tetoPor: 'linha' };
+mem.set(CAMINHO, { corpo: JSON.stringify(cru), etag: '"velho"' });
+r = await chamar(gestor, { acao: 'metas-ler' });
+assert.deepEqual([r.json.regras.verde, r.json.regras.tetos, r.json.regras.teto, r.json.regras.tetoPor], [90, REGRAS.tetos, undefined, undefined]);
+assert.deepEqual(REGRAS.tetos, { novas: 0, ia: 0, renov: 150, reun: 150 });   // salvar regras não muda o padrão
 
 /* ---------- As contas (metas.js, a mesma no hub e no painel) ---------- */
 const c = {};
@@ -303,14 +329,17 @@ assert.deepEqual(puro(M.dias('2026-12', '2026-12-21')), { t: 22, p: 15, f: 7 });
 assert.equal(M.dias('2026-12', '2026-12-31', ['2026-12-24', '2026-12-31']).t, 20);
 assert.ok(M.feriados(2026).includes('2026-04-03') && M.feriados(2027).includes('2027-03-26'));   // Sexta-feira Santa
 
-const regras = { verde: 100, amarelo: 85, teto: 150, tetoPor: 'linha', repetida: 'todas', feriados: [] };
+const regras = { verde: 100, amarelo: 85, tetos: { novas: 0, ia: 0, renov: 150, reun: 150 }, repetida: 'todas', feriados: [] };
+assert.deepEqual(REGRAS.tetos, regras.tetos);
 const reg = function (meta, real, pesos, aus) { const f = function (l) { return { novas: l[0], ia: l[1], renov: l[2], reun: l[3] }; }; return { meta: f(meta), real: f(real), pesos: f(pesos || [50, 10, 20, 20]), aus: aus || 0 }; };
 const ctx = { regras: regras, hoje: '2026-12-22', ate: { '2026-12': { novas: '2026-12-21', reun: '2026-12-21' } } };
 let k = M.calcular(reg([11, 1, 5, 20], [9, 2, 5, 27]), '2026-11', ctx);   // mês fechado: 9/11, IA e reuniões acima da meta
-assert.equal(k.aberto, false); assert.equal(k.total.toFixed(2), (9 / 11 * 50 + 1.5 * 10 + 20 + 1.35 * 20).toFixed(2)); assert.equal(k.st, 'ok');
-k = M.calcular(reg([11, 1, 5, 20], [9, 5, 5, 27]), '2026-11', { regras: Object.assign({}, regras, { tetoPor: 'total' }), hoje: ctx.hoje, ate: {} });
-assert.equal(k.ls[1].pts, 50);   // sem teto por linha, a IA passa de 150%
-assert.equal(M.calcular(reg([1, 1, 1, 1], [9, 9, 9, 9]), '2026-11', ctx).total, 150);
+assert.equal(k.aberto, false); assert.equal(k.total.toFixed(2), (9 / 11 * 50 + 2 * 10 + 20 + 1.35 * 20).toFixed(2)); assert.equal(k.st, 'ok');
+// O limite é de cada linha: Lojas novas e IA não têm, Renovações e Reuniões contam até 150%, e a soma não tem
+k = M.calcular(reg([9, 1, 4, 20], [5, 2, 5, 18]), '2026-11', ctx);   // a conta da planilha da gestão: 28 + 20 + 25 + 18 = 91
+assert.deepEqual(puro(k.ls.map(function (l) { return Math.round(l.pts); })), [28, 20, 25, 18]); assert.equal(Math.round(k.total), 91);
+k = M.calcular(reg([1, 1, 1, 1], [9, 9, 9, 9]), '2026-11', ctx);
+assert.deepEqual(puro(k.ls.map(function (l) { return [l.pts, l.corte]; })), [[450, 0], [90, 0], [30, 150], [30, 150]]); assert.equal(k.total, 600);
 k = M.calcular(reg([6, 0, 0, 0], [5, 0, 0, 0], [100, 0, 0, 0]), '2026-12', ctx);   // no mês em andamento a cor segue a projeção: 5 em 15 de 22 dias
 assert.equal(Math.round(k.total), 83); assert.equal(Math.round(k.proj.total), 122); assert.equal(k.st, 'ok'); assert.equal(k.ls.length, 1);
 assert.equal(M.calcular(reg([6, 0, 0, 0], [3, 0, 0, 0], [100, 0, 0, 0], 11), '2026-12', ctx).total, 100);   // metade do mês ausente, metade da meta

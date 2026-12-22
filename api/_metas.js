@@ -8,7 +8,8 @@
 //   metas-linhas   { mes, id? }       as lojas, reuniões e IAs do mês (outra pessoa ou outro mês: só com gestao)
 //
 //   gestao/metas.json   { pessoas: [{ id, nome, email, grupo, situacao }], regras, nomes: { 'nome na planilha': id | '' },
-//                         meses: { 'AAAA-MM': { id: { meta, pesos, real, base, aus } } },
+//                         meses: { 'AAAA-MM': { id: { meta, pesos, depois, real, base, aus } } },   depois: os pesos dos meses seguintes, quando os
+//                         deste valem só neste mês (ex.: sem Reuniões em dezembro, com Reuniões em janeiro)
 //                         planilhas: { 'AAAA-MM': { vendas|reunioes|ia: { arquivo, em, por, novas, linhas, ate, porNome } } } }
 //                         porNome: { nome: [todas, sem repetir] }; na de IA, [todas, sem as canceladas no mesmo mês, sem nenhuma cancelada]
 //   gestao/planilhas/<AAAA-MM>-<vendas|reunioes|ia>.json   { linhas: [{ c, l, r, d, x, fim? }] }   código, loja, responsável, dia, plano, nota
@@ -27,12 +28,12 @@ const CHAVES = Object.keys(LINHAS);
 // Qual linha cada planilha preenche; Renovações a gestão lança à mão (e IA, no mês que não tem planilha)
 const DA_PLANILHA = { vendas: 'novas', reunioes: 'reun', ia: 'ia' };
 const NOME_PLANILHA = { vendas: 'vendas', reunioes: 'reuniões', ia: 'IA' };
-// verde/amarelo: faixas da cor; teto: máximo do resultado; tetoPor: o teto vale em cada linha ou só no total;
+// verde/amarelo: faixas da cor; tetos: até quantos % cada linha conta (0 = sem limite); a soma do mês não tem limite;
 // repetida: a mesma loja, no mesmo dia, com o mesmo comercial, conta cada linha da planilha ou uma vez só;
 // iaCancelada: 'mes' = não conta a IA cancelada no mesmo mês da contratação (cancelada depois, continua contando no mês em
 // que foi vendida); 'nunca' = cancelada não conta, seja quando for; 'sempre' = conta do mesmo jeito;
 // feriados: dias sem expediente além dos feriados nacionais (que o metas.js já conhece)
-export const REGRAS = { verde: 100, amarelo: 85, teto: 150, tetoPor: 'linha', repetida: 'todas', iaCancelada: 'mes', feriados: [] };
+export const REGRAS = { verde: 100, amarelo: 85, tetos: { novas: 0, ia: 0, renov: 150, reun: 150 }, repetida: 'todas', iaCancelada: 'mes', feriados: [] };
 const SITUACOES = ['ativo', 'saiu', 'fora'];
 const NOVO = 'novo:';                  // pessoa criada no mesmo pedido: 'novo:<qualquer coisa>' vira o id dela
 const MAX_LINHAS = 5000;
@@ -43,8 +44,10 @@ const obj = function (v) { return v && typeof v === 'object' && !Array.isArray(v
 class Invalido extends Error {}
 
 function completo(d) {
-  const x = obj(d);
-  return { pessoas: Array.isArray(x.pessoas) ? x.pessoas : [], regras: Object.assign({}, REGRAS, x.regras), nomes: obj(x.nomes), meses: obj(x.meses), planilhas: obj(x.planilhas) };
+  const x = obj(d), regras = Object.assign({}, REGRAS, x.regras);
+  regras.tetos = Object.assign({}, REGRAS.tetos, obj(regras.tetos));
+  delete regras.teto; delete regras.tetoPor;   // como era antes: um limite só, para todas as linhas
+  return { pessoas: Array.isArray(x.pessoas) ? x.pessoas : [], regras: regras, nomes: obj(x.nomes), meses: obj(x.meses), planilhas: obj(x.planilhas) };
 }
 
 /** Passa os meses e os nomes de uma pessoa para outra e tira a primeira. Campo a campo: o que a outra já tem vale mais, o
@@ -55,6 +58,7 @@ function juntar(d, de, para) {
     delete d.meses[m][de];
     if (!a) return;
     if (!b) { d.meses[m][para] = a; return; }
+    if (!b.pesos && a.depois) b.depois = a.depois;
     ['meta', 'pesos'].forEach(function (t) { if (a[t]) b[t] = Object.assign({}, a[t], b[t]); });
     Object.keys(a.real || {}).forEach(function (k) {   // a correção à mão anda junto com a base dela
       if ((b.real || {})[k] !== undefined) return;
@@ -120,9 +124,10 @@ export function contagens(d, mes) {
 const corrigido = function (digitado, base, lido) { return lido === undefined ? digitado : base === undefined ? Math.max(digitado, lido) : Math.max(0, digitado + lido - base); };
 
 /** Os pesos da pessoa no mês: os do próprio mês ou, se ele não tem, os do último mês antes dele que tem (quem ficou sem um
- *  indicador continua sem ele nos meses seguintes). Peso 0 = a pessoa não tem aquele indicador. */
+ *  indicador continua sem ele nos meses seguintes, a não ser que tenha saído só naquele mês: aí vale o "depois" dele).
+ *  Peso 0 = a pessoa não tem aquele indicador. */
 function pesosDe(d, mes, id) {
-  const m = Object.keys(d.meses).filter(function (x) { return x <= mes && (d.meses[x][id] || {}).pesos; }).sort().pop(), p = m ? d.meses[m][id].pesos : {}, o = {};
+  const m = Object.keys(d.meses).filter(function (x) { return x <= mes && (d.meses[x][id] || {}).pesos; }).sort().pop(), g = m ? d.meses[m][id] : {}, p = (m < mes && g.depois) || g.pesos || {}, o = {};
   CHAVES.forEach(function (k) { o[k] = p[k] === undefined ? LINHAS[k].peso : p[k]; });
   return o;
 }
@@ -139,6 +144,8 @@ export function doMes(d, mes) {
       if (ajuste[k] !== undefined) ajuste[k] = corrigido(ajuste[k], (g.base || {})[k], lido[k]);
     });
     const r = { meta: {}, pesos: pesosDe(d, mes, id), real: {}, lido: lido, ajuste: ajuste, aus: g.aus || 0 };
+    if (g.pesos) r.proprio = true;   // pesos do próprio mês, e não os que vieram do anterior
+    if (g.depois) r.depois = g.depois;
     CHAVES.forEach(function (k) {
       r.meta[k] = (g.meta || {})[k] || 0;
       r.real[k] = ajuste[k] !== undefined ? ajuste[k] : (lido[k] || 0);
@@ -240,6 +247,16 @@ function gravarMeses(d, corpo, idDe, ev) {
         });
         if (!CHAVES.some(function (k) { return novos[k]; })) throw new Invalido('Deixe pelo menos um indicador na calculadora.');
         g.pesos = novos;
+        // depois: os pesos dos próximos meses, quando estes valem só neste. Sem ele, os deste mês passam para os próximos
+        const era = JSON.stringify(g.depois || null), segue = obj(c.depois);
+        delete g.depois;
+        if (c.depois) {
+          const x = {};
+          CHAVES.forEach(function (k) { x[k] = vazio(segue[k]) ? 0 : numero(segue[k], 100, LINHAS[k].nome); });
+          if (!CHAVES.some(function (k) { return x[k]; })) throw new Invalido('Deixe pelo menos um indicador na calculadora.');
+          if (CHAVES.some(function (k) { return x[k] !== novos[k]; })) g.depois = x;
+        }
+        if (JSON.stringify(g.depois || null) !== era) o.push(g.depois ? 'só neste mês; nos próximos, ' + CHAVES.filter(function (k) { return g.depois[k]; }).map(function (k) { return LINHAS[k].nome + ' ' + g.depois[k]; }).join(', ') : 'os mesmos pesos nos próximos meses');
       }
       [['meta', 100000, 'meta de '], ['real', 100000, 'realizado de ']].forEach(function (t) {
         const campo = obj(c[t[0]]);
@@ -270,14 +287,18 @@ function gravarMeses(d, corpo, idDe, ev) {
 function gravarRegras(d, r, ev) {
   if (!r) return;
   const n = Object.assign({}, d.regras);
-  ['verde', 'amarelo', 'teto'].forEach(function (k) { if (r[k] !== undefined) n[k] = numero(r[k], 1000, k); });
+  ['verde', 'amarelo'].forEach(function (k) { if (r[k] !== undefined) n[k] = numero(r[k], 1000, k); });
   if (n.amarelo > n.verde) throw new Invalido('O amarelo precisa começar antes do verde.');
-  if (n.teto < 100) throw new Invalido('O teto precisa ser de pelo menos 100%.');
-  if (r.tetoPor) n.tetoPor = r.tetoPor === 'total' ? 'total' : 'linha';
+  n.tetos = Object.assign({}, n.tetos);
+  CHAVES.forEach(function (k) {
+    if (!(k in obj(r.tetos))) return;
+    n.tetos[k] = vazio(r.tetos[k]) ? 0 : numero(r.tetos[k], 1000, 'limite de ' + LINHAS[k].nome);
+    if (n.tetos[k] && n.tetos[k] < 100) throw new Invalido('O limite de ' + LINHAS[k].nome + ' precisa ser de pelo menos 100%, ou vazio para não ter limite.');
+  });
   if (r.repetida) n.repetida = r.repetida === 'uma' ? 'uma' : 'todas';
   if (r.iaCancelada) n.iaCancelada = ['mes', 'nunca', 'sempre'].indexOf(r.iaCancelada) !== -1 ? r.iaCancelada : 'mes';
   if (r.feriados) n.feriados = Array.from(new Set((Array.isArray(r.feriados) ? r.feriados : []).filter(function (x) { return /^20\d{2}-\d{2}-\d{2}$/.test(x); }))).sort().slice(0, 100);
-  if (JSON.stringify(n) !== JSON.stringify(d.regras)) ev.push('Mudou as regras: verde a partir de ' + n.verde + '%, amarelo de ' + n.amarelo + '%, teto de ' + n.teto + '% ' + (n.tetoPor === 'total' ? 'só no total' : 'em cada linha') +
+  if (JSON.stringify(n) !== JSON.stringify(d.regras)) ev.push('Mudou as regras: verde a partir de ' + n.verde + '%, amarelo de ' + n.amarelo + '%, limite por linha: ' + CHAVES.map(function (k) { return LINHAS[k].nome + ' ' + (n.tetos[k] ? n.tetos[k] + '%' : 'sem limite'); }).join(', ') +
     ', reunião repetida no dia conta ' + (n.repetida === 'uma' ? 'uma vez' : 'cada uma') + ', IA cancelada ' + { mes: 'no mesmo mês não conta', nunca: 'nunca conta', sempre: 'conta' }[n.iaCancelada] + (n.feriados.length ? ', dias sem expediente: ' + n.feriados.join(', ') : ''));
   d.regras = n;
 }
@@ -309,7 +330,7 @@ function zerar(d, z, ev) {
   meses.forEach(function (m) {
     tipos.forEach(function (t) { if (d.planilhas[m]) delete d.planilhas[m][t]; });
     if (d.planilhas[m] && !Object.keys(d.planilhas[m]).length) delete d.planilhas[m];
-    limparMes(d, m, Object.assign({ real: real, base: real }, z.metas === true ? { meta: true, pesos: true, aus: true } : {}));
+    limparMes(d, m, Object.assign({ real: real, base: real }, z.metas === true ? { meta: true, pesos: true, depois: true, aus: true } : {}));
   });
   if (tipos.length) o.push(tipos.length === 1 ? 'a planilha de ' + NOME_PLANILHA[tipos[0]] : 'as planilhas de ' + tipos.map(function (t) { return NOME_PLANILHA[t]; }).join(', '));
   if (real.length) o.push('o realizado lançado à mão' + (real.length < CHAVES.length ? ' em ' + real.map(function (k) { return LINHAS[k].nome; }).join(', ') : ''));
@@ -464,7 +485,7 @@ export async function metas(request, corpo, anotar) {
     if (acao === 'metas-minhas') {
       // O comercial acompanha só o mês atual; os outros meses são da gestão, no painel
       const meses = {}, ate = {}, m = diaDe().slice(0, 7), r = minha && doMes(d, m)[minha.id];
-      if (r) { meses[m] = r; ate[m] = ateDe(d, m); }
+      if (r) { delete r.depois; delete r.proprio; meses[m] = r; ate[m] = ateDe(d, m); }
       return resposta(200, { pessoa: minha && { id: minha.id, nome: minha.nome, grupo: minha.grupo }, meses: meses, ate: ate, regras: d.regras, hoje: diaDe() });
     }
     // metas-linhas: as da própria pessoa, no mês atual; as de outra ou de outro mês, só a gestão
