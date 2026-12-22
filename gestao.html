@@ -137,17 +137,28 @@ function noMes(m) {
 }
 /** Continua no time: não saiu, segue como comercial em Usuários e o login está ativo. */
 function ativo(p) { return p.situacao === 'ativo' && !p.naoVende && !(p.email && p.semLogin); }
+/* Só conta quem está em Usuários. P.pessoas tem só eles; os nomes que vieram da calculadora antiga ou de planilhas e ainda não
+ * foram juntados com um usuário ficam em P.soltos: guardam as metas, mas não aparecem nas listas nem entram nas médias. */
+const doTimeAgora = (p) => p.situacao !== 'fora' && !p.naoVende && !p.semLogin;
+/** Usuários ativos que não estão no time: [{ nome, email }]. */
+const foraDoTime = () => P.logins.concat(P.pessoas.filter((p) => !p.semLogin && !doTimeAgora(p))).sort(porNome);
+/** O nome na lista; se há dois iguais, com o começo do e-mail para distinguir. */
+const nomeNaLista = (p) => p.nome + (P.pessoas.concat(P.logins).filter((x) => norm(x.nome) === norm(p.nome)).length > 1 ? ' (' + p.email.split('@')[0] + ')' : '');
 /** Todo mundo a quem um nome pode pertencer: o time e, com 'u:<grupo>:<email>', quem está em Usuários sem ser comercial. */
-const candidatos = () => P.pessoas.filter((p) => p.situacao !== 'fora').concat(P.logins.map((u) => ({ id: 'u:interno:' + u.email, nome: u.nome })));
-/** A pessoa a criar por uma escolha de lista ('novo:<grupo>' ou 'u:<grupo>:<email>'); null se é alguém do time. */
-const aCriar = (v, ref, nome) => /^novo:/.test(v || '') ? { ref, nome: comMaiuscula(nome), grupo: v.slice(5) } : /^u:/.test(v || '') ? { ref, email: v.split(':').slice(2).join(':'), grupo: v.split(':')[1] } : null;
-/** Quem está no time sem usuário e parece ser alguém de Usuários: [{ p, u }]. Só sugestão: cada um muda o próprio nome, então a gestão confirma. */
-function parecidos() {
-  const us = P.logins.concat(P.pessoas.filter((p) => p.email && !p.semLogin)).map((u) => ({ id: u.email, nome: u.nome })), vezes = {};
-  const l = P.pessoas.filter((p) => !p.email && p.situacao !== 'fora').map((p) => { const s = RMMetas.sugerir(p.nome, us); return s && s.id ? { p, u: us.find((x) => x.id === s.id) } : null; }).filter(Boolean);
-  l.forEach((x) => { vezes[x.u.id] = (vezes[x.u.id] || 0) + 1; });
-  return l.filter((x) => vezes[x.u.id] === 1);
+const candidatos = () => P.pessoas.filter(doTimeAgora).concat(foraDoTime().map((u) => ({ id: 'u:interno:' + u.email, nome: u.nome })));
+/** O usuário a pôr no time por uma escolha de lista ('u:<grupo>:<email>'); null se já é alguém do time. */
+const aCriar = (v, ref) => /^u:/.test(v || '') ? { ref, email: v.split(':').slice(2).join(':'), grupo: v.split(':')[1] } : null;
+/** O usuário que parece ser este nome antigo: { email, certo } ou null. Só sugestão: cada um muda o próprio nome, então a gestão confirma. */
+function pareceSer(solto) {
+  const s = RMMetas.sugerir(solto.nome, P.logins.concat(P.pessoas.filter((p) => !p.semLogin)).map((u) => ({ id: u.email, nome: u.nome })));
+  return s && s.id ? { email: s.id, certo: s.certo } : null;
 }
+/** O nome da planilha era de um nome antigo, e a gestão disse que é este usuário: se os dois se parecem, junta também as metas. */
+function juntarPelo(k, v) {
+  const solto = P.soltos.find((p) => p.id === P.nomeSolto[k]), p = P.pessoas.find((x) => x.id === v), email = /^u:/.test(v || '') ? aCriar(v).email : p && p.email, s = solto && email ? pareceSer(solto) : null;
+  return s && s.email === email ? { [solto.id]: { email } } : {};
+}
+const avisoSoltos = () => P.soltos.length ? '<div class="mt-dica solto" style="margin-top:0"><b>' + plural(P.soltos.length, 'nome antigo não está', 'nomes antigos não estão') + ' em Usuários</b> e, por isso, não ' + (P.soltos.length === 1 ? 'conta' : 'contam') + ' aqui: ' + esc(P.soltos.slice(0, 8).map((p) => p.nome).join(', ')) + (P.soltos.length > 8 ? ' e mais ' + (P.soltos.length - 8) : '') + '. <button type="button" class="mt-ver" data-a="aba" data-v="time">Juntar com Usuários</button></div>' : '';
 /** As calculadoras do mês, da maior para a menor; sem meta vai para o fim. */
 function calculadoras(m) {
   return noMes(m).map((p) => ({ p, c: (P.meses[m] || {})[p.id] ? calc(m, p.id) : null }))
@@ -169,9 +180,9 @@ function vGeral() {
   const todos = calculadoras(mes), l = comMeta(todos), aberto = mes >= P.hoje.slice(0, 7);
   const semDono = nomesDoMes().filter((x) => P.nomes[norm(x.nome)] === undefined);
   const cab = titulo('Time em ' + nomeMes(mes), esc(RMMetas.fonte(P.ate[mes])));
-  const avisos = semDono.length ? '<div class="mt-dica solto" style="margin-top:0">' + plural(semDono.length, 'nome das planilhas ainda não conta', 'nomes das planilhas ainda não contam') + ' para ninguém: ' + esc(semDono.map((x) => x.nome).join(', ')) + '. <button type="button" class="mt-ver" data-a="aba" data-v="planilhas">Dizer quem é</button></div>' : '';
+  const avisos = avisoSoltos() + (semDono.length ? '<div class="mt-dica solto" style="margin-top:0">' + plural(semDono.length, 'nome das planilhas ainda não conta', 'nomes das planilhas ainda não contam') + ' para ninguém: ' + esc(semDono.map((x) => x.nome).join(', ')) + '. <button type="button" class="mt-ver" data-a="aba" data-v="planilhas">Dizer quem é</button></div>' : '');
   if (!l.length) {
-    return cab + avisos + '<section class="mt-card"><h2>' + nomeMes(mes) + ' ainda não tem metas</h2><p class="mt-sub mt-espaco">Com as metas de cada um e as duas planilhas, as médias e o ranking aparecem aqui.</p><div class="mt-botoes">' +
+    return cab + avisos + '<section class="mt-card solto"><h2>' + nomeMes(mes) + ' ainda não tem metas</h2><p class="mt-sub mt-espaco">Com as metas de cada um e as duas planilhas, as médias e o ranking aparecem aqui.</p><div class="mt-botoes">' +
       '<button type="button" class="mt-b on" data-a="aba" data-v="metas">Lançar as metas</button><button type="button" class="mt-b" data-a="aba" data-v="planilhas">Subir as planilhas</button></div></section>' + ranking(todos, aberto);
   }
   const semDados = l.every((x) => x.c.vazio) ? '<div class="mt-dica solto" style="margin-top:0">As metas de ' + nomeMes(mes) + ' já estão aqui. Agora faltam as planilhas de vendas e de reuniões. <button type="button" class="mt-ver" data-a="aba" data-v="planilhas">Subir as planilhas</button></div>' : '';
@@ -356,12 +367,13 @@ function nomesDoMes() {
   Object.keys(PLANILHAS).forEach((t) => { const pn = (pl[t] || {}).porNome || {}; Object.keys(pn).forEach((n) => { const x = m.get(norm(n)) || { nome: n, vendas: 0, reunioes: 0 }; x[t] += pn[n][t === 'reunioes' ? i : 0]; m.set(norm(n), x); }); });
   return [...m.values()].sort((a, b) => porNome(a, b));
 }
-/** Escolher quem é o nome da planilha: uma pessoa do time, criar uma nova ou não contar. valor: undefined = ainda sem dono. */
+/** Escolher quem é o nome da planilha, só entre quem está em Usuários, ou não contar. valor: undefined = ainda sem dono. */
 function escolha(id, dados, valor) {
-  const l = P.pessoas.filter((p) => p.situacao !== 'fora' || p.id === valor).sort(porNome), g = (x, t) => { const y = l.filter((p) => p.grupo === x); return y.length ? '<optgroup label="' + t + '">' + y.map((p) => opcao(p.id, valor, p.nome)).join('') + '</optgroup>' : ''; };
+  const l = P.pessoas.filter((p) => doTimeAgora(p) || p.id === valor).sort(porNome), fora = foraDoTime().filter((u) => u.id !== valor || !valor);
+  const g = (x, t) => { const y = l.filter((p) => p.grupo === x); return y.length ? '<optgroup label="' + t + '">' + y.map((p) => opcao(p.id, valor, nomeNaLista(p))).join('') + '</optgroup>' : ''; };
   return '<select id="' + id + '" ' + dados + '>' + opcao('?', valor === undefined ? '?' : '', 'Escolha quem é…') + g('interno', 'Internos') + g('externo', 'Externos') +
-    '<optgroup label="Não está no time">' + opcao('novo:interno', valor, 'Novo no time: interno') + opcao('novo:externo', valor, 'Novo no time: externo') + opcao('', valor, 'Não contar para ninguém') + '</optgroup>' +
-    (P.logins.length ? '<optgroup label="Em Usuários, mas não como comercial">' + P.logins.slice().sort(porNome).map((u) => opcao('u:interno:' + u.email, valor, u.nome + ': interno') + opcao('u:externo:' + u.email, valor, u.nome + ': externo')).join('') + '</optgroup>' : '') + '</select>';
+    (fora.length ? '<optgroup label="Em Usuários, mas não como comercial">' + fora.map((u) => opcao('u:interno:' + u.email, valor, nomeNaLista(u) + ': interno') + opcao('u:externo:' + u.email, valor, nomeNaLista(u) + ': externo')).join('') + '</optgroup>' : '') +
+    '<optgroup label="Outro">' + opcao('', valor, 'Não contar para ninguém') + '</optgroup></select>';
 }
 function vPlanilhas() {
   const pl = P.planilhas[mes] || {};
@@ -373,15 +385,15 @@ function vPlanilhas() {
       '<div class="soltar" data-soltar><label class="mt-b' + (x ? '' : ' on') + '"><input type="file" accept=".xlsx,.xlsm,.csv" multiple data-arquivo/>' + (x ? 'Subir a planilha atualizada' : 'Escolher a planilha') + '</label><div>ou solte o arquivo aqui (.xlsx)</div></div></section>';
   };
   const nomes = nomesDoMes().sort((a, b) => (P.nomes[norm(a.nome)] === undefined ? 0 : 1) - (P.nomes[norm(b.nome)] === undefined ? 0 : 1));
-  return titulo('Planilhas', 'Suba o relatório do mês inteiro sempre que quiser atualizar. O painel compara com o que já tem e soma só o que veio a mais. Pode escolher as duas planilhas de uma vez.') + (pre ? conferir() : '<div class="mt-g mt-g2" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr))">' +
+  return titulo('Planilhas', 'Suba o relatório do mês inteiro sempre que quiser atualizar. O painel compara com o que já tem e soma só o que veio a mais. Pode escolher as duas planilhas de uma vez.') + (pre ? '' : avisoSoltos()) + (pre ? conferir() : '<div class="mt-g mt-g2" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr))">' +
       caixa('vendas', 'Cada linha conta 1 em Lojas novas, no mês da data_venda') + caixa('reunioes', 'Cada linha conta 1 em Reuniões, no mês da data da reunião') + '</div>' +
-    (nomes.length ? '<section class="mt-card"><h2>Quem é quem nas planilhas</h2><div class="mt-sub mt-espaco">Os nomes de ' + nomeMes(mes) + ' e para quem cada um conta. Mudar aqui já refaz as contas.</div>' +
+    (nomes.length ? '<section class="mt-card"><h2>Quem é quem nas planilhas</h2><div class="mt-sub mt-espaco">Os nomes de ' + nomeMes(mes) + ' e o usuário de cada um. Mudar aqui já refaz as contas.</div>' +
       '<div class="mt-rola"><table class="mt-tab nomes"><thead><tr><th>Nome na planilha</th><th>Vendas</th><th>Reuniões</th><th class="mt-esq">Conta para</th></tr></thead><tbody>' +
       nomes.map((x, i) => '<tr><td>' + esc(x.nome) + '</td><td>' + (x.vendas || '–') + '</td><td>' + (x.reunioes || '–') + '</td><td class="mt-esq">' + escolha('nm' + i, 'data-dono="' + esc(x.nome) + '" aria-label="' + esc('Para quem conta ' + x.nome) + '"', P.nomes[norm(x.nome)]) + '</td></tr>').join('') + '</tbody></table></div></section>' : ''));
 }
 /** A conferência antes de gravar: meses, contagens e quem é cada nome. */
 function conferir() {
-  const nomes = [...pre.nomes.values()].sort((a, b) => a.ordem - b.ordem || porNome(a, b)), sem = nomes.filter((x) => x.para === undefined).length, gente = nomes.filter((x) => /^novo:/.test(x.para || '')).length;
+  const nomes = [...pre.nomes.values()].sort((a, b) => a.ordem - b.ordem || porNome(a, b)), sem = nomes.filter((x) => x.para === undefined).length;
   return '<section class="mt-card solto"><h2>Confira antes de gravar</h2>' + pre.arquivos.map((a, i) => {
       const L = a.lido, un = PLANILHAS[L.tipo];
       return '<div style="margin-top:16px"><b>' + un.nome + '</b> <span class="mt-sub">' + esc(a.nome) + '</span>' + Object.keys(L.meses).sort().map((m) => {
@@ -397,9 +409,9 @@ function conferir() {
         (L.repetidas ? '<div class="mt-dica">' + plural(L.repetidas, 'linha repete', 'linhas repetem') + ' a mesma loja, no mesmo dia, com o mesmo comercial' + (L.tipo === 'reunioes' ? '. Hoje a regra ' + (P.regras.repetida === 'uma' ? '<b>conta uma vez só</b>' : '<b>conta cada uma</b>, como no Power BI') + ' (dá para mudar em Time e regras).' : '. Cada uma conta.') + '</div>' : '') +
         (L.filtros ? '<details class="filtros"><summary>Filtros da exportação</summary><p>' + esc(L.filtros.replace(/^filtros aplicados:?\s*/i, '')) + '</p></details>' : '') + '</div>';
     }).join('') + '</section>' +
-    '<section class="mt-card"><h2>Quem é quem</h2><div class="mt-sub mt-espaco">Cada nome da planilha conta para uma pessoa do time. O que você escolher fica guardado para as próximas.' + (gente ? ' <b>' + plural(gente, 'nome novo entra', 'nomes novos entram') + ' no time:</b> confira se é interno ou externo e, depois, lance a meta.' : '') + '</div>' +
+    '<section class="mt-card"><h2>Quem é quem</h2><div class="mt-sub mt-espaco">Cada nome da planilha conta para um usuário. O que você escolher fica guardado para as próximas.' + (sem ? ' <b>Não achou alguém na lista?</b> A pessoa ainda não está em ' + (RM.pode('usuarios') ? '<a class="mt-ver" href="/usuarios" target="_blank" rel="noopener">Usuários</a>' : 'Usuários') + ': crie lá, marque como comercial e volte aqui, que a lista se atualiza.' : '') + '</div>' +
     '<div class="mt-rola"><table class="mt-tab nomes"><thead><tr><th>Nome na planilha</th><th>Vendas</th><th>Reuniões</th><th></th><th class="mt-esq">Conta para</th></tr></thead><tbody>' +
-    nomes.map((x, i) => '<tr><td>' + esc(x.nome) + '</td><td>' + (x.vendas || '–') + '</td><td>' + (x.reunioes || '–') + '</td><td><span class="mt-tag ' + ({ certo: 't-ok', confira: 't-md', novo: 't-nd' })[x.st] + '">' + ({ certo: 'encontrado', confira: 'confira', novo: 'novo no time' })[x.st] + '</span></td><td class="mt-esq">' +
+    nomes.map((x, i) => '<tr><td>' + esc(x.nome) + '</td><td>' + (x.vendas || '–') + '</td><td>' + (x.reunioes || '–') + '</td><td><span class="mt-tag ' + ({ certo: 't-ok', confira: 't-md', novo: 't-nd' })[x.st] + '">' + ({ certo: 'encontrado', confira: 'confira', novo: 'escolha' })[x.st] + '</span></td><td class="mt-esq">' +
       escolha('pn' + i, 'data-pre="' + esc(norm(x.nome)) + '" aria-label="' + esc('Para quem conta ' + x.nome) + '"', x.para) + '</td></tr>').join('') + '</tbody></table></div>' +
     '<div class="pe"><button type="button" class="mt-b on" data-a="gravarPlanilhas" id="btnGravar">Gravar no painel</button><button type="button" class="mt-b" data-a="cancelarPre">Cancelar</button>' + (sem ? '<span class="mt-sub">' + plural(sem, 'nome ainda sem dono: não vai contar', 'nomes ainda sem dono: não vão contar') + ' para ninguém até você escolher.</span>' : '') + '</div></section>';
 }
@@ -412,6 +424,13 @@ function comLeitor() {
     s.src = '/xlsx.mini.min.js'; s.onload = ok; s.onerror = () => { leitor = null; ruim(new Error('Não consegui carregar o leitor de planilhas. Tente de novo.')); };
     document.head.appendChild(s);
   });
+}
+/** Quem é o nome da planilha: o já guardado ou o palpite, sempre entre os usuários. Sem palpite, a gestão escolhe. */
+function sugerirDono(x, k) {
+  const solto = P.soltos.find((p) => p.id === P.nomeSolto[k]), s = P.nomes[k] === undefined ? RMMetas.sugerir(x.nome, candidatos()) || (solto && RMMetas.sugerir(solto.nome, candidatos())) : null;
+  x.para = P.nomes[k] !== undefined ? P.nomes[k] : s ? s.id : undefined;
+  x.st = P.nomes[k] !== undefined || (s && s.certo && !/^u:/.test(s.id)) ? 'certo' : x.para !== undefined ? 'confira' : 'novo';
+  x.ordem = { novo: 0, confira: 1, certo: 2 }[x.st];
 }
 async function lerArquivos(arquivos) {
   const l = [...arquivos];
@@ -439,10 +458,7 @@ async function lerArquivos(arquivos) {
     const nomes = new Map();
     fica.forEach((a) => Object.values(a.lido.meses).flat().forEach((x) => { const k = norm(x.r), y = nomes.get(k) || { nome: x.r, vendas: 0, reunioes: 0 }; y[a.lido.tipo]++; nomes.set(k, y); }));
     nomes.forEach((x, k) => {
-      const s = P.nomes[k] === undefined ? RMMetas.sugerir(x.nome, candidatos()) : null;
-      x.st = P.nomes[k] !== undefined || (s && s.certo && !/^u:/.test(s.id)) ? 'certo' : s ? 'confira' : 'novo';
-      x.para = P.nomes[k] !== undefined ? P.nomes[k] : s ? s.id : 'novo:interno';   // ninguém com esse nome: é gente nova no time
-      x.ordem = { novo: 0, confira: 1, certo: 2 }[x.st];
+      sugerirDono(x, k);
     });
     pre = { arquivos: fica, nomes };
     const ms = [...new Set(fica.flatMap((a) => Object.keys(a.lido.meses).filter((m) => a.ok[m])))].sort();
@@ -451,25 +467,21 @@ async function lerArquivos(arquivos) {
     scrollTo(0, 0);
   } catch (e) { recado(e.message, true); }
 }
-const comMaiuscula = (s) => s.toLowerCase().replace(/(^|[\s-])(\S)/g, (m, a, b) => a + b.toUpperCase()).replace(/ (De|Da|Do|Das|Dos) /g, (m) => m.toLowerCase());
 
 /* ---------- Time e regras ---------- */
 function vTime() {
   const l = P.pessoas.slice().sort((a, b) => (a.situacao === 'fora') - (b.situacao === 'fora') || porNome(a, b)), R = P.regras;
   const NOME_PAPEL = { admin: 'administrador', gestor: 'gestor', sdr: 'SDR', personalizado: 'personalizado', consultor: 'consultor interno', externo: 'consultor externo' };
-  // Quem não tem usuário pode ser ligado a um, inclusive a alguém que já entrou no time por ele
-  const livres = P.logins.concat(P.pessoas.filter((p) => p.email && !p.semLogin).map((p) => ({ nome: p.nome, email: p.email }))).sort(porNome);
-  const no = (g) => l.filter((p) => ativo(p) && p.grupo === g).length, par = parecidos();
-  return titulo('Time e regras', 'O time é quem está marcado como comercial interno ou externo em ' + (RM.pode('usuarios') ? '<a class="mt-ver" href="/usuarios">Usuários</a>' : 'Usuários') + '. Mudar o grupo aqui muda lá também.') +
-    '<section class="mt-card solto"><div class="mt-topo"><div><h2>Time</h2><div class="mt-sub">' + plural(no('interno'), 'interno', 'internos') + ' e ' + plural(no('externo'), 'externo', 'externos') + '</div></div><button type="button" class="mt-b" data-a="novaPessoa" aria-expanded="false">Adicionar pessoa</button></div>' +
-    (par.length ? '<div class="mt-dica mt-espaco"><b>' + (par.length === 1 ? 'Uma pessoa do time parece ser alguém de Usuários' : par.length + ' pessoas do time parecem ser gente de Usuários') + ':</b> ' + par.map((x) => esc(x.p.nome) + ' → ' + esc(x.u.nome)).join(', ') + '. <button type="button" class="mt-ver" data-a="ligarTodos">' + (par.length === 1 ? 'Ligar' : 'Ligar todos') + '</button></div>' : '') +
-    (P.logins.length ? '<div class="mt-fora mt-espaco"><span>Em Usuários, mas não como comercial:</span>' + P.logins.slice().sort(porNome).map((u) => '<button type="button" class="mt-b" data-a="incluir" data-v="' + esc(u.email) + '">+ ' + esc(u.nome || u.email) + '</button>').join('') + '</div>' : '') +
-    '<form id="fPessoa" class="hidden" novalidate><div class="campos"><label>Usuário do sistema<select id="npLogin">' + opcao('', '', 'Não está em Usuários') + P.logins.slice().sort(porNome).map((u) => opcao(u.email, '', u.nome + ' (' + (NOME_PAPEL[u.papel] || u.papel) + ')')).join('') + '</select></label>' +
-      '<label>Nome<input type="text" id="npNome" maxlength="60" autocomplete="off"/></label><label>Grupo<select id="npGrupo">' + opcao('interno', '', 'Interno') + opcao('externo', '', 'Externo') + '</select></label></div><button type="submit" class="mt-b on">Adicionar</button></form>' +
+  const no = (g) => l.filter((p) => ativo(p) && p.grupo === g).length, fora = foraDoTime();
+  return titulo('Time e regras', 'O time é quem está marcado como comercial interno ou externo em ' + (RM.pode('usuarios') ? '<a class="mt-ver" href="/usuarios">Usuários</a>' : 'Usuários') + '. Mudar o grupo aqui muda lá também.') + vSoltos() +
+    '<section class="mt-card solto"><div class="mt-topo"><div><h2>Time</h2><div class="mt-sub">' + plural(no('interno'), 'interno', 'internos') + ' e ' + plural(no('externo'), 'externo', 'externos') + '</div></div>' + (RM.pode('usuarios') ? '<a class="mt-b" href="/usuarios">Abrir Usuários</a>' : '') + '</div>' +
+    (fora.length ? '<div class="mt-fora mt-espaco"><span>Em Usuários, mas não como comercial:</span>' + fora.map((u) => '<button type="button" class="mt-b" data-a="incluir" data-v="' + esc(u.email) + '">+ ' + esc(nomeNaLista(u)) + '</button>').join('') + '</div>' : '') +
+    '<form id="fPessoa" class="hidden" novalidate><div class="campos"><label>Usuário<select id="npLogin">' + fora.map((u) => opcao(u.email, '', nomeNaLista(u) + (NOME_PAPEL[u.papel] ? ' (' + NOME_PAPEL[u.papel] + ')' : ''))).join('') + '</select></label>' +
+      '<label>Grupo<select id="npGrupo">' + opcao('interno', '', 'Interno') + opcao('externo', '', 'Externo') + '</select></label></div><button type="submit" class="mt-b on">Colocar no time</button></form>' +
     '<div class="mt-rola"><table class="mt-tab time"><thead><tr><th>Nome</th><th class="mt-esq">Grupo</th><th class="mt-esq">Usuário</th><th class="mt-esq">Situação</th></tr></thead><tbody>' + l.map((p, i) => {
       const d = (c) => 'data-pes="' + esc(p.id) + '" data-c="' + c + '" aria-label="' + esc(({ grupo: 'Grupo', email: 'Usuário', situacao: 'Situação' })[c] + ' de ' + p.nome) + '"';
       return '<tr' + (ativo(p) ? '' : ' class="sem-meta"') + '><td>' + esc(p.nome) + '</td><td class="mt-esq">' + '<select id="g' + i + '" ' + d('grupo') + '>' + opcao('interno', p.naoVende ? '' : p.grupo, 'Interno') + opcao('externo', p.naoVende ? '' : p.grupo, 'Externo') + (P.papeis[p.email] ? opcao('nao', p.naoVende ? 'nao' : '', 'Não é comercial') : '') + '</select>' + '</td>' +
-        '<td class="mt-esq">' + (p.email ? esc(p.email) + (p.semLogin ? '<small>login desativado</small>' : '') : '<select id="l' + i + '" ' + d('email') + '>' + opcao('', '', 'Não está em Usuários') + livres.map((x) => opcao(x.email, '', 'É ' + x.nome + ' (' + x.email + ')')).join('') + '</select>') + '</td>' +
+        '<td class="mt-esq">' + esc(p.email) + (p.semLogin ? '<small>login desativado</small>' : '') + '</td>' +
         '<td class="mt-esq"><select id="s' + i + '" ' + d('situacao') + '>' + opcao('ativo', p.situacao, 'No painel') + opcao('saiu', p.situacao, 'Saiu: só nos meses que já tem') + opcao('fora', p.situacao, 'Fora do painel e das médias') + '</select></td></tr>';
     }).join('') + '</tbody></table></div></section>' +
     '<section class="mt-card solto"><h2>Regras</h2><div class="mt-sub">Valem para a calculadora de todo mundo, em todos os meses.</div><form id="fRegras" novalidate><div class="campos">' +
@@ -480,13 +492,28 @@ function vTime() {
     (antiga ? conferirAntiga() : '<section class="mt-card"><h2>Trazer da calculadora antiga</h2><div class="mt-sub">O arquivo .json com o resultado do bloco 1 de exportar_dados.sql (Calculadora de Variável). Traz as pessoas, as metas, os pesos e os meses, sem mexer no que já foi lançado aqui.</div>' +
       '<div class="pe soltar" style="border:0;padding:0;justify-content:flex-start"><label class="mt-b"><input type="file" accept=".json,application/json" id="arqAntiga"/>Escolher o arquivo</label></div></section>');
 }
+/** Os nomes antigos sem usuário: a gestão diz quem é cada um, e as metas e o histórico vão para o usuário. */
+let junta = {};   // o que a gestão escolheu e ainda não gravou: { id: email | 'fora' | '' }
+const juntaDe = (p) => junta[p.id] !== undefined ? junta[p.id] : (pareceSer(p) || { email: '' }).email;
+function vSoltos() {
+  if (!P.soltos.length) return '';
+  const time = P.pessoas.filter(doTimeAgora).sort(porNome), fora = foraDoTime(), n = P.soltos.filter(juntaDe).length;
+  const grupo = (l, t, v) => l.length ? '<optgroup label="' + t + '">' + l.map((u) => opcao(u.email, v, nomeNaLista(u))).join('') + '</optgroup>' : '';
+  return '<section class="mt-card solto" id="soltos"><h2>Juntar com Usuários</h2><div class="mt-sub mt-espaco">Estes nomes vieram da calculadora antiga ou das planilhas e não são usuários, então não contam em nada. Diga quem é cada um: as metas e o histórico passam para o usuário, e o nome antigo some.</div>' +
+    '<div class="mt-rola"><table class="mt-tab nomes"><thead><tr><th>Nome antigo</th><th class="mt-esq">Grupo</th><th class="mt-esq">Meses</th><th class="mt-esq">É o usuário</th></tr></thead><tbody>' + P.soltos.slice().sort((a, b) => (pareceSer(a) ? 0 : 1) - (pareceSer(b) ? 0 : 1) || porNome(a, b)).map((p, i) => {
+      const v = juntaDe(p), ms = Object.keys(P.meses).filter((m) => P.meses[m][p.id]).sort();
+      return '<tr><td>' + esc(p.nome) + '</td><td class="mt-esq">' + ponto(p.grupo) + '</td><td class="mt-esq">' + (ms.map(nomeMes).join(', ') || '–') + '</td><td class="mt-esq"><select id="jt' + i + '" data-junta="' + esc(p.id) + '" aria-label="' + esc('Quem é ' + p.nome) + '">' +
+        opcao('', v, 'Ainda não está em Usuários') + grupo(time.filter((x) => x.grupo === 'interno'), 'Internos', v) + grupo(time.filter((x) => x.grupo === 'externo'), 'Externos', v) + grupo(fora, 'Em Usuários, mas não como comercial', v) + '<optgroup label="Outro">' + opcao('fora', v, 'Não é ninguém: apagar da lista') + '</optgroup></select></td></tr>';
+    }).join('') + '</tbody></table></div><div class="pe"><button type="button" class="mt-b on" data-a="juntar"' + (n ? '' : ' disabled') + '>' + (n ? 'Confirmar ' + plural(n, 'nome', 'nomes') : 'Escolha pelo menos um') + '</button><span class="mt-sub">Quem ficar como "Ainda não está em Usuários" continua guardado: crie o usuário e volte aqui.</span></div></section>';
+}
 function conferirAntiga() {
   const a = antiga.lido, ms = Object.keys(a.meses).sort();
   return '<section class="mt-card" id="conferirAntiga"><h2>Confira o que vem da calculadora antiga</h2><div class="mt-sub mt-espaco">' + plural(a.pessoas.length, 'pessoa', 'pessoas') + (ms.length ? ' · meses: ' + ms.map(nomeMes).join(', ') : ' · nenhum mês lançado') + '. O que já está no painel não muda.</div>' +
     '<label class="ok-mes" style="border:0"><input type="checkbox" id="antigaPadrao"' + (antiga.padrao ? ' checked' : '') + '/><span>Usar também as metas e pesos do cadastro em <b>' + nomeMes(mes) + '</b>, para quem ainda não tem</span></label>' +
     (a.ajustados ? '<div class="mt-dica">' + plural(a.ajustados, 'resultado tinha', 'resultados tinham') + ' ajuste à mão no total. O ajuste não vem: aqui o total é sempre a conta das metas.</div>' : '') + (a.deFora.length ? '<div class="mt-dica">Indicadores que não existem aqui e ficam de fora: ' + esc(a.deFora.join(', ')) + '.</div>' : '') +
-    '<div class="mt-rola" style="margin-top:12px"><table class="mt-tab nomes"><thead><tr><th>Na calculadora antiga</th><th class="mt-esq">Grupo</th><th class="mt-esq">No painel</th></tr></thead><tbody>' + a.pessoas.map((p, i) => '<tr><td>' + esc(p.nome) + '</td><td class="mt-esq">' + ponto(p.grupo) + '</td><td class="mt-esq"><select id="an' + i + '" data-antiga="' + esc(p.ref) + '" aria-label="' + esc('Quem é ' + p.nome) + '">' +
-      opcao('novo', antiga.para[p.ref], 'Criar no time') + P.pessoas.slice().sort(porNome).map((x) => opcao(x.id, antiga.para[p.ref], x.nome)).join('') + P.logins.slice().sort(porNome).map((u) => opcao('u:interno:' + u.email, antiga.para[p.ref], u.nome + ' (de Usuários)')).join('') + opcao('', antiga.para[p.ref], 'Não trazer') + '</select></td></tr>').join('') + '</tbody></table></div>' +
+    '<div class="mt-rola" style="margin-top:12px"><table class="mt-tab nomes"><thead><tr><th>Na calculadora antiga</th><th class="mt-esq">Grupo</th><th class="mt-esq">Usuário</th></tr></thead><tbody>' + a.pessoas.map((p, i) => '<tr><td>' + esc(p.nome) + '</td><td class="mt-esq">' + ponto(p.grupo) + '</td><td class="mt-esq"><select id="an' + i + '" data-antiga="' + esc(p.ref) + '" aria-label="' + esc('Quem é ' + p.nome) + '">' +
+      opcao('novo', antiga.para[p.ref], 'Guardar até ter usuário') + P.pessoas.filter(doTimeAgora).sort(porNome).map((x) => opcao(x.id, antiga.para[p.ref], nomeNaLista(x))).join('') + foraDoTime().map((u) => opcao('u:interno:' + u.email, antiga.para[p.ref], nomeNaLista(u))).join('') +
+        P.soltos.map((x) => opcao(x.id, antiga.para[p.ref], x.nome + ' (já guardado)')).join('') + opcao('', antiga.para[p.ref], 'Não trazer') + '</select></td></tr>').join('') + '</tbody></table></div>' +
     '<div class="pe"><button type="button" class="mt-b on" data-a="gravarAntiga">Trazer para o painel</button><button type="button" class="mt-b" data-a="cancelarAntiga">Cancelar</button></div></section>';
 }
 
@@ -521,6 +548,10 @@ function recado(t, erro) {
 }
 function receber(j) {
   P = j; lidoEm = Date.now();
+  P.soltos = P.pessoas.filter((p) => !p.email && p.situacao !== 'fora'); P.pessoas = P.pessoas.filter((p) => p.email); P.nomeSolto = {};
+  const ids = new Set(P.pessoas.map((p) => p.id));
+  Object.keys(P.nomes).forEach((k) => { if (P.nomes[k] && !ids.has(P.nomes[k])) { P.nomeSolto[k] = P.nomes[k]; delete P.nomes[k]; } });   // nome da planilha preso a um nome antigo: ainda sem dono
+  Object.keys(junta).forEach((id) => { if (!P.soltos.some((p) => p.id === id)) delete junta[id]; });
   if (!mes) mes = P.hoje.slice(0, 7);
 }
 async function carregar(quieto) {
@@ -584,28 +615,28 @@ const ACOES = {
   },
   cancelarPre: () => { pre = null; render(); },
   gravarPlanilhas: async (b) => {
-    const novos = [], nomes = {}, planilhas = [];
+    const novos = [], nomes = {}, planilhas = [], pessoas = {};
     pre.arquivos.forEach((a) => Object.keys(a.lido.meses).forEach((m) => { if (a.ok[m]) planilhas.push({ tipo: a.lido.tipo, mes: m, arquivo: a.nome, linhas: a.lido.meses[m], trocar: !!a.trocar[m] }); }));
     const vem = new Set(planilhas.flatMap((x) => x.linhas.map((l) => norm(l.r))));   // nome que só aparece num mês desmarcado não entra
     if (!planilhas.length) { recado('Marque pelo menos um mês para gravar.', true); return; }
     pre.nomes.forEach((x, k) => {
       if (x.para === undefined || !vem.has(k)) return;
-      const c = aCriar(x.para, k, x.nome);
+      Object.assign(pessoas, juntarPelo(k, x.para));
+      const c = aCriar(x.para, k);
       if (c) { novos.push(c); nomes[x.nome] = 'novo:' + k; } else nomes[x.nome] = x.para;
     });
-    if (await gravar({ novos, nomes, planilhas }, 'Planilhas no painel', b)) {
+    if (await gravar({ novos, pessoas, nomes, planilhas }, 'Planilhas no painel', b)) {
       const n = (t) => P.entraram.filter((x) => x.tipo === t).reduce((s, x) => s + x.novas, 0), v = n('vendas'), r = n('reunioes');
       recado(v || r ? 'Somei ' + [v && plural(v, 'venda nova', 'vendas novas'), r && plural(r, 'reunião nova', 'reuniões novas')].filter(Boolean).join(' e ') : 'Nada novo: tudo já estava no painel');
       pre = null; irAba('geral');
     }
   },
-  novaPessoa: (b) => { const f = $('fPessoa'), abre = f.classList.contains('hidden'); f.classList.toggle('hidden', !abre); b.setAttribute('aria-expanded', String(abre)); if (abre) $('npLogin').focus(); },
-  incluir: (b) => { const f = $('fPessoa'); if (f.classList.contains('hidden')) ACOES.novaPessoa(document.querySelector('[data-a="novaPessoa"]')); const s = $('npLogin'); s.value = b.dataset.v; s.dispatchEvent(new Event('change', { bubbles: true })); $('npGrupo').focus(); },
-  ligarTodos: async () => {
-    const l = parecidos();
-    if (!l.length || !await RM.janela.confirmar({ titulo: l.length === 1 ? 'É a mesma pessoa?' : 'São as mesmas pessoas?', perigo: false, icone: 'pessoa', ok: 'Ligar',
-      texto: l.map((x) => '<b>' + esc(x.p.nome) + '</b> é ' + esc(x.u.nome) + ' <small>(' + esc(x.u.id) + ')</small>').join('<br>') + '<br><br>Cada um passa a ver a própria calculadora no Controle. Se algum não for a mesma pessoa, cancele e escolha na coluna Usuário.' })) return;
-    gravarERedesenhar({ pessoas: Object.fromEntries(l.map((x) => [x.p.id, { email: x.u.id }])) }, 'Time ligado a Usuários');
+  incluir: (b) => { $('fPessoa').classList.remove('hidden'); $('npLogin').value = b.dataset.v; $('npGrupo').focus(); },
+  juntar: async (b) => {
+    const l = P.soltos.filter(juntaDe), us = P.logins.concat(P.pessoas), vai = l.filter((p) => juntaDe(p) !== 'fora'), some = l.filter((p) => juntaDe(p) === 'fora');
+    if (!l.length || !await RM.janela.confirmar({ titulo: 'Confirmar quem é quem?', perigo: false, icone: 'pessoa', ok: 'Confirmar',
+      texto: vai.map((p) => '<b>' + esc(p.nome) + '</b> é ' + esc(nomeNaLista(us.find((u) => u.email === juntaDe(p))))).join('<br>') + (some.length ? (vai.length ? '<br><br>' : '') + 'Saem da lista: ' + esc(some.map((p) => p.nome).join(', ')) + '.' : '') + (vai.length ? '<br><br>As metas passam para o usuário, que também passa a ver a própria calculadora no Controle.' : '') })) return;
+    if (await gravar({ pessoas: Object.fromEntries(l.map((p) => [p.id, juntaDe(p) === 'fora' ? { situacao: 'fora' } : { email: juntaDe(p) }])) }, 'Pronto: agora conta só quem está em Usuários', b)) { junta = {}; topo(); render(); }
   },
   cancelarAntiga: () => { antiga = null; render(); },
   gravarAntiga: async (b) => {
@@ -638,19 +669,19 @@ document.addEventListener('change', async (e) => {
   else if (t.dataset.pre !== undefined) { pre.nomes.get(t.dataset.pre).para = t.value === '?' ? undefined : t.value; render(); }
   else if (t.dataset.dono) {
     const n = t.dataset.dono, v = t.value;
-    const c = aCriar(v, 'n', n);
-    if (c) gravarERedesenhar({ novos: [c], nomes: { [n]: 'novo:n' } }, 'Pessoa no time e ligada ao nome');
-    else gravarERedesenhar({ nomes: { [n]: v === '?' ? null : v } }, 'Salvo');
+    const c = aCriar(v, 'n'), pessoas = juntarPelo(norm(n), v);
+    if (c) gravarERedesenhar({ novos: [c], pessoas, nomes: { [n]: 'novo:n' } }, 'Pessoa no time e ligada ao nome');
+    else gravarERedesenhar({ pessoas, nomes: { [n]: v === '?' ? null : v } }, 'Salvo');
   }
   else if (t.dataset.pes) gravarERedesenhar({ pessoas: { [t.dataset.pes]: { [t.dataset.c]: t.value } } }, 'Salvo');
-  else if (t.id === 'npLogin') { const u = P.logins.find((x) => x.email === t.value); $('npNome').value = u ? u.nome : ''; $('npNome').disabled = !!u; }
+  else if (t.dataset.junta) { junta[t.dataset.junta] = t.value; render(); }
   else if (t.dataset.antiga !== undefined) antiga.para[t.dataset.antiga] = t.value;
   else if (t.id === 'antigaPadrao') antiga.padrao = t.checked;
   else if (t.id === 'arqAntiga' && t.files[0]) {
     try {
       const lido = RMMetas.lerAntiga(JSON.parse(await t.files[0].text())), para = {}, usado = new Set();
       lido.pessoas.forEach((p) => {   // pelo e-mail; senão, pelo nome (a gestão confere na lista)
-        const x = P.pessoas.find((y) => p.email && y.email === p.email.toLowerCase()), s = x ? { id: x.id } : RMMetas.sugerir(p.nome, candidatos());
+        const x = P.pessoas.find((y) => p.email && y.email === p.email.toLowerCase()), s = x ? { id: x.id } : RMMetas.sugerir(p.nome, candidatos()) || P.soltos.find((y) => norm(y.nome) === norm(p.nome));
         para[p.ref] = s && s.id && !usado.has(s.id) ? s.id : 'novo'; if (s) usado.add(s.id);
       });
       antiga = { lido, para, padrao: true }; render(); $('conferirAntiga').scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -660,9 +691,7 @@ document.addEventListener('change', async (e) => {
 document.addEventListener('submit', (e) => {
   e.preventDefault();
   if (e.target.id === 'fPessoa') {
-    const email = $('npLogin').value, nome = $('npNome').value.trim();
-    if (!email && !/[A-Za-zÀ-ÿ]{2}/.test(nome)) { recado('Escolha um usuário ou preencha o nome.', true); return; }
-    gravarERedesenhar({ novos: [{ email, nome, grupo: $('npGrupo').value }] }, 'Pessoa no time');
+    gravarERedesenhar({ novos: [{ email: $('npLogin').value, grupo: $('npGrupo').value }] }, 'Pessoa no time');
   }
   if (e.target.id === 'fRegras') {
     const datas = $('rFeriados').value.split(/[,;\s]+/).filter(Boolean), iso = datas.map(RMMetas.dataDe), ruim = datas.filter((d, i) => !iso[i]);
@@ -680,7 +709,10 @@ window.addEventListener('resize', () => { if (P && aba === 'geral') grafico(); }
 window.addEventListener('beforeunload', (e) => { if (Object.keys(ed).length || pre) e.preventDefault(); });
 window.addEventListener('hashchange', () => { if (P && location.hash.slice(1) !== aba) irAba(location.hash.slice(1)); });
 // Voltou para a aba depois de um tempo: traz o que outra pessoa da gestão mudou (sem perder o que está sendo digitado)
-document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && P && !Object.keys(ed).length && !pre && !antiga && Date.now() - lidoEm > 60000 && !/^(INPUT|SELECT)$/.test(document.activeElement.tagName)) carregar(true); });
+document.addEventListener('visibilitychange', async () => {
+  // Conferindo uma planilha e foi criar alguém em Usuários: na volta, a lista já tem a pessoa
+  if (document.visibilityState === 'visible' && pre && pre.nomes && [...pre.nomes.values()].some((x) => x.para === undefined)) { await carregar(true); if (pre) { pre.nomes.forEach((x, k) => { if (x.para === undefined) sugerirDono(x, k); }); render(); } return; }
+  if (document.visibilityState === 'visible' && P && !Object.keys(ed).length && !pre && !antiga && Date.now() - lidoEm > 60000 && !/^(INPUT|SELECT)$/.test(document.activeElement.tagName)) carregar(true); });
 
 if (ABAS[location.hash.slice(1)]) aba = location.hash.slice(1);
 RM.sessao.pronto.then((u) => { if (u && RM.pode('gestao')) carregar(); });

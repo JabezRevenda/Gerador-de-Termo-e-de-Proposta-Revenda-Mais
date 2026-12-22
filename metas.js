@@ -306,9 +306,19 @@ const RMMetas = (function () {
     const partes = function (s) { return norm(s).split(/[^a-z0-9]+/).filter(function (x) { return x.length > 1 && ['de', 'da', 'do', 'das', 'dos'].indexOf(x) === -1; }); };
     const a = partes(nome), cabe = function (x, y) { return x.every(function (t) { return y.indexOf(t) !== -1; }); };
     const mesmos = pessoas.filter(function (p) { return a.length && partes(p.nome)[0] === a[0]; });
+    const iguais = mesmos.filter(function (p) { return partes(p.nome).join(' ') === a.join(' '); });
+    if (iguais.length === 1) return { id: iguais[0].id, certo: true };
     const certos = mesmos.filter(function (p) { const b = partes(p.nome); return cabe(a, b) || cabe(b, a); });
     if (certos.length === 1) return { id: certos[0].id, certo: true };
-    return mesmos.length ? { id: mesmos.length === 1 ? mesmos[0].id : undefined, certo: false } : null;
+    if (mesmos.length) return { id: mesmos.length === 1 ? mesmos[0].id : undefined, certo: false };
+    // Apelido: "Leo" (Leonardo) ou "Malu" (Maria Lucia). Também só palpite
+    const curto = function (c, l) {
+      const x = c[0], y = l[0];
+      if (x.length < 3 || (c.length > 1 && l.length > 1 && !c.slice(1).some(function (t) { return l.indexOf(t) !== -1; }))) return false;
+      return y.indexOf(x) === 0 || (c.length === 1 && l.length > 1 && [2, 3].some(function (n) { return x.length - n >= 2 && x === y.slice(0, n) + l[1].slice(0, x.length - n); }));
+    };
+    const ap = pessoas.filter(function (p) { const b = partes(p.nome); return a.length && b.length && (curto(a, b) || curto(b, a)); });
+    return ap.length ? { id: ap.length === 1 ? ap[0].id : undefined, certo: false } : null;
   }
 
   /* ---------- Calculadora de Variável antiga (JSON do bloco 1 de exportar_dados.sql) ---------- */
