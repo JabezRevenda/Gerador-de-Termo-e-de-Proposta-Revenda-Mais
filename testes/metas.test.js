@@ -1,0 +1,229 @@
+// Teste das metas do time: api/_metas.js (chamado pelo api/controle.js) e as contas e a leitura das planilhas de metas.js.
+// Nomes e lojas inventados. Rodar: node testes/metas.test.js
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import vm from 'node:vm';
+import { POST, blob, registro } from '../api/controle.js';
+import { sessoes, banco } from '../api/_sessao.js';
+import { LINHAS, CAMINHO, caminhoLinhas } from '../api/_metas.js';
+import { bancoEmMemoria, logar } from './falsos.js';
+
+const mem = new Map();
+let n = 0, atrapalhar = null;   // atrapalhar: roda uma vez, no meio de uma gravação (outra pessoa salvando junto)
+blob.get = async function (c) { const v = mem.get(c); return v ? { statusCode: 200, stream: new Response(v.corpo).body, blob: { etag: v.etag } } : null; };
+blob.put = async function (c, corpo, op) {
+  if (atrapalhar && c === CAMINHO) { const f = atrapalhar; atrapalhar = null; await f(); }
+  const v = mem.get(c), falha = function () { const e = new Error('etag'); e.name = 'BlobPreconditionFailedError'; return e; };
+  if (v && !op.allowOverwrite) throw falha();
+  if (op.ifMatch && (!v || v.etag !== op.ifMatch)) throw falha();
+  const etag = 'e' + (++n);
+  mem.set(c, { corpo: corpo, etag: etag });
+  return { etag: etag };
+};
+const eventos = [];
+registro.depois = function () {};
+registro.registrar = function (req, quem, ferramenta, textos) { eventos.push([ferramenta].concat(textos)); };
+
+bancoEmMemoria(banco);
+const usuario = async function (nome, email, papel, permissoes) { return banco.criar({ nome: nome, email: email, papel: papel, permissoes: permissoes || ['hub.controle'] }); };
+const gestor = await usuario('Gestora Teste', 'gestora@x.com', 'gestor', ['gestao']);
+const bia = await usuario('Bia Moura', 'bia@x.com', 'consultor'), caio = await usuario('Caio Prado', 'caio@x.com', 'externo');
+await usuario('Sdr Teste', 'sdr@x.com', 'sdr');
+const chamar = async function (quem, corpo) {
+  logar(sessoes, quem);
+  const r = await POST(new Request('http://x/api/controle', { method: 'POST', body: JSON.stringify(corpo) }));
+  return { status: r.status, json: await r.json() };
+};
+const gravar = async function (corpo) { return chamar(gestor, Object.assign({ acao: 'metas-gravar' }, corpo)); };
+
+/* ---------- Quem pode ---------- */
+assert.equal((await chamar(null, { acao: 'metas-ler' })).status, 401);
+for (const quem of [bia, caio]) for (const acao of ['metas-ler', 'metas-gravar']) assert.equal((await chamar(quem, { acao: acao })).status, 403);
+assert.equal((await chamar({ nome: 'X', email: 'x@x.com', papel: 'personalizado', permissoes: ['processos'] }, { acao: 'metas-minhas' })).status, 403);
+
+/* ---------- O time vem de Usuários ---------- */
+let r = await chamar(gestor, { acao: 'metas-ler' });
+assert.equal(r.status, 200);
+assert.deepEqual(r.json.pessoas.map(function (p) { return [p.id, p.grupo]; }), [['bia-moura', 'interno'], ['caio-prado', 'externo']]);   // gestor e SDR não entram sozinhos
+assert.deepEqual(r.json.logins.map(function (u) { return u.email; }), ['gestora@x.com', 'sdr@x.com']);
+assert.equal(mem.size, 0);   // só ler não grava nada
+
+/* ---------- Planilhas, nomes e metas de uma vez ---------- */
+const linha = function (r_, d, c) { return { c: c, l: 'Loja ' + c, r: r_, d: d, x: 'Plano' }; };
+r = await gravar({
+  novos: [{ ref: 'dora', nome: 'Dora Lins', grupo: 'externo' }],
+  nomes: { 'BIA': 'bia-moura', 'BIA MOURA': 'bia-moura', 'CAIO - BH': 'caio-prado', 'DORA': 'novo:dora', 'FULANO': '' },
+  meses: { '2026-12': { 'bia-moura': { meta: { novas: 10, ia: 1, renov: 5, reun: 20 }, real: { renov: 5 } }, 'novo:dora': { meta: { novas: 4 }, pesos: { novas: 100, ia: 0, renov: 0, reun: 0 } } } },
+  planilhas: [
+    { tipo: 'vendas', mes: '2026-12', arquivo: 'v.xlsx', linhas: [linha('BIA MOURA', '2026-12-02', '1'), linha('BIA', '2026-12-03', '2'), linha('DORA', '2026-12-04', '3'), linha('FULANO', '2026-12-04', '4'), linha('SICRANO', '2026-12-05', '5')] },
+    { tipo: 'reunioes', mes: '2026-12', arquivo: 'r.xlsx', linhas: [linha('BIA', '2026-12-02', '1'), linha('BIA', '2026-12-02', '1'), linha('BIA', '2026-12-09', '1'), linha('CAIO - BH', '2026-12-10', '9')] }
+  ]
+});
+assert.equal(r.status, 200, r.json.erro);
+let dez = r.json.meses['2026-12'];
+assert.deepEqual(dez['bia-moura'].real, { novas: 2, ia: 0, renov: 5, reun: 3 });   // dois nomes na planilha, a mesma pessoa
+assert.deepEqual(dez['bia-moura'].pesos, { novas: 50, ia: 10, renov: 20, reun: 20 });
+assert.equal(dez['dora-lins'].real.novas, 1); assert.equal(dez['dora-lins'].pesos.novas, 100);
+assert.equal(dez['caio-prado'].real.reun, 1); assert.equal(dez['caio-prado'].lido.novas, 0);   // tem planilha e não vendeu: 0, não vazio
+assert.deepEqual(r.json.ate['2026-12'], { novas: '2026-12-05', reun: '2026-12-10' });
+assert.equal(r.json.nomes.fulano, ''); assert.equal(r.json.nomes.sicrano, undefined);
+assert.equal(eventos[0][0], 'gestao'); assert.ok(eventos[0].some(function (t) { return /Subiu a planilha de vendas de dez\/2026: 5 novas, 5 no mês/.test(t); }));
+
+// A mesma loja no mesmo dia pode contar uma vez só
+r = await gravar({ regras: { repetida: 'uma' } });
+assert.equal(r.json.meses['2026-12']['bia-moura'].real.reun, 2);
+await gravar({ regras: { repetida: 'todas' } });
+
+// O que a gestão digita vale mais do que a planilha; apagar volta para a planilha
+r = await gravar({ meses: { '2026-12': { 'bia-moura': { real: { novas: 7 } } } } });
+assert.equal(r.json.meses['2026-12']['bia-moura'].real.novas, 7); assert.equal(r.json.meses['2026-12']['bia-moura'].lido.novas, 2);
+r = await gravar({ meses: { '2026-12': { 'bia-moura': { real: { novas: '' } } } } });
+assert.equal(r.json.meses['2026-12']['bia-moura'].real.novas, 2);
+
+// A gestão sobe o relatório do mês inteiro de novo: compara, soma só o que veio a mais e não tira nada
+const reun = [linha('BIA', '2026-12-02', '1'), linha('BIA', '2026-12-02', '1'), linha('BIA', '2026-12-09', '1'), linha('CAIO - BH', '2026-12-10', '9')];
+const subir = function (tipo, linhas, extra) { return Object.assign({ planilhas: [Object.assign({ tipo: tipo, mes: '2026-12', arquivo: 'x.xlsx', linhas: linhas }, extra)] }); };
+const confere = async function (tipo, linhas) { const x = await chamar(gestor, Object.assign({ acao: 'metas-conferir' }, subir(tipo, linhas))); assert.equal(x.status, 200, x.json.erro); return x.json.planilhas[0]; };
+assert.equal((await chamar(bia, Object.assign({ acao: 'metas-conferir' }, subir('reunioes', reun)))).status, 403);
+r = await gravar(subir('reunioes', reun));   // a mesma planilha: nada novo, nada muda (nem as repetidas dela)
+assert.deepEqual(r.json.entraram, [{ tipo: 'reunioes', mes: '2026-12', novas: 0 }]);
+assert.equal(r.json.meses['2026-12']['bia-moura'].real.reun, 3); assert.equal(r.json.planilhas['2026-12'].reunioes.linhas, 4);
+const mais = reun.concat([linha('BIA MOURA', '2026-12-15', '7'), linha('CAIO - BH', '2026-12-16', '8')]), foto = JSON.stringify([...mem]);
+assert.deepEqual(await confere('reunioes', mais), { tipo: 'reunioes', mes: '2026-12', novas: 2, ja: 4, total: 6, ficaram: 0, quais: [] });
+assert.equal(JSON.stringify([...mem]), foto);   // conferir não grava
+r = await gravar(subir('reunioes', mais));
+assert.equal(r.json.entraram[0].novas, 2); assert.equal(r.json.meses['2026-12']['bia-moura'].real.reun, 4); assert.equal(r.json.meses['2026-12']['caio-prado'].real.reun, 2); assert.equal(r.json.ate['2026-12'].reun, '2026-12-16');
+// O nome mudou de jeito na planilha, mas é a mesma pessoa, loja e dia: não conta de novo
+r = await gravar(subir('reunioes', mais.map(function (l) { return l.r === 'BIA' ? Object.assign({}, l, { r: 'Bia Moura' }) : l; })));
+assert.equal(r.json.entraram[0].novas, 0); assert.equal(r.json.meses['2026-12']['bia-moura'].real.reun, 4);
+// Veio uma planilha com menos linhas: as que faltam continuam contando, a não ser que a gestão mande tirar
+let q = await confere('vendas', [linha('BIA', '2026-12-11', '8')]);
+assert.deepEqual([q.novas, q.ja, q.total, q.ficaram], [1, 0, 6, 5]); assert.equal(q.quais[0].l, 'Loja 1');
+r = await gravar(subir('vendas', [linha('BIA', '2026-12-11', '8')]));
+assert.equal(r.json.meses['2026-12']['bia-moura'].real.novas, 3); assert.equal(r.json.meses['2026-12']['bia-moura'].real.reun, 4);
+// Corrigiu à mão e depois entrou coisa nova: soma por cima da correção
+await gravar({ meses: { '2026-12': { 'bia-moura': { real: { novas: 5 } } } } });
+r = await gravar(subir('vendas', [linha('BIA', '2026-12-11', '8'), linha('BIA', '2026-12-12', '10')]));
+assert.equal(r.json.meses['2026-12']['bia-moura'].lido.novas, 4); assert.equal(r.json.meses['2026-12']['bia-moura'].real.novas, 6);
+await gravar({ meses: { '2026-12': { 'bia-moura': { real: { novas: '' } } } } });
+r = await gravar(subir('vendas', [linha('BIA', '2026-12-11', '8')], { trocar: true }));
+assert.equal(r.json.meses['2026-12']['bia-moura'].real.novas, 1); assert.equal(r.json.planilhas['2026-12'].vendas.linhas, 1);
+// Digitado antes de existir planilha: vale o maior dos dois, sem somar em dobro
+await gravar({ meses: { '2026-10': { 'bia-moura': { meta: { novas: 8 }, real: { novas: 2 } } } } });
+const out = [1, 2, 3].map(function (n) { return Object.assign(linha('BIA', '2026-10-0' + n, String(n))); });
+r = await gravar({ planilhas: [{ tipo: 'vendas', mes: '2026-10', arquivo: 'o.xlsx', linhas: out }] });
+assert.equal(r.json.meses['2026-10']['bia-moura'].real.novas, 3);
+// Duas pessoas subindo juntas: as novas das duas entram
+atrapalhar = function () { return gravar({ planilhas: [{ tipo: 'vendas', mes: '2026-10', arquivo: 'o.xlsx', linhas: out.concat([linha('BIA', '2026-10-08', '20')]) }] }); };
+r = await gravar({ planilhas: [{ tipo: 'vendas', mes: '2026-10', arquivo: 'o.xlsx', linhas: out.concat([linha('BIA', '2026-10-09', '21')]) }] });
+assert.equal(r.json.entraram[0].novas, 1); assert.equal(r.json.meses['2026-10']['bia-moura'].real.novas, 5);
+
+// Importação: soVazios não troca o que já foi lançado
+r = await gravar({ soVazios: true, meses: { '2026-12': { 'bia-moura': { meta: { novas: 99 } } }, '2026-11': { 'bia-moura': { meta: { novas: 8 }, real: { novas: 6 } } } } });
+assert.equal(r.json.meses['2026-12']['bia-moura'].meta.novas, 10);
+r = await gravar({ soVazios: true, meses: { '2026-12': { 'bia-moura': { real: { novas: 50 } } }, '2026-11': {} } });
+assert.equal(r.json.meses['2026-12']['bia-moura'].real.novas, 1);   // nem passa por cima do que veio da planilha
+assert.equal(r.json.meses['2026-11']['bia-moura'].real.novas, 6);
+
+/* ---------- Tudo ou nada ---------- */
+const antes = JSON.stringify([...mem]);
+for (const ruim of [
+  { meses: { '2026-12': { 'bia-moura': { meta: { novas: -1 } } } } }, { meses: { '2026-13': {} } }, { meses: { '2026-12': { 'nao-existe': {} } } }, { regras: { amarelo: 120 } }, { regras: { teto: 50 } },
+  { novos: [{ email: 'ninguem@x.com' }] }, { planilhas: [{ tipo: 'vendas', mes: '2026-12', linhas: [linha('BIA', '2026-11-30', '1')] }] }, { planilhas: [{ tipo: 'custos', mes: '2026-12', linhas: [] }] },
+  { planilhas: [{ tipo: 'vendas', mes: '2026-12', linhas: [linha('BIA', '2026-12-30', '1')] }], nomes: { BIA: 'nao-existe' } }
+]) assert.equal((await gravar(ruim)).status, 400, JSON.stringify(ruim));
+assert.equal(JSON.stringify([...mem]), antes);
+
+// Duas pessoas da gestão salvando juntas: as duas mudanças ficam
+atrapalhar = function () { return gravar({ meses: { '2026-12': { 'dora-lins': { meta: { novas: 6 } } } } }); };
+r = await gravar({ meses: { '2026-12': { 'bia-moura': { real: { ia: 1 } } } } });
+assert.equal(r.json.meses['2026-12']['dora-lins'].meta.novas, 6); assert.equal(r.json.meses['2026-12']['bia-moura'].real.ia, 1);
+
+/* ---------- Cada um vê só a sua ---------- */
+r = await chamar(bia, { acao: 'metas-minhas', id: 'dora-lins' });
+assert.equal(r.json.pessoa.id, 'bia-moura'); assert.deepEqual(Object.keys(r.json).sort(), ['ate', 'hoje', 'meses', 'pessoa', 'regras']);
+assert.equal(r.json.meses['2026-12'].real.novas, 1); assert.ok(!JSON.stringify(r.json).includes('ora'), 'nada de outra pessoa');
+r = await chamar(bia, { acao: 'metas-linhas', mes: '2026-12' });
+assert.equal(r.json.vendas.length, 1); assert.equal(r.json.reunioes.length, 4); assert.equal(r.json.reunioes[0].r, undefined);
+assert.equal((await chamar(bia, { acao: 'metas-linhas', mes: '2026-12', id: 'dora-lins' })).status, 400);
+assert.equal((await chamar(gestor, { acao: 'metas-linhas', mes: '2026-12', id: 'caio-prado' })).json.reunioes.length, 2);
+assert.equal((await chamar(gestor, { acao: 'metas-minhas' })).json.pessoa, null);   // não está no time
+// Trocar o próprio nome no perfil não abre a calculadora de outra pessoa: a ligação é pelo e-mail
+const esperto = await usuario('Dora Lins', 'esperto@x.com', 'consultor');
+r = await chamar(esperto, { acao: 'metas-minhas' });
+assert.notEqual(r.json.pessoa.id, 'dora-lins'); assert.deepEqual(r.json.meses, {});
+await banco.apagar(esperto.id);
+// ...e a gestão liga a pessoa ao login dela
+const dora = await usuario('Dora Lins', 'dora@x.com', 'consultor');
+r = await gravar({ pessoas: { 'dora-lins': { email: 'dora@x.com' } } });
+assert.deepEqual(r.json.pessoas.filter(function (p) { return p.nome === 'Dora Lins'; }).map(function (p) { return [p.id, p.email, p.grupo]; }), [['dora-lins', 'dora@x.com', 'interno']]);   // o papel manda no grupo
+assert.equal((await chamar(dora, { acao: 'metas-minhas' })).json.meses['2026-12'].meta.novas, 6);
+// Fora do painel: a pessoa não vê; login desativado: fica marcado, sem perder os meses
+await gravar({ pessoas: { 'dora-lins': { situacao: 'fora' } } });
+assert.equal((await chamar(dora, { acao: 'metas-minhas' })).json.pessoa, null);
+await banco.mudar(caio.id, { ativo: false });
+r = await chamar(gestor, { acao: 'metas-ler' });
+assert.equal(r.json.pessoas.find(function (p) { return p.id === 'caio-prado'; }).semLogin, true); assert.ok(r.json.meses['2026-12']['caio-prado']);
+assert.ok(mem.has(caminhoLinhas('2026-12', 'vendas')));
+
+/* ---------- As contas (metas.js, a mesma no hub e no painel) ---------- */
+const c = {};
+vm.createContext(c);
+vm.runInContext(fs.readFileSync(new URL('../precos.js', import.meta.url), 'utf8') + '\n' + fs.readFileSync(new URL('../metas.js', import.meta.url), 'utf8') + '\nthis.M = RMMetas;', c);
+const M = c.M, puro = function (v) { return JSON.parse(JSON.stringify(v)); };   // o vm tem os próprios Array e Object
+assert.deepEqual(puro(M.LINHAS).map(function (l) { return [l.k, l.nome, l.peso]; }), Object.keys(LINHAS).map(function (k) { return [k, LINHAS[k].nome, LINHAS[k].peso]; }));   // servidor e página com as mesmas linhas
+
+assert.deepEqual(puro(M.dias('2026-12', '2026-12-21')), { t: 22, p: 15, f: 7 });   // 23 dias de semana menos o Natal
+assert.equal(M.dias('2026-12', '2026-12-31', ['2026-12-24', '2026-12-31']).t, 20);
+assert.ok(M.feriados(2026).includes('2026-04-03') && M.feriados(2027).includes('2027-03-26'));   // Sexta-feira Santa
+
+const regras = { verde: 100, amarelo: 85, teto: 150, tetoPor: 'linha', repetida: 'todas', feriados: [] };
+const reg = function (meta, real, pesos, aus) { const f = function (l) { return { novas: l[0], ia: l[1], renov: l[2], reun: l[3] }; }; return { meta: f(meta), real: f(real), pesos: f(pesos || [50, 10, 20, 20]), aus: aus || 0 }; };
+const ctx = { regras: regras, hoje: '2026-12-22', ate: { '2026-12': { novas: '2026-12-21', reun: '2026-12-21' } } };
+let k = M.calcular(reg([11, 1, 5, 20], [9, 2, 5, 27]), '2026-11', ctx);   // mês fechado: 9/11, IA e reuniões acima da meta
+assert.equal(k.aberto, false); assert.equal(k.total.toFixed(2), (9 / 11 * 50 + 1.5 * 10 + 20 + 1.35 * 20).toFixed(2)); assert.equal(k.st, 'ok');
+k = M.calcular(reg([11, 1, 5, 20], [9, 5, 5, 27]), '2026-11', { regras: Object.assign({}, regras, { tetoPor: 'total' }), hoje: ctx.hoje, ate: {} });
+assert.equal(k.ls[1].pts, 50);   // sem teto por linha, a IA passa de 150%
+assert.equal(M.calcular(reg([1, 1, 1, 1], [9, 9, 9, 9]), '2026-11', ctx).total, 150);
+k = M.calcular(reg([6, 0, 0, 0], [5, 0, 0, 0], [100, 0, 0, 0]), '2026-12', ctx);   // no mês em andamento a cor segue a projeção: 5 em 15 de 22 dias
+assert.equal(Math.round(k.total), 83); assert.equal(Math.round(k.proj.total), 122); assert.equal(k.st, 'ok'); assert.equal(k.ls.length, 1);
+assert.equal(M.calcular(reg([6, 0, 0, 0], [3, 0, 0, 0], [100, 0, 0, 0], 11), '2026-12', ctx).total, 100);   // metade do mês ausente, metade da meta
+k = M.calcular(reg([6, 1, 1, 9], [0, 0, 0, 0]), '2027-01', ctx);
+assert.equal(k.proj, null); assert.equal(M.rotulo(k), 'aguardando dados');   // sem planilha ainda, ninguém está "abaixo"
+assert.equal(M.rotulo(M.calcular(reg([0, 0, 0, 0], [3, 0, 0, 0]), '2026-12', ctx)), 'sem meta');
+assert.match(M.resumo('Bia Moura', M.calcular(reg([11, 1, 5, 20], [6, 0, 5, 20]), '2026-12', ctx)), /^Oi, Bia! Parcial de Dez\/2026: 67% da meta\.\nFaltam 5 em Lojas novas e 1 em IA\.\nRestam 7 dias úteis\. Maior impacto: cada entrega em IA soma 10 pts\.$/);
+
+/* ---------- Ler as planilhas do Power BI ---------- */
+const serie = function (d) { return Math.round((Date.UTC(+d.slice(0, 4), +d.slice(5, 7) - 1, +d.slice(8)) - Date.UTC(1899, 11, 30)) / 864e5); };
+let p = M.lerPlanilha([
+  ['reve_cod', 'nome_fantasia', 'responsavel', 'data_cadastro', 'data_pagamento', 'data_venda', 'nome_plano'],
+  [101, 'Loja Azul', 'BIA', serie('2026-11-20'), serie('2027-01-05'), serie('2026-12-03'), 'Plano 1.0'],   // o mês é o da venda, não o do pagamento
+  [102, 'Loja Verde', 'CAIO - BH', serie('2026-11-20'), null, '30/11/2026', 'Plano 2.0'],
+  [103, 'Loja Sem Dono', null, null, null, serie('2026-12-04'), 'Plano 1.0'],
+  [null, null, null, null, null, null, null], ['Filtros aplicados:\nAno é 2026', null, null, null, null, null, null]
+]);
+assert.equal(p.tipo, 'vendas'); assert.deepEqual(Object.keys(p.meses).sort(), ['2026-11', '2026-12']); assert.equal(p.sem, 1); assert.match(p.filtros, /Ano é 2026/);
+assert.deepEqual(puro(p.meses['2026-12']), [{ c: '101', l: 'Loja Azul', r: 'BIA', d: '2026-12-03', x: 'Plano 1.0' }]);
+p = M.lerPlanilha([['reve_cod', 'nome_fantasia', 'status', 'data reunião', 'avaliador', 'responsável', 'nota', 'comentario'],
+  [101, 'Loja Azul', 'ok', serie('2026-12-03'), 'Fulano', 'BIA', '⭐⭐⭐⭐⭐', ''], [101, 'Loja Azul', 'ok', serie('2026-12-03'), 'Outro', 'bia', '⭐⭐⭐⭐', '']]);
+assert.equal(p.tipo, 'reunioes'); assert.equal(p.repetidas, 1); assert.equal(p.meses['2026-12'][0].x, 'nota 5');
+assert.throws(function () { M.lerPlanilha([['a', 'b'], [1, 2]]); }, /Não reconheci/);
+assert.throws(function () { M.lerPlanilha([['responsavel', 'data_venda']]); }, /nenhuma linha/);
+assert.equal(M.dataDe('32/13/2026'), ''); assert.equal(M.dataDe('5/1/27'), '2027-01-05'); assert.equal(M.dataDe(12), '');
+
+// Quem é quem: um nome dentro do outro é certo; só o primeiro nome é palpite; dois candidatos, a gestão escolhe; nenhum, é gente nova
+const time = [{ id: 'lara', nome: 'Lara Recife' }, { id: 'ze', nome: 'Zé Moura' }, { id: 'lia1', nome: 'Lia Reis' }, { id: 'lia2', nome: 'Lia Costa' }];
+assert.deepEqual(puro(M.sugerir('LARA - RECIFE PE', time)), { id: 'lara', certo: true });
+assert.deepEqual(puro(M.sugerir('ZE DA SILVA', time)), { id: 'ze', certo: false });
+assert.deepEqual(puro(M.sugerir('LIA', time)), { certo: false }); assert.deepEqual(puro(M.sugerir('LIA COSTA', time)), { id: 'lia2', certo: true }); assert.equal(M.sugerir('OUTRA PESSOA', time), null);
+
+// Calculadora antiga
+const a = M.lerAntiga([{ tabela: 'vendedores', dados: [
+  { id: 'v1', nome: 'Bia', equipe: 'Inside Sales', ativo: true, perfil: 'vendedor', pesos: { lojas: 1 }, metas: { lojas: 5 } }, { id: 'v2', nome: 'Caio', equipe: 'Externos', ativo: true, perfil: 'vendedor', pesos: { lojas: 0.5, reunioes: 0.5 }, metas: { lojas: 4, reunioes: 9, outro: 1 } },
+  { id: 'adm', nome: 'Adm', perfil: 'admin', ativo: true }] },
+  { tabela: 'lancamentos', dados: '[{"vendedor_id":"v1","mes":"2026-11","meta":{"lojas":5},"real":{"lojas":1},"pesos":{"lojas":1},"override":0.9}]' }]);
+assert.deepEqual(puro(a.pessoas).map(function (x) { return [x.ref, x.grupo]; }), [['v1', 'interno'], ['v2', 'externo']]);
+assert.deepEqual(puro(a.meses['2026-11'].v1), { meta: { novas: 5 }, pesos: { novas: 100, ia: 0, renov: 0, reun: 0 }, real: { novas: 1 } });
+assert.equal(a.ajustados, 1); assert.deepEqual(puro(a.deFora), ['outro']);
+assert.throws(function () { M.lerAntiga([]); }, /calculadora antiga/);
+console.log('ok: metas');

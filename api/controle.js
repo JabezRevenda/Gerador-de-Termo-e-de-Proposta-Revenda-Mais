@@ -1,9 +1,12 @@
 // Guarda o controle de cada vendedor (renovações, calculadora e histórico de reuniões), um arquivo .json
 // por pessoa (controle/<email>.json). A pessoa é quem está logado: o e-mail vem da sessão, nunca do pedido.
+// A calculadora vem do Painel de gestão (ações "metas-...", em api/_metas.js): a que a pessoa digitava aqui (calc,
+// em cada mês) só aparece nos meses de antes do painel.
 import { waitUntil } from '@vercel/functions';
 import { blob, resposta, deOutroSite, lerCorpo, slug, mesmaVersao, lerJson, gravarJson, conflito, listar } from './_comum.js';
 import { registrar } from './_registro.js';
 import { exigir } from './_sessao.js';
+import { ehMetas, metas } from './_metas.js';
 
 export const registro = { depois: waitUntil, registrar: registrar };   // trocado no teste
 
@@ -34,6 +37,10 @@ export async function POST(request) {
   if (recusa) return recusa;
   const corpo = await lerCorpo(request, LIMITE);
   if (corpo instanceof Response) return corpo;
+
+  if (ehMetas(corpo.acao)) {
+    return metas(request, corpo, function (eu, textos) { registro.depois(registro.registrar(request, { nome: eu.nome, email: eu.email }, 'gestao', textos)); });
+  }
 
   // O Controle é de quem está logado; o CRM também guarda nele as reuniões analisadas
   const eu = await exigir(request, corpo, 'hub.controle', 'hub.crm');

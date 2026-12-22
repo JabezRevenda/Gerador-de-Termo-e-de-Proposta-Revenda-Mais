@@ -1132,17 +1132,8 @@ input::placeholder, textarea::placeholder { color:var(--text-dim); font-weight: 
 .ctl-vazio { font-size: 13px; color:var(--text-muted); padding: 4px 6px 6px; }
 .ctl-add { padding: 12px 26px 24px; }
 .ctl-add .btn-ghost { width: 100%; }
-.ctl-calc-wrap { padding: 12px 26px 24px; overflow-x: auto; }
-.ctl-calc { width: 100%; border-collapse:collapse; font-size: 14px; }
-.ctl-calc th { font-size: 12px; font-weight: 500; color:var(--text-muted); text-align: right; padding: 6px 8px; }
-.ctl-calc th:first-child, .ctl-calc td:first-child { text-align: left; }
-.ctl-calc td { padding: 6px 8px; border-top:1px solid var(--border); text-align: right; white-space: nowrap; }
-.ctl-calc td small { display: block; font-size: 11.5px; color:var(--text-muted); }
-.ctl-calc input { margin: 0; width: 76px; padding: 9px 10px; font-size: 14px; text-align: right; border-radius:10px; }
-.ctl-calc tfoot td { font-weight: 700; color:var(--text-heading); font-size: 15px; }
-.ctl-calc .pct { font-weight: 600; color:var(--text-heading); }
 @media (max-width: 700px) {
-  .ctl-lojas, .ctl-calc-wrap { padding-left: 14px; padding-right: 14px; }
+  .ctl-lojas { padding-left: 14px; padding-right: 14px; }
   .ctl-add { padding: 12px 14px 20px; }
   .ctl-linha.cab { display: none; }
   .ctl-linha {
@@ -1154,8 +1145,6 @@ input::placeholder, textarea::placeholder { color:var(--text-dim); font-weight: 
   .ctl-linha > :nth-child(5) { grid-area: obs; } .ctl-linha > :nth-child(6) { grid-area: cor; }
   .ctl-linha > :nth-child(7) { grid-area: del; }
   .ctl-quem { margin-left: 0; width: 100%; }
-  .ctl-calc input { width: 58px; }
-  .ctl-calc th, .ctl-calc td { padding: 6px 4px; }
 }
 @media (max-width: 999px) {
   .side, .side-dir { display: contents; }
@@ -1197,7 +1186,7 @@ html, body { overflow-x: clip; }
   input[type=date], input[type=month] { min-width: 0; max-width: 100%; }
 }
 </style>
-<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700&display=swap" rel="stylesheet"><link rel="stylesheet" href="/painel.css"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700&display=swap" rel="stylesheet"><link rel="stylesheet" href="/painel.css"/><link rel="stylesheet" href="/metas.css"/>
 </head>
 <body>
 
@@ -2308,7 +2297,7 @@ html, body { overflow-x: clip; }
     </div>
   </section>
 
-  <!-- Controle do mês: renovações e calculadora, salvos no servidor (api/controle.js) -->
+  <!-- Controle do mês: renovações (salvas no servidor, api/controle.js) e a calculadora de metas, que vem do Painel de gestão -->
   <section id="viewControle" class="hidden">
     <div class="page-header">
       <h1 class="page-title">Controle do mês</h1>
@@ -2336,10 +2325,8 @@ html, body { overflow-x: clip; }
         <div class="ctl-add"><button type="button" class="btn-ghost" onclick="ctlAddLoja()">+ Adicionar loja</button></div>
       </div>
 
-      <div class="card">
-        <div class="card-header"><span class="card-title">Calculadora</span></div>
-        <div class="ctl-calc-wrap"><table class="ctl-calc" id="ctlCalc"></table></div>
-      </div>
+      <!-- Calculadora de metas: só para ver; quem alimenta é o Painel de gestão (/gestao) -->
+      <div id="ctlMetas"></div>
 
       <div class="card">
         <div class="card-header"><span class="card-title">Reuniões</span><span class="ctl-conta" id="reuConta"></span></div>
@@ -2363,6 +2350,7 @@ html, body { overflow-x: clip; }
 <div class="toast" id="toast"></div>
 
 <script src="/precos.js"></script>
+<script src="/metas.js"></script>
 <script src="/ia-pedido.js"></script>
 <script>
 // ── Data automática ────────────────────────────────────────────────
@@ -6175,7 +6163,7 @@ RM.sessao.aoMudar(abaInicialLiberada);
 if (RM.sessao.usuario) abaInicialLiberada(); else RM.sessao.pronto.then(abaInicialLiberada);
 
 /* ══════════════════════════════════════════════════════════════════
-   CONTROLE DO MÊS — renovações e calculadora de cada vendedor.
+   CONTROLE DO MÊS — renovações de cada vendedor e a calculadora dele (esta vem do Painel de gestão).
    Fica guardado no servidor (api/controle.js), pelo e-mail de quem entrou,
    então aparece igual no computador e no celular.
    ══════════════════════════════════════════════════════════════════ */
@@ -6186,7 +6174,7 @@ const CTL_TERMO = ['', 'Aguardando', 'Assinado'];
 // Cor da linha escolhida à mão; vazia = cor automática pelo link de pagamento
 const CTL_CORES = [['', 'Automática'], ['verde', 'Verde'], ['laranja', 'Laranja'], ['amarelo', 'Amarelo'], ['vermelho', 'Vermelho'],
   ['azul', 'Azul'], ['roxo', 'Roxo'], ['cinza', 'Cinza'], ['nenhuma', 'Sem cor']];
-// Linhas da calculadora e pesos: CTL_LINHAS, em precos.js
+// calc: a calculadora que a pessoa digitava antes do Painel de gestão. Não muda mais; aparece nos meses sem metas da gestão
 let ctl = null;          // { email, nome, dados: { meses: { 'AAAA-MM': { lojas, calc } }, reunioes }, etag }
 let ctlTimer = null, ctlSalvando = false, ctlDeNovo = false;
 // Cada leitura e cada gravação ganham um número. Uma leitura que saiu antes de uma gravação e
@@ -6226,6 +6214,7 @@ function ctlAbrir(deNovo) {
     document.getElementById('ctlEntrar').classList.remove('hidden');
     return;
   }
+  ctlMetasLer();
   if (!deNovo && ctl === antes && ctl.dados) return;
   ctlCarregar(false);
 }
@@ -6252,6 +6241,7 @@ async function ctlCarregar(automatico) {
     if (!mes.value) mes.value = ctlMesAtual();
     ctlStatus(r.etag ? 'Salvo' : '');
     ctlRender();
+    ctlMetasRender();
   } catch (e) {
     if (ctl === eu) ctl.dados = null;
     if (!automatico) {
@@ -6306,48 +6296,63 @@ function ctlRender() {
     ? '<div class="ctl-linha cab"><span>ID</span><span>Loja</span><span>Link de pagamento</span><span>Termo de adesão</span><span>Obs.</span><span>Cor</span><span></span></div>' + linhas
     : '<div class="ctl-vazio">Nenhuma loja neste mês.</div>';
 
-  document.getElementById('ctlCalc').innerHTML =
-    '<thead><tr><th>Linha</th><th>Meta</th><th>Realizado</th><th>% realizado</th><th>% do total</th></tr></thead><tbody>' +
-    CTL_LINHAS.map(function (c) {
-      const v = m.calc[c.k] || {};
-      return '<tr><td>' + c.nome + '<small>peso ' + Math.round(c.peso * 100) + '%</small></td>' +
-        '<td><input type="number" min="0" inputmode="numeric" data-c="' + c.k + '" data-k="meta" value="' + ctlAttr(String(v.meta ?? '')) + '" aria-label="Meta ' + c.nome + '"/></td>' +
-        '<td><input type="number" min="0" inputmode="numeric" data-c="' + c.k + '" data-k="real" value="' + ctlAttr(String(v.real ?? '')) + '" aria-label="Realizado ' + c.nome + '"/></td>' +
-        '<td class="pct" id="ctlPct_' + c.k + '"></td><td id="ctlTot_' + c.k + '"></td></tr>';
-    }).join('') +
-    '</tbody><tfoot><tr><td colspan="4">Realizado mensal</td><td id="ctlTotal"></td></tr></tfoot>';
-  ctlCalcular();
+  ctlContar();
   ctlRenderReunioes();
   docListar();
 }
 
-function ctlNum(v) { const n = parseFloat(v); return isFinite(n) ? n : 0; }
-function ctlPct(x) { return Math.round(x * 100) + '%'; }
-
-// % realizado = realizado ÷ meta; % do total = % realizado × peso; o mês é a soma
-function ctlResultado(calc) {
-  let total = 0;
-  const linhas = CTL_LINHAS.map(function (c) {
-    const v = calc[c.k] || {};
-    const meta = ctlNum(v.meta);
-    const realizado = meta > 0 ? ctlNum(v.real) / meta : 0;
-    total += realizado * c.peso;
-    return { k: c.k, realizado: realizado, doTotal: realizado * c.peso };
-  });
-  return { linhas: linhas, total: total };
-}
-
-function ctlCalcular() {
+function ctlContar() {
   const m = ctlMes();
-  const r = ctlResultado(m.calc);
-  r.linhas.forEach(function (l) {
-    document.getElementById('ctlPct_' + l.k).textContent = ctlPct(l.realizado);
-    document.getElementById('ctlTot_' + l.k).textContent = ctlPct(l.doTotal);
-  });
-  document.getElementById('ctlTotal').textContent = ctlPct(r.total);
   const aceitas = m.lojas.filter(function (l) { return l.link === 'Proposta aceita' || l.link === 'Pago'; }).length;   // pago já foi aceita
   document.getElementById('ctlConta').textContent = m.lojas.length
     ? m.lojas.length + (m.lojas.length === 1 ? ' loja' : ' lojas') + ' · ' + aceitas + (aceitas === 1 ? ' aceita' : ' aceitas') : '';
+}
+
+/* ---------- Calculadora de metas (a mesma do Painel de gestão, em metas.js; aqui só para ver) ---------- */
+let ctlMetas = null, ctlMetasErro = '', ctlMetasEm = 0;   // a resposta de "metas-minhas"
+async function ctlMetasLer() {
+  const eu = ctl;
+  if (ctlMetas && ctlMetas.de === eu.email && Date.now() - ctlMetasEm < 60000) return;
+  if (ctlMetas && ctlMetas.de !== eu.email) ctlMetas = null;
+  ctlMetasErro = '';
+  try {
+    const r = await RM.api('controle', { acao: 'metas-minhas' });
+    if (ctl !== eu) return;   // o perfil mudou no meio do caminho
+    const igual = ctlMetas && JSON.stringify(ctlMetas.r) === JSON.stringify(r);
+    ctlMetas = { de: eu.email, r: r }; ctlMetasEm = Date.now();
+    if (igual) return;        // nada mudou: não desfaz uma simulação aberta
+  } catch (e) {
+    if (ctl !== eu || ctlMetas) return;
+    ctlMetasErro = e.message;
+  }
+  ctlMetasRender();
+}
+// O que a pessoa digitava na calculadora antiga deste mês, no formato da nova (null se não digitou nada)
+function ctlMetasAntigas(mes) {
+  const calc = ((ctl.dados.meses[mes] || {}).calc) || {}, reg = { meta: {}, pesos: {}, real: {}, aus: 0 };
+  let tem = false;
+  RMMetas.LINHAS.forEach(function (l) {
+    const v = calc[l.k] || {};
+    reg.meta[l.k] = Math.max(0, parseFloat(v.meta) || 0); reg.real[l.k] = Math.max(0, parseFloat(v.real) || 0); reg.pesos[l.k] = l.peso;
+    if (reg.meta[l.k] || reg.real[l.k]) tem = true;
+  });
+  return tem ? reg : null;
+}
+function ctlMetasRender() {
+  if (!ctl || !ctl.dados) return;   // o Controle ainda está abrindo: ele chama de novo
+  const el = document.getElementById('ctlMetas'), mes = document.getElementById('ctl_mes').value || ctlMesAtual();
+  const recado = function (h) { el.className = 'mt'; el.onclick = el.oninput = null; el.innerHTML = '<div class="mt-g"><section class="mt-card"><h2>Calculadora de metas</h2><p class="mt-sub" style="margin-top:6px">' + h + '</p></section></div>'; };
+  if (!ctlMetas) { recado(ctlMetasErro ? esc(ctlMetasErro) + ' <button type="button" class="mt-ver" onclick="ctlMetasLer()">Tentar de novo</button>' : 'Carregando…'); return; }
+  const r = ctlMetas.r, ctx = { regras: r.regras, hoje: r.hoje, ate: r.ate }, reg = r.meses[mes], antigas = ctlMetasAntigas(mes);
+  const oficial = reg && (!antigas || RMMetas.calcular(reg, mes, ctx).tem);
+  if (oficial || antigas) {
+    RMMetas.montar(el, { reg: oficial ? reg : antigas, mes: mes, ctx: oficial ? ctx : { regras: r.regras, hoje: r.hoje, ate: {} }, propria: !oficial,
+      sub: oficial ? '' : 'Digitado por você, antes do Painel de gestão', linhas: function () { return RM.api('controle', { acao: 'metas-linhas', mes: mes }); } });
+    if (oficial) el.insertAdjacentHTML('beforeend', RMMetas.evolucao({ meses: r.meses, ctx: ctx }));
+    return;
+  }
+  recado(r.pessoa ? 'A gestão ainda não lançou as metas de ' + RMMetas.nomeMes(mes) + '. Assim que lançar, a sua calculadora aparece aqui.'
+    : 'A calculadora é de quem está no time do Painel de gestão.' + (RM.pode('gestao') ? ' <a class="mt-ver" href="/gestao">Abrir o painel</a>' : ' Se você é comercial, peça à gestão para incluir o seu login.'));
 }
 
 function ctlAddLoja() {
@@ -6417,7 +6422,7 @@ async function ctlSalvar(quieto) {
   }
 }
 
-document.getElementById('ctl_mes').addEventListener('change', function () { if (ctl && ctl.dados) ctlRender(); });
+document.getElementById('ctl_mes').addEventListener('change', function () { if (ctl && ctl.dados) { ctlRender(); ctlMetasRender(); } });
 document.getElementById('ctlLojas').addEventListener('input', function (e) {
   const linha = e.target.closest('.ctl-linha');
   if (!linha || !e.target.dataset.k) return;
@@ -6429,16 +6434,7 @@ document.getElementById('ctlLojas').addEventListener('input', function (e) {
   if (e.target.dataset.k === 'cor') {
     [linha, e.target].forEach(function (el) { if (l.cor) el.dataset.cor = l.cor; else delete el.dataset.cor; });
   }
-  ctlCalcular();
-  ctlAgendar();
-});
-document.getElementById('ctlCalc').addEventListener('input', function (e) {
-  const c = e.target.dataset.c;
-  if (!c) return;
-  const calc = ctlMes().calc;
-  calc[c] = calc[c] || {};
-  calc[c][e.target.dataset.k] = e.target.value;
-  ctlCalcular();
+  ctlContar();
   ctlAgendar();
 });
 // Saiu da aba ou trocou de app no celular: salva na hora o que estava esperando

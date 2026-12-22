@@ -145,4 +145,9 @@ r = await chamar(usuarios, { acao: 'salvar', usuario: { nome: 'Carla Externa', e
 assert.equal(r.status, 200);
 assert.equal(r.json.usuario.papel, 'externo');
 assert.deepEqual(r.json.usuario.permissoes.filter(function (p) { return p.startsWith('distribuidor'); }), []);
+// Painel de gestão: só administrador e gestor (ou um Personalizado escolhido a dedo); consultor e SDR nunca, mesmo marcando
+for (const [papel, fica] of [['consultor', false], ['externo', false], ['sdr', false], ['gestor', true], ['personalizado', true]]) {
+  r = await chamar(usuarios, { acao: 'salvar', usuario: { nome: 'Pessoa ' + papel, email: papel + '.gestao@revendamais.com.br', papel: papel, permissoes: ['processos', 'gestao'] } }, gestoraCookie);
+  assert.equal(r.json.usuario.permissoes.includes('gestao'), fica, papel);
+}
 console.log('ok: sessao e usuarios');

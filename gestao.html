@@ -1,0 +1,634 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Painel de gestão · Revenda Mais</title>
+<link rel="stylesheet" href="/comum.css"/>
+<script src="/comum.js"></script>
+<style>
+/* Painel de gestão (permissão "gestao"; api/_metas.js): a calculadora de metas de todos os comerciais, as médias dos
+   internos, dos externos e geral, as planilhas de vendas e de reuniões e o time. A calculadora, as contas e a leitura
+   das planilhas são do metas.js, as mesmas do Controle do hub. */
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { scrollbar-gutter: stable; }
+html, body { overflow-x: clip; }
+body { min-height: 100vh; }
+.hidden { display: none !important; }
+.topo { position: sticky; top: 0; z-index: 20; min-height: 64px; padding: 12px 28px; background: var(--bg-topo); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); display: flex; align-items: center; gap: 10px 18px; flex-wrap: wrap; }
+.topo > img { height: 26px; display: block; }
+.topo nav { display: flex; gap: 6px; }
+.topo #mes { margin-left: auto; }
+.topo #mes, .cab select { border-radius: 999px !important; padding-left: 14px !important; }
+.pagina { max-width: 1280px; margin: 0 auto; padding: 16px 28px 110px; }
+.cab { display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: center; justify-content: space-between; margin-bottom: 18px; }
+.cab h1 { font-size: 24px; font-weight: 500; letter-spacing: -0.03em; color: var(--text-heading); }
+.linha-f { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 0 0 14px; }
+.linha-f .mt-sub { margin-left: 4px; }
+.solto { margin-bottom: 18px; }
+
+.nome { font: inherit; font-weight: 600; color: var(--text-heading); background: none; border: 0; padding: 4px 0; cursor: pointer; text-align: left; }
+.nome:hover { text-decoration: underline; text-underline-offset: 3px; }
+.grupo-t { display: inline-flex; align-items: center; gap: 6px; color: var(--text-muted); font-size: 12.5px; }
+.rank td:nth-child(2) { min-width: 130px; }
+.sem-meta td { color: var(--text-muted) !important; }
+.media-g td { font-weight: 600; }
+
+.graf { position: relative; margin-top: 10px; }
+.graf svg { display: block; width: 100%; height: auto; }
+.chaves { display: flex; flex-wrap: wrap; gap: 6px 16px; margin-top: 8px; font-size: 13px; color: var(--text-label); }
+.chaves span { display: inline-flex; align-items: center; gap: 7px; }
+.chaves i { width: 16px; height: 0; border-top: 2px solid var(--text-heading); }
+.chaves .interno { border-color: var(--mt-int); } .chaves .externo { border-color: var(--mt-ext); }
+
+.edit th, .edit td { padding-left: 5px !important; padding-right: 5px !important; }
+.edit td { padding-top: 7px !important; padding-bottom: 7px !important; }
+.edit .par { display: inline-flex; gap: 4px; }
+.edit .par input { width: 56px; }
+.edit th small { display: block; font-weight: 400; color: var(--text-dim); }
+.edit .faixa td { padding-top: 16px !important; font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: .03em; color: var(--text-label); border-top: 0; }
+.edit .todos td, .edit .todos td:first-child { background: var(--field); border-top: 0; }
+.edit .todos td:first-child { border-radius: 12px 0 0 12px; padding-left: 12px !important; } .edit .todos td:last-child { border-radius: 0 12px 12px 0; }
+.edit input.mudou { border-color: var(--red); }
+.ruim { color: var(--no) !important; }
+
+.soltar { border: 1.5px dashed var(--border-input); border-radius: 18px; padding: 18px; text-align: center; margin-top: 14px; color: var(--text-muted); font-size: 13.5px; }
+.soltar.sobre { border-color: var(--red); background: var(--field); }
+.soltar label { display: inline-flex; align-items: center; margin-bottom: 8px; }
+.soltar input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+.soltar input:focus-visible + .mt-b, .soltar label:focus-within { outline: 2px solid var(--red); outline-offset: 2px; border-radius: 999px; }
+.ficha { display: flex; flex-wrap: wrap; gap: 4px 18px; margin-top: 10px; font-size: 13.5px; color: var(--text-muted); }
+.ficha b { color: var(--text-heading); font-weight: 600; }
+.ok-mes { display: flex; gap: 10px; align-items: flex-start; padding: 9px 0; border-top: 1px solid var(--border); }
+.ok-mes input { width: 18px; height: 18px; margin-top: 1px; accent-color: var(--red); flex: none; }
+.nomes select { width: 100%; max-width: 280px; min-width: 190px; }
+details.filtros { margin-top: 10px; font-size: 12.5px; color: var(--text-muted); } details.filtros summary { cursor: pointer; } details.filtros p { white-space: pre-line; margin-top: 6px; }
+.campos { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 14px; margin: 14px 0; }
+.campos label { display: grid; gap: 5px; align-content: end; font-size: 13px; color: var(--text-label); }
+.campos input, .campos select { width: 100% !important; text-align: left !important; }
+.time select, .time input { width: 100%; min-width: 130px; }
+.pe { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 14px; }
+
+.barra-salvar { position: fixed; left: 50%; bottom: 20px; transform: translateX(-50%); z-index: 30; display: flex; align-items: center; gap: 10px; background: var(--ink-forte); color: var(--sobre-ink); border-radius: 999px; padding: 8px 8px 8px 20px; font-size: 14px; box-shadow: 0 12px 34px rgba(0,0,0,.24); white-space: nowrap; }
+.barra-salvar button { font: inherit; font-weight: 600; border: 0; border-radius: 999px; padding: 9px 18px; cursor: pointer; background: var(--red); color: #fff; }
+.barra-salvar button.leve { background: transparent; color: inherit; font-weight: 500; padding: 9px 10px; }
+.recado { position: fixed; left: 50%; bottom: 84px; transform: translate(-50%, 10px); z-index: 40; max-width: calc(100vw - 32px); background: var(--ink-forte); color: var(--sobre-ink); font-size: 14px; border-radius: 14px; padding: 11px 16px; opacity: 0; pointer-events: none; transition: opacity .2s, transform .2s; }
+.recado.on { opacity: 1; transform: translate(-50%, 0); } .recado.erro { background: var(--mt-no); color: #fff; }
+.erro-msg { background: var(--no-bg); color: var(--no); font-size: 14px; border-radius: 14px; padding: 12px 16px; margin-bottom: 18px; }
+
+/* Telas menores: o mês e as abas descem para a segunda linha, e as abas rolam */
+@media (max-width: 1080px) {
+  .topo [data-rm-topo] { margin-left: auto; }
+  .topo::after { content: ""; order: 1; width: 100%; height: 0; margin-bottom: -10px; }
+  .topo #mes { order: 2; margin-left: 0; }
+  .topo nav { order: 3; flex: 1; min-width: 0; overflow-x: auto; scrollbar-width: none; }
+}
+@media (max-width: 600px) {
+  .topo { padding: 10px 14px; gap: 8px 10px; } .topo > img { height: 22px; } .pagina { padding: 12px 14px 110px; } .cab h1 { font-size: 21px; }
+  .nomes td:first-child { white-space: normal; min-width: 128px; }
+}
+</style>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700&display=swap" rel="stylesheet"><link rel="stylesheet" href="/painel.css"/><link rel="stylesheet" href="/metas.css"/>
+</head>
+<body>
+
+<header class="topo mt" style="container-type:normal">
+  <img class="rm-logo" src="/logo-revenda-mais.png" alt="Revenda Mais"/>
+  <nav id="abas" aria-label="Telas do painel"></nav>
+  <select id="mes" aria-label="Mês"></select>
+  <div data-rm-topo></div>
+</header>
+
+<main class="pagina">
+  <div class="erro-msg hidden" id="erro" role="alert"></div>
+  <div id="tela" class="mt"></div>
+</main>
+<div class="barra-salvar hidden" id="salvar"><span id="salvarTxt"></span><button type="button" class="leve" data-a="descartar">Descartar</button><button type="button" data-a="salvarMetas" id="btnSalvar">Salvar</button></div>
+<div class="recado" id="recado" role="status"></div>
+
+<script src="/precos.js"></script>
+<script src="/metas.js"></script>
+<script>
+const { esc, norm, n1, pct, nomeMes, mesCurto, dia, media, LINHAS, PLANILHAS } = RMMetas;
+const $ = (id) => document.getElementById(id);
+const ABAS = { geral: ['Visão geral', vGeral], calc: ['Calculadoras', vCalc], metas: ['Metas e realizado', vMetas], planilhas: ['Planilhas', vPlanilhas], time: ['Time e regras', vTime] };
+const GRUPO = { interno: 'Interno', externo: 'Externo' };
+let P = null;                      // o painel, como veio do servidor
+let aba = 'geral', mes = '', filtro = 'todos', pid = '', verPesos = false;
+let ed = {};                       // o que mudou em Metas e realizado e ainda não foi salvo: { mes: { id: { meta, pesos, real, aus } } }
+let pre = null, antiga = null;     // planilhas lidas (e a calculadora antiga) esperando a conferência
+let lidoEm = 0;
+
+const ctx = () => ({ regras: P.regras, hoje: P.hoje, ate: P.ate });
+const calc = (m, id) => RMMetas.calcular(P.meses[m][id], m, ctx());
+const porNome = (a, b) => a.nome.localeCompare(b.nome, 'pt-BR');
+const ponto = (g) => '<span class="grupo-t"><i class="mt-ponto ' + g + '"></i>' + GRUPO[g] + '</span>';
+const opcao = (v, atual, t) => '<option value="' + esc(v) + '"' + (v === atual ? ' selected' : '') + '>' + esc(t) + '</option>';
+const plural = (n, um, varios) => n1(n) + ' ' + (n === 1 ? um : varios);
+const titulo = (t, s, dir) => '<div class="cab"><div><h1>' + esc(t) + '</h1><div class="mt-sub">' + s + '</div></div>' + (dir ? '<div class="mt-botoes">' + dir + '</div>' : '') + '</div>';
+
+/** Quem conta no mês: quem está no painel e tem alguma coisa nele; do mês atual em diante, também quem ainda não tem nada. */
+function noMes(m) {
+  const g = P.meses[m] || {};
+  return P.pessoas.filter((p) => p.situacao !== 'fora' && (g[p.id] || (m >= P.hoje.slice(0, 7) && ativo(p))));
+}
+/** Continua no time: não saiu e, se tem login, ele está ativo. */
+function ativo(p) { return p.situacao === 'ativo' && !(p.email && p.semLogin); }
+/** As calculadoras do mês, da maior para a menor; sem meta vai para o fim. */
+function calculadoras(m) {
+  return noMes(m).map((p) => ({ p, c: (P.meses[m] || {})[p.id] ? calc(m, p.id) : null }))
+    .sort((a, b) => (b.c && b.c.tem ? b.c.total : -1) - (a.c && a.c.tem ? a.c.total : -1) || porNome(a.p, b.p));
+}
+const comMeta = (l) => l.filter((x) => x.c && x.c.tem);
+const doGrupo = (l, g) => g === 'todos' ? l : l.filter((x) => (x.p || x).grupo === g);
+const mediaDe = (l) => media(l.map((x) => x.c.total));
+const mesesComMeta = () => Object.keys(P.meses).sort().filter((m) => comMeta(calculadoras(m)).length);
+/** Meses que já têm resultado: o mês em andamento só entra depois da primeira planilha ou lançamento. */
+const mesesComDados = () => mesesComMeta().filter((m) => comMeta(calculadoras(m)).some((x) => !x.c.vazio));
+
+/* ---------- Visão geral ---------- */
+function filtros() {
+  return '<div class="linha-f" role="group" aria-label="Quem aparece">' + [['todos', 'Todos'], ['interno', 'Internos'], ['externo', 'Externos']].map(([k, t]) =>
+    '<button type="button" class="mt-b' + (filtro === k ? ' on' : '') + '" aria-pressed="' + (filtro === k) + '" data-a="filtro" data-v="' + k + '">' + t + '</button>').join('') + '</div>';
+}
+function vGeral() {
+  const todos = calculadoras(mes), l = comMeta(todos), aberto = mes >= P.hoje.slice(0, 7);
+  const semDono = nomesDoMes().filter((x) => P.nomes[norm(x.nome)] === undefined);
+  const cab = titulo('Time em ' + nomeMes(mes), esc(RMMetas.fonte(P.ate[mes])));
+  const avisos = semDono.length ? '<div class="mt-dica solto" style="margin-top:0">' + plural(semDono.length, 'nome das planilhas ainda não conta', 'nomes das planilhas ainda não contam') + ' para ninguém: ' + esc(semDono.map((x) => x.nome).join(', ')) + '. <button type="button" class="mt-ver" data-a="aba" data-v="planilhas">Dizer quem é</button></div>' : '';
+  if (!l.length) {
+    return cab + avisos + '<section class="mt-card"><h2>' + nomeMes(mes) + ' ainda não tem metas</h2><p class="mt-sub mt-espaco">Com as metas de cada um e as duas planilhas, as médias e o ranking aparecem aqui.</p><div class="mt-botoes">' +
+      '<button type="button" class="mt-b on" data-a="aba" data-v="metas">Lançar as metas</button><button type="button" class="mt-b" data-a="aba" data-v="planilhas">Subir as planilhas</button></div></section>' + ranking(todos, aberto);
+  }
+  const semDados = l.every((x) => x.c.vazio) ? '<div class="mt-dica solto" style="margin-top:0">As metas de ' + nomeMes(mes) + ' já estão aqui. Agora faltam as planilhas de vendas e de reuniões. <button type="button" class="mt-ver" data-a="aba" data-v="planilhas">Subir as planilhas</button></div>' : '';
+  // IA e Renovações não vêm das planilhas: sem lançamento, contam 0 e puxam as médias para baixo
+  const faltam = semDados ? [] : LINHAS.filter((k) => (k.k === 'ia' || k.k === 'renov') && l.some((x) => x.c.ls.some((z) => z.k === k.k && z.meta && z.peso)) && l.every((x) => P.meses[mes][x.p.id].ajuste[k.k] === undefined));
+  const lancar = faltam.length ? '<div class="mt-dica solto" style="margin-top:0">' + faltam.map((k) => k.nome).join(' e ') + (faltam.length > 1 ? ' ainda não foram lançadas' : ' ainda não foi lançada') + ' em ' + nomeMes(mes) + ' e, por enquanto, contam 0 nas médias. <button type="button" class="mt-ver" data-a="aba" data-v="metas">Lançar</button></div>' : '';
+  const caixa = (t, g) => {
+    const x = doGrupo(l, g), pr = x.filter((y) => y.c.proj);
+    return RMMetas.kpi(t, x.some((y) => !y.c.vazio) ? pct(mediaDe(x), 1) : '–', plural(x.length, 'pessoa', 'pessoas') + (aberto && pr.length ? ' · projeção ' + pct(media(pr.map((y) => y.c.proj.total))) : ''), g);
+  };
+  const n = (s) => l.filter((x) => x.c.st === s).length;
+  return cab + avisos + semDados + lancar + '<div class="mt-g mt-g4">' + caixa('Média geral', 'todos') + caixa('Média dos internos', 'interno') + caixa('Média dos externos', 'externo') +
+      RMMetas.kpi(aberto ? 'No ritmo da meta' : 'Bateram a meta', n('ok') + '<span class="mt-sub" style="letter-spacing:0"> de ' + l.length + '</span>', n('md') + (aberto ? ' perto do ritmo · ' : ' quase lá · ') + n('no') + (aberto ? ' abaixo' : ' abaixo da meta')) + '</div>' +
+    '<div class="mt-g mt-g2"><section class="mt-card"><h2>Médias por indicador</h2><div class="mt-sub mt-espaco">Média do % realizado de cada um e, embaixo, a média de entregas e de meta</div>' + medias(l, aberto) + '</section>' +
+    '<section class="mt-card"><h2>Média mês a mês</h2><div class="mt-sub">Linha tracejada = 100% da meta</div><div class="graf" id="graf"></div></section></div>' +
+    filtros() + ranking(todos, aberto) + historicoTime();
+}
+function medias(l, aberto) {
+  const linha = (t, g) => {
+    const x = doGrupo(l, g);
+    if (!x.length) return '';
+    const pr = x.filter((y) => y.c.proj);
+    return '<tr' + (g === 'todos' ? ' class="media-g"' : '') + '><td><span class="grupo-t" style="font-size:14px;color:inherit"><i class="mt-ponto ' + g + '"></i>' + t + '</span></td>' + LINHAS.map((k) => {
+      const ls = x.map((y) => y.c.ls.find((z) => z.k === k.k)).filter((z) => z && z.meta && z.peso);
+      if (!ls.length) return '<td>–</td>';
+      const soma = (c) => ls.reduce((s, z) => s + z[c], 0);
+      return '<td><span tabindex="0" data-dica="' + esc(t + ' · ' + k.nome + '\nSoma: ' + n1(soma('real')) + ' de ' + n1(soma('meta')) + '\n' + plural(ls.length, 'pessoa', 'pessoas') + ' com esta meta') + '">' + pct(media(ls.map((z) => z.pct))) + '</span><small>' + n1(soma('real') / ls.length) + ' de ' + n1(soma('meta') / ls.length) + '</small></td>';
+    }).join('') + '<td><b>' + pct(mediaDe(x), 1) + '</b>' + (aberto && pr.length ? '<small>projeção ' + pct(media(pr.map((y) => y.c.proj.total))) + '</small>' : '') + '</td></tr>';
+  };
+  return '<div class="mt-rola"><table class="mt-tab"><thead><tr><th>Grupo</th>' + LINHAS.map((k) => '<th>' + k.nome + '</th>').join('') + '<th>Resultado</th></tr></thead><tbody>' +
+    linha('Internos', 'interno') + linha('Externos', 'externo') + linha('Geral', 'todos') + '</tbody></table></div>';
+}
+function ranking(todos, aberto) {
+  const l = doGrupo(todos, filtro);
+  let pos = 0;
+  return '<section class="mt-card solto"><h2>Calculadora de cada um</h2><div class="mt-sub mt-espaco">Clique no nome para abrir a calculadora completa</div><div class="mt-rola"><table class="mt-tab rank"><thead><tr><th>Comercial</th><th class="mt-esq">Atingimento</th><th>Resultado</th>' + (aberto ? '<th>Projeção</th>' : '') +
+    LINHAS.map((k) => '<th>' + k.nome + '</th>').join('') + '<th>Situação</th></tr></thead><tbody>' + (l.map(({ p, c }) => {
+      const tem = c && c.tem, r = (P.meses[mes] || {})[p.id];
+      return '<tr' + (tem ? '' : ' class="sem-meta"') + '><td><button type="button" class="nome" data-a="ver" data-v="' + esc(p.id) + '">' + (tem ? ++pos + '. ' : '') + esc(p.nome) + '</button><small>' + ponto(p.grupo) + '</small></td>' +
+        '<td>' + (tem ? RMMetas.barra(c.total, c.st, P.regras) : '') + '</td><td><b>' + (tem ? pct(c.total) : '–') + '</b></td>' + (aberto ? '<td>' + (tem && c.proj ? pct(c.proj.total) : '–') + '</td>' : '') +
+        LINHAS.map((k) => { const x = c && c.ls.find((z) => z.k === k.k); return '<td>' + (x && (x.meta || x.real) ? n1(x.real) + (x.meta ? '/' + x.meta : '') : '–') + '</td>'; }).join('') +
+        '<td>' + (c ? RMMetas.etiqueta(c) : '<span class="mt-tag t-nd">' + (r ? 'sem meta' : 'nada lançado') + '</span>') + '</td></tr>';
+    }).join('') || '<tr><td colspan="9">Ninguém neste grupo.</td></tr>') + '</tbody></table></div></section>';
+}
+function historicoTime() {
+  const ms = mesesComDados().slice(-6);
+  if (ms.length < 2) return '';
+  const porMes = ms.map((m) => comMeta(calculadoras(m)));
+  const pessoas = doGrupo(P.pessoas.filter((p) => porMes.some((l) => l.some((x) => x.p.id === p.id))), filtro).sort(porNome);
+  const med = [['Média dos internos', 'interno'], ['Média dos externos', 'externo'], ['Média geral', 'todos']].filter((x) => filtro === 'todos' || x[1] === filtro);
+  return '<section class="mt-card"><h2>Histórico do time</h2><div class="mt-sub mt-espaco">Resultado de cada um, mês a mês</div><div class="mt-rola"><table class="mt-calor"><thead><tr><th></th>' + ms.map((m) => '<th>' + mesCurto(m) + (m >= P.hoje.slice(0, 7) ? '<br>em andamento' : '') + '</th>').join('') + '</tr></thead><tbody>' +
+    pessoas.map((p) => '<tr><td>' + esc(p.nome) + '</td>' + porMes.map((l, i) => {
+      const x = l.find((y) => y.p.id === p.id);
+      return x ? RMMetas.celula(x.c.st, pct(x.c.total), '', p.nome + ' · ' + nomeMes(ms[i]) + '\n' + RMMetas.rotulo(x.c) + (x.c.aberto && x.c.proj ? '\nProjeção: ' + pct(x.c.proj.total) : '')) : '<td></td>';
+    }).join('') + '</tr>').join('') +
+    med.map(([t, g]) => '<tr><td><span class="grupo-t" style="font-size:14px;color:inherit"><i class="mt-ponto ' + g + '"></i>' + t + '</span></td>' + porMes.map((l, i) => {
+      const x = doGrupo(l, g);
+      return x.length ? RMMetas.celula('nd', pct(mediaDe(x), 1), '', t + ' · ' + nomeMes(ms[i]) + '\n' + plural(x.length, 'pessoa', 'pessoas')) : '<td></td>';
+    }).join('') + '</tr>').join('') + '</tbody></table></div>' + RMMetas.legenda(P.regras) + '</section>';
+}
+/** Média geral, dos internos e dos externos em cada mês; a dica do mês lista as três. */
+function grafico() {
+  const el = $('graf');
+  if (!el) return;
+  const ms = mesesComDados().slice(-12);
+  if (ms.length < 2) { el.innerHTML = '<div class="mt-dica">O gráfico começa no segundo mês com resultado.</div>'; return; }
+  const S = [['interno', 'Internos', 'var(--mt-int)'], ['externo', 'Externos', 'var(--mt-ext)'], ['todos', 'Geral', 'var(--text-heading)']].map(([g, t, cor]) => ({ g, t, cor, v: ms.map((m) => { const x = doGrupo(comMeta(calculadoras(m)), g); return x.length ? mediaDe(x) : null; }) })).filter((s) => s.v.some((v) => v != null));
+  const W = Math.max(300, el.clientWidth), H = 230, E = 40, D = 16, C = 14, B = 26, mx = Math.max(125, Math.ceil(Math.max(...S.flatMap((s) => s.v.filter((v) => v != null))) / 25) * 25);
+  const X = (i) => E + 16 + (W - E - D - 32) * i / (ms.length - 1), Y = (v) => C + (H - C - B) * (1 - v / mx), aberto = (i) => ms[i] >= P.hoje.slice(0, 7);
+  const chaves = S.slice(-1).concat(S.slice(0, -1));   // Geral primeiro, como nos cartões; no desenho, por cima das outras
+  let s = '';
+  for (let g = 0; g <= mx; g += 25) s += (g === 100 ? '<path d="M' + E + ' ' + Y(g) + 'H' + (W - D) + '" stroke="var(--text-muted)" stroke-width="1.5" stroke-dasharray="6 4"/>' : '<path d="M' + E + ' ' + Y(g) + 'H' + (W - D) + '" stroke="var(--border)"/>') + (g % 50 ? '' : '<text x="' + (E - 8) + '" y="' + (Y(g) + 4) + '" text-anchor="end">' + g + '%</text>');
+  S.forEach((x) => {
+    for (let i = 1; i < ms.length; i++) if (x.v[i - 1] != null && x.v[i] != null) s += '<path d="M' + X(i - 1) + ' ' + Y(x.v[i - 1]) + 'L' + X(i) + ' ' + Y(x.v[i]) + '" stroke="' + x.cor + '" stroke-width="2" stroke-linecap="round"' + (aberto(i) ? ' stroke-dasharray="4 5"' : '') + '/>';
+    x.v.forEach((v, i) => { if (v != null) s += '<circle cx="' + X(i) + '" cy="' + Y(v) + '" r="4.5" fill="' + (aberto(i) ? 'var(--bg-card)' : x.cor) + '" stroke="' + (aberto(i) ? x.cor : 'var(--bg-card)') + '" stroke-width="2"/>'; });
+  });
+  ms.forEach((m, i) => {
+    const larg = (W - E - D) / ms.length;
+    s += '<text x="' + X(i) + '" y="' + (H - 6) + '" text-anchor="middle">' + mesCurto(m) + '</text><rect x="' + (X(i) - larg / 2) + '" y="0" width="' + larg + '" height="' + H + '" fill="transparent" tabindex="0" data-dica="' +
+      esc(nomeMes(m) + (aberto(i) ? ' (em andamento)' : '') + chaves.filter((x) => x.v[i] != null).map((x) => '\n' + pct(x.v[i], 1) + '  ' + x.t).join('')) + '"/>';
+  });
+  el.innerHTML = '<svg viewBox="0 0 ' + W + ' ' + H + '" role="group" aria-label="Média do resultado por mês">' + s + '</svg><div class="chaves">' + chaves.map((x) => '<span><i class="' + x.g + '"></i>' + x.t + '</span>').join('') + '</div>' +
+    (aberto(ms.length - 1) ? '<p class="mt-sub" style="margin-top:6px">Ponto vazado: mês em andamento, com o realizado até agora.</p>' : '');
+}
+
+/* ---------- Calculadoras ---------- */
+function vCalc() {
+  const l = noMes(mes).slice().sort(porNome);
+  if (!l.length) return titulo('Calculadoras', 'Ninguém no time em ' + nomeMes(mes) + '.');
+  if (!l.some((p) => p.id === pid)) pid = (comMeta(calculadoras(mes))[0] || { p: l[0] }).p.id;
+  const p = P.pessoas.find((x) => x.id === pid), r = (P.meses[mes] || {})[pid];
+  const grupo = (g, t) => { const x = l.filter((y) => y.grupo === g); return x.length ? '<optgroup label="' + t + '">' + x.map((y) => opcao(y.id, pid, y.nome)).join('') + '</optgroup>' : ''; };
+  return titulo(p.nome, ponto(p.grupo) + ' · a mesma calculadora que aparece no Controle ' + (p.email && !p.semLogin ? 'da pessoa' : '(sem login ativo, a pessoa não vê)'),
+    '<select id="pessoa" aria-label="Comercial">' + grupo('interno', 'Internos') + grupo('externo', 'Externos') + '</select>' + (r && calc(mes, pid).tem ? '<button type="button" class="mt-b" data-a="copiar">Copiar resumo</button>' : '')) +
+    (r ? '<div id="calculadora"></div><div id="evolucao" class="mt"></div>' : '<section class="mt-card"><h2>Nada lançado em ' + nomeMes(mes) + '</h2><p class="mt-sub mt-espaco">Lance as metas para a calculadora aparecer.</p><button type="button" class="mt-b on" data-a="aba" data-v="metas">Lançar as metas</button></section>');
+}
+function depoisCalc() {
+  const el = $('calculadora');
+  if (!el) return;
+  const meus = {};
+  Object.keys(P.meses).forEach((m) => { if (P.meses[m][pid]) meus[m] = P.meses[m][pid]; });
+  const id = pid, m = mes;
+  RMMetas.montar(el, { reg: meus[mes], mes, ctx: ctx(), linhas: () => RM.api('controle', { acao: 'metas-linhas', mes: m, id }) });
+  $('evolucao').innerHTML = RMMetas.evolucao({ meses: meus, ctx: ctx() });
+}
+
+/* ---------- Metas e realizado ---------- */
+/** O mês da pessoa com o que ainda não foi salvo por cima. */
+function comEdicao(m, id) {
+  const base = (P.meses[m] || {})[id], e = (ed[m] || {})[id] || {}, r = base ? JSON.parse(JSON.stringify(base)) : { meta: {}, pesos: {}, real: {}, lido: {}, ajuste: {}, aus: 0 };
+  LINHAS.forEach((l) => {
+    const num = (v, vazio) => v === '' ? vazio : Number(v);
+    if (e.meta && e.meta[l.k] !== undefined) r.meta[l.k] = num(e.meta[l.k], 0);
+    if (e.pesos && e.pesos[l.k] !== undefined) r.pesos[l.k] = num(e.pesos[l.k], l.peso);
+    if (r.pesos[l.k] === undefined) r.pesos[l.k] = l.peso;
+    if (e.real && e.real[l.k] !== undefined) { if (e.real[l.k] === '') delete r.ajuste[l.k]; else r.ajuste[l.k] = Number(e.real[l.k]); }
+    r.real[l.k] = r.ajuste[l.k] !== undefined ? r.ajuste[l.k] : (r.lido[l.k] || 0);
+  });
+  if (e.aus !== undefined) r.aus = Number(e.aus) || 0;
+  return r;
+}
+const doTime = () => doGrupo(P.pessoas.filter((p) => p.situacao !== 'fora' && (ativo(p) || (P.meses[mes] || {})[p.id])), filtro).sort((a, b) => (a.grupo === b.grupo ? 0 : a.grupo === 'interno' ? -1 : 1) || porNome(a, b));
+const mesAnterior = () => mesesComMeta().filter((m) => m < mes).pop();
+function vMetas() {
+  const l = doTime(), ant = mesAnterior();
+  const campo = (p, r, t, k, nome) => {
+    const v = t === 'real' ? r.ajuste[k] : t === 'aus' ? r.aus || '' : t === 'meta' ? r.meta[k] || '' : r.pesos[k], mudou = t === 'aus' ? ((ed[mes] || {})[p.id] || {}).aus !== undefined : (((ed[mes] || {})[p.id] || {})[t] || {})[k] !== undefined;
+    return '<input type="number" min="0" step="any" inputmode="decimal"' + (mudou ? ' class="mudou"' : '') + ' data-e="' + t + '" data-p="' + esc(p.id) + '" data-k="' + (k || '') + '" value="' + (v === undefined ? '' : v) + '"' +
+      (t === 'real' && r.lido[k] !== undefined ? ' placeholder="' + r.lido[k] + '"' : '') + ' aria-label="' + esc(nome + ' de ' + p.nome) + '"/>';
+  };
+  const cel = (p, r) => LINHAS.map((k) => '<td>' + (verPesos ? campo(p, r, 'pesos', k.k, 'Peso em ' + k.nome) : '<span class="par">' + campo(p, r, 'meta', k.k, 'Meta em ' + k.nome) + campo(p, r, 'real', k.k, 'Realizado em ' + k.nome) + '</span>') + '</td>').join('');
+  const todosIn = (t, k, nome) => '<input type="number" min="0" step="any" data-todos="' + t + '" data-k="' + k + '" aria-label="' + esc(nome + ' para todos da lista') + '"/>';
+  let g = '';
+  return titulo(verPesos ? 'Pesos de ' + nomeMes(mes) : 'Metas e realizado de ' + nomeMes(mes), 'Cada mês guarda as próprias metas e pesos. O comercial vê, mas não muda.',
+      (ant ? '<button type="button" class="mt-b" data-a="copiarMes">Copiar metas de ' + nomeMes(ant) + '</button>' : '') + '<button type="button" class="mt-b' + (verPesos ? ' on' : '') + '" data-a="pesos" aria-pressed="' + verPesos + '">' + (verPesos ? 'Voltar às metas' : 'Pesos') + '</button>') +
+    filtros() + '<section class="mt-card"><div class="mt-rola"><table class="mt-tab edit"><thead><tr><th>Comercial</th>' + LINHAS.map((k) => '<th>' + k.nome + '<small>' + (verPesos ? 'peso %' : 'meta · realizado') + '</small></th>').join('') + (verPesos ? '<th>Soma</th>' : '<th>Dias úteis<small>ausente</small></th><th>Resultado</th>') + '</tr></thead><tbody>' +
+    '<tr class="todos"><td><b>Preencher todos</b><small>os da lista abaixo</small></td>' + LINHAS.map((k) => '<td>' + (verPesos ? todosIn('pesos', k.k, 'Peso em ' + k.nome) : '<span class="par">' + todosIn('meta', k.k, 'Meta em ' + k.nome) + '<input type="number" disabled style="visibility:hidden" aria-hidden="true"/></span>') + '</td>').join('') + (verPesos ? '<td></td>' : '<td></td><td></td>') + '</tr>' +
+    (l.map((p) => {
+      const r = comEdicao(mes, p.id), topo = p.grupo !== g ? '<tr class="faixa"><td colspan="7"><span class="mt-ponto ' + p.grupo + '"></span> ' + GRUPO[p.grupo] + 's</td></tr>' : '';
+      g = p.grupo;
+      return topo + '<tr><td>' + esc(p.nome) + (p.semLogin ? '<small>sem login ativo</small>' : '') + '</td>' + cel(p, r) + (verPesos ? '<td data-soma="' + esc(p.id) + '"></td>' : '<td>' + campo(p, r, 'aus', '', 'Dias ausentes') + '</td><td data-res="' + esc(p.id) + '"></td>') + '</tr>';
+    }).join('') || '<tr><td colspan="7">Ninguém neste grupo. Coloque as pessoas em Time e regras.</td></tr>') + '</tbody></table></div>' +
+    '<p class="mt-sub mt-legenda">' + (verPesos ? 'Os pesos de cada pessoa precisam somar 100%.' : 'Lojas novas e Reuniões vêm das planilhas (o número cinza). Digite só para corrigir; apague para voltar ao da planilha. IA e Renovações são lançadas aqui. Dias ausentes (férias, entrada no meio do mês) reduzem a meta na mesma proporção.') + '</p></section>';
+}
+function resultados() {
+  document.querySelectorAll('[data-res]').forEach((x) => { const c = RMMetas.calcular(comEdicao(mes, x.dataset.res), mes, ctx()); x.innerHTML = c.tem ? '<b>' + pct(c.total) + '</b>' : '–'; });
+  document.querySelectorAll('[data-soma]').forEach((x) => { const r = comEdicao(mes, x.dataset.soma), s = LINHAS.reduce((a, l) => a + r.pesos[l.k], 0); x.innerHTML = '<b>' + n1(s) + '%</b>'; x.classList.toggle('ruim', Math.abs(s - 100) > 0.01); });
+}
+function anotar(id, t, k, v) {
+  const e = (ed[mes] = ed[mes] || {})[id] = (ed[mes] || {})[id] || {};
+  if (t === 'aus') e.aus = v; else (e[t] = e[t] || {})[k] = v;
+}
+function barraSalvar() {
+  const n = Object.keys(ed).reduce((s, m) => s + Object.keys(ed[m]).length, 0);
+  $('salvar').classList.toggle('hidden', !n);
+  $('salvarTxt').textContent = plural(n, 'pessoa com mudança', 'pessoas com mudança') + ' em ' + Object.keys(ed).sort().map(nomeMes).join(', ');
+}
+
+/* ---------- Planilhas ---------- */
+/** Os nomes das duas planilhas do mês, com quantas vendas e reuniões cada um tem. */
+function nomesDoMes() {
+  const m = new Map(), pl = P.planilhas[mes] || {}, i = P.regras.repetida === 'uma' ? 1 : 0;
+  Object.keys(PLANILHAS).forEach((t) => { const pn = (pl[t] || {}).porNome || {}; Object.keys(pn).forEach((n) => { const x = m.get(norm(n)) || { nome: n, vendas: 0, reunioes: 0 }; x[t] += pn[n][t === 'reunioes' ? i : 0]; m.set(norm(n), x); }); });
+  return [...m.values()].sort((a, b) => porNome(a, b));
+}
+/** Escolher quem é o nome da planilha: uma pessoa do time, criar uma nova ou não contar. valor: undefined = ainda sem dono. */
+function escolha(id, dados, valor) {
+  const l = P.pessoas.filter((p) => p.situacao !== 'fora' || p.id === valor).sort(porNome), g = (x, t) => { const y = l.filter((p) => p.grupo === x); return y.length ? '<optgroup label="' + t + '">' + y.map((p) => opcao(p.id, valor, p.nome)).join('') + '</optgroup>' : ''; };
+  return '<select id="' + id + '" ' + dados + '>' + opcao('?', valor === undefined ? '?' : '', 'Escolha quem é…') + g('interno', 'Internos') + g('externo', 'Externos') +
+    '<optgroup label="Não está no time">' + opcao('novo:interno', valor, 'Novo no time: interno') + opcao('novo:externo', valor, 'Novo no time: externo') + opcao('', valor, 'Não contar para ninguém') + '</optgroup></select>';
+}
+function vPlanilhas() {
+  const pl = P.planilhas[mes] || {};
+  const caixa = (t, s) => {
+    const x = pl[t];
+    return '<section class="mt-card"><h2>' + PLANILHAS[t].nome + '</h2><div class="mt-sub">' + s + '</div>' +
+      (x ? '<div class="ficha"><span><b>' + x.linhas + '</b> em ' + nomeMes(mes) + '</span><span>até <b>' + dia(x.ate) + '</b></span><span><b>' + n1(x.novas) + '</b> ' + (x.novas === 1 ? 'nova' : 'novas') + ' na última</span><span>subida em ' + new Date(x.em).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }) + ' por ' + esc(x.por) + '</span></div>'
+        : '<div class="ficha"><span>Nenhuma em ' + nomeMes(mes) + ' ainda</span></div>') +
+      '<div class="soltar" data-soltar><label class="mt-b' + (x ? '' : ' on') + '"><input type="file" accept=".xlsx,.xlsm,.csv" multiple data-arquivo/>' + (x ? 'Subir a planilha atualizada' : 'Escolher a planilha') + '</label><div>ou solte o arquivo aqui (.xlsx)</div></div></section>';
+  };
+  const nomes = nomesDoMes().sort((a, b) => (P.nomes[norm(a.nome)] === undefined ? 0 : 1) - (P.nomes[norm(b.nome)] === undefined ? 0 : 1));
+  return titulo('Planilhas', 'Suba o relatório do mês inteiro sempre que quiser atualizar. O painel compara com o que já tem e soma só o que veio a mais.') + (pre ? conferir() : '<div class="mt-g mt-g2" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr))">' +
+      caixa('vendas', 'Cada linha conta 1 em Lojas novas, no mês da data_venda') + caixa('reunioes', 'Cada linha conta 1 em Reuniões, no mês da data da reunião') + '</div>' +
+    (nomes.length ? '<section class="mt-card"><h2>Quem é quem nas planilhas</h2><div class="mt-sub mt-espaco">Os nomes de ' + nomeMes(mes) + ' e para quem cada um conta. Mudar aqui já refaz as contas.</div>' +
+      '<div class="mt-rola"><table class="mt-tab nomes"><thead><tr><th>Nome na planilha</th><th>Vendas</th><th>Reuniões</th><th class="mt-esq">Conta para</th></tr></thead><tbody>' +
+      nomes.map((x, i) => '<tr><td>' + esc(x.nome) + '</td><td>' + (x.vendas || '–') + '</td><td>' + (x.reunioes || '–') + '</td><td class="mt-esq">' + escolha('nm' + i, 'data-dono="' + esc(x.nome) + '" aria-label="' + esc('Para quem conta ' + x.nome) + '"', P.nomes[norm(x.nome)]) + '</td></tr>').join('') + '</tbody></table></div></section>' : ''));
+}
+/** A conferência antes de gravar: meses, contagens e quem é cada nome. */
+function conferir() {
+  const nomes = [...pre.nomes.values()].sort((a, b) => a.ordem - b.ordem || porNome(a, b)), sem = nomes.filter((x) => x.para === undefined).length, gente = nomes.filter((x) => /^novo:/.test(x.para || '')).length;
+  return '<section class="mt-card solto"><h2>Confira antes de gravar</h2>' + pre.arquivos.map((a, i) => {
+      const L = a.lido, un = PLANILHAS[L.tipo];
+      return '<div style="margin-top:16px"><b>' + un.nome + '</b> <span class="mt-sub">' + esc(a.nome) + '</span>' + Object.keys(L.meses).sort().map((m) => {
+        const x = L.meses[m], c = a.conf[m], un1 = L.tipo === 'vendas' ? 'venda' : 'reunião', uns = L.tipo === 'vendas' ? 'vendas' : 'reuniões', tira = !!a.trocar[m];
+        return '<label class="ok-mes"><input type="checkbox" data-mes-ok="' + i + '|' + m + '"' + (a.ok[m] ? ' checked' : '') + '/><span><b>' + nomeMes(m) + '</b>: ' +
+          (c.novas ? '<b>' + plural(c.novas, un1 + ' nova', uns + ' novas') + '</b>' + (c.ja ? ' · ' + plural(c.ja, 'já estava', 'já estavam') + ' no painel' : '') : 'nada novo, ' + (c.ja === 1 ? 'a única já está' : 'as ' + c.ja + ' já estão') + ' no painel') +
+          ' · o mês fica com ' + (tira ? x.length : c.total) + '</span></label>' +
+          (c.ficaram ? '<div class="mt-dica">' + plural(c.ficaram, un1 + ' do painel não veio', uns + ' do painel não vieram') + ' nesta planilha' + (tira ? ' e ' + (c.ficaram === 1 ? 'vai sair' : 'vão sair') : ' e ' + (c.ficaram === 1 ? 'continua contando' : 'continuam contando')) + '.<details class="filtros"><summary>Ver quais</summary><p>' +
+            c.quais.map((l) => esc(dia(l.d) + ' · ' + (l.l || 'Loja ' + l.c) + ' · ' + l.r)).join('<br>') + (c.ficaram > c.quais.length ? '<br>e mais ' + (c.ficaram - c.quais.length) : '') + '</p></details>' +
+            '<label class="ok-mes" style="border:0;padding-bottom:0"><input type="checkbox" data-trocar="' + i + '|' + m + '"' + (tira ? ' checked' : '') + '/><span>Tirar do painel (marque só se foram canceladas ou corrigidas no Power BI)</span></label></div>' : '');
+      }).join('') +
+        (L.sem ? '<div class="mt-dica">' + plural(L.sem, 'linha ficou', 'linhas ficaram') + ' de fora: sem responsável ou sem data.</div>' : '') +
+        (L.repetidas ? '<div class="mt-dica">' + plural(L.repetidas, 'linha repete', 'linhas repetem') + ' a mesma loja, no mesmo dia, com o mesmo comercial' + (L.tipo === 'reunioes' ? '. Hoje a regra ' + (P.regras.repetida === 'uma' ? '<b>conta uma vez só</b>' : '<b>conta cada uma</b>, como no Power BI') + ' (dá para mudar em Time e regras).' : '. Cada uma conta.') + '</div>' : '') +
+        (L.filtros ? '<details class="filtros"><summary>Filtros da exportação</summary><p>' + esc(L.filtros.replace(/^filtros aplicados:?\s*/i, '')) + '</p></details>' : '') + '</div>';
+    }).join('') + '</section>' +
+    '<section class="mt-card"><h2>Quem é quem</h2><div class="mt-sub mt-espaco">Cada nome da planilha conta para uma pessoa do time. O que você escolher fica guardado para as próximas.' + (gente ? ' <b>' + plural(gente, 'nome novo entra', 'nomes novos entram') + ' no time:</b> confira se é interno ou externo e, depois, lance a meta.' : '') + '</div>' +
+    '<div class="mt-rola"><table class="mt-tab nomes"><thead><tr><th>Nome na planilha</th><th>Vendas</th><th>Reuniões</th><th></th><th class="mt-esq">Conta para</th></tr></thead><tbody>' +
+    nomes.map((x, i) => '<tr><td>' + esc(x.nome) + '</td><td>' + (x.vendas || '–') + '</td><td>' + (x.reunioes || '–') + '</td><td><span class="mt-tag ' + ({ certo: 't-ok', confira: 't-md', novo: 't-nd' })[x.st] + '">' + ({ certo: 'encontrado', confira: 'confira', novo: 'novo no time' })[x.st] + '</span></td><td class="mt-esq">' +
+      escolha('pn' + i, 'data-pre="' + esc(norm(x.nome)) + '" aria-label="' + esc('Para quem conta ' + x.nome) + '"', x.para) + '</td></tr>').join('') + '</tbody></table></div>' +
+    '<div class="pe"><button type="button" class="mt-b on" data-a="gravarPlanilhas" id="btnGravar">Gravar no painel</button><button type="button" class="mt-b" data-a="cancelarPre">Cancelar</button>' + (sem ? '<span class="mt-sub">' + plural(sem, 'nome ainda sem dono: não vai contar', 'nomes ainda sem dono: não vão contar') + ' para ninguém até você escolher.</span>' : '') + '</div></section>';
+}
+/** O leitor de Excel (SheetJS) só é baixado quando alguém sobe uma planilha. */
+let leitor = null;
+function comLeitor() {
+  if (window.XLSX) return Promise.resolve();
+  return leitor = leitor || new Promise((ok, ruim) => {
+    const s = document.createElement('script');
+    s.src = '/xlsx.mini.min.js'; s.onload = ok; s.onerror = () => { leitor = null; ruim(new Error('Não consegui carregar o leitor de planilhas. Tente de novo.')); };
+    document.head.appendChild(s);
+  });
+}
+async function lerArquivos(arquivos) {
+  const l = [...arquivos];
+  if (!l.length) return;
+  try {
+    await comLeitor();
+    const novos = [];
+    for (const f of l) {
+      if (!/\.(xlsx|xlsm|csv)$/i.test(f.name)) throw new Error(f.name + ' não é uma planilha .xlsx.');
+      let lido = null, erro = null;
+      const wb = XLSX.read(new Uint8Array(await f.arrayBuffer()), { type: 'array', cellFormula: false, cellHTML: false });
+      for (const aba_ of wb.SheetNames) {   // a primeira aba que tiver as colunas certas
+        try { lido = RMMetas.lerPlanilha(XLSX.utils.sheet_to_json(wb.Sheets[aba_], { header: 1, raw: true, defval: null })); break; } catch (e) { erro = erro || e; }
+      }
+      if (!lido) throw new Error(f.name + ': ' + (erro ? erro.message : 'planilha vazia.'));
+      const ok = {};
+      Object.keys(lido.meses).forEach((m) => { ok[m] = true; });
+      novos.push({ nome: f.name, lido, ok, trocar: {}, conf: {} });
+    }
+    const fica = novos;
+    // O servidor compara com o que o painel já tem: quantas são novas, quantas já estavam e quais não vieram
+    const pedido = fica.flatMap((a) => Object.keys(a.lido.meses).sort().map((m) => ({ a, m })));
+    const j = await RM.api('controle', { acao: 'metas-conferir', planilhas: pedido.map((x) => ({ tipo: x.a.lido.tipo, mes: x.m, linhas: x.a.lido.meses[x.m] })) });
+    pedido.forEach((x, i) => { x.a.conf[x.m] = j.planilhas[i]; });
+    const nomes = new Map();
+    fica.forEach((a) => Object.values(a.lido.meses).flat().forEach((x) => { const k = norm(x.r), y = nomes.get(k) || { nome: x.r, vendas: 0, reunioes: 0 }; y[a.lido.tipo]++; nomes.set(k, y); }));
+    nomes.forEach((x, k) => {
+      const s = P.nomes[k] === undefined ? RMMetas.sugerir(x.nome, P.pessoas.filter((p) => p.situacao !== 'fora')) : null;
+      x.st = P.nomes[k] !== undefined || (s && s.certo) ? 'certo' : s ? 'confira' : 'novo';
+      x.para = P.nomes[k] !== undefined ? P.nomes[k] : s ? s.id : 'novo:interno';   // ninguém com esse nome: é gente nova no time
+      x.ordem = { novo: 0, confira: 1, certo: 2 }[x.st];
+    });
+    pre = { arquivos: fica, nomes };
+    const ms = [...new Set(fica.flatMap((a) => Object.keys(a.lido.meses).filter((m) => a.ok[m])))].sort();
+    if (ms.length && ms.indexOf(mes) === -1) { mes = ms[ms.length - 1]; topo(); }
+    render();
+    scrollTo(0, 0);
+  } catch (e) { recado(e.message, true); }
+}
+const comMaiuscula = (s) => s.toLowerCase().replace(/(^|[\s-])(\S)/g, (m, a, b) => a + b.toUpperCase()).replace(/ (De|Da|Do|Das|Dos) /g, (m) => m.toLowerCase());
+
+/* ---------- Time e regras ---------- */
+function vTime() {
+  const l = P.pessoas.slice().sort((a, b) => (a.situacao === 'fora') - (b.situacao === 'fora') || porNome(a, b)), R = P.regras;
+  const NOME_PAPEL = { admin: 'administrador', gestor: 'gestor', sdr: 'SDR', personalizado: 'personalizado', consultor: 'consultor interno', externo: 'consultor externo' };
+  // Quem não tem login pode ser ligado a um usuário, inclusive a um consultor que entrou no time sozinho pelo login
+  const livres = P.logins.concat(P.pessoas.filter((p) => p.email && !p.semLogin).map((p) => ({ nome: p.nome, email: p.email }))).sort(porNome);
+  return titulo('Time e regras', 'Todo consultor interno e externo ativo em Usuários entra sozinho no time, no grupo do papel dele.') +
+    '<section class="mt-card solto"><div class="mt-topo"><div><h2>Time</h2><div class="mt-sub">' + plural(l.filter(ativo).length, 'pessoa', 'pessoas') + ' no painel</div></div><button type="button" class="mt-b" data-a="novaPessoa" aria-expanded="false">Adicionar pessoa</button></div>' +
+    '<form id="fPessoa" class="hidden" novalidate><div class="campos"><label>Usuário do sistema<select id="npLogin">' + opcao('', '', 'Sem login') + P.logins.slice().sort(porNome).map((u) => opcao(u.email, '', u.nome + ' (' + (NOME_PAPEL[u.papel] || u.papel) + ')')).join('') + '</select></label>' +
+      '<label>Nome<input type="text" id="npNome" maxlength="60" autocomplete="off"/></label><label>Grupo<select id="npGrupo">' + opcao('interno', '', 'Interno') + opcao('externo', '', 'Externo') + '</select></label></div><button type="submit" class="mt-b on">Adicionar</button></form>' +
+    '<div class="mt-rola"><table class="mt-tab time"><thead><tr><th>Nome</th><th class="mt-esq">Grupo</th><th class="mt-esq">Login no sistema</th><th class="mt-esq">Situação</th></tr></thead><tbody>' + l.map((p, i) => {
+      const d = (c) => 'data-pes="' + esc(p.id) + '" data-c="' + c + '" aria-label="' + esc(({ grupo: 'Grupo', email: 'Login', situacao: 'Situação' })[c] + ' de ' + p.nome) + '"';
+      const u = P.papeis[p.email];
+      return '<tr' + (ativo(p) ? '' : ' class="sem-meta"') + '><td>' + esc(p.nome) + '</td><td class="mt-esq">' + (u === 'consultor' || u === 'externo' ? ponto(p.grupo) : '<select id="g' + i + '" ' + d('grupo') + '>' + opcao('interno', p.grupo, 'Interno') + opcao('externo', p.grupo, 'Externo') + '</select>') + '</td>' +
+        '<td class="mt-esq">' + (p.email ? esc(p.email) + (p.semLogin ? '<small>login desativado</small>' : '') : '<select id="l' + i + '" ' + d('email') + '>' + opcao('', '', 'Sem login: a pessoa não vê a calculadora') + livres.map((x) => opcao(x.email, '', 'É ' + x.nome + ' (' + x.email + ')')).join('') + '</select>') + '</td>' +
+        '<td class="mt-esq"><select id="s' + i + '" ' + d('situacao') + '>' + opcao('ativo', p.situacao, 'No painel') + opcao('saiu', p.situacao, 'Saiu: só nos meses que já tem') + opcao('fora', p.situacao, 'Fora do painel e das médias') + '</select></td></tr>';
+    }).join('') + '</tbody></table></div></section>' +
+    '<section class="mt-card solto"><h2>Regras</h2><div class="mt-sub">Valem para a calculadora de todo mundo, em todos os meses.</div><form id="fRegras" novalidate><div class="campos">' +
+      '<label>Verde a partir de (%)<input type="number" id="rVerde" min="0" value="' + R.verde + '"/></label><label>Amarelo a partir de (%)<input type="number" id="rAmarelo" min="0" value="' + R.amarelo + '"/></label><label>Teto (%)<input type="number" id="rTeto" min="100" value="' + R.teto + '"/></label>' +
+      '<label>O teto vale<select id="rTetoPor">' + opcao('linha', R.tetoPor, 'em cada indicador e no total') + opcao('total', R.tetoPor, 'só no total') + '</select></label>' +
+      '<label>Mesma loja, mesmo dia e mesmo comercial na planilha de reuniões<select id="rRepetida">' + opcao('todas', R.repetida, 'conta cada linha, como no Power BI') + opcao('uma', R.repetida, 'conta uma vez só') + '</select></label>' +
+      '<label>Dias sem expediente, além dos feriados nacionais<input type="text" id="rFeriados" placeholder="24/12/2026, 31/12/2026" value="' + R.feriados.map((d) => d.split('-').reverse().join('/')).join(', ') + '"/></label></div><button type="submit" class="mt-b on">Salvar regras</button></form></section>' +
+    (antiga ? conferirAntiga() : '<section class="mt-card"><h2>Trazer da calculadora antiga</h2><div class="mt-sub">O arquivo .json com o resultado do bloco 1 de exportar_dados.sql (Calculadora de Variável). Traz as pessoas, as metas, os pesos e os meses, sem mexer no que já foi lançado aqui.</div>' +
+      '<div class="pe soltar" style="border:0;padding:0;justify-content:flex-start"><label class="mt-b"><input type="file" accept=".json,application/json" id="arqAntiga"/>Escolher o arquivo</label></div></section>');
+}
+function conferirAntiga() {
+  const a = antiga.lido, ms = Object.keys(a.meses).sort();
+  return '<section class="mt-card" id="conferirAntiga"><h2>Confira o que vem da calculadora antiga</h2><div class="mt-sub mt-espaco">' + plural(a.pessoas.length, 'pessoa', 'pessoas') + (ms.length ? ' · meses: ' + ms.map(nomeMes).join(', ') : ' · nenhum mês lançado') + '. O que já está no painel não muda.</div>' +
+    '<label class="ok-mes" style="border:0"><input type="checkbox" id="antigaPadrao"' + (antiga.padrao ? ' checked' : '') + '/><span>Usar também as metas e pesos do cadastro em <b>' + nomeMes(mes) + '</b>, para quem ainda não tem</span></label>' +
+    (a.ajustados ? '<div class="mt-dica">' + plural(a.ajustados, 'resultado tinha', 'resultados tinham') + ' ajuste à mão no total. O ajuste não vem: aqui o total é sempre a conta das metas.</div>' : '') + (a.deFora.length ? '<div class="mt-dica">Indicadores que não existem aqui e ficam de fora: ' + esc(a.deFora.join(', ')) + '.</div>' : '') +
+    '<div class="mt-rola" style="margin-top:12px"><table class="mt-tab nomes"><thead><tr><th>Na calculadora antiga</th><th class="mt-esq">Grupo</th><th class="mt-esq">No painel</th></tr></thead><tbody>' + a.pessoas.map((p, i) => '<tr><td>' + esc(p.nome) + '</td><td class="mt-esq">' + ponto(p.grupo) + '</td><td class="mt-esq"><select id="an' + i + '" data-antiga="' + esc(p.ref) + '" aria-label="' + esc('Quem é ' + p.nome) + '">' +
+      opcao('novo', antiga.para[p.ref], 'Criar no time') + P.pessoas.slice().sort(porNome).map((x) => opcao(x.id, antiga.para[p.ref], x.nome)).join('') + opcao('', antiga.para[p.ref], 'Não trazer') + '</select></td></tr>').join('') + '</tbody></table></div>' +
+    '<div class="pe"><button type="button" class="mt-b on" data-a="gravarAntiga">Trazer para o painel</button><button type="button" class="mt-b" data-a="cancelarAntiga">Cancelar</button></div></section>';
+}
+
+/* ---------- Página ---------- */
+function topo() {
+  $('abas').innerHTML = Object.keys(ABAS).map((k) => '<button type="button" class="mt-b' + (k === aba ? ' on' : '') + '" data-a="aba" data-v="' + k + '"' + (k === aba ? ' aria-current="page"' : '') + '>' + ABAS[k][0] + '</button>').join('');
+  document.fonts.ready.then(() => { const n = $('abas'), on = n.querySelector('.on'); n.scrollLeft = on.offsetLeft - n.offsetLeft - 60; });   // celular: a aba atual à vista
+  const atual = P.hoje.slice(0, 7), ms = new Set(Object.keys(P.meses).concat(mes));
+  for (let i = -5; i <= 1; i++) ms.add(RMMetas.somaMes(atual, i));
+  const tem = mesesComMeta();
+  $('mes').innerHTML = [...ms].sort().reverse().map((m) => opcao(m, mes, nomeMes(m) + (tem.indexOf(m) !== -1 ? ' •' : ''))).join('');
+}
+function render() {
+  const foco = document.activeElement && document.activeElement.id;
+  $('tela').innerHTML = ABAS[aba][1]();
+  if (aba === 'geral') grafico();
+  if (aba === 'calc') depoisCalc();
+  if (aba === 'metas') resultados();
+  barraSalvar();
+  if (foco && $(foco) && document.activeElement !== $(foco)) $(foco).focus({ preventScroll: true });
+}
+function irAba(a) {
+  aba = ABAS[a] ? a : 'geral';
+  if (location.hash.slice(1) !== aba) history.replaceState(null, '', '#' + aba);
+  topo(); render(); scrollTo(0, 0);
+}
+let recadoT = null;
+function recado(t, erro) {
+  const r = $('recado');
+  r.textContent = t; r.className = 'recado on' + (erro ? ' erro' : '');
+  clearTimeout(recadoT); recadoT = setTimeout(() => { r.className = 'recado'; }, erro ? 7000 : 2600);
+}
+function receber(j) {
+  P = j; lidoEm = Date.now();
+  if (!mes) mes = P.hoje.slice(0, 7);
+}
+async function carregar(quieto) {
+  try {
+    receber(await RM.api('controle', { acao: 'metas-ler' }));
+    $('erro').classList.add('hidden');
+    topo(); render();
+  } catch (e) { if (!quieto) { $('erro').textContent = e.message; $('erro').classList.remove('hidden'); } }
+}
+/** Grava e redesenha com o que o servidor devolveu. true se deu certo. */
+let gravando = false;
+async function gravar(corpo, ok, botao) {
+  if (gravando) return false;
+  gravando = true;
+  if (botao) botao.disabled = true;
+  try { receber(await RM.api('controle', Object.assign({ acao: 'metas-gravar' }, corpo))); recado(ok); return true; }
+  catch (e) { recado(e.message, true); return false; }
+  finally { gravando = false; if (botao) botao.disabled = false; }
+}
+async function gravarERedesenhar(corpo, ok) { await gravar(corpo, ok); topo(); render(); }
+
+const ACOES = {
+  aba: (b) => irAba(b.dataset.v),
+  filtro: (b) => { filtro = b.dataset.v; render(); const x = document.querySelector('[data-a="filtro"][data-v="' + filtro + '"]'); if (x) x.focus({ preventScroll: true }); },
+  ver: (b) => { pid = b.dataset.v; irAba('calc'); },
+  pesos: () => { verPesos = !verPesos; render(); },
+  copiarMes: () => {
+    const ant = mesAnterior();
+    let n = 0;
+    doTime().forEach((p) => {
+      const de = P.meses[ant][p.id], r = comEdicao(mes, p.id);
+      if (!de || LINHAS.some((l) => r.meta[l.k])) return;   // quem já tem meta neste mês fica como está
+      n++;
+      LINHAS.forEach((l) => { anotar(p.id, 'meta', l.k, String(de.meta[l.k] || '')); anotar(p.id, 'pesos', l.k, String(de.pesos[l.k])); });
+    });
+    render();
+    recado(n ? 'Metas e pesos de ' + plural(n, 'pessoa copiados', 'pessoas copiados') + '. Confira e salve.' : 'Todos da lista já têm meta neste mês (ou não tinham em ' + nomeMes(ant) + ').');
+  },
+  descartar: async () => { if (await RM.janela.confirmar({ titulo: 'Descartar as mudanças?', texto: 'O que você digitou e não salvou se perde.', ok: 'Descartar', icone: 'volta' })) { ed = {}; render(); } },
+  salvarMetas: async (b) => {
+    for (const m of Object.keys(ed)) for (const id of Object.keys(ed[m])) {
+      const pesos = comEdicao(m, id).pesos, s = LINHAS.reduce((a, l) => a + pesos[l.k], 0);
+      if (ed[m][id].pesos && Math.abs(s - 100) > 0.01) { recado('Os pesos de ' + P.pessoas.find((p) => p.id === id).nome + ' em ' + nomeMes(m) + ' somam ' + n1(s) + '%. Precisam somar 100%.', true); return; }
+    }
+    const meses = JSON.parse(JSON.stringify(ed));
+    if (await gravar({ meses }, 'Salvo', b)) { ed = {}; topo(); render(); }
+  },
+  copiar: async (b) => {
+    const t = RMMetas.resumo(P.pessoas.find((p) => p.id === pid).nome, calc(mes, pid));
+    try { await navigator.clipboard.writeText(t); b.textContent = 'Resumo copiado'; } catch (e) { RM.janela.pedir({ titulo: 'Copie o resumo', campos: [{ k: 't', rotulo: '', valor: t, tipo: 'textarea', linhas: 6, somenteLer: true }], ok: 'Pronto', so: true }); }
+  },
+  cancelarPre: () => { pre = null; render(); },
+  gravarPlanilhas: async (b) => {
+    const novos = [], nomes = {}, planilhas = [];
+    pre.arquivos.forEach((a) => Object.keys(a.lido.meses).forEach((m) => { if (a.ok[m]) planilhas.push({ tipo: a.lido.tipo, mes: m, arquivo: a.nome, linhas: a.lido.meses[m], trocar: !!a.trocar[m] }); }));
+    const vem = new Set(planilhas.flatMap((x) => x.linhas.map((l) => norm(l.r))));   // nome que só aparece num mês desmarcado não entra
+    if (!planilhas.length) { recado('Marque pelo menos um mês para gravar.', true); return; }
+    pre.nomes.forEach((x, k) => {
+      if (x.para === undefined || !vem.has(k)) return;
+      if (/^novo:/.test(x.para)) { novos.push({ ref: k, nome: comMaiuscula(x.nome), grupo: x.para.slice(5) }); nomes[x.nome] = 'novo:' + k; } else nomes[x.nome] = x.para;
+    });
+    if (await gravar({ novos, nomes, planilhas }, 'Planilhas no painel', b)) {
+      const n = (t) => P.entraram.filter((x) => x.tipo === t).reduce((s, x) => s + x.novas, 0), v = n('vendas'), r = n('reunioes');
+      recado(v || r ? 'Somei ' + [v && plural(v, 'venda nova', 'vendas novas'), r && plural(r, 'reunião nova', 'reuniões novas')].filter(Boolean).join(' e ') : 'Nada novo: tudo já estava no painel');
+      pre = null; irAba('geral');
+    }
+  },
+  novaPessoa: (b) => { const f = $('fPessoa'), abre = f.classList.contains('hidden'); f.classList.toggle('hidden', !abre); b.setAttribute('aria-expanded', String(abre)); if (abre) $('npLogin').focus(); },
+  cancelarAntiga: () => { antiga = null; render(); },
+  gravarAntiga: async (b) => {
+    const novos = [], meses = {}, alvo = (ref) => antiga.para[ref] === 'novo' ? 'novo:' + ref : antiga.para[ref];
+    const usados = Object.keys(antiga.para).map(alvo).filter((x) => x);
+    if (new Set(usados).size !== usados.length) { recado('Duas pessoas da calculadora antiga estão indo para a mesma do painel.', true); return; }
+    antiga.lido.pessoas.forEach((p) => {
+      if (antiga.para[p.ref] === 'novo') novos.push({ ref: p.ref, nome: p.nome, grupo: p.grupo });
+      if (antiga.padrao && alvo(p.ref) && Object.values(p.padrao.meta).some((v) => v)) (meses[mes] = meses[mes] || {})[alvo(p.ref)] = p.padrao;
+    });
+    Object.keys(antiga.lido.meses).forEach((m) => Object.keys(antiga.lido.meses[m]).forEach((ref) => { if (alvo(ref)) (meses[m] = meses[m] || {})[alvo(ref)] = antiga.lido.meses[m][ref]; }));
+    if (await gravar({ novos, meses, soVazios: true }, 'Dados da calculadora antiga no painel', b)) { antiga = null; irAba('geral'); }
+  }
+};
+document.addEventListener('click', (e) => { const b = e.target.closest('[data-a]'); if (b && P) ACOES[b.dataset.a](b); });
+document.addEventListener('input', (e) => {
+  const t = e.target;
+  if (t.dataset.e) { anotar(t.dataset.p, t.dataset.e, t.dataset.k, t.value); t.classList.add('mudou'); }
+  else if (t.dataset.todos) document.querySelectorAll('[data-e="' + t.dataset.todos + '"][data-k="' + t.dataset.k + '"]').forEach((x) => { x.value = t.value; x.classList.add('mudou'); anotar(x.dataset.p, x.dataset.e, x.dataset.k, t.value); });
+  else return;
+  resultados(); barraSalvar();
+});
+document.addEventListener('change', async (e) => {
+  const t = e.target;
+  if (t.id === 'mes') { mes = t.value; render(); }
+  else if (t.id === 'pessoa') { pid = t.value; render(); }
+  else if (t.dataset.arquivo !== undefined) { await lerArquivos(t.files); t.value = ''; }
+  else if (t.dataset.mesOk) { const [i, m] = t.dataset.mesOk.split('|'); pre.arquivos[i].ok[m] = t.checked; }
+  else if (t.dataset.trocar) { const [i, m] = t.dataset.trocar.split('|'); pre.arquivos[i].trocar[m] = t.checked; render(); }
+  else if (t.dataset.pre !== undefined) { pre.nomes.get(t.dataset.pre).para = t.value === '?' ? undefined : t.value; render(); }
+  else if (t.dataset.dono) {
+    const n = t.dataset.dono, v = t.value;
+    if (/^novo:/.test(v)) gravarERedesenhar({ novos: [{ ref: 'n', nome: comMaiuscula(n), grupo: v.slice(5) }], nomes: { [n]: 'novo:n' } }, 'Pessoa criada e ligada ao nome');
+    else gravarERedesenhar({ nomes: { [n]: v === '?' ? null : v } }, 'Salvo');
+  }
+  else if (t.dataset.pes) gravarERedesenhar({ pessoas: { [t.dataset.pes]: { [t.dataset.c]: t.value } } }, 'Salvo');
+  else if (t.id === 'npLogin') { const u = P.logins.find((x) => x.email === t.value); $('npNome').value = u ? u.nome : ''; $('npNome').disabled = !!u; }
+  else if (t.dataset.antiga !== undefined) antiga.para[t.dataset.antiga] = t.value;
+  else if (t.id === 'antigaPadrao') antiga.padrao = t.checked;
+  else if (t.id === 'arqAntiga' && t.files[0]) {
+    try {
+      const lido = RMMetas.lerAntiga(JSON.parse(await t.files[0].text())), para = {}, usado = new Set();
+      lido.pessoas.forEach((p) => {   // pelo e-mail; senão, pelo nome (a gestão confere na lista)
+        const x = P.pessoas.find((y) => p.email && y.email === p.email.toLowerCase()), s = x ? { id: x.id } : RMMetas.sugerir(p.nome, P.pessoas);
+        para[p.ref] = s && s.id && !usado.has(s.id) ? s.id : 'novo'; if (s) usado.add(s.id);
+      });
+      antiga = { lido, para, padrao: true }; render(); $('conferirAntiga').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    } catch (x) { recado(x instanceof SyntaxError ? 'O arquivo não é um JSON válido.' : x.message, true); }
+  }
+});
+document.addEventListener('submit', (e) => {
+  e.preventDefault();
+  if (e.target.id === 'fPessoa') {
+    const email = $('npLogin').value, nome = $('npNome').value.trim();
+    if (!email && !/[A-Za-zÀ-ÿ]{2}/.test(nome)) { recado('Escolha um usuário ou preencha o nome.', true); return; }
+    gravarERedesenhar({ novos: [{ email, nome, grupo: $('npGrupo').value }] }, 'Pessoa no time');
+  }
+  if (e.target.id === 'fRegras') {
+    const datas = $('rFeriados').value.split(/[,;\s]+/).filter(Boolean), iso = datas.map(RMMetas.dataDe), ruim = datas.filter((d, i) => !iso[i]);
+    if (ruim.length) { recado('Não entendi esta data: ' + ruim[0] + '. Use dd/mm/aaaa.', true); return; }
+    gravarERedesenhar({ regras: { verde: $('rVerde').value, amarelo: $('rAmarelo').value, teto: $('rTeto').value, tetoPor: $('rTetoPor').value, repetida: $('rRepetida').value, feriados: iso } }, 'Regras salvas');
+  }
+});
+['dragover', 'dragleave', 'drop'].forEach((n) => document.addEventListener(n, (e) => {
+  const c = e.target.closest && e.target.closest('[data-soltar]');
+  if (n !== 'dragleave') e.preventDefault();   // solto fora da caixa, o navegador abriria o arquivo no lugar do painel
+  if (c) c.classList.toggle('sobre', n === 'dragover');
+  if (n === 'drop' && c) lerArquivos(e.dataTransfer.files);
+}));
+window.addEventListener('resize', () => { if (P && aba === 'geral') grafico(); });
+window.addEventListener('beforeunload', (e) => { if (Object.keys(ed).length || pre) e.preventDefault(); });
+window.addEventListener('hashchange', () => { if (P && location.hash.slice(1) !== aba) irAba(location.hash.slice(1)); });
+// Voltou para a aba depois de um tempo: traz o que outra pessoa da gestão mudou (sem perder o que está sendo digitado)
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && P && !Object.keys(ed).length && !pre && !antiga && Date.now() - lidoEm > 60000 && !/^(INPUT|SELECT)$/.test(document.activeElement.tagName)) carregar(true); });
+
+if (ABAS[location.hash.slice(1)]) aba = location.hash.slice(1);
+RM.sessao.pronto.then((u) => { if (u && RM.pode('gestao')) carregar(); });
+</script>
+</body>
+</html>

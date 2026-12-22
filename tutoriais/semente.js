@@ -46,8 +46,12 @@ const api = async function (f, corpo) {
       { id: '11907', loja: 'Prado Car Multimarcas', link: 'Proposta enviada', termo: 'Aguardando', obs: 'Trimestral', cor: '' },
       { id: '12350', loja: 'Nunes Motos', link: 'Enviado mensagem', termo: '', obs: 'Mensal', cor: 'amarelo' }
     ],
-    calc: { novas: { meta: 8, real: 5 }, ia: { meta: 4, real: 2 }, renov: { meta: 10, real: 7 }, reun: { meta: 30, real: 22 } }
+    calc: {}
   };
+  // A calculadora do Controle vem do Painel de gestão: a Ana (gestora) entra no time com as metas dela
+  const g = await api('controle', { acao: 'metas-gravar', novos: [{ ref: 'ana', email: email, grupo: 'interno' }],
+    meses: { [k]: { 'novo:ana': { meta: { novas: 8, ia: 4, renov: 10, reun: 30 }, real: { novas: 5, ia: 2, renov: 7, reun: 22 } } } } });
+  console.log('metas', g.erro || 'ok');
   const fb = {
     tipo_texto: 'transcricao', ritmo: 'equilibrado',
     resumo: 'Boa reunião: entendeu a dor do estoque e mostrou o financeiro. Faltou fechar o próximo passo com data.',

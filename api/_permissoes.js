@@ -27,6 +27,7 @@ export const GRUPOS = [
     { id: 'distribuidor.proximo', nome: 'Ver o próximo da fila', desc: 'Mostra no alto das ferramentas quem é o próximo do rodízio e avisa a pessoa quando ela for a próxima', inclusoEm: 'distribuidor.distribuir' }
   ] },
   { id: 'admin', nome: 'Administração', tipo: 'itens', itens: [
+    { id: 'gestao', nome: 'Painel de gestão', desc: 'Calculadora, metas e médias de todos os comerciais, com as planilhas de vendas e reuniões (só administrador e gestor)' },
     { id: 'acessos', nome: 'Registro de acessos', desc: 'Quem abriu cada ferramenta e o que alterou' },
     { id: 'custos', nome: 'Custos da IA', desc: 'Quanto a IA e a transcrição gastaram' },
     { id: 'usuarios', nome: 'Usuários e permissões', desc: 'Cria usuários, define o que cada um acessa e gera links de acesso' }
@@ -48,6 +49,12 @@ export const PAPEIS = [
   { id: 'sdr', nome: 'SDR', desc: 'Distribui leads, Processos e Calculadora', permissoes: ['calculadora', 'processos', 'distribuidor', 'distribuidor.editar', 'distribuidor.distribuir'] },
   { id: 'personalizado', nome: 'Personalizado', desc: 'Só o que for marcado', permissoes: [] }
 ];
+/** O que o papel nunca tem, mesmo com a caixa marcada: o externo não usa o Distribuidor, e o Painel de gestão (metas e
+ *  resultado de todo mundo) não é de consultor nem de SDR. O api/usuarios.js tira ao gravar. */
+export function proibida(papel, p) {
+  if (p.indexOf('distribuidor') === 0) return papel === 'externo';
+  return p === 'gestao' && ['consultor', 'externo', 'sdr'].indexOf(papel) !== -1;
+}
 export const papelDe = function (id) { return PAPEIS.find(function (p) { return p.id === id; }) || null; };
 
 /** Só chaves que existem; num grupo de nível, o nível escolhido traz os de baixo. */

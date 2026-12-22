@@ -8,7 +8,7 @@
 import { waitUntil } from '@vercel/functions';
 import { resposta, deOutroSite, lerCorpo, emailDe, nomeDe } from './_comum.js';
 import { banco, exigir, publico, novoConvite, esquecer, Duplicado, DIAS_CONVITE } from './_sessao.js';
-import { GRUPOS, PAPEIS, papelDe, normalizar } from './_permissoes.js';
+import { GRUPOS, PAPEIS, papelDe, normalizar, proibida } from './_permissoes.js';
 import { registrar } from './_registro.js';
 
 export const registro = { depois: waitUntil, registrar: registrar };   // trocado no teste
@@ -53,8 +53,8 @@ export async function POST(request) {
       if (!/[A-Za-zÀ-ÿ]{2}/.test(nome)) return resposta(400, { erro: 'Preencha o nome (com letras).' });
       if (!email) return resposta(400, { erro: 'Preencha um e-mail válido.' });
       const papel = papelDe(d.papel) ? d.papel : 'personalizado';
-      // Consultor externo não usa o Distribuidor: nem marcando a caixa
-      const permissoes = papel === 'admin' ? [] : normalizar(d.permissoes).filter(function (p) { return papel !== 'externo' || p.indexOf('distribuidor') !== 0; });
+      // Consultor externo não usa o Distribuidor, e consultor e SDR não abrem o Painel de gestão: nem marcando a caixa
+      const permissoes = papel === 'admin' ? [] : normalizar(d.permissoes).filter(function (p) { return !proibida(papel, p); });
       const ativo = d.ativo !== false;
       const darAdmin = papel === 'admin' || permissoes.indexOf('usuarios') !== -1;
 
