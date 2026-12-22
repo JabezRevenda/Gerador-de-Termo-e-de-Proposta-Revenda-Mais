@@ -327,19 +327,19 @@ function nomesDoMes() {
 function escolha(id, dados, valor) {
   const l = P.pessoas.filter((p) => p.situacao !== 'fora' || p.id === valor).sort(porNome), g = (x, t) => { const y = l.filter((p) => p.grupo === x); return y.length ? '<optgroup label="' + t + '">' + y.map((p) => opcao(p.id, valor, p.nome)).join('') + '</optgroup>' : ''; };
   return '<select id="' + id + '" ' + dados + '>' + opcao('?', valor === undefined ? '?' : '', 'Escolha quem é…') + g('interno', 'Internos') + g('externo', 'Externos') +
-    '<optgroup label="Não está no time">' + opcao('novo:interno', valor, 'Criar como interno') + opcao('novo:externo', valor, 'Criar como externo') + opcao('', valor, 'Não contar para ninguém') + '</optgroup></select>';
+    '<optgroup label="Não está no time">' + opcao('novo:interno', valor, 'Novo no time: interno') + opcao('novo:externo', valor, 'Novo no time: externo') + opcao('', valor, 'Não contar para ninguém') + '</optgroup></select>';
 }
 function vPlanilhas() {
   const pl = P.planilhas[mes] || {};
   const caixa = (t, s) => {
     const x = pl[t];
     return '<section class="mt-card"><h2>' + PLANILHAS[t].nome + '</h2><div class="mt-sub">' + s + '</div>' +
-      (x ? '<div class="ficha"><span><b>' + x.linhas + '</b> em ' + nomeMes(mes) + '</span><span>até <b>' + dia(x.ate) + '</b></span><span>subida em ' + new Date(x.em).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }) + ' por ' + esc(x.por) + '</span></div>'
+      (x ? '<div class="ficha"><span><b>' + x.linhas + '</b> em ' + nomeMes(mes) + '</span><span>até <b>' + dia(x.ate) + '</b></span><span><b>' + n1(x.novas) + '</b> ' + (x.novas === 1 ? 'nova' : 'novas') + ' na última</span><span>subida em ' + new Date(x.em).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }) + ' por ' + esc(x.por) + '</span></div>'
         : '<div class="ficha"><span>Nenhuma em ' + nomeMes(mes) + ' ainda</span></div>') +
-      '<div class="soltar" data-soltar><label class="mt-b' + (x ? '' : ' on') + '"><input type="file" accept=".xlsx,.xlsm,.csv" multiple data-arquivo/>' + (x ? 'Subir a versão nova' : 'Escolher a planilha') + '</label><div>ou solte o arquivo aqui (.xlsx)</div></div></section>';
+      '<div class="soltar" data-soltar><label class="mt-b' + (x ? '' : ' on') + '"><input type="file" accept=".xlsx,.xlsm,.csv" multiple data-arquivo/>' + (x ? 'Subir a planilha atualizada' : 'Escolher a planilha') + '</label><div>ou solte o arquivo aqui (.xlsx)</div></div></section>';
   };
   const nomes = nomesDoMes().sort((a, b) => (P.nomes[norm(a.nome)] === undefined ? 0 : 1) - (P.nomes[norm(b.nome)] === undefined ? 0 : 1));
-  return titulo('Planilhas', 'As duas exportações do Power BI. Subir de novo troca os números do mês pelos da planilha nova.') + (pre ? conferir() : '<div class="mt-g mt-g2" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr))">' +
+  return titulo('Planilhas', 'Suba o relatório do mês inteiro sempre que quiser atualizar. O painel compara com o que já tem e soma só o que veio a mais.') + (pre ? conferir() : '<div class="mt-g mt-g2" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr))">' +
       caixa('vendas', 'Cada linha conta 1 em Lojas novas, no mês da data_venda') + caixa('reunioes', 'Cada linha conta 1 em Reuniões, no mês da data da reunião') + '</div>' +
     (nomes.length ? '<section class="mt-card"><h2>Quem é quem nas planilhas</h2><div class="mt-sub mt-espaco">Os nomes de ' + nomeMes(mes) + ' e para quem cada um conta. Mudar aqui já refaz as contas.</div>' +
       '<div class="mt-rola"><table class="mt-tab nomes"><thead><tr><th>Nome na planilha</th><th>Vendas</th><th>Reuniões</th><th class="mt-esq">Conta para</th></tr></thead><tbody>' +
@@ -347,21 +347,25 @@ function vPlanilhas() {
 }
 /** A conferência antes de gravar: meses, contagens e quem é cada nome. */
 function conferir() {
-  const nomes = [...pre.nomes.values()].sort((a, b) => a.ordem - b.ordem || porNome(a, b)), sem = nomes.filter((x) => x.para === undefined).length;
+  const nomes = [...pre.nomes.values()].sort((a, b) => a.ordem - b.ordem || porNome(a, b)), sem = nomes.filter((x) => x.para === undefined).length, gente = nomes.filter((x) => /^novo:/.test(x.para || '')).length;
   return '<section class="mt-card solto"><h2>Confira antes de gravar</h2>' + pre.arquivos.map((a, i) => {
       const L = a.lido, un = PLANILHAS[L.tipo];
       return '<div style="margin-top:16px"><b>' + un.nome + '</b> <span class="mt-sub">' + esc(a.nome) + '</span>' + Object.keys(L.meses).sort().map((m) => {
-        const x = L.meses[m], ja = ((P.planilhas[m] || {})[L.tipo] || {}).linhas;
-        return '<label class="ok-mes"><input type="checkbox" data-mes-ok="' + i + '|' + m + '"' + (a.ok[m] ? ' checked' : '') + '/><span><b>' + nomeMes(m) + '</b>: ' + plural(x.length, L.tipo === 'vendas' ? 'venda' : 'reunião', L.tipo === 'vendas' ? 'vendas' : 'reuniões') + ', até ' + dia(x[x.length - 1].d) +
-          (ja === undefined ? '' : ja > x.length ? ' <span class="ruim">· o painel já tem ' + ja + '. Esta planilha tem menos: confira o filtro antes de trocar</span>' : ' · troca as ' + ja + ' que já estão no painel') + '</span></label>';
+        const x = L.meses[m], c = a.conf[m], un1 = L.tipo === 'vendas' ? 'venda' : 'reunião', uns = L.tipo === 'vendas' ? 'vendas' : 'reuniões', tira = !!a.trocar[m];
+        return '<label class="ok-mes"><input type="checkbox" data-mes-ok="' + i + '|' + m + '"' + (a.ok[m] ? ' checked' : '') + '/><span><b>' + nomeMes(m) + '</b>: ' +
+          (c.novas ? '<b>' + plural(c.novas, un1 + ' nova', uns + ' novas') + '</b>' + (c.ja ? ' · ' + plural(c.ja, 'já estava', 'já estavam') + ' no painel' : '') : 'nada novo, ' + (c.ja === 1 ? 'a única já está' : 'as ' + c.ja + ' já estão') + ' no painel') +
+          ' · o mês fica com ' + (tira ? x.length : c.total) + '</span></label>' +
+          (c.ficaram ? '<div class="mt-dica">' + plural(c.ficaram, un1 + ' do painel não veio', uns + ' do painel não vieram') + ' nesta planilha' + (tira ? ' e ' + (c.ficaram === 1 ? 'vai sair' : 'vão sair') : ' e ' + (c.ficaram === 1 ? 'continua contando' : 'continuam contando')) + '.<details class="filtros"><summary>Ver quais</summary><p>' +
+            c.quais.map((l) => esc(dia(l.d) + ' · ' + (l.l || 'Loja ' + l.c) + ' · ' + l.r)).join('<br>') + (c.ficaram > c.quais.length ? '<br>e mais ' + (c.ficaram - c.quais.length) : '') + '</p></details>' +
+            '<label class="ok-mes" style="border:0;padding-bottom:0"><input type="checkbox" data-trocar="' + i + '|' + m + '"' + (tira ? ' checked' : '') + '/><span>Tirar do painel (marque só se foram canceladas ou corrigidas no Power BI)</span></label></div>' : '');
       }).join('') +
         (L.sem ? '<div class="mt-dica">' + plural(L.sem, 'linha ficou', 'linhas ficaram') + ' de fora: sem responsável ou sem data.</div>' : '') +
         (L.repetidas ? '<div class="mt-dica">' + plural(L.repetidas, 'linha repete', 'linhas repetem') + ' a mesma loja, no mesmo dia, com o mesmo comercial' + (L.tipo === 'reunioes' ? '. Hoje a regra ' + (P.regras.repetida === 'uma' ? '<b>conta uma vez só</b>' : '<b>conta cada uma</b>, como no Power BI') + ' (dá para mudar em Time e regras).' : '. Cada uma conta.') + '</div>' : '') +
         (L.filtros ? '<details class="filtros"><summary>Filtros da exportação</summary><p>' + esc(L.filtros.replace(/^filtros aplicados:?\s*/i, '')) + '</p></details>' : '') + '</div>';
     }).join('') + '</section>' +
-    '<section class="mt-card"><h2>Quem é quem</h2><div class="mt-sub mt-espaco">Cada nome da planilha conta para uma pessoa do time. O que você escolher fica guardado para as próximas.</div>' +
+    '<section class="mt-card"><h2>Quem é quem</h2><div class="mt-sub mt-espaco">Cada nome da planilha conta para uma pessoa do time. O que você escolher fica guardado para as próximas.' + (gente ? ' <b>' + plural(gente, 'nome novo entra', 'nomes novos entram') + ' no time:</b> confira se é interno ou externo e, depois, lance a meta.' : '') + '</div>' +
     '<div class="mt-rola"><table class="mt-tab nomes"><thead><tr><th>Nome na planilha</th><th>Vendas</th><th>Reuniões</th><th></th><th class="mt-esq">Conta para</th></tr></thead><tbody>' +
-    nomes.map((x, i) => '<tr><td>' + esc(x.nome) + '</td><td>' + (x.vendas || '–') + '</td><td>' + (x.reunioes || '–') + '</td><td><span class="mt-tag ' + ({ certo: 't-ok', confira: 't-md', novo: 't-no' })[x.st] + '">' + ({ certo: 'encontrado', confira: 'confira', novo: 'não achei' })[x.st] + '</span></td><td class="mt-esq">' +
+    nomes.map((x, i) => '<tr><td>' + esc(x.nome) + '</td><td>' + (x.vendas || '–') + '</td><td>' + (x.reunioes || '–') + '</td><td><span class="mt-tag ' + ({ certo: 't-ok', confira: 't-md', novo: 't-nd' })[x.st] + '">' + ({ certo: 'encontrado', confira: 'confira', novo: 'novo no time' })[x.st] + '</span></td><td class="mt-esq">' +
       escolha('pn' + i, 'data-pre="' + esc(norm(x.nome)) + '" aria-label="' + esc('Para quem conta ' + x.nome) + '"', x.para) + '</td></tr>').join('') + '</tbody></table></div>' +
     '<div class="pe"><button type="button" class="mt-b on" data-a="gravarPlanilhas" id="btnGravar">Gravar no painel</button><button type="button" class="mt-b" data-a="cancelarPre">Cancelar</button>' + (sem ? '<span class="mt-sub">' + plural(sem, 'nome ainda sem dono: não vai contar', 'nomes ainda sem dono: não vão contar') + ' para ninguém até você escolher.</span>' : '') + '</div></section>';
 }
@@ -390,21 +394,20 @@ async function lerArquivos(arquivos) {
       }
       if (!lido) throw new Error(f.name + ': ' + (erro ? erro.message : 'planilha vazia.'));
       const ok = {};
-      Object.keys(lido.meses).forEach((m) => {
-        lido.meses[m].sort((a, b) => a.d.localeCompare(b.d));
-        const ja = ((P.planilhas[m] || {})[lido.tipo] || {}).linhas || 0;
-        ok[m] = lido.meses[m].length >= ja;   // menos linhas do que o painel já tem: a pessoa confirma
-      });
-      novos.push({ nome: f.name, lido, ok });
+      Object.keys(lido.meses).forEach((m) => { ok[m] = true; });
+      novos.push({ nome: f.name, lido, ok, trocar: {}, conf: {} });
     }
-    // Duas do mesmo tipo: vale a última escolhida
-    const tipos = novos.map((x) => x.lido.tipo), fica = ((pre && pre.arquivos) || []).filter((x) => tipos.indexOf(x.lido.tipo) === -1).concat(novos.filter((x, i) => tipos.lastIndexOf(x.lido.tipo) === i));
-    const nomes = new Map(), antes = pre ? pre.nomes : new Map();
+    const fica = novos;
+    // O servidor compara com o que o painel já tem: quantas são novas, quantas já estavam e quais não vieram
+    const pedido = fica.flatMap((a) => Object.keys(a.lido.meses).sort().map((m) => ({ a, m })));
+    const j = await RM.api('controle', { acao: 'metas-conferir', planilhas: pedido.map((x) => ({ tipo: x.a.lido.tipo, mes: x.m, linhas: x.a.lido.meses[x.m] })) });
+    pedido.forEach((x, i) => { x.a.conf[x.m] = j.planilhas[i]; });
+    const nomes = new Map();
     fica.forEach((a) => Object.values(a.lido.meses).flat().forEach((x) => { const k = norm(x.r), y = nomes.get(k) || { nome: x.r, vendas: 0, reunioes: 0 }; y[a.lido.tipo]++; nomes.set(k, y); }));
     nomes.forEach((x, k) => {
       const s = P.nomes[k] === undefined ? RMMetas.sugerir(x.nome, P.pessoas.filter((p) => p.situacao !== 'fora')) : null;
       x.st = P.nomes[k] !== undefined || (s && s.certo) ? 'certo' : s ? 'confira' : 'novo';
-      x.para = antes.has(k) ? antes.get(k).para : P.nomes[k] !== undefined ? P.nomes[k] : s ? s.id : undefined;
+      x.para = P.nomes[k] !== undefined ? P.nomes[k] : s ? s.id : 'novo:interno';   // ninguém com esse nome: é gente nova no time
       x.ordem = { novo: 0, confira: 1, certo: 2 }[x.st];
     });
     pre = { arquivos: fica, nomes };
@@ -536,13 +539,18 @@ const ACOES = {
   cancelarPre: () => { pre = null; render(); },
   gravarPlanilhas: async (b) => {
     const novos = [], nomes = {}, planilhas = [];
-    pre.arquivos.forEach((a) => Object.keys(a.lido.meses).forEach((m) => { if (a.ok[m]) planilhas.push({ tipo: a.lido.tipo, mes: m, arquivo: a.nome, linhas: a.lido.meses[m] }); }));
+    pre.arquivos.forEach((a) => Object.keys(a.lido.meses).forEach((m) => { if (a.ok[m]) planilhas.push({ tipo: a.lido.tipo, mes: m, arquivo: a.nome, linhas: a.lido.meses[m], trocar: !!a.trocar[m] }); }));
+    const vem = new Set(planilhas.flatMap((x) => x.linhas.map((l) => norm(l.r))));   // nome que só aparece num mês desmarcado não entra
     if (!planilhas.length) { recado('Marque pelo menos um mês para gravar.', true); return; }
     pre.nomes.forEach((x, k) => {
-      if (x.para === undefined) return;
+      if (x.para === undefined || !vem.has(k)) return;
       if (/^novo:/.test(x.para)) { novos.push({ ref: k, nome: comMaiuscula(x.nome), grupo: x.para.slice(5) }); nomes[x.nome] = 'novo:' + k; } else nomes[x.nome] = x.para;
     });
-    if (await gravar({ novos, nomes, planilhas }, 'Planilhas no painel', b)) { pre = null; irAba('geral'); }
+    if (await gravar({ novos, nomes, planilhas }, 'Planilhas no painel', b)) {
+      const n = (t) => P.entraram.filter((x) => x.tipo === t).reduce((s, x) => s + x.novas, 0), v = n('vendas'), r = n('reunioes');
+      recado(v || r ? 'Somei ' + [v && plural(v, 'venda nova', 'vendas novas'), r && plural(r, 'reunião nova', 'reuniões novas')].filter(Boolean).join(' e ') : 'Nada novo: tudo já estava no painel');
+      pre = null; irAba('geral');
+    }
   },
   novaPessoa: (b) => { const f = $('fPessoa'), abre = f.classList.contains('hidden'); f.classList.toggle('hidden', !abre); b.setAttribute('aria-expanded', String(abre)); if (abre) $('npLogin').focus(); },
   cancelarAntiga: () => { antiga = null; render(); },
@@ -572,6 +580,7 @@ document.addEventListener('change', async (e) => {
   else if (t.id === 'pessoa') { pid = t.value; render(); }
   else if (t.dataset.arquivo !== undefined) { await lerArquivos(t.files); t.value = ''; }
   else if (t.dataset.mesOk) { const [i, m] = t.dataset.mesOk.split('|'); pre.arquivos[i].ok[m] = t.checked; }
+  else if (t.dataset.trocar) { const [i, m] = t.dataset.trocar.split('|'); pre.arquivos[i].trocar[m] = t.checked; render(); }
   else if (t.dataset.pre !== undefined) { pre.nomes.get(t.dataset.pre).para = t.value === '?' ? undefined : t.value; render(); }
   else if (t.dataset.dono) {
     const n = t.dataset.dono, v = t.value;
@@ -587,7 +596,7 @@ document.addEventListener('change', async (e) => {
       const lido = RMMetas.lerAntiga(JSON.parse(await t.files[0].text())), para = {}, usado = new Set();
       lido.pessoas.forEach((p) => {   // pelo e-mail; senão, pelo nome (a gestão confere na lista)
         const x = P.pessoas.find((y) => p.email && y.email === p.email.toLowerCase()), s = x ? { id: x.id } : RMMetas.sugerir(p.nome, P.pessoas);
-        para[p.ref] = s && !usado.has(s.id) ? s.id : 'novo'; if (s) usado.add(s.id);
+        para[p.ref] = s && s.id && !usado.has(s.id) ? s.id : 'novo'; if (s) usado.add(s.id);
       });
       antiga = { lido, para, padrao: true }; render(); $('conferirAntiga').scrollIntoView({ behavior: 'smooth', block: 'start' });
     } catch (x) { recado(x instanceof SyntaxError ? 'O arquivo não é um JSON válido.' : x.message, true); }

@@ -67,7 +67,7 @@ assert.equal(dez['dora-lins'].real.novas, 1); assert.equal(dez['dora-lins'].peso
 assert.equal(dez['caio-prado'].real.reun, 1); assert.equal(dez['caio-prado'].lido.novas, 0);   // tem planilha e não vendeu: 0, não vazio
 assert.deepEqual(r.json.ate['2026-12'], { novas: '2026-12-05', reun: '2026-12-10' });
 assert.equal(r.json.nomes.fulano, ''); assert.equal(r.json.nomes.sicrano, undefined);
-assert.equal(eventos[0][0], 'gestao'); assert.ok(eventos[0].some(function (t) { return /Subiu a planilha de vendas de dez\/2026: 5 linhas/.test(t); }));
+assert.equal(eventos[0][0], 'gestao'); assert.ok(eventos[0].some(function (t) { return /Subiu a planilha de vendas de dez\/2026: 5 novas, 5 no mês/.test(t); }));
 
 // A mesma loja no mesmo dia pode contar uma vez só
 r = await gravar({ regras: { repetida: 'uma' } });
@@ -80,13 +80,50 @@ assert.equal(r.json.meses['2026-12']['bia-moura'].real.novas, 7); assert.equal(r
 r = await gravar({ meses: { '2026-12': { 'bia-moura': { real: { novas: '' } } } } });
 assert.equal(r.json.meses['2026-12']['bia-moura'].real.novas, 2);
 
-// Subir de novo troca o mês inteiro daquela planilha e não mexe na outra
-r = await gravar({ planilhas: [{ tipo: 'vendas', mes: '2026-12', arquivo: 'v2.xlsx', linhas: [linha('BIA', '2026-12-11', '8')] }] });
-assert.equal(r.json.meses['2026-12']['bia-moura'].real.novas, 1); assert.equal(r.json.meses['2026-12']['bia-moura'].real.reun, 3);
+// A gestão sobe o relatório do mês inteiro de novo: compara, soma só o que veio a mais e não tira nada
+const reun = [linha('BIA', '2026-12-02', '1'), linha('BIA', '2026-12-02', '1'), linha('BIA', '2026-12-09', '1'), linha('CAIO - BH', '2026-12-10', '9')];
+const subir = function (tipo, linhas, extra) { return Object.assign({ planilhas: [Object.assign({ tipo: tipo, mes: '2026-12', arquivo: 'x.xlsx', linhas: linhas }, extra)] }); };
+const confere = async function (tipo, linhas) { const x = await chamar(gestor, Object.assign({ acao: 'metas-conferir' }, subir(tipo, linhas))); assert.equal(x.status, 200, x.json.erro); return x.json.planilhas[0]; };
+assert.equal((await chamar(bia, Object.assign({ acao: 'metas-conferir' }, subir('reunioes', reun)))).status, 403);
+r = await gravar(subir('reunioes', reun));   // a mesma planilha: nada novo, nada muda (nem as repetidas dela)
+assert.deepEqual(r.json.entraram, [{ tipo: 'reunioes', mes: '2026-12', novas: 0 }]);
+assert.equal(r.json.meses['2026-12']['bia-moura'].real.reun, 3); assert.equal(r.json.planilhas['2026-12'].reunioes.linhas, 4);
+const mais = reun.concat([linha('BIA MOURA', '2026-12-15', '7'), linha('CAIO - BH', '2026-12-16', '8')]), foto = JSON.stringify([...mem]);
+assert.deepEqual(await confere('reunioes', mais), { tipo: 'reunioes', mes: '2026-12', novas: 2, ja: 4, total: 6, ficaram: 0, quais: [] });
+assert.equal(JSON.stringify([...mem]), foto);   // conferir não grava
+r = await gravar(subir('reunioes', mais));
+assert.equal(r.json.entraram[0].novas, 2); assert.equal(r.json.meses['2026-12']['bia-moura'].real.reun, 4); assert.equal(r.json.meses['2026-12']['caio-prado'].real.reun, 2); assert.equal(r.json.ate['2026-12'].reun, '2026-12-16');
+// O nome mudou de jeito na planilha, mas é a mesma pessoa, loja e dia: não conta de novo
+r = await gravar(subir('reunioes', mais.map(function (l) { return l.r === 'BIA' ? Object.assign({}, l, { r: 'Bia Moura' }) : l; })));
+assert.equal(r.json.entraram[0].novas, 0); assert.equal(r.json.meses['2026-12']['bia-moura'].real.reun, 4);
+// Veio uma planilha com menos linhas: as que faltam continuam contando, a não ser que a gestão mande tirar
+let q = await confere('vendas', [linha('BIA', '2026-12-11', '8')]);
+assert.deepEqual([q.novas, q.ja, q.total, q.ficaram], [1, 0, 6, 5]); assert.equal(q.quais[0].l, 'Loja 1');
+r = await gravar(subir('vendas', [linha('BIA', '2026-12-11', '8')]));
+assert.equal(r.json.meses['2026-12']['bia-moura'].real.novas, 3); assert.equal(r.json.meses['2026-12']['bia-moura'].real.reun, 4);
+// Corrigiu à mão e depois entrou coisa nova: soma por cima da correção
+await gravar({ meses: { '2026-12': { 'bia-moura': { real: { novas: 5 } } } } });
+r = await gravar(subir('vendas', [linha('BIA', '2026-12-11', '8'), linha('BIA', '2026-12-12', '10')]));
+assert.equal(r.json.meses['2026-12']['bia-moura'].lido.novas, 4); assert.equal(r.json.meses['2026-12']['bia-moura'].real.novas, 6);
+await gravar({ meses: { '2026-12': { 'bia-moura': { real: { novas: '' } } } } });
+r = await gravar(subir('vendas', [linha('BIA', '2026-12-11', '8')], { trocar: true }));
+assert.equal(r.json.meses['2026-12']['bia-moura'].real.novas, 1); assert.equal(r.json.planilhas['2026-12'].vendas.linhas, 1);
+// Digitado antes de existir planilha: vale o maior dos dois, sem somar em dobro
+await gravar({ meses: { '2026-10': { 'bia-moura': { meta: { novas: 8 }, real: { novas: 2 } } } } });
+const out = [1, 2, 3].map(function (n) { return Object.assign(linha('BIA', '2026-10-0' + n, String(n))); });
+r = await gravar({ planilhas: [{ tipo: 'vendas', mes: '2026-10', arquivo: 'o.xlsx', linhas: out }] });
+assert.equal(r.json.meses['2026-10']['bia-moura'].real.novas, 3);
+// Duas pessoas subindo juntas: as novas das duas entram
+atrapalhar = function () { return gravar({ planilhas: [{ tipo: 'vendas', mes: '2026-10', arquivo: 'o.xlsx', linhas: out.concat([linha('BIA', '2026-10-08', '20')]) }] }); };
+r = await gravar({ planilhas: [{ tipo: 'vendas', mes: '2026-10', arquivo: 'o.xlsx', linhas: out.concat([linha('BIA', '2026-10-09', '21')]) }] });
+assert.equal(r.json.entraram[0].novas, 1); assert.equal(r.json.meses['2026-10']['bia-moura'].real.novas, 5);
 
 // Importação: soVazios não troca o que já foi lançado
 r = await gravar({ soVazios: true, meses: { '2026-12': { 'bia-moura': { meta: { novas: 99 } } }, '2026-11': { 'bia-moura': { meta: { novas: 8 }, real: { novas: 6 } } } } });
-assert.equal(r.json.meses['2026-12']['bia-moura'].meta.novas, 10); assert.equal(r.json.meses['2026-11']['bia-moura'].real.novas, 6);
+assert.equal(r.json.meses['2026-12']['bia-moura'].meta.novas, 10);
+r = await gravar({ soVazios: true, meses: { '2026-12': { 'bia-moura': { real: { novas: 50 } } }, '2026-11': {} } });
+assert.equal(r.json.meses['2026-12']['bia-moura'].real.novas, 1);   // nem passa por cima do que veio da planilha
+assert.equal(r.json.meses['2026-11']['bia-moura'].real.novas, 6);
 
 /* ---------- Tudo ou nada ---------- */
 const antes = JSON.stringify([...mem]);
@@ -107,9 +144,9 @@ r = await chamar(bia, { acao: 'metas-minhas', id: 'dora-lins' });
 assert.equal(r.json.pessoa.id, 'bia-moura'); assert.deepEqual(Object.keys(r.json).sort(), ['ate', 'hoje', 'meses', 'pessoa', 'regras']);
 assert.equal(r.json.meses['2026-12'].real.novas, 1); assert.ok(!JSON.stringify(r.json).includes('ora'), 'nada de outra pessoa');
 r = await chamar(bia, { acao: 'metas-linhas', mes: '2026-12' });
-assert.equal(r.json.vendas.length, 1); assert.equal(r.json.reunioes.length, 3); assert.equal(r.json.reunioes[0].r, undefined);
+assert.equal(r.json.vendas.length, 1); assert.equal(r.json.reunioes.length, 4); assert.equal(r.json.reunioes[0].r, undefined);
 assert.equal((await chamar(bia, { acao: 'metas-linhas', mes: '2026-12', id: 'dora-lins' })).status, 400);
-assert.equal((await chamar(gestor, { acao: 'metas-linhas', mes: '2026-12', id: 'caio-prado' })).json.reunioes.length, 1);
+assert.equal((await chamar(gestor, { acao: 'metas-linhas', mes: '2026-12', id: 'caio-prado' })).json.reunioes.length, 2);
 assert.equal((await chamar(gestor, { acao: 'metas-minhas' })).json.pessoa, null);   // não está no time
 // Trocar o próprio nome no perfil não abre a calculadora de outra pessoa: a ligação é pelo e-mail
 const esperto = await usuario('Dora Lins', 'esperto@x.com', 'consultor');
@@ -174,11 +211,11 @@ assert.throws(function () { M.lerPlanilha([['a', 'b'], [1, 2]]); }, /Não reconh
 assert.throws(function () { M.lerPlanilha([['responsavel', 'data_venda']]); }, /nenhuma linha/);
 assert.equal(M.dataDe('32/13/2026'), ''); assert.equal(M.dataDe('5/1/27'), '2027-01-05'); assert.equal(M.dataDe(12), '');
 
-// Quem é quem: um nome dentro do outro é certo; só o primeiro nome é palpite; dois candidatos, ninguém
+// Quem é quem: um nome dentro do outro é certo; só o primeiro nome é palpite; dois candidatos, a gestão escolhe; nenhum, é gente nova
 const time = [{ id: 'lara', nome: 'Lara Recife' }, { id: 'ze', nome: 'Zé Moura' }, { id: 'lia1', nome: 'Lia Reis' }, { id: 'lia2', nome: 'Lia Costa' }];
 assert.deepEqual(puro(M.sugerir('LARA - RECIFE PE', time)), { id: 'lara', certo: true });
 assert.deepEqual(puro(M.sugerir('ZE DA SILVA', time)), { id: 'ze', certo: false });
-assert.equal(M.sugerir('LIA', time), null); assert.deepEqual(puro(M.sugerir('LIA COSTA', time)), { id: 'lia2', certo: true }); assert.equal(M.sugerir('OUTRA PESSOA', time), null);
+assert.deepEqual(puro(M.sugerir('LIA', time)), { certo: false }); assert.deepEqual(puro(M.sugerir('LIA COSTA', time)), { id: 'lia2', certo: true }); assert.equal(M.sugerir('OUTRA PESSOA', time), null);
 
 // Calculadora antiga
 const a = M.lerAntiga([{ tabela: 'vendedores', dados: [

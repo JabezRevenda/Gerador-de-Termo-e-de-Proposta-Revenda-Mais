@@ -282,14 +282,15 @@ const RMMetas = (function () {
   }
 
   /** Quem é "LARA - RECIFE PE" no time? Devolve { id, certo }: certo quando um nome cabe no outro (Lara Recife);
-   *  só o primeiro nome igual é um palpite para a gestão confirmar. Dois candidatos: ninguém. */
+   *  só o primeiro nome igual é um palpite para a gestão confirmar. Dois candidatos: { id: undefined }, a gestão escolhe.
+   *  null: não tem ninguém com esse primeiro nome no time (é gente nova). */
   function sugerir(nome, pessoas) {
     const partes = function (s) { return norm(s).split(/[^a-z0-9]+/).filter(function (x) { return x.length > 1 && ['de', 'da', 'do', 'das', 'dos'].indexOf(x) === -1; }); };
     const a = partes(nome), cabe = function (x, y) { return x.every(function (t) { return y.indexOf(t) !== -1; }); };
     const mesmos = pessoas.filter(function (p) { return a.length && partes(p.nome)[0] === a[0]; });
     const certos = mesmos.filter(function (p) { const b = partes(p.nome); return cabe(a, b) || cabe(b, a); });
     if (certos.length === 1) return { id: certos[0].id, certo: true };
-    return mesmos.length === 1 ? { id: mesmos[0].id, certo: false } : null;
+    return mesmos.length ? { id: mesmos.length === 1 ? mesmos[0].id : undefined, certo: false } : null;
   }
 
   /* ---------- Calculadora de Variável antiga (JSON do bloco 1 de exportar_dados.sql) ---------- */

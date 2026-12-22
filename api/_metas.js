@@ -3,12 +3,13 @@
 // tem limite de 12 por site). Ações:
 //   metas-ler      {}                 permissão gestao       tudo: time, meses, regras, nomes das planilhas
 //   metas-gravar   { ... }            permissão gestao       uma ou várias mudanças de uma vez (ver gravar)
+//   metas-conferir { planilhas }      permissão gestao       o que cada planilha traz de novo, sem gravar nada
 //   metas-minhas   {}                 permissão hub.controle só a calculadora de quem está logado
 //   metas-linhas   { mes, id? }       as lojas e reuniões contadas no mês (id de outra pessoa: só com gestao)
 //
 //   gestao/metas.json   { pessoas: [{ id, nome, email, grupo, situacao }], regras, nomes: { 'nome na planilha': id | '' },
-//                         meses: { 'AAAA-MM': { id: { meta, pesos, real, aus } } },
-//                         planilhas: { 'AAAA-MM': { vendas|reunioes: { arquivo, em, por, linhas, ate, porNome: { nome: [todas, semRepetir] } } } } }
+//                         meses: { 'AAAA-MM': { id: { meta, pesos, real, base, aus } } },
+//                         planilhas: { 'AAAA-MM': { vendas|reunioes: { arquivo, em, por, novas, linhas, ate, porNome: { nome: [todas, semRepetir] } } } } }
 //   gestao/planilhas/<AAAA-MM>-<vendas|reunioes>.json   { linhas: [{ c, l, r, d, x }] }   código, loja, responsável, dia, plano ou nota
 import { resposta, lerJson, gravarJson, conflito, norm, nomeDe, emailDe, slug } from './_comum.js';
 import { banco, exigir, pode } from './_sessao.js';
@@ -92,13 +93,21 @@ export function contagens(d, mes) {
   return saida;
 }
 
+/** Lojas novas ou Reuniões que a gestão digitou: o que chegar depois na planilha soma por cima (base = o que a planilha
+ *  tinha quando foi digitado). Digitado antes de existir planilha: vale o maior dos dois. */
+const corrigido = function (digitado, base, lido) { return lido === undefined ? digitado : base === undefined ? Math.max(digitado, lido) : Math.max(0, digitado + lido - base); };
+
 /** A calculadora de cada um no mês. real: o que vale (o ajuste da gestão, se houver, senão a planilha);
- *  lido: o que veio da planilha; ajuste: o que a gestão digitou. */
+ *  lido: o que veio da planilha; ajuste: o que a gestão digitou, já com o que entrou depois. */
 export function doMes(d, mes) {
   const lidos = contagens(d, mes), saida = {}, pl = d.planilhas[mes] || {};
   new Set(Object.keys(d.meses[mes] || {}).concat(Object.keys(lidos))).forEach(function (id) {
-    const g = (d.meses[mes] || {})[id] || {}, ajuste = g.real || {}, lido = Object.assign({}, lidos[id]);
-    Object.keys(DA_PLANILHA).forEach(function (t) { if (pl[t] && lido[DA_PLANILHA[t]] === undefined) lido[DA_PLANILHA[t]] = 0; });
+    const g = (d.meses[mes] || {})[id] || {}, ajuste = Object.assign({}, g.real), lido = Object.assign({}, lidos[id]);
+    Object.keys(DA_PLANILHA).forEach(function (t) {
+      const k = DA_PLANILHA[t];
+      if (pl[t] && lido[k] === undefined) lido[k] = 0;
+      if (ajuste[k] !== undefined) ajuste[k] = corrigido(ajuste[k], (g.base || {})[k], lido[k]);
+    });
     const r = { meta: {}, pesos: {}, real: {}, lido: lido, ajuste: ajuste, aus: g.aus || 0 };
     CHAVES.forEach(function (k) {
       r.meta[k] = (g.meta || {})[k] || 0;
@@ -174,6 +183,7 @@ function gravarMeses(d, corpo, idDe, ev) {
   Object.keys(meses).forEach(function (mes) {
     if (!mesOk(mes)) throw new Invalido('Mês inválido.');
     d.meses[mes] = d.meses[mes] || {};
+    const lidos = contagens(d, mes), pl = d.planilhas[mes] || {}, temPlanilha = function (k) { return Object.keys(DA_PLANILHA).some(function (t) { return DA_PLANILHA[t] === k && pl[t]; }); };
     Object.keys(obj(meses[mes])).forEach(function (ref) {
       const id = idDe(ref), c = obj(meses[mes][ref]), p = d.pessoas.find(function (x) { return x.id === id; });
       const g = d.meses[mes][id] = d.meses[mes][id] || {}, o = [];
@@ -181,12 +191,17 @@ function gravarMeses(d, corpo, idDe, ev) {
         const campo = obj(c[t[0]]);
         CHAVES.forEach(function (k) {
           if (!(k in campo)) return;
-          const antes = (g[t[0]] || {})[k];
-          if (corpo.soVazios && antes !== undefined) return;
+          const daPlanilha = t[0] === 'real' && temPlanilha(k), lido = daPlanilha ? (lidos[id] || {})[k] || 0 : undefined;
+          let antes = (g[t[0]] || {})[k];
+          if (corpo.soVazios && (antes !== undefined || daPlanilha)) return;
+          if (daPlanilha && antes !== undefined) antes = corrigido(antes, (g.base || {})[k], lido);
           const novo = vazio(campo[k]) ? undefined : numero(campo[k], t[1], LINHAS[k].nome);
           if (novo === antes) return;
+          if (t[0] === 'real' && g.base) { delete g.base[k]; if (!Object.keys(g.base).length) delete g.base; }
+          if (daPlanilha && novo !== undefined) { g.base = g.base || {}; g.base[k] = lido; }
           g[t[0]] = g[t[0]] || {};
           if (novo === undefined) delete g[t[0]][k]; else g[t[0]][k] = novo;
+          if (!Object.keys(g[t[0]]).length) delete g[t[0]];
           o.push(t[2] + LINHAS[k].nome + ' ' + (antes === undefined ? '—' : antes) + ' → ' + (novo === undefined ? (t[0] === 'real' && (k === 'novas' || k === 'reun') ? 'o da planilha' : '—') : novo));
         });
       });
@@ -223,22 +238,50 @@ export function planilhaLimpa(p) {
     if (!x.r || !/^\d{4}-\d{2}-\d{2}$/.test(x.d) || x.d.slice(0, 7) !== p.mes) throw new Invalido('A planilha tem linhas fora do mês ou sem responsável.');
     return x;
   });
+  return { tipo: tipo, mes: p.mes, linhas: linhas, arquivo: txt(p.arquivo, 80), trocar: p.trocar === true };
+}
+/** O que as contas usam das linhas do mês: quantas, até que dia e quantas de cada nome (todas e sem repetir). */
+function resumoDe(linhas) {
   const porNome = Object.create(null), vistas = new Set();   // sem protótipo: o nome vem da planilha
   linhas.forEach(function (l) {
     const chave = [norm(l.r), l.c || norm(l.l), l.d].join('|'), n = porNome[l.r] = porNome[l.r] || [0, 0];
     n[0]++;
     if (!vistas.has(chave)) { vistas.add(chave); n[1]++; }
   });
-  return { tipo: tipo, mes: p.mes, linhas: linhas, resumo: { arquivo: txt(p.arquivo, 80), linhas: linhas.length, ate: linhas.reduce(function (m, l) { return l.d > m ? l.d : m; }, ''), porNome: porNome } };
+  return { linhas: linhas.length, ate: linhas.reduce(function (m, l) { return l.d > m ? l.d : m; }, ''), porNome: porNome };
 }
+/** Soma a planilha nova ao que o mês já tinha: entra o que é novo e nada do que estava sai, venha a planilha com o mês
+ *  inteiro ou só com as novas. A linha já estava quando são a mesma loja, o mesmo dia e a mesma pessoa (repetida na
+ *  planilha, conta quantas vezes aparecer nela). ficaram: as do painel que não vieram desta vez. */
+export function somarLinhas(antes, novas, nomes) {
+  const chave = function (l) { return [(nomes || {})[norm(l.r)] || norm(l.r), l.c || norm(l.l), l.d].join('|'); }, filas = new Map();
+  antes.forEach(function (l) { const k = chave(l); if (!filas.has(k)) filas.set(k, []); filas.get(k).push(l); });
+  let n = 0;
+  novas.forEach(function (l) { const f = filas.get(chave(l)); if (f && f.length) f.shift(); else n++; });
+  const ficaram = Array.from(filas.values()).flat();
+  return { novas: n, ficaram: ficaram, linhas: ficaram.concat(novas).sort(function (a, b) { return a.d.localeCompare(b.d); }) };
+}
+/** O que as planilhas trazem de novo, na ordem em que seriam gravadas. */
+async function conferir(planilhas) {
+  const a = await lerJson(CAMINHO), nomes = completo(a && a.dados).nomes, mem = {}, saida = [];
+  for (const p of planilhas) {
+    const c = caminhoLinhas(p.mes, p.tipo);
+    if (!mem[c]) { const f = await lerJson(c); mem[c] = f ? f.dados.linhas : []; }
+    const j = somarLinhas(mem[c], p.linhas, nomes);
+    saida.push({ tipo: p.tipo, mes: p.mes, novas: j.novas, ja: p.linhas.length - j.novas, total: j.linhas.length, ficaram: j.ficaram.length, quais: j.ficaram.slice(0, 50) });
+    mem[c] = j.linhas;
+  }
+  return saida;
+}
+const limpas = function (l) { return (Array.isArray(l) ? l : []).slice(0, 24).map(planilhaLimpa); };
 
 /** Várias mudanças de uma vez, tudo ou nada: novos (pessoas), pessoas, nomes (nome na planilha → pessoa, '' = não contar),
- *  meses (metas, pesos, realizado...), regras e planilhas. soVazios: não troca o que já estava lançado nos meses. */
+ *  meses (metas, pesos, realizado...), regras e planilhas (somam ao mês; trocar: true põe no lugar do que havia).
+ *  soVazios: não troca o que já estava lançado nos meses. */
 async function gravar(corpo, eu) {
-  const planilhas = (Array.isArray(corpo.planilhas) ? corpo.planilhas : []).slice(0, 24).map(planilhaLimpa);
+  const planilhas = limpas(corpo.planilhas);
   const usuarios = await banco.listar();
-  let linhasGravadas = false;
-  for (let tentativa = 0; tentativa < 6; tentativa++) {
+  tentar: for (let tentativa = 0; tentativa < 6; tentativa++) {
     const a = await lerJson(CAMINHO), d = comUsuarios(completo(a && a.dados), usuarios), ev = [], refs = {};
     const idDe = function (ref) {
       const id = refs[ref] || ref;
@@ -256,29 +299,31 @@ async function gravar(corpo, eu) {
     });
     gravarMeses(d, corpo, idDe, ev);
     gravarRegras(d, corpo.regras, ev);
-    planilhas.forEach(function (p) {
-      const antes = (d.planilhas[p.mes] || {})[p.tipo];
+    // As linhas só depois de conferir tudo, e antes do resumo: se der erro aqui, o painel continua com os números de antes.
+    // Tentar de novo não soma duas vezes: o que já entrou é reconhecido
+    for (const p of planilhas) {
+      const c = caminhoLinhas(p.mes, p.tipo), f = await lerJson(c), j = somarLinhas(f && !p.trocar ? f.dados.linhas : [], p.linhas, d.nomes);
+      try { await gravarJson(c, { linhas: j.linhas }, { etag: f && f.etag }); }
+      catch (e) { if (conflito(e) || !f) continue tentar; throw e; }
+      if (p.novas === undefined) p.novas = p.trocar && f ? somarLinhas(f.dados.linhas, p.linhas, d.nomes).novas : j.novas;
       d.planilhas[p.mes] = d.planilhas[p.mes] || {};
-      d.planilhas[p.mes][p.tipo] = Object.assign({ em: new Date().toISOString(), por: eu.nome }, p.resumo);
-      ev.push('Subiu a planilha de ' + (p.tipo === 'vendas' ? 'vendas' : 'reuniões') + ' de ' + nomeMes(p.mes) + ': ' + p.resumo.linhas + ' linhas' + (antes ? ' (eram ' + antes.linhas + ')' : ''));
-    });
+      d.planilhas[p.mes][p.tipo] = Object.assign({ arquivo: p.arquivo, em: new Date().toISOString(), por: eu.nome, novas: p.novas }, resumoDe(j.linhas));
+      ev.push('Subiu a planilha de ' + (p.tipo === 'vendas' ? 'vendas' : 'reuniões') + ' de ' + nomeMes(p.mes) + ': ' + p.novas + (p.novas === 1 ? ' nova, ' : ' novas, ') + j.linhas.length + ' no mês' + (p.trocar ? ' (trocou as que estavam)' : ''));
+    }
     const guardar = Object.assign({}, d, { pessoas: d.pessoas.map(function (p) { return { id: p.id, nome: p.nome, email: p.email || '', grupo: p.grupo, situacao: p.situacao || 'ativo' }; }) });
-    // As linhas só depois de conferir tudo, e antes do resumo: se der erro aqui, o painel continua com os números de antes
-    if (!linhasGravadas) for (const p of planilhas) await gravarJson(caminhoLinhas(p.mes, p.tipo), { linhas: p.linhas }, { sobrescrever: true });
-    linhasGravadas = true;
     try { await gravarJson(CAMINHO, guardar, { etag: a && a.etag }); }
     catch (e) { if (conflito(e) || !a) continue; throw e; }
-    return { painel: paraPainel(d, usuarios), eventos: ev };
+    return { painel: Object.assign(paraPainel(d, usuarios), { entraram: planilhas.map(function (p) { return { tipo: p.tipo, mes: p.mes, novas: p.novas }; }) }), eventos: ev };
   }
   return null;
 }
 
 /* ---------- As ações ---------- */
-export const ehMetas = function (acao) { return /^metas-(ler|gravar|minhas|linhas)$/.test(acao || ''); };
+export const ehMetas = function (acao) { return /^metas-(ler|gravar|conferir|minhas|linhas)$/.test(acao || ''); };
 
 /** anotar(textos): grava no registro de acessos (o controle.js passa a função, trocada nos testes). */
 export async function metas(request, corpo, anotar) {
-  const acao = corpo.acao, gestao = acao === 'metas-ler' || acao === 'metas-gravar';
+  const acao = corpo.acao, gestao = ['metas-ler', 'metas-gravar', 'metas-conferir'].indexOf(acao) !== -1;
   const eu = await (gestao ? exigir(request, corpo, 'gestao') : exigir(request, corpo, 'hub.controle', 'gestao'));
   if (eu instanceof Response) return eu;
   try {
@@ -290,6 +335,7 @@ export async function metas(request, corpo, anotar) {
       if (ev.length) anotar(eu, ev.length > 40 ? ev.slice(0, 39).concat('Mais ' + (ev.length - 39) + ' mudanças nas metas do time') : ev);
       return resposta(200, r.painel);
     }
+    if (acao === 'metas-conferir') return resposta(200, { planilhas: await conferir(limpas(corpo.planilhas)) });
     const a = await lerJson(CAMINHO), d = completo(a && a.dados);
     if (acao === 'metas-ler') {
       const usuarios = await banco.listar();
