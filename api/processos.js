@@ -7,12 +7,14 @@
 // Diretrizes da diretoria (cfg:dec, em "Decisões e diretrizes"): quem edita publica com { acao: 'publicar', id }, que
 // avisa todo mundo no navegador e no celular. Ao abrir o sistema, cada pessoa logada (com ou sem o Processos liberado)
 // pede { acao: 'novidades' } e vê numa janela o que ainda não marcou com { acao: 'nao-ver', ids }.
+// Leads na cadência do SDR (ações "cad-..."): em api/_cadencia.js.
 import { waitUntil } from '@vercel/functions';
 import { blob, resposta, deOutroSite, lerCorpo, lerJson, gravarJson, conflito, slug } from './_comum.js';
 import { registrar, quemDe } from './_registro.js';
 import { exigir, pode } from './_sessao.js';
 import { avisarTodos } from './_push.js';
 import { alcanca, PUBLICOS } from './_permissoes.js';
+import { ehCadencia, cadencia } from './_cadencia.js';
 
 export const registro = { depois: waitUntil, registrar: registrar };   // trocado no teste
 export const push = { avisarTodos: avisarTodos };                        // trocado no teste
@@ -20,10 +22,12 @@ export const push = { avisarTodos: avisarTodos };                        // troc
 /** A chave editada, em palavras, para o registro de acessos ('' = não registra: progresso de cada um). */
 function oQueMudou(chave, valor) {
   if (/^(vistos|simulados|declidas):/.test(chave)) return '';
+  if (/^cadsdr:/.test(chave)) return 'Ajustou a própria cadência de SDR';
   if (/^res:/.test(chave)) return valor ? 'Concluiu um simulado' : 'Removeu um resultado de simulado';
   const nomes = { 'cfg:struct': 'a estrutura de módulos e tópicos', 'cfg:onb': 'a trilha do novato', 'cfg:dir': 'os direcionamentos', 'cfg:lib': 'os materiais',
     'cfg:res': 'o painel de resultados', 'cfg:resp': 'o responsável pelos resultados', 'cfg:nov': 'a versão do novato', 'cfg:nav': 'o menu e as páginas', 'cfg:tbl': 'a tabela da política',
-    'cfg:sim': 'os simulados (perguntas e respostas)', 'cfg:onbq': 'os testes da trilha do novato', 'cfg:dec': 'as decisões e diretrizes' };
+    'cfg:sim': 'os simulados (perguntas e respostas)', 'cfg:onbq': 'os testes da trilha do novato', 'cfg:dec': 'as decisões e diretrizes',
+    'cfg:fu.dias': 'os dias do Follow-up', 'cfg:fs': 'as cadências e as tags do Follow-up SDR' };
   if (nomes[chave]) return 'Alterou ' + nomes[chave];
   if (/^cfg:abas:/.test(chave)) return 'Alterou as abas de ' + chave.slice(9);
   if (/^img:/.test(chave)) return valor ? 'Colocou uma imagem num texto' : 'Removeu uma imagem de um texto';
@@ -35,13 +39,14 @@ function oQueMudou(chave, valor) {
 
 export { blob };   // trocado por um falso no teste (testes/processos.test.js)
 
-/** Quem pode gravar a chave: o progresso e os simulados de cada um são da própria pessoa (a chave tem o
- *  e-mail dela) e um resultado novo de simulado qualquer um registra; o resto é conteúdo do time. */
+/** Quem pode gravar a chave: o progresso, os simulados e os ajustes na cadência do SDR são da própria pessoa (a chave
+ *  tem o e-mail dela) e um resultado novo de simulado qualquer um registra; o resto é conteúdo do time. */
 export function semPermissao(eu, chave, valor) {
   if (/^(dec:|declidas:)/.test(chave)) return 'Isso o site grava sozinho (publicar a diretriz e "não quero ver novamente").';
   if (pode(eu, 'processos.editar')) return '';
-  const m = chave.match(/^(vistos|simulados):(.+)$/);
-  if (m) return m[2] === slug(eu.email) ? '' : 'Esse progresso é de outra pessoa.';
+  const m = chave.match(/^(vistos|simulados|cadsdr):(.+)$/);
+  if (m && m[2] !== slug(eu.email)) return m[1] === 'cadsdr' ? 'Essa cadência é de outra pessoa.' : 'Esse progresso é de outra pessoa.';
+  if (m) return m[1] === 'cadsdr' && valor.length > 100000 ? 'A sua cadência ficou grande demais. Tire alguns contatos.' : '';
   if (/^res:/.test(chave) && valor) return '';
   return 'Você pode ver o Processos, mas não editar. Fale com o administrador.';
 }
@@ -187,6 +192,9 @@ export async function POST(request) {
   const eu = await exigir(request, corpo, 'processos');
   if (eu instanceof Response) return eu;
   try {
+    if (ehCadencia(corpo.acao)) {
+      return await cadencia(eu, corpo, function (textos) { registro.depois(registro.registrar(request, quemDe(corpo), 'processos', textos)); });
+    }
     if (corpo.acao === 'publicar') {
       if (!pode(eu, 'processos.editar')) return resposta(403, { erro: 'Só quem edita o Processos publica diretriz.', codigo: 'sem_permissao' });
       return await publicar(request, eu, corpo);
