@@ -7,14 +7,12 @@
 // Diretrizes da diretoria (cfg:dec, em "Decisões e diretrizes"): quem edita publica com { acao: 'publicar', id }, que
 // avisa todo mundo no navegador e no celular. Ao abrir o sistema, cada pessoa logada (com ou sem o Processos liberado)
 // pede { acao: 'novidades' } e vê numa janela o que ainda não marcou com { acao: 'nao-ver', ids }.
-// Leads na cadência do SDR (ações "cad-..."): em api/_cadencia.js.
 import { waitUntil } from '@vercel/functions';
 import { blob, resposta, deOutroSite, lerCorpo, lerJson, gravarJson, conflito, slug } from './_comum.js';
 import { registrar, quemDe } from './_registro.js';
 import { exigir, pode } from './_sessao.js';
 import { avisarTodos } from './_push.js';
 import { alcanca, PUBLICOS } from './_permissoes.js';
-import { ehCadencia, cadencia } from './_cadencia.js';
 
 export const registro = { depois: waitUntil, registrar: registrar };   // trocado no teste
 export const push = { avisarTodos: avisarTodos };                        // trocado no teste
@@ -123,6 +121,13 @@ export function novidadesDe(d, eu, agora) {
     });
 }
 
+/** O que muda a lista padrão de cadencia-sdr.js: os ajustes do time, os da pessoa e os títulos editados. */
+export function cadenciasDe(itens, eu) {
+  const textos = {};
+  Object.keys(itens).forEach(function (k) { if (/^txt:fs\.[^.]+\.[^.]+\.t$/.test(k) && itens[k]) textos[k.slice(4)] = itens[k]; });
+  return { time: itens['cfg:fs'] || '', meu: itens['cadsdr:' + slug(eu.email)] || '', textos: textos };
+}
+
 async function novidades(eu) {
   const c = await lerJson(CONTEUDO);
   const d = c ? c.dados : { itens: {}, arquivos: {} };
@@ -188,13 +193,17 @@ export async function POST(request) {
     try { return corpo.acao === 'novidades' ? await novidades(quem) : await naoVer(request, quem, corpo); }
     catch (e) { console.error(e); return resposta(502, { erro: 'Não consegui agora. Tente de novo.' }); }
   }
+  // As cadências do SDR para a ficha do lead, na ferramenta Leads (com ou sem o Processos liberado): só os ajustes e os títulos
+  if (corpo.acao === 'cadencias') {
+    const quem = await exigir(request, corpo, 'distribuidor', 'processos');
+    if (quem instanceof Response) return quem;
+    try { const c = await lerJson(CONTEUDO); return resposta(200, cadenciasDe((c && c.dados.itens) || {}, quem)); }
+    catch (e) { console.error(e); return resposta(502, { erro: 'Não consegui agora. Tente de novo.' }); }
+  }
   // Ler e guardar o próprio progresso: permissão "processos". Mudar o conteúdo do time: "processos.editar".
   const eu = await exigir(request, corpo, 'processos');
   if (eu instanceof Response) return eu;
   try {
-    if (ehCadencia(corpo.acao)) {
-      return await cadencia(eu, corpo, function (textos) { registro.depois(registro.registrar(request, quemDe(corpo), 'processos', textos)); });
-    }
     if (corpo.acao === 'publicar') {
       if (!pode(eu, 'processos.editar')) return resposta(403, { erro: 'Só quem edita o Processos publica diretriz.', codigo: 'sem_permissao' });
       return await publicar(request, eu, corpo);

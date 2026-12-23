@@ -17,4 +17,5 @@ const bom = await criarToken({ u: 'a', v: 1, e: Date.now() + 60000, n: Date.now(
 r = await abrir('/hub', bom);
 assert.equal(r.headers.get('x-middleware-next'), '1');   // segue para a página
 assert.ok(config.matcher.includes('/usuarios') && config.matcher.includes('/hub.html') && config.matcher.includes('/gestao') && config.matcher.includes('/gestao.html') && !config.matcher.some(function (m) { return /entrar|api/.test(m); }));
+assert.ok(config.matcher.includes('/cadencia-sdr.js'));   // as mensagens do SDR não ficam abertas
 console.log('ok: middleware');

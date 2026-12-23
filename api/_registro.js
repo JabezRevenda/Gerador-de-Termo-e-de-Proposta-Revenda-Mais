@@ -64,13 +64,24 @@ export function mudancasDistribuidor(antes, depois) {
   hA.forEach(function (x, id) { if (!hD.has(id)) ev.push('Excluiu do histórico: ' + ((x.lead && x.lead.nome) || '—') + ' (' + x.consultor + ')'); });
   const REUNIAO = { '': 'pendente', Sim: 'teve reunião', 'Não': 'no-show', 'Negociação direta': 'negociação direta' };
   // Campos que mudam sozinhos no dia a dia (Kanban, ficha): uma frase para cada; o resto vira "Editou"
-  const DIA_A_DIA = ['status', 'realizada', 'movimentos', 'atualizadoEm', 'atualizadoPor'];
+  const DIA_A_DIA = ['status', 'realizada', 'cadenciaSdr', 'cadMsgs', 'motivoNao', 'movimentos', 'atualizadoEm', 'atualizadoPor'];
   hD.forEach(function (x, id) {
     const a = hA.get(id);
     if (!a || JSON.stringify(a) === JSON.stringify(x)) return;
     const lead = ((x.lead && x.lead.nome) || '—') + (x.idLead ? ' (ID ' + x.idLead + ')' : '');
     if ((a.status || '') !== (x.status || '')) ev.push('Mudou o status de ' + lead + ': ' + (a.status || 'sem status') + ' → ' + (x.status || 'sem status'));
     if ((a.realizada || '') !== (x.realizada || '')) ev.push('Marcou a reunião de ' + lead + ': ' + (REUNIAO[x.realizada || ''] || x.realizada) + (a.realizada ? ' (era ' + (REUNIAO[a.realizada] || a.realizada) + ')' : ''));
+    if ((a.cadenciaSdr || '') !== (x.cadenciaSdr || '')) ev.push(x.cadenciaSdr ? 'Colocou ' + lead + ' na cadência do SDR: ' + x.cadenciaSdr : 'Tirou ' + lead + ' da cadência do SDR');
+    if (x.cadenciaSdr && (a.motivoNao || '') !== (x.motivoNao || '')) ev.push(x.motivoNao ? 'Marcou o motivo de não avanço de ' + lead + ': ' + x.motivoNao : 'Tirou o motivo de não avanço de ' + lead);
+    // Mensagens da cadência: cada check de enviada e de resposta
+    const porMsg = function (l) { return new Map((l || []).map(function (m) { return [m.c + '|' + m.id, m]; })); };
+    const mA = porMsg(a.cadMsgs), mD = porMsg(x.cadMsgs);
+    mD.forEach(function (m, k) {
+      const antiga = mA.get(k), nome = '"' + m.t + '" (' + m.c + ')';
+      if (!antiga) ev.push('Marcou como enviada para ' + lead + ' a mensagem ' + nome);
+      if (!!(antiga && antiga.r) !== !!m.r) ev.push(m.r ? 'Marcou que ' + lead + ' respondeu à mensagem ' + nome : 'Desfez a resposta de ' + lead + ' à mensagem ' + nome);
+    });
+    mA.forEach(function (m, k) { if (!mD.has(k)) ev.push('Desmarcou o envio para ' + lead + ' da mensagem "' + m.t + '" (' + m.c + ')'); });
     const outros = Object.keys(Object.assign({}, a, x)).filter(function (k) { return DIA_A_DIA.indexOf(k) === -1 && JSON.stringify(a[k]) !== JSON.stringify(x[k]); });
     if (outros.length) {
       ev.push('Editou a distribuição de ' + lead +

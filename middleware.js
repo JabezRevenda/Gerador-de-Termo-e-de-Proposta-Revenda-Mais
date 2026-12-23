@@ -7,13 +7,14 @@ import { next } from '@vercel/functions/middleware';   // só o next(): leve par
 import { lerToken, cookieDe } from './api/_token.js';
 
 // A lista precisa ser escrita por extenso: a Vercel lê o matcher no build, sem rodar o código.
-// Página nova? Acrescente aqui as duas formas (com e sem .html).
+// Página nova? Acrescente aqui as duas formas (com e sem .html). O cadencia-sdr.js tem as mensagens do SDR: só para quem entrou.
 export const config = {
   matcher: [
     '/', '/index', '/index.html',
     '/hub', '/hub.html', '/processos', '/processos.html', '/distribuidor', '/distribuidor.html',
     '/calculadora', '/calculadora.html', '/custos', '/custos.html', '/acessos', '/acessos.html',
-    '/usuarios', '/usuarios.html', '/gestao', '/gestao.html', '/midia/:caminho*'
+    '/usuarios', '/usuarios.html', '/gestao', '/gestao.html', '/midia/:caminho*',
+    '/cadencia-sdr.js'
   ]
 };
 
