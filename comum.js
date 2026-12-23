@@ -445,6 +445,44 @@
   const DONO = TEM_MENU && !acima;                     // esta janela desenha o menu
   const DESATUALIZADA = DONO && window.parent !== window;   // entrada aberta desde antes do menu lateral: a ferramenta desenha o seu, e o clique recarrega tudo
   const html = document.documentElement;
+
+  /* ---------- Movimento (os tempos e o desenho ficam em comum.css) ---------- */
+  /** A tela nova entra. Chame ao trocar de tela; ao só atualizar os números, não: movimento sem motivo cansa. */
+  window.RM.entrar = function (el) {
+    if (!el) return;
+    clearTimeout(el.rmEntra);
+    el.removeAttribute('data-rm-espera'); el.removeAttribute('data-rm-entra');
+    void el.offsetWidth;
+    el.setAttribute('data-rm-entra', '');
+    el.rmEntra = setTimeout(function () { el.removeAttribute('data-rm-entra'); }, 900);
+  };
+  /** O fundo do item atual desliza até o próximo. caixa: a fila de botões; qual: o seletor do atual ('.on'). Volta a função que acerta na hora. */
+  window.RM.marca = function (caixa, qual) {
+    const m = document.createElement('i');
+    let antes = '';
+    m.className = 'rm-marca'; m.setAttribute('aria-hidden', 'true');
+    caixa.setAttribute('data-rm-marca', '');
+    const acertar = function () {
+      if (m.parentNode !== caixa) caixa.appendChild(m);   // a fila foi refeita
+      const on = [].filter.call(caixa.querySelectorAll(qual), function (e) { return e.offsetWidth; })[0];
+      if (!on) { m.style.opacity = 0; antes = ''; return; }
+      let x = 0, y = 0;
+      for (let e = on; e && e !== caixa; e = e.offsetParent) { x += e.offsetLeft; y += e.offsetTop; }
+      const novo = 'translate(' + x + 'px, ' + y + 'px)|' + on.offsetWidth + 'px|' + on.offsetHeight + 'px';
+      if (novo === antes) return;
+      const p = novo.split('|');
+      if (!antes) m.style.transition = 'none';   // a primeira vez já nasce no lugar
+      m.style.transform = p[0]; m.style.width = p[1]; m.style.height = p[2]; m.style.opacity = 1;
+      if (!antes) { void m.offsetWidth; m.style.transition = ''; }
+      antes = novo;
+    };
+    new MutationObserver(acertar).observe(caixa, { childList: true, subtree: true, attributes: true, attributeFilter: ['class', 'aria-current', 'aria-selected', 'aria-pressed', 'hidden'] });
+    new ResizeObserver(acertar).observe(caixa);
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(acertar);
+    acertar();
+    return acertar;
+  };
+  let marcaMenu = function () {};
   let atual = FERRAMENTA === 'entrada' ? (location.hash.slice(1) || 'inicio') : FERRAMENTA, proximo = '';
 
   const nomeDoItem = function (i) { return i.id === 'hub/controle' && !sessao.temMetas() ? 'Controle do mês' : i.nome; };
@@ -487,6 +525,7 @@
       proximo = nome || '';
       const p = document.querySelector('.rm-menu [data-proximo]');
       if (p) { p.textContent = proximo ? 'Próximo: ' + proximo : ''; p.hidden = !proximo; }
+      marcaMenu();
     }
   };
   window.RM.menu = menu;
@@ -497,15 +536,15 @@
     const modo = function () { menuGaveta(false); html.setAttribute('data-rm-menu', lado.matches ? 'lateral' : 'gaveta'); menuLargura(); };
     if (DONO) html.setAttribute('data-rm-dono', '');
     lado.addEventListener('change', modo);
-    ['(min-width: 1240px)', '(min-width: 1600px)'].forEach(function (q) { w.matchMedia(q).addEventListener('change', menuLargura); });
+    w.matchMedia('(min-width: 1240px)').addEventListener('change', menuLargura);
     modo();
   }
-  // Recolhido (só os ícones) ou aberto: a escolha fica por tamanho de tela, e à parte no Processos, que já tem a lista de assuntos do lado
-  function menuChave() { return 'rm_menu_' + (atual === 'processos' ? 'processos' : matchMedia('(min-width: 1240px)').matches ? 'largo' : 'estreito'); }
+  // Recolhido (só os ícones) ou aberto: a escolha fica por tamanho de tela e vale em todas as ferramentas (o menu nunca muda sozinho ao trocar)
+  function menuChave() { return 'rm_menu_' + (matchMedia('(min-width: 1240px)').matches ? 'largo' : 'estreito'); }
   function menuRecolhido() {
     let v = null;
     try { v = localStorage.getItem(menuChave()); } catch (e) { /* sem armazenamento: o padrão */ }
-    return v ? v === 'recolhido' : !matchMedia(atual === 'processos' ? '(min-width: 1600px)' : '(min-width: 1240px)').matches;
+    return v ? v === 'recolhido' : !matchMedia('(min-width: 1240px)').matches;
   }
   function menuLargura() {
     if (!DONO) return;
@@ -514,6 +553,7 @@
     const b = document.querySelector('.rm-menu-recolher');
     if (b) { b.title = r ? 'Abrir o menu' : 'Recolher o menu'; b.setAttribute('aria-label', b.title); b.setAttribute('aria-expanded', String(!r)); }
     document.querySelectorAll('.rm-menu [data-id], .rm-menu [data-rm-perfil]').forEach(function (a) { if (r) a.title = a.dataset.nome; else a.removeAttribute('title'); });
+    marcaMenu();
   }
   function menuGaveta(sim) {
     const m = document.querySelector('.rm-menu');
@@ -586,6 +626,7 @@
     setInterval(fila, 60000);
     document.addEventListener('visibilitychange', fila);
     window.addEventListener('focus', fila);
+    marcaMenu = window.RM.marca(document.querySelector('.rm-menu-itens'), '.rm-menu-it.on');
   }
   function fila() {
     if (document.hidden || !sessao.pode('distribuidor.proximo', 'distribuidor.distribuir')) return;   // ver o próximo é permissão à parte (quem distribui já vê)
@@ -597,8 +638,14 @@
     else (naEntrada() ? window.parent : window).location.href = '/#' + id;
   }
   window.RM.irPara = irPara;
-  const montarTudo = function () { montarMenu(); aplicarPermissoes(); tema.aplicar(); };
+  const montarTudo = function () {
+    montarMenu(); aplicarPermissoes(); tema.aplicar();
+    document.querySelectorAll('.rm-abas').forEach(function (n) { window.RM.marca(n, '.on, .is-atual, [aria-current="page"]'); });
+    document.querySelectorAll('.tabs[role="tablist"]').forEach(function (n) { window.RM.marca(n, '[aria-selected="true"]'); });
+  };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', montarTudo); else montarTudo();
+  // Dentro da entrada: já dá para mostrar (ela segura a tela anterior até aqui)
+  if (acima) document.addEventListener('DOMContentLoaded', function () { const w = window.parent; setTimeout(function () { w.dispatchEvent(new w.CustomEvent('rm-pronta', { detail: FERRAMENTA })); }, 30); });
 
   // Dentro da entrada, um link para outra ferramenta (/usuarios, /#hub/termo) troca de ferramenta, em vez de abrir uma dentro da outra
   document.addEventListener('click', function (e) {

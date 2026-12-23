@@ -1,4 +1,4 @@
-// O menu lateral (comum.js) confere com as telas: todo item tem permissão, abre uma ferramenta da entrada e, no Hub, um grupo que existe.
+// O menu lateral (comum.js) e o cabeçalho conferem com as telas: todo item tem permissão, abre uma ferramenta da entrada e, no Hub, um grupo que existe.
 // Rodar: node testes/menu.test.js
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -33,5 +33,13 @@ doHub.forEach(function (g) { assert.deepEqual(PRECISA['hub/' + g], [].concat(GRU
 APPS.forEach(function (a) { assert.ok(ids.some(function (id) { return id.split('/')[0] === a.id; }), a.id + ' fora do menu'); });
 // O topo antigo não voltou em nenhuma página
 ['index.html', 'hub.html', 'processos.html', 'distribuidor.html', 'gestao.html', 'usuarios.html', 'acessos.html', 'custos.html'].forEach(function (f) { assert.ok(!/data-rm-(topo|apps)/.test(ler(f)), f); });
+// A régua: todas usam o cabeçalho comum, com o mesmo nome do menu, e ninguém anima a tela do seu jeito
+const nome = function (id) { return itens.find(function (i) { return i.id === id; }).nome; };
+['gestao', 'usuarios', 'acessos', 'custos', 'distribuidor', 'processos'].forEach(function (f) {
+  const m = ler(f + '.html').match(/class="rm-cab-t"[^>]*>([^<]+)</);
+  assert.ok(m, f + ' sem o cabeçalho comum'); assert.equal(m[1], nome(f), f);
+});
+Object.keys(GRUPOS).forEach(function (g) { if (g !== 'controle') assert.equal(GRUPOS[g].titulo, nome('hub/' + g)); });
+['index', 'hub', 'gestao', 'usuarios', 'acessos', 'custos'].forEach(function (f) { assert.ok(!/@keyframes (subir|fadeUp)/.test(ler(f + '.html')), f + ' com entrada própria: use RM.entrar'); });
 
 console.log('ok: menu');

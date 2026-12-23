@@ -19,11 +19,7 @@ button, select, input { font-family: inherit; }
 button { cursor: pointer; }
 .hidden { display: none !important; }
 svg.ic { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; flex: none; }
-@keyframes subir { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
 
-.pagina { max-width: 1240px; margin: 0 auto; padding: 24px 28px 60px; }
-.barra { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 18px; }
-.barra h1 { font-size: 30px; font-weight: 500; color: var(--heading); letter-spacing: -0.03em; margin-right: auto; }
 .btn { display: inline-flex; align-items: center; gap: 8px; height: 40px; padding: 0 16px; border-radius: 999px; border: 1px solid var(--border); background: var(--card);
   color: var(--heading); font-size: 14px; font-weight: 500; white-space: nowrap; }
 .btn:hover { border-color: var(--heading); }
@@ -35,11 +31,11 @@ svg.ic { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-wid
 .btn.pequeno { height: 34px; padding: 0 12px; font-size: 13px; }
 
 .kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-bottom: 18px; }
-.kpi { background: var(--card); border: 1px solid var(--border); border-radius: 22px; padding: 16px 20px; animation: subir .5s var(--suave) both; }
+.kpi { background: var(--card); border: 1px solid var(--border); border-radius: var(--raio-card); padding: 18px 22px; }
 .kpi-l { font-size: 13px; color: var(--muted); }
 .kpi-v { font-size: 34px; font-weight: 400; letter-spacing: -0.04em; color: var(--heading); margin-top: 6px; }
 
-.card { background: var(--card); border: 1px solid var(--border); border-radius: 24px; margin-bottom: 18px; overflow: hidden; animation: subir .55s var(--suave) both; }
+.card { background: var(--card); border: 1px solid var(--border); border-radius: 24px; margin-bottom: 18px; overflow: hidden; }
 .filtros { display: flex; gap: 10px; flex-wrap: wrap; padding: 16px 20px 6px; }
 .filtros input, .filtros select { height: 40px; font-size: 14px; color: var(--heading); background: var(--field); border: 1px solid transparent; border-radius: 12px; padding: 0 12px; min-width: 0; }
 .filtros input { flex: 1 1 240px; }
@@ -75,7 +71,7 @@ td .t-soft { color: var(--muted); font-size: 12.5px; white-space: nowrap; margin
 .fundo { position: fixed; inset: 0; z-index: 1500; background: rgba(10, 10, 12, .5); backdrop-filter: blur(3px); display: flex; align-items: flex-start; justify-content: center;
   padding: 40px 16px; overflow-y: auto; }
 .janela { width: 100%; max-width: 720px; background: var(--card); border: 1px solid var(--border); border-radius: 24px; box-shadow: 0 24px 60px rgba(0,0,0,.22);
-  animation: subir .35s var(--suave) both; }
+  animation: rmEntra var(--t-troca) var(--suave) both; }
 .janela.estreita { max-width: 520px; }
 .j-topo { display: flex; align-items: flex-start; gap: 12px; padding: 24px 26px 6px; }
 .j-topo h2 { font-size: 26px; font-weight: 500; letter-spacing: -0.03em; color: var(--heading); line-height: 1.15; }
@@ -124,8 +120,6 @@ td .t-soft { color: var(--muted); font-size: 12.5px; white-space: nowrap; margin
 
 @media (max-width: 900px) { .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); } .papeis { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 @media (max-width: 640px) {
-  .pagina { padding: 18px 14px 40px; }
-  .barra h1 { font-size: 24px; width: 100%; }
   .linha, .grupos { grid-template-columns: minmax(0, 1fr); }
   .papeis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .fundo { padding: 10px 8px; }
@@ -145,17 +139,17 @@ td .t-soft { color: var(--muted); font-size: 12.5px; white-space: nowrap; margin
   td.comercial { grid-column: 1 / -1; order: 9; } td.comercial select { width: 100%; height: 40px; }
   td.vazio { grid-column: 1 / -1; }
 }
-@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; } }
 </style>
 <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700&display=swap" rel="stylesheet"><link rel="stylesheet" href="/painel.css"/>
 </head>
 <body>
 
-<main class="pagina">
-  <div class="barra">
-    <h1>Usuários e permissões</h1>
-    <button type="button" class="btn principal" id="btnNovo"><svg class="ic" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Novo usuário</button>
-  </div>
+<header class="rm-cab"><div class="rm-cab-in">
+  <h1 class="rm-cab-t">Usuários e permissões</h1>
+  <div class="rm-cab-dir"><button type="button" class="btn principal" id="btnNovo"><svg class="ic" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Novo usuário</button></div>
+</div></header>
+
+<main class="pagina" id="pagina" data-rm-espera>
   <div class="erro-msg hidden" id="erro" role="alert"></div>
   <div class="kpis" id="kpis"></div>
 
@@ -233,6 +227,7 @@ async function carregar() {
     el('erro').classList.remove('hidden');
     el('lista').innerHTML = '<tr><td colspan="6" class="vazio">Não consegui carregar os usuários.</td></tr>';
   }
+  if (el('pagina').hasAttribute('data-rm-espera')) RM.entrar(el('pagina'));
 }
 
 /** As três primeiras e quantas faltam: a lista inteira está na janela da pessoa (e ao passar o mouse). */

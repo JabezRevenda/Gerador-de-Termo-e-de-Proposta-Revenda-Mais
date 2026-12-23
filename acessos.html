@@ -15,29 +15,14 @@ body { font-family: 'Poppins', sans-serif; background:var(--bg); color:var(--tex
 button, select { font-family: inherit; }
 .hidden { display: none !important; }
 
-.pagina { max-width: 1240px; margin: 0 auto; padding: 24px 28px 60px; }
-.barra { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 18px; }
-.barra h1 { font-size: 30px; font-weight: 500; color:var(--heading); letter-spacing: -0.03em; margin-right: auto; }
-.barra small { font-size: 13px; color:var(--muted); }
-.barra select { font-size: 14px; font-weight: 600; color:var(--heading); background:var(--bg-card, #fff); border:1px solid var(--border); border-radius:12px; padding: 9px 12px; }
-.atualizar { font-size: 13px; font-weight: 600; color:var(--heading); background:var(--bg-card, #fff); border:1px solid var(--border); border-radius:12px; padding: 9px 14px; cursor: pointer; }
-.atualizar:hover { color:var(--red); }
-
-@keyframes subir { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
-.entra { animation: subir 0.55s var(--suave) both; }
-
 .kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-bottom: 18px; }
-.kpi { background:var(--card); border-radius:20px; padding: 18px 20px; box-shadow:var(--shadow); }
-.kpi:first-child { color:#fff; background:radial-gradient(ellipse farthest-corner at 100% 0%, #ff2d5e 0%, #E8003D 20%, rgba(176,0,46,0.6) 45%, rgba(11,11,15,0) 75%), var(--ink); }
+.kpi { background:var(--card); border: 1px solid var(--border); border-radius:var(--raio-card); padding: 18px 22px; }
 .kpi-l { font-size: 13px; font-weight: 500; color:var(--muted); }
-.kpi:first-child .kpi-l { color:rgba(255,255,255,0.7); }
-.kpi-v { font-size: 30px; font-weight: 800; color:var(--heading); letter-spacing: -0.02em; margin-top: 4px; white-space: nowrap; }
-.kpi:first-child .kpi-v { color:#fff; }
+.kpi-v { font-size: 34px; font-weight: 400; color:var(--heading); letter-spacing: -0.04em; margin-top: 6px; white-space: nowrap; }
 .kpi-d { font-size: 12.5px; color:var(--muted); margin-top: 2px; }
-.kpi:first-child .kpi-d { color:rgba(255,255,255,0.65); }
 
-.card { background:var(--card); border-radius:24px; box-shadow:var(--shadow); margin-bottom: 18px; overflow: hidden; }
-.card-h { font-size: 17px; font-weight: 700; color:var(--heading); padding: 20px 24px 6px; }
+.card { background:var(--card); border: 1px solid var(--border); border-radius:var(--raio-card); margin-bottom: 18px; overflow: hidden; }
+.card-h { font-size: 16px; font-weight: 600; color:var(--heading); padding: 20px 24px 6px; }
 .card-h small { font-size: 13px; font-weight: 500; color:var(--muted); margin-left: 8px; }
 .duas { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 18px; }
 .duas .card { margin-bottom: 18px; }
@@ -46,7 +31,7 @@ button, select { font-family: inherit; }
 .grafico { position: relative; padding: 12px 24px 20px; }
 .barras { display: flex; align-items: flex-end; gap: 4px; height: 180px; border-bottom:1px solid var(--border); }
 .dia { flex: 1; min-width: 0; height: 100%; display: flex; align-items: flex-end; cursor: default; }
-.dia span { display: block; width: 100%; background:var(--red); border-radius:4px 4px 0 0; min-height: 0; transition: height 0.6s var(--suave), opacity 0.2s; }
+.dia span { display: block; width: 100%; background:var(--red); border-radius:4px 4px 0 0; min-height: 0; transition: height var(--t-entra) var(--suave), opacity var(--t-toque); }
 .dia.vazio span { background:var(--border); height: 2px !important; border-radius:0; }
 .barras:hover .dia:not(:hover) span { opacity: 0.45; }
 .eixo { display: flex; gap: 4px; margin-top: 6px; }
@@ -63,7 +48,6 @@ td.quebra { white-space: normal; min-width: 220px; }
 tr:last-child td { border-bottom:0; }
 td.n, th.n { text-align: right; font-variant-numeric: tabular-nums; }
 td small, .kpi-v small { font-size: 11.5px; font-weight: 500; color:var(--dim); margin-left: 4px; }
-.kpi:first-child .kpi-v small { color:rgba(255,255,255,0.6); font-size: 13px; }
 .tag { display: inline-block; font-size: 12px; font-weight: 600; border-radius:999px; padding: 3px 10px; }
 .tag.ok { background:var(--ok-bg, #e7f6ec); color:var(--ok, #15803d); }
 .tag.erro { background:var(--no-bg, #fde8ec); color:var(--no, #b91c1c); }
@@ -84,30 +68,21 @@ td.quem small, td.onde small { display: block; margin: 0; }
 .mais { display: block; margin: 0 auto 16px; font-size: 13px; font-weight: 600; color:var(--red); background:var(--red-light); border:0; border-radius:12px; padding: 9px 16px; cursor: pointer; }
 @media (max-width: 960px) { .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); } .duas { grid-template-columns: minmax(0, 1fr); } }
 @media (max-width: 560px) {
-  .pagina { padding: 18px 16px 40px; }
-  .barra h1 { font-size: 24px; width: 100%; }
-  .kpi-v { font-size: 22px; }
+  .kpi-v { font-size: 24px; }
   .eixo span:nth-child(even) { visibility: hidden; }
   select { font-size: 16px !important; }
 }
-@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; } }
 </style>
 <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700&display=swap" rel="stylesheet"><link rel="stylesheet" href="/painel.css"/>
 </head>
 <body>
 
-<main class="pagina">
-  <div class="barra">
-    <h1>Registro de acessos</h1>
-    <small id="atualizado"></small>
-    <select id="periodo" aria-label="Período" onchange="carregar()">
-      <option value="0">Hoje</option>
-      <option value="1">Ontem e hoje</option>
-      <option value="6" selected>Últimos 7 dias</option>
-      <option value="29">Últimos 30 dias</option>
-    </select>
-    <button type="button" class="atualizar" onclick="carregar()">Atualizar</button>
-  </div>
+<header class="rm-cab"><div class="rm-cab-in">
+  <h1 class="rm-cab-t">Registro de acessos</h1>
+  <div class="rm-cab-dir"><small id="atualizado"></small><label class="f-rot"><span>Período</span><select id="periodo" onchange="carregar()"><option value="0">Hoje</option><option value="1">Ontem e hoje</option><option value="6" selected>Últimos 7 dias</option><option value="29">Últimos 30 dias</option></select></label><button type="button" class="rm-bt" onclick="carregar()">Atualizar</button></div>
+</div></header>
+
+<main class="pagina" id="pagina" data-rm-espera>
   <div class="erro-msg hidden" id="erro"></div>
 
   <div class="kpis" id="kpis"></div>
@@ -157,6 +132,7 @@ async function carregar() {
     el('erro').textContent = e.message; el('erro').classList.remove('hidden');
     eventos = [];
   }
+  if (el('pagina').hasAttribute('data-rm-espera')) RM.entrar(el('pagina'));
   const opcoes = (id, rotulo, valores) => {
     const atual = el(id).value;
     el(id).innerHTML = '<option value="">' + rotulo + '</option>' + valores.map((v) => '<option value="' + RM.esc(v[0]) + '">' + RM.esc(v[1]) + '</option>').join('');
@@ -177,7 +153,7 @@ function desenhar() {
 
   const pessoas = new Set(eventos.map(quemTxt));
   const alteracoes = eventos.filter((e) => tipo(e) !== 'acesso');
-  const kpi = (l, v, d) => '<div class="kpi entra"><div class="kpi-l">' + l + '</div><div class="kpi-v">' + v + '</div><div class="kpi-d">' + d + '</div></div>';
+  const kpi = (l, v, d) => '<div class="kpi"><div class="kpi-l">' + l + '</div><div class="kpi-v">' + v + '</div><div class="kpi-d">' + d + '</div></div>';
   el('kpis').innerHTML =
     kpi('Pessoas', pessoas.size, 'que abriram alguma ferramenta') +
     kpi('Acessos', eventos.length - alteracoes.length, 'ferramentas abertas') +
