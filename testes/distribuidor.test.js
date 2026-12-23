@@ -63,6 +63,7 @@ const base = { redes: [], marketing: [], consultores: cons, sdrs: [], ultimoCons
 const com = function (mudar) { const c = JSON.parse(JSON.stringify(base)); mudar(c); return c; };
 assert.equal(permissaoDaMudanca(base, com(function () {})), null);
 assert.equal(permissaoDaMudanca(base, com(function (c) { c.historico[0].status = 'Ganho'; c.historico[0].campanha = 'Black Friday'; })), 'distribuidor.editar');
+assert.equal(permissaoDaMudanca(base, com(function (c) { Object.assign(c.historico[0], { cadenciaSdr: 'Limbo', cadMsgs: [{ c: 'Limbo', id: 'm1', t: 'Abertura', em: 'x', por: 'Bia', r: 'x' }], motivoNao: 'Preço' }); })), 'distribuidor.editar');   // a cadência não mexe na fila
 assert.equal(permissaoDaMudanca(base, com(function (c) { c.historico[0].consultor = 'Renatha'; })), 'distribuidor.distribuir');
 // Origem do lead: entrar ou sair da conta da fila (Lead Marketing e Indicação contam) pede distribuir; o resto, atualizar
 assert.equal(permissaoDaMudanca(base, com(function (c) { c.historico[0].origemLead = 'Lead Marketing'; })), 'distribuidor.distribuir');

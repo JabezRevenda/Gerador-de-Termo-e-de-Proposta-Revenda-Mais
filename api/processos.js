@@ -20,10 +20,12 @@ export const push = { avisarTodos: avisarTodos };                        // troc
 /** A chave editada, em palavras, para o registro de acessos ('' = não registra: progresso de cada um). */
 function oQueMudou(chave, valor) {
   if (/^(vistos|simulados|declidas):/.test(chave)) return '';
+  if (/^cadsdr:/.test(chave)) return 'Ajustou a própria cadência de SDR';
   if (/^res:/.test(chave)) return valor ? 'Concluiu um simulado' : 'Removeu um resultado de simulado';
   const nomes = { 'cfg:struct': 'a estrutura de módulos e tópicos', 'cfg:onb': 'a trilha do novato', 'cfg:dir': 'os direcionamentos', 'cfg:lib': 'os materiais',
     'cfg:res': 'o painel de resultados', 'cfg:resp': 'o responsável pelos resultados', 'cfg:nov': 'a versão do novato', 'cfg:nav': 'o menu e as páginas', 'cfg:tbl': 'a tabela da política',
-    'cfg:sim': 'os simulados (perguntas e respostas)', 'cfg:onbq': 'os testes da trilha do novato', 'cfg:dec': 'as decisões e diretrizes' };
+    'cfg:sim': 'os simulados (perguntas e respostas)', 'cfg:onbq': 'os testes da trilha do novato', 'cfg:dec': 'as decisões e diretrizes',
+    'cfg:fu.dias': 'os dias do Follow-up', 'cfg:fs': 'as cadências e as tags do Follow-up SDR' };
   if (nomes[chave]) return 'Alterou ' + nomes[chave];
   if (/^cfg:abas:/.test(chave)) return 'Alterou as abas de ' + chave.slice(9);
   if (/^img:/.test(chave)) return valor ? 'Colocou uma imagem num texto' : 'Removeu uma imagem de um texto';
@@ -35,13 +37,14 @@ function oQueMudou(chave, valor) {
 
 export { blob };   // trocado por um falso no teste (testes/processos.test.js)
 
-/** Quem pode gravar a chave: o progresso e os simulados de cada um são da própria pessoa (a chave tem o
- *  e-mail dela) e um resultado novo de simulado qualquer um registra; o resto é conteúdo do time. */
+/** Quem pode gravar a chave: o progresso, os simulados e os ajustes na cadência do SDR são da própria pessoa (a chave
+ *  tem o e-mail dela) e um resultado novo de simulado qualquer um registra; o resto é conteúdo do time. */
 export function semPermissao(eu, chave, valor) {
   if (/^(dec:|declidas:)/.test(chave)) return 'Isso o site grava sozinho (publicar a diretriz e "não quero ver novamente").';
   if (pode(eu, 'processos.editar')) return '';
-  const m = chave.match(/^(vistos|simulados):(.+)$/);
-  if (m) return m[2] === slug(eu.email) ? '' : 'Esse progresso é de outra pessoa.';
+  const m = chave.match(/^(vistos|simulados|cadsdr):(.+)$/);
+  if (m && m[2] !== slug(eu.email)) return m[1] === 'cadsdr' ? 'Essa cadência é de outra pessoa.' : 'Esse progresso é de outra pessoa.';
+  if (m) return m[1] === 'cadsdr' && valor.length > 100000 ? 'A sua cadência ficou grande demais. Tire alguns contatos.' : '';
   if (/^res:/.test(chave) && valor) return '';
   return 'Você pode ver o Processos, mas não editar. Fale com o administrador.';
 }
@@ -118,6 +121,13 @@ export function novidadesDe(d, eu, agora) {
     });
 }
 
+/** O que muda a lista padrão de cadencia-sdr.js: os ajustes do time, os da pessoa e os títulos editados. */
+export function cadenciasDe(itens, eu) {
+  const textos = {};
+  Object.keys(itens).forEach(function (k) { if (/^txt:fs\.[^.]+\.[^.]+\.t$/.test(k) && itens[k]) textos[k.slice(4)] = itens[k]; });
+  return { time: itens['cfg:fs'] || '', meu: itens['cadsdr:' + slug(eu.email)] || '', textos: textos };
+}
+
 async function novidades(eu) {
   const c = await lerJson(CONTEUDO);
   const d = c ? c.dados : { itens: {}, arquivos: {} };
@@ -181,6 +191,13 @@ export async function POST(request) {
     const quem = await exigir(request, corpo);
     if (quem instanceof Response) return quem;
     try { return corpo.acao === 'novidades' ? await novidades(quem) : await naoVer(request, quem, corpo); }
+    catch (e) { console.error(e); return resposta(502, { erro: 'Não consegui agora. Tente de novo.' }); }
+  }
+  // As cadências do SDR para a ficha do lead, na ferramenta Leads (com ou sem o Processos liberado): só os ajustes e os títulos
+  if (corpo.acao === 'cadencias') {
+    const quem = await exigir(request, corpo, 'distribuidor', 'processos');
+    if (quem instanceof Response) return quem;
+    try { const c = await lerJson(CONTEUDO); return resposta(200, cadenciasDe((c && c.dados.itens) || {}, quem)); }
     catch (e) { console.error(e); return resposta(502, { erro: 'Não consegui agora. Tente de novo.' }); }
   }
   // Ler e guardar o próprio progresso: permissão "processos". Mudar o conteúdo do time: "processos.editar".

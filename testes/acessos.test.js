@@ -46,6 +46,16 @@ assert.deepEqual(mudancasDistribuidor(base, Object.assign({}, base, { externos: 
 assert.deepEqual(mudancasDistribuidor(Object.assign({}, base, { externos: ['Allan'] }), base), ['Tirou Allan dos consultores externos']);
 const direta = Object.assign({}, base, { historico: [Object.assign({}, base.historico[0], { realizada: 'Negociação direta' })] });
 assert.deepEqual(mudancasDistribuidor(base, direta), ['Marcou a reunião de Andrade: negociação direta']);
+// Cadência do SDR na ficha do lead: uma frase para cada mudança
+const cad = function (m) { return Object.assign({}, base, { historico: [Object.assign({}, base.historico[0], m)] }); };
+const m1 = { c: 'Limbo', id: 'm1', t: 'Abertura', em: 'x', por: 'Bia', r: '' }, m1r = Object.assign({}, m1, { r: 'x' }), limbo = cad({ cadenciaSdr: 'Limbo', motivoNao: '', cadMsgs: [] });
+assert.deepEqual(mudancasDistribuidor(base, limbo), ['Colocou Andrade na cadência do SDR: Limbo']);
+assert.deepEqual(mudancasDistribuidor(limbo, cad({ cadenciaSdr: 'Limbo', motivoNao: '', cadMsgs: [m1] })), ['Marcou como enviada para Andrade a mensagem "Abertura" (Limbo)']);
+assert.deepEqual(mudancasDistribuidor(cad({ cadenciaSdr: 'Limbo', cadMsgs: [m1] }), cad({ cadenciaSdr: 'Limbo', cadMsgs: [m1r] })), ['Marcou que Andrade respondeu à mensagem "Abertura" (Limbo)']);
+assert.deepEqual(mudancasDistribuidor(cad({ cadenciaSdr: 'Limbo', cadMsgs: [m1r] }), cad({ cadenciaSdr: 'Limbo', cadMsgs: [m1] })), ['Desfez a resposta de Andrade à mensagem "Abertura" (Limbo)']);
+assert.deepEqual(mudancasDistribuidor(cad({ cadenciaSdr: 'Limbo', cadMsgs: [m1] }), limbo), ['Desmarcou o envio para Andrade da mensagem "Abertura" (Limbo)']);
+assert.deepEqual(mudancasDistribuidor(limbo, cad({ cadenciaSdr: 'Limbo', motivoNao: 'Preço', cadMsgs: [] })), ['Marcou o motivo de não avanço de Andrade: Preço']);
+assert.deepEqual(mudancasDistribuidor(limbo, cad({ cadenciaSdr: '', motivoNao: '', cadMsgs: [] })), ['Tirou Andrade da cadência do SDR']);
 
 // Distribuir pela fila também muda o último consultor, mas isso não é "à mão"
 const distribuiu = Object.assign({}, base, { ultimoConsultor: 'Bianca', historico: [{ id: 'h2', data: '2026-12-01T17:00:00Z', origem: 'fila', consultor: 'Bianca', idLead: '169', lead: { nome: 'Loja X' } }].concat(base.historico) });

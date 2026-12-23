@@ -6,6 +6,7 @@
 <link rel="apple-touch-icon" sizes="180x180" href="/icones/icone-180.png"/>
 <link rel="stylesheet" href="/comum.css"/>
 <script src="/comum.js"></script>
+<script src="/cadencia-sdr.js"></script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Central de FAQs Comerciais · Revenda Mais</title>
@@ -1058,12 +1059,35 @@ body.editing .nav-home:hover .nav-ed{display:inline-block}
 .fu-res b{font-size:12px;color:var(--red, #E8003D)}
 .fu-res span{font-size:13.5px;color:var(--text-heading, #111827);font-weight:600}
 @media (max-width:1100px){.fu-linha{grid-template-columns:repeat(4,minmax(0,1fr))}}
-/* Follow-up SDR: as mesmas peças do Follow-up (fu-campos, fu-passo, fu-caixa), com a contagem nas abas */
+/* Follow-up SDR: as mesmas peças do Follow-up (fu-campos, fu-passo, fu-caixa), mais as tags e os contatos da cadência */
+/* muitas abas: numa tela menor passam para outra linha inteiras, sem quebrar o nome (no celular a barra rola) */
+.fs-abas .tab{white-space:nowrap}
+@media (min-width:861px){.fs-abas{flex-wrap:wrap}}
 .fs-n{display:inline-grid;place-items:center;min-width:20px;height:18px;margin-left:7px;padding:0 6px;border-radius:999px;font-size:11px;font-weight:700;background:color-mix(in srgb,var(--text-heading, #111827) 9%,transparent);color:var(--text-label, #444)}
 .tab.active .fs-n{background:var(--red, #E8003D);color:#fff}
 .tab:focus-visible{outline:2px solid var(--red, #E8003D);outline-offset:2px}
 .fs-dica{margin-top:10px;font-size:12.5px;color:var(--text-muted, #6b7280)}
+.fs-solta{display:block;margin-top:6px}
+.fs-solta button{font:inherit;font-weight:600;color:var(--red, #E8003D);background:none;border:0;padding:4px 0;margin-left:6px;cursor:pointer;text-decoration:underline}
 .fu-linha.fs-linha{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
+.fu-dia b.fs-av{font-size:19px;letter-spacing:-.01em;line-height:1.25}
+.fu-meta .lnk{font-size:13px}
+.fs-tags{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.fs-tag{display:inline-flex;align-items:center;gap:7px;min-height:34px;padding:0 11px 0 6px;border:1px solid var(--border, #eceef2);border-radius:10px;font-size:12.5px;color:var(--text-label, #444)}
+.fs-tag code{font-family:inherit;font-size:12.5px;font-weight:600;color:var(--text-heading, #111827);background:var(--field, #f5f6f8);border-radius:7px;padding:4px 7px}
+.fs-tags .btn-sec{font-size:12.5px;padding:8px 14px}
+.fs-tag button,.fs-ct-h button{display:inline-grid;place-items:center;width:26px;height:26px;flex:none;padding:0;border:0;background:none;color:var(--text-muted, #6b7280);cursor:pointer;border-radius:8px!important}
+.fs-tag button:hover,.fs-ct-h button:hover{background:var(--bg-hover, #f3f4f6);color:var(--red, #E8003D)}
+.fs-tag button svg,.fs-ct-h button svg{width:14px;height:14px}
+.fs-tag button{margin-right:-5px}
+.fs-ct{display:flex;flex-direction:column;gap:3px;min-width:0}
+.fs-ct-h{display:flex;align-items:center;min-height:26px}
+.fs-ct-h .fu-cad-t{flex:1;min-width:0}
+.fs-mais{align-self:end;height:40px;font:inherit;font-size:12.5px;font-weight:600;color:var(--red, #E8003D);background:none;border:1.5px dashed color-mix(in srgb,var(--red, #E8003D) 40%,transparent);cursor:pointer;border-radius:10px!important}
+.fs-mais:hover{background:var(--red-light, rgba(232,0,61,.08))}
+.fs-ins{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:0 0 10px;font-size:12px;color:var(--text-muted, #6b7280)}
+.fs-ins button{font:inherit;font-weight:600;color:var(--text-heading, #111827);background:var(--field, #f5f6f8);border:0;padding:5px 9px;cursor:pointer;border-radius:8px!important}
+.fs-ins button:hover{color:var(--red, #E8003D)}
 @media (max-width:860px){
   .fu-passo{grid-template-columns:minmax(0,1fr);gap:10px;padding:16px}
   .fu-dia{flex-direction:row;flex-wrap:wrap;align-items:baseline;gap:4px 10px}
@@ -1155,7 +1179,7 @@ document.addEventListener('DOMContentLoaded', function () {
       const n = w.currentNode; EMOJI.lastIndex = 0;
       if (!EMOJI.test(n.nodeValue)) continue;
       // mensagens prontas para o cliente (WhatsApp) mantêm os emojis, para sair igual no Copiar
-      if (n.parentElement && n.parentElement.closest('.fu-msg')) continue;
+      if (n.parentElement && n.parentElement.closest('.fu-msg, textarea')) continue;
       // botões que são só o emoji (lápis, lixeira do modo edição) ficam como estão
       if (!n.nodeValue.replace(EMOJI, '').trim() && n.parentElement && n.parentElement.closest('button, .nav-ed, .row-del, .step-del')) continue;
       nos.push(n);
@@ -2220,7 +2244,9 @@ function renderTut(){ const g=state.tutG&&tutG(state.tutG);
   ${guia?tutGuia(guia,abas):''}
   <h2 class="tut-sub">Um vídeo para cada aba</h2>
   <div class="tut-grade">${abas.map((x,i)=>tutCard(x,i+1)).join('')}</div>`;
-  const ab=$('#view .tabs .tab.active'); if(ab){ const c=ab.parentNode; c.scrollLeft=ab.offsetLeft-(c.clientWidth-ab.offsetWidth)/2; } }
+  abaAVista(); }
+/* celular: a barra de abas rola para o lado; deixa a aba aberta à vista */
+function abaAVista(){ const ab=$('#view .tabs .tab.active'); if(ab){ const c=ab.parentNode; c.scrollLeft=ab.offsetLeft-(c.clientWidth-ab.offsetWidth)/2; } }
 function playTut(id){ const x=TUT_DEF.find(v=>v.id===id); if(!x) return; const k='tut:'+id;
   $('#vbox').innerHTML=`<div class="vm" onclick="event.stopPropagation()"><div class="vm-h"><b>${esc(tutG(x.g).n+' · '+x.t)}</b><button onclick="closeVid()">✕</button></div>
     <div class="vm-p"><video src="${TUT_DIR+id}.mp4" poster="${TUT_DIR+id}.jpg" controls autoplay playsinline preload="metadata"></video></div>
@@ -2503,7 +2529,7 @@ function renderCfg(){ const c=getNov(), tops=[['lib','📚 Materiais'],['prod','
     </div>
     <div class="lib-actions"><button class="btn-start" onclick="exportNovato()">⬇ Gerar versão do novato</button><span class="lib-hint">Baixa o arquivo <b>FAQ_Novato_Revenda_Mais.html</b>. Gere de novo sempre que atualizar a trilha.</span></div>`; }
 async function exportNovato(){
-  const c=getNov(), inc=new Set(c.inc), mods=new Set(c.mods); let s=SOURCE; const strip1=(re,rep)=>{ s=s.replace(re,()=>rep); };
+  const c=getNov(), inc=new Set(c.inc), mods=new Set(c.mods); let s; try{ s=await fonteInteira(); }catch(e){ console.error(e); toast('Não consegui baixar agora. Tente de novo.'); return; } const strip1=(re,rep)=>{ s=s.replace(re,()=>rep); };
   const exTopics=[]; MODULES_DEF.concat(MODULES.filter(m=>!MODULES_DEF.some(d=>d.id===m.id))).forEach(m=>{ if(!mods.has(m.id)) (MODULES.find(x=>x.id===m.id)||m).topics.forEach(t=>exTopics.push(t.id)); });
   MODULES_DEF.forEach(m=>{ if(!mods.has(m.id)) m.topics.forEach(t=>{ if(!exTopics.includes(t.id)) exTopics.push(t.id); }); });
   const exTuts=[]; exTopics.forEach(id=>{ const cc=CONTENT[id]; if(cc) (cc.tutorials||[]).forEach(t=>exTuts.push(t.id)); strip1(new RegExp("CONTENT\\['"+id+"'\\] = \\{[\\s\\S]*?\\n\\};"),''); });
@@ -2519,7 +2545,7 @@ async function exportNovato(){
   if(!inc.has('dor')) strip1(/const DOR_DEF=\{[\s\S]*?\n\};/,'const '+'DOR_DEF={};');
   if(!inc.has('lib')) strip1(/const MAT_SEEDS=\[[\s\S]*?\n\]\}\];/,'const '+'MAT_SEEDS=[];');
   // dados salvos (prints, textos, arquivos)
-  const merged={...IMAGES}; for(const k in USER){ if(/^(declidas:|dec:avisadas$)/.test(k)) continue; /* quem leu cada diretriz fica só no servidor */ if(USER[k]) merged[k]=USER[k]; else delete merged[k]; }
+  const merged={...IMAGES}; for(const k in USER){ if(/^(declidas:|dec:avisadas$|cadsdr:)/.test(k)) continue; /* quem leu cada diretriz e a cadência de cada SDR ficam só no servidor */ if(USER[k]) merged[k]=USER[k]; else delete merged[k]; }
   await embutir(merged);
   const out={}; const pre=(k,arr)=>arr.some(p=>k.startsWith(p));
   const drop=[]; exTopics.forEach(t=>drop.push('txt:'+t+'.')); exTuts.forEach(t=>drop.push(t+'-','hide:'+t+'-','txt:'+t+'-','txt:'+t+'.'));
@@ -3250,7 +3276,8 @@ function fuDiasOk(a){ return Array.isArray(a)&&a.length===FU_PASSOS.length&&a[0]
 function fuDiasPadrao(){ try{ const a=JSON.parse(img('cfg:fu.dias')||'null'); if(fuDiasOk(a)) return a; }catch(e){} return FU_PASSOS.map(s=>s.dia); }
 function fuDias(){ const a=fuV().dias; return fuDiasOk(a)?a:fuDiasPadrao(); }
 /* dia de cada contato a partir do envio da proposta; o que cai no fim de semana passa para segunda */
-function fuDia(n){ const d=fuData(fuV().envio)||new Date(); d.setDate(d.getDate()+n); let mov=false; if(n) while(d.getDay()===0||d.getDay()===6){ d.setDate(d.getDate()+1); mov=true; } return {d,mov}; }
+function fuDia(n){ return fuDiaDe(fuV().envio,n); }
+function fuDiaDe(ini,n){ const d=fuData(ini)||new Date(); d.setDate(d.getDate()+n); let mov=false; if(n) while(d.getDay()===0||d.getDay()===6){ d.setDate(d.getDate()+1); mov=true; } return {d,mov}; }
 function fuValor(k){ const v=(fuV()[k]||'').trim(); if(!v) return ''; if(k==='data'){ const d=fuData(v); return d?fuDdmm(d)+' ('+FU_SEM_L[d.getDay()]+')':v; } return v; }
 /* materiais: o escolhido no contato ou o primeiro sugerido pela trilha */
 function fuMat(id){ for(const g of FU_MAT){ const m=g.itens.find(x=>x.id===id); if(m) return m; } return null; }
@@ -3264,20 +3291,28 @@ function fuPreencher(h,m){ const C={Nome:'nome',Dor:'dor',Data:'data'};
 function fuTitulo(tr,i){ const s=FU_PASSOS[i], p=tr.passos[s.id]||{}; return strip(txt('fu.'+tr.id+'.'+s.id+'.t',p.t||s.t)).trim(); }
 function fuTemMat(tr,s){ return /\[(Material|Link)\]/.test(strip(txt('fu.'+tr.id+'.'+s.id+'.msg',(tr.passos[s.id]||{}).msg||''))); }
 function fuLinhaHTML(tr){ const D=fuDias(); return FU_PASSOS.map((s,i)=>{ const n=D[i], {d}=fuDia(n); return `<a class="fu-etapa" onclick="fuIr(${i})"><b>${n?'D+'+n:'D0'}</b><span>${fuTitulo(tr,i)}</span><small>${FU_SEM[d.getDay()]}, ${fuDdmm(d)}</small></a>`; }).join(''); }
-function fuMatSelHTML(tr,s,i){ const p=tr.passos[s.id]||{}, sug=(p.mats||[]).map(fuMat).filter(Boolean), ids=new Set(sug.map(m=>m.id)), at=fuMatEscolhido(tr,s);
-  const op=m=>`<option value="${m.id}"${at&&at.id===m.id?' selected':''}>${esc(m.t)}</option>`;
-  return `<label class="fu-matsel"><span>Material deste contato</span><select data-fumat="${i}" onchange="fuMatTrocar(this,${i})">${at?'':'<option value="" selected>Escolha um material</option>'}${sug.length?`<optgroup label="Sugeridos para ${esc(tr.n)}">${sug.map(op).join('')}</optgroup>`:''}${FU_MAT.map(g=>{ const r=g.itens.filter(m=>!ids.has(m.id)); return r.length?`<optgroup label="${esc(g.n)}">${r.map(op).join('')}</optgroup>`:''; }).join('')}</select></label>${at?`<a class="mat-open fu-matver" href="${esc(at.u)}" target="_blank" rel="noopener">Abrir o material ↗</a>`:''}`; }
-function fuPassoHTML(tr,i){ const s=FU_PASSOS[i], p=tr.passos[s.id]||{}, n=fuDias()[i], k='fu.'+tr.id+'.'+s.id, E=state.edit, {d,mov}=fuDia(n), temMat=fuTemMat(tr,s);
-  const corpo=T('pre',k+'.msg',fmtTpl(p.msg||''),`id="fu-${tr.id}-${s.id}" class="fu-msg"`);
-  return `<div class="fu-passo" id="fu-p-${i}">
-    <div class="fu-dia"><b>${n?'D+'+n:'D0'}</b><span>${FU_SEM[d.getDay()]}, ${fuDdmm(d)}</span>${mov?'<em>Caiu no fim de semana: foi para segunda</em>':''}</div>
+/* opções da lista de materiais: os sugeridos primeiro, depois os outros por assunto (Follow-up e Follow-up SDR) */
+function fuMatOps(sug,at,nome){ const ids=new Set(sug.map(m=>m.id)), op=m=>`<option value="${m.id}"${at&&at.id===m.id?' selected':''}>${esc(m.t)}</option>`;
+  return `${sug.length?`<optgroup label="Sugeridos para ${esc(nome)}">${sug.map(op).join('')}</optgroup>`:''}${FU_MAT.map(g=>{ const r=g.itens.filter(m=>!ids.has(m.id)); return r.length?`<optgroup label="${esc(g.n)}">${r.map(op).join('')}</optgroup>`:''; }).join('')}`; }
+function fuMatSelHTML(tr,s,i){ const p=tr.passos[s.id]||{}, sug=(p.mats||[]).map(fuMat).filter(Boolean), at=fuMatEscolhido(tr,s);
+  return fuMatLista(`data-fumat="${i}" onchange="fuMatTrocar(this,${i})"`,sug,at,tr.n); }
+function fuMatLista(attrs,sug,at,nome){ return `<label class="fu-matsel"><span>Material deste contato</span><select ${attrs}>${at?'':'<option value="" selected>Escolha um material</option>'}${fuMatOps(sug,at,nome)}</select></label>${at?`<a class="mat-open fu-matver" href="${esc(at.u)}" target="_blank" rel="noopener">Abrir o material ↗</a>`:''}`; }
+/* O cartão de um contato, igual no Follow-up e no Follow-up SDR: dia, título, objetivo, canal, material, mensagem e Como fazer.
+   o: id, n (número), dia (null = avulso), d e mov (de fuDiaDe), k (chave dos textos), t, obj, canal e dica (padrões), mat (lista de materiais), extra, corpo, copiar */
+function fuCartao(o){ const tem=(c,d)=>state.edit||strip(txt(o.k+c,d)).trim();
+  return `<div class="fu-passo" id="${o.id}">
+    <div class="fu-dia"><b${o.d?'':' class="fs-av"'}>${!o.d?'Avulsa':o.dia?'D+'+o.dia:'D0'}</b><span>${o.d?`${FU_SEM[o.d.getDay()]}, ${fuDdmm(o.d)}`:'Use quando a situação pedir'}</span>${o.mov?'<em>Caiu no fim de semana: foi para segunda</em>':''}</div>
     <div class="fu-corpo">
-      <div class="fu-top"><small>Follow-up ${i+1}</small>${T('h3',k+'.t',p.t||s.t)}</div>
-      <div class="fu-meta"><span><b>Objetivo:</b> ${T('span',k+'.obj',p.obj||s.obj)}</span><span><b>Canal:</b> ${T('span',k+'.canal',p.canal||s.canal)}</span></div>
-      ${temMat?`<div class="fu-matl">${fuMatSelHTML(tr,s,i)}</div>`:''}
-      <div class="fu-caixa">${E?corpo:fuPreencher(corpo,temMat?fuMatEscolhido(tr,s):null)}<button class="btn-copy" onclick="fuCopiarMsg('fu-${tr.id}-${s.id}',this)">Copiar mensagem</button></div>
-      <div class="fu-dica"><div class="obj-l">Como fazer</div>${T('div',k+'.dica',p.dica||'')}</div>
+      <div class="fu-top"><small>${o.d?'Follow-up '+o.n+(o.op?' · outra opção':''):'Mensagem avulsa'}</small>${T('h3',o.k+'.t',o.t)}</div>
+      <div class="fu-meta">${tem('.obj',o.obj)?`<span><b>Objetivo:</b> ${T('span',o.k+'.obj',o.obj)}</span>`:''}<span><b>Canal:</b> ${T('span',o.k+'.canal',o.canal)}</span>${o.extra||''}</div>
+      ${o.mat?`<div class="fu-matl">${o.mat}</div>`:''}${o.ins||''}
+      <div class="fu-caixa">${o.corpo}<button class="btn-copy" onclick="${o.copiar}">Copiar mensagem</button></div>
+      ${tem('.dica',o.dica)?`<div class="fu-dica"><div class="obj-l">Como fazer</div>${T('div',o.k+'.dica',o.dica)}</div>`:''}
     </div></div>`; }
+function fuPassoHTML(tr,i){ const s=FU_PASSOS[i], p=tr.passos[s.id]||{}, n=fuDias()[i], k='fu.'+tr.id+'.'+s.id, temMat=fuTemMat(tr,s);
+  const corpo=T('pre',k+'.msg',fmtTpl(p.msg||''),`id="fu-${tr.id}-${s.id}" class="fu-msg"`);
+  return fuCartao({id:'fu-p-'+i, n:i+1, dia:n, ...fuDia(n), k, t:p.t||s.t, obj:p.obj||s.obj, canal:p.canal||s.canal, dica:p.dica||'', mat:temMat?fuMatSelHTML(tr,s,i):'',
+    corpo:state.edit?corpo:fuPreencher(corpo,temMat?fuMatEscolhido(tr,s):null), copiar:`fuCopiarMsg('fu-${tr.id}-${s.id}',this)`}); }
 function fuCadAcoesHTML(){ const orig=FU_PASSOS.map(s=>s.dia), time=fuDiasPadrao().join()!==orig.join();
   return `<button class="btn-sec" data-cadvolta onclick="fuCadPadrao()"${fuCadPropria()?'':' disabled'}>Voltar aos dias padrão</button>${state.edit?`<button class="btn-sec" onclick="fuCadSalvar()">Salvar como padrão do time</button>${time?`<button class="btn-sec" onclick="fuCadOriginal()">Voltar aos dias originais (${orig.slice(1).map(n=>'D+'+n).join(', ')})</button>`:''}`:''}`; }
 function fuCadPropria(){ const a=fuV().dias; return fuDiasOk(a)&&a.join()!==fuDiasPadrao().join(); }
@@ -3307,15 +3342,17 @@ function fuTrilhaHTML(tr){ const V=fuV(), k='fu.'+tr.id, N=FU_PASSOS.length;
     <div class="fu-passos" id="fuPassos">${FU_PASSOS.map((s,i)=>fuPassoHTML(tr,i)).join('')}</div>`; }
 function fuMatHTML(){ return `${T('p','fu.mat.intro2','Materiais públicos do site do Revenda Mais. Nas trilhas, cada contato com material tem a lista para escolher; aqui você confere o conteúdo antes de mandar. Em “Na mensagem” está a frase que entra antes do link.','class="pb-intro"')}
   ${FU_MAT.map((g,gi)=>`<div class="section-title"${gi?' style="margin-top:22px"':''}>${esc(g.n)}</div><div class="fu-mats">${g.itens.map(m=>`<div class="fu-mat"><b>${esc(m.t)}</b>${T('p','fu.mat.'+m.id+'.d',m.d)}<div class="fu-mat-f"><small>Na mensagem</small>${T('p','fu.mat.'+m.id+'.f',m.f||'')}</div><div class="fu-mat-a"><a class="mat-open" href="${esc(m.u)}" target="_blank" rel="noopener">Abrir</a><button class="btn-copy" onclick="fuCopiar('${esc(m.u)}',this)">Copiar link</button></div></div>`).join('')}</div>`).join('')}`; }
-function fuBoasHTML(){ const k='fu.bp';
-  return `${T('p',k+'.intro','O que vale para qualquer trilha: como preparar o follow-up, como escrever e o que fazer quando o cliente responde.','class="pb-intro"')}
-    <div class="section-title">Antes do primeiro follow-up</div>${pbList(k+'.a',FU_ANTES,'pb-steps')}
+/* B: intro, quem (cliente ou lead), antes, regras, resp, nao e depois */
+const FU_BOAS=()=>({quem:'cliente', intro:'O que vale para qualquer trilha: como preparar o follow-up, como escrever e o que fazer quando o cliente responde.', antes:FU_ANTES, regras:FU_REGRAS, resp:FU_RESP, nao:FU_NAO, depois:FU_DEPOIS});
+function fuBoasHTML(k,B){
+  return `${T('p',k+'.intro',B.intro,'class="pb-intro"')}
+    <div class="section-title">Antes do primeiro follow-up</div>${pbList(k+'.a',B.antes,'pb-steps')}
     <div class="section-title" style="margin-top:26px">Regras do bom follow-up</div>
-    <div class="pb-args">${FU_REGRAS.map((a,i)=>`<div class="pb-arg">${T('b',k+'.r'+i+'.t',a[0])}${T('p',k+'.r'+i+'.d',a[1])}</div>`).join('')}</div>
-    <div class="section-title" style="margin-top:26px">Se o cliente responder</div>
-    <div class="tb fu-tb"><table><thead><tr><th>O cliente respondeu</th><th>O que fazer</th></tr></thead><tbody>${FU_RESP.map((r,i)=>`<tr>${T('td',k+'.s'+i+'.q',r[0])}<td>${T('span',k+'.s'+i+'.a',r[1])}${r[2]?` <a class="lnk" onclick="fuObj('${r[2]}')">Ver a objeção</a>`:''}</td></tr>`).join('')}</tbody></table></div>
-    <div class="section-title" style="margin-top:26px">O que não fazer</div>${pbList(k+'.n',FU_NAO,'pb-steps pb-errs')}
-    <div class="section-title" style="margin-top:26px">Depois do encerramento</div>${pbList(k+'.d',FU_DEPOIS,'pb-steps')}`; }
+    <div class="pb-args">${B.regras.map((a,i)=>`<div class="pb-arg">${T('b',k+'.r'+i+'.t',a[0])}${T('p',k+'.r'+i+'.d',a[1])}</div>`).join('')}</div>
+    <div class="section-title" style="margin-top:26px">Se o ${B.quem} responder</div>
+    <div class="tb fu-tb"><table><thead><tr><th>O ${B.quem} respondeu</th><th>O que fazer</th></tr></thead><tbody>${B.resp.map((r,i)=>`<tr>${T('td',k+'.s'+i+'.q',r[0])}<td>${T('span',k+'.s'+i+'.a',r[1])}${r[2]?` <a class="lnk" onclick="fuObj('${r[2]}')">Ver a objeção</a>`:''}</td></tr>`).join('')}</tbody></table></div>
+    <div class="section-title" style="margin-top:26px">O que não fazer</div>${pbList(k+'.n',B.nao,'pb-steps pb-errs')}
+    <div class="section-title" style="margin-top:26px">Depois do encerramento</div>${pbList(k+'.d',B.depois,'pb-steps')}`; }
 function renderFu(){
   const tab=state.fuTab||'geral', tr=FU_TR.find(x=>x.id===tab), N=FU_PASSOS.length, P=fuDiasPadrao();
   const tabs=FU_TR.map(x=>[x.id,x.n]).concat([['mat','Conteúdos para enviar'],['boas','Boas práticas']]);
@@ -3324,7 +3361,7 @@ function renderFu(){
     <div class="rule"><div class="q">“</div><div class="t"><small>Regra de ouro</small>${T('b','fu.regra.b','Todo follow-up tem um motivo.')}${T('p','fu.regra.p','Um conteúdo, um caso ou um pedido de retorno com ajuda junto. Nunca só “conseguiu ver a proposta?” e mais nada.')}</div></div></div>
     <div class="pb-stats">${[[N,'contatos por proposta'],[P[N-1],'dias do envio ao encerramento'],[FU_TR.length,'trilhas por produto'],[FU_TR.length*N,'mensagens prontas']].map((s,i)=>`<div class="pb-stat ${i===3?'hl':''}"><b>${s[0]}</b><span>${s[1]}</span></div>`).join('')}</div>
     <div class="tabs">${tabs.map(([k,l])=>`<div class="tab ${tab===k?'active':''}" onclick="state.fuTab='${k}';render()">${l}</div>`).join('')}</div>
-    ${tr?fuTrilhaHTML(tr):tab==='mat'?fuMatHTML():fuBoasHTML()}`;
+    ${tr?fuTrilhaHTML(tr):tab==='mat'?fuMatHTML():fuBoasHTML('fu.bp',FU_BOAS())}`;
 }
 /* campos: atualiza só a linha do tempo e as mensagens, para não perder o foco do campo */
 function fuAtualizar(){ const tr=fuTr(); if(!tr) return; const l=$('#fuLinha'), p=$('#fuPassos'); if(l) l.innerHTML=fuLinhaHTML(tr); if(p) p.innerHTML=FU_PASSOS.map((s,i)=>fuPassoHTML(tr,i)).join(''); }
@@ -3368,163 +3405,257 @@ function fuBusca(q){ const r=[], ws=q.split(/\s+/);
   return r; }
 function fuBuscaHTML(q){ const r=fuBusca(q), P=fuDiasPadrao(); return r.length?`<div class="section-title" style="margin-top:24px">Follow-up (${r.length})</div><div class="fu-busca">${r.map(({tr,i})=>`<a class="fu-res" onclick="fuAbrir('${tr.id}',${i})"><b>${esc(tr.n)} · ${P[i]?'D+'+P[i]:'D0'}</b><span>Follow-up ${i+1}: ${fuTitulo(tr,i)}</span></a>`).join('')}</div>`:''; }
 /* ---------- Follow-up SDR: mensagens prontas do SDR por situação do lead (WhatsApp) ----------
-   Nas mensagens, [Nome], [Comercial], [SDR] e a saudação entram sozinhos: [Saudação] começa a frase ("Bom dia")
-   e [saudação] fica no meio ("Olá, bom dia"). Quem edita muda os textos pelo modo edição (txt:fs.<aba>.<id>.msg, .t, .tag). */
-const FS_TR=[
- {id:'rec', n:'Recebeu demonstração', cad:'Biaresgate',
-  d:'O lead <b>já viu o sistema</b> com um comercial e ficou sem retorno. Cadência <b>Biaresgate</b>: retome, tente de novo e, se precisar, entenda o motivo.',
-  msgs:[
-   {id:'m1', tag:'Abertura', t:'Modelo 1', msg:`Olá [Nome], como vão as coisas na loja? Sou a [SDR] da Revenda Mais 👋🏻
+   dia: dias depois do início da cadência (null = avulsa, sem dia). Nas mensagens, as tags entram sozinhas: [Nome], [Comercial],
+   [SDR], as que o time ou a pessoa criou, [Material] e a saudação ([Saudação] começa a frase, "Bom dia"; [saudação] fica no
+   meio, "Olá, bom dia"). Quem edita muda os textos pelo modo edição (txt:fs.<aba>.<id>.msg, .t, .obj, .canal, .dica). */
+/* As mensagens (FS_TR) e as contas da cadência ficam em cadencia-sdr.js, que a ferramenta Leads também usa */
+/* materiais sugeridos num contato incluído (ids do FU_MAT, os mesmos do Follow-up); os de FS_TR têm os seus em mats */
+const FS_SUG=['whats','indicadores','gestao','teca'];
+/* pontos de partida de um contato novo (mat: o material que já vem escolhido) */
+const FS_MODELOS=[
+ {n:'Nova tentativa', t:'Nova tentativa', obj:'Pedir um retorno.', dica:'Sem resposta até o dia seguinte, ligue.', msg:`Oi, [Nome], tudo bem?
 
-Há um tempo vocês receberam a apresentação do nosso sistema gerencial para loja de veículos e também dos websites através de um dos nossos comerciais, gostaria de retomar esse contato e ver o que faltou para fecharmos essa bela parceria? 🔥
+Conseguiu ver a minha mensagem? Se ficar melhor pra você, a gente fala por ligação, é rapidinho.
 
-Estamos com algumas condições especiais esse mês 🔥`},
-   {id:'m2', tag:'Abertura alternativa', t:'Modelo 2', msg:`[Saudação] [Nome], tudo bem?
-
-Eu sou a [SDR] da Revenda Mais, eu vi que você estava em contato com o [Comercial], ele te apresentou o sistema, mas ainda não teve retorno, gostaria de retomar esse contato e ver o que faltou para fecharmos essa bela parceria?
-
-Estamos com algumas condições especiais esse mês 😊`},
-   {id:'t2', tag:'2ª tentativa', t:'Segunda tentativa', msg:`Olá, [saudação] [Nome], tudo bem?
-
-Consegue nos dar um retorno? Estamos com condições especiais esse final do mês! Caso não tenha interesse vamos finalizar nosso contato 😊`},
-   {id:'diag', tag:'Diagnóstico', t:'Sem retorno para o comercial', msg:`Oi, tudo bem? 😊
-
-Aqui é a [SDR] da Revenda Mais.
-
-Estou entrando em contato para entender melhor sua decisão após a demonstração.
-
-Foi mais questão de:
-• Preço fora do orçamento?
-• Entendimento sobre os benefícios do sistema?
-• Algum outro motivo específico, por exemplo: irá deixar para o outro mês?
-
-Fique à vontade para me detalhar o motivo exato do por quê não avançamos. 🙌🏽`},
-  ]},
- {id:'nao', n:'Não recebeu demonstração', cad:'Biaresgate',
-  d:'O lead <b>pediu contato mas não viu a demo</b> (imprevisto ou falta à reunião). Cadência <b>Biaresgate</b>: reagende e acompanhe até o encerramento.',
-  msgs:[
-   {id:'m1', tag:'Abertura', t:'Modelo 1', msg:`Olá, tudo bem? Sou a [SDR] da Revenda Mais 👋🏻!
-
-Há um tempo você encaminhou uma solicitação de contato com interesse em conhecer nossas soluções, acredito que você possa ter tido algum imprevisto e não conseguiu comparecer na demonstração 🙁.
-
-Mas fique tranquilo, estou aqui para agendarmos uma nova demonstração 😃 e aproveitando nesse mês temos condições especiais na contratação do nosso sistema 🔥
-
-Só me responder com "SIM" que irei agendar sua demonstração.`},
-   {id:'m2', tag:'Abertura alternativa', t:'Modelo 2', msg:`Olá, [Nome]! Tudo bem?
-
-Sou a [SDR], da Revenda Mais. Você solicitou contato com interesse no nosso sistema de gestão para lojas de veículos. Podemos agendar uma reunião para te mostrar como ele funciona na prática e tirar suas dúvidas? 😊`},
-   {id:'falta', tag:'Faltou à demo', t:'Faltou demo', msg:`Olá, tudo bem?
-
-Verifiquei que não foi possível comparecer à reunião de demonstração agendada com nosso especialista. Gostaríamos de saber se deseja dar continuidade.
-
-Nossos especialistas reservam um horário exclusivo para cada cliente, por isso precisamos que o agendamento seja feito conforme a sua disponibilidade. Caso tenha interesse, pode nos informar um dia e horário em que consiga participar?`},
-   {id:'t2', tag:'2ª tentativa', t:'Segunda tentativa', msg:`Olá, [saudação] [Nome], tudo bem?
-
-Consegue nos dar um retorno? Estamos com condições especiais esse mês!`},
-   {id:'ult', tag:'Última tentativa', t:'Última tentativa', msg:`Oiii, [Nome]!
-
-Poderia, por gentileza, nos dar um retorno sobre o processo ou nos informar se pretendem dar continuidade à contratação?
-
-Caso não haja mais interesse, pedimos apenas que nos avisem para que possamos encerrar o contato. Assim, evitamos novas mensagens ou tentativas de ligação. 🙃`},
-   {id:'ext', tag:'Prospecção externa', t:'Externo prospecção', msg:`[Saudação], [Nome]!
-
-Aqui é a [SDR], da Revenda Mais. Estou entrando em contato para dar continuidade ao atendimento iniciado com o [Comercial] e apresentar melhor nossas soluções.
-
-Nosso especialista pode agendar e realizar uma visita? Tenho certeza de que podemos construir uma excelente parceria.
-
-Aproveito para informar que estamos com condições especiais neste mês 😊`},
-  ]},
- {id:'limbo', n:'Limbo', cad:'Bialimbo',
-  d:'O lead <b>pediu contato e ainda não foi trabalhado</b>. Cadência <b>Bialimbo</b>: apresente a Revenda Mais e descubra a necessidade.',
-  msgs:[
-   {id:'m1', tag:'Abertura', t:'Modelo 1', msg:`Olá [Nome], tudo bem? 👋
-
-Aqui é a [SDR], da Revenda Mais. Recebi sua solicitação de contato para conhecer nossas soluções para lojas de veículos 😊
-
-Há mais de 20 anos ajudamos lojistas em todo o Brasil a melhorar a gestão e aumentar as vendas.
-
-Para eu te apresentar algo bem direcionado, pode me contar rapidamente o que você está buscando melhorar de processo na sua rotina diária? Assim nós conseguimos apresentar na prática como o sistema funciona 😊`},
-   {id:'m2', tag:'Abertura alternativa', t:'Modelo 2', msg:`Olá [Nome], tudo bem contigo?
-
-Sou a [SDR], da Revenda Mais. Você pediu contato com interesse em nossas soluções. 😊
-
-Estamos há mais de 20 anos ajudando lojistas na gestão e organização, facilitando o dia a dia corrido da loja!
-
-Podemos agendar uma reunião rápida pra te apresentar as soluções conforme sua necessidade atual?`},
-   {id:'t2', tag:'2ª tentativa', t:'Segunda tentativa', msg:`Olá, [saudação] [Nome], tudo bem?
-
-Consegue nos dar um retorno? Estamos com condições especiais esse final do mês!`},
-  ]},
+Prefere hoje ou amanhã?`},
+ {n:'Conteúdo de valor', mat:'indicadores', t:'Mais um conteúdo', obj:'Mostrar que você quer ajudar, não só vender.', dica:'Escolha um material diferente do que já mandou. Não fale de preço nem cobre resposta.', msg:FS_MSG_VALOR},
+ {n:'História de cliente', mat:'teca', t:'História de cliente', obj:'Mostrar que funciona numa loja parecida.', dica:'Escolha a história que mais se parece com a loja do lead.', msg:FS_MSG_CASO},
+ {n:'Encerramento', t:'Encerramento', obj:'Fechar o ciclo e deixar a porta aberta.', dica:'Depois desta, não mande mais nada da cadência.', msg:FS_MSG_FIM},
 ];
-const FS_N=()=>FS_TR.reduce((a,t)=>a+t.msgs.length,0);
-const FS_SDR_KEY='rm_fusdr_sdr';   // o nome do SDR fica neste navegador; o do cliente e o do comercial, só na tela
-/* campo de cada marcação e o nome dele no aviso "Faltam preencher" */
-const FS_CAMPO={Nome:['nome','Nome do cliente'], Comercial:['comercial','Comercial'], SDR:['sdr','Seu nome (SDR)']};
+/* Boas práticas do SDR: a mesma tela da do Follow-up. As respostas levam aos motivos de não avanço da ficha do lead (Leads) */
+const FS_BOAS={quem:'lead', intro:'O que vale para qualquer cadência: como preparar o contato, como escrever e o que fazer quando o lead responde.',
+ antes:[
+  ['Leia a ficha do lead','Em Leads, veja de onde ele veio, com quem falou e se a demonstração aconteceu.'],
+  ['Escolha a aba pela situação','Viu o sistema: Recebeu demonstração. Marcou e não viu: Não recebeu demonstração. Pediu contato e ninguém trabalhou: Limbo.'],
+  ['Marque a cadência e o que enviou','Em Leads, abra a ficha do lead, escolha a cadência e dê o check em cada mensagem enviada. É dali que saem os Indicadores.'],
+  ['Preencha os dados uma vez','Nome, comercial e o seu nome entram sozinhos em todas as mensagens da aba.'],
+  ['Agende os contatos','Ajuste os dias se precisar, use Copiar agenda e crie as tarefas no CRM. Follow-up que depende de memória não acontece.'],
+ ],
+ regras:[
+  ['Todo contato tem um motivo','Conteúdo, história de cliente ou o pedido de retorno com ajuda junto. “Conseguiu ver minha mensagem?” sozinho só cobra.'],
+  ['Um modelo de abertura só','Os modelos 1 e 2 são alternativas. Escolha um para cada lead.'],
+  ['Personalize sempre','Nome, loja e um detalhe do que ele já contou. Mensagem genérica parece disparo em massa.'],
+  ['Curto no WhatsApp','Poucas linhas e uma pergunta por mensagem. Assunto longo vira ligação.'],
+  ['Alterne com ligação','Sem resposta a duas mensagens seguidas, ligue antes de mandar a próxima.'],
+  ['Respeite a rotina da loja','Prefira dias úteis em horário comercial. No sábado o lojista costuma estar no pátio.'],
+  ['Condição especial, só se existir','Confirme qual é e até quando vale antes de mandar a mensagem que fala dela.'],
+  ['Pare quando disser que vai parar','Depois do encerramento, não mande mais nada da cadência. Volte só com um motivo novo.'],
+ ],
+ resp:[
+  ['“Quero ver o sistema” ou “pode marcar”','Ofereça dois horários e já agende com o comercial. Na ficha do lead, marque Respondeu na mensagem que ele respondeu.',''],
+  ['“Achei caro”','Pergunte com o que ele comparou e leve essa informação para o comercial. Se parar aqui, o motivo é Preço.','pb02'],
+  ['“Agora não” ou “mais para a frente”','Pergunte quando faz sentido retomar e registre a data no CRM. O motivo é Momento.',''],
+  ['“Já uso outro sistema” ou “fechei com outro”','Pergunte o que pesou na escolha, sem falar mal do concorrente. O motivo é Concorrência.',''],
+  ['“Não preciso de sistema”','Pergunte como ele controla o estoque e os leads hoje. Se não houver o que resolver, o motivo é Ausência de necessidade.',''],
+  ['“O sistema não faz o que eu preciso”','Anote qual função falta e confirme com o comercial antes de encerrar. O motivo é Falta de aderência.',''],
+ ],
+ nao:[
+  ['Mandar os dois modelos de abertura','O lead recebe duas apresentações seguidas e percebe que é mensagem pronta.'],
+  ['“Só passando para saber se viu”','Sem nada novo, a mensagem só cobra, e o lojista aprende a ignorar.'],
+  ['Áudio longo ou textão','O lojista lê entre um atendimento e outro. Texto curto; o resto, por ligação.'],
+  ['Prometer função, prazo ou preço','Se não sabe, valide com o comercial e responda em 24 horas.'],
+  ['Sumir sem encerrar','O encerramento fecha o ciclo com educação e deixa a porta aberta.'],
+ ],
+ depois:[
+  ['Registre a resposta e o motivo','Na ficha do lead, em Leads: marque Respondeu na mensagem que teve resposta e, se não avançou, o motivo. Assim dá para ver qual mensagem funciona melhor.'],
+  ['Programe a retomada','Em 90 dias, ou na data que o lead indicou.'],
+  ['Volte com um motivo novo','Mudança de regra (Renave, IBS e CBS), novidade do produto ou fim do contrato com o sistema atual.'],
+ ]};
+const FS_LAPIS=()=>SVG(DLG_IC.lapis), FS_LIXO=()=>SVG(DLG_IC.lixo);
+
+/* ---------- a cadência que vale: a do código, com o que o time mudou (cfg:fs, no modo edição) e, por cima, o que cada SDR
+   mudou só para ele (cadsdr:<e-mail>). No modo edição aparece só a do time ---------- */
+const FS_MEMO={};
+function fsCfg(k){ const s=img(k)||'', m=FS_MEMO[k]; if(m&&m.s===s) return m.c; let x={}; try{ x=JSON.parse(s||'{}'); }catch(e){} return (FS_MEMO[k]={s,c:fsCfgOk(x)}).c; }
+const fsChaveMinha=()=>minhaChave('cadsdr')||'cadsdr:aqui';
+const fsChave=()=>state.edit?'cfg:fs':fsChaveMinha();
+const fsTime=()=>fsAplicar(FS_TR,fsCfg('cfg:fs'),'time');
+const fsBase=()=>state.edit?FS_TR:fsTime();
+const fsTrs=dono=>state.edit&&!dono?fsTime():fsAplicar(fsTime(),fsCfg(dono||fsChaveMinha()),'meu');
+const fsDono=()=>state.edit?'time':'meu';
+const FS_N=()=>fsTrs().reduce((a,t)=>a+t.msgs.length,0);
+const fsAb=(C,id)=>C.abas[id]=C.abas[id]||{dias:{},fora:[],mais:[]};
+let FS_ESPERA=null;
+/* muda a cadência (do time no modo edição, ou a minha). depois: grava em seguida e não redesenha a tela (dias digitados) */
+function fsMudar(fn,depois){ const k=fsChave(), C=JSON.parse(JSON.stringify(fsCfg(k))); fn(C);
+  Object.keys(C.abas).forEach(a=>{ const c=C.abas[a]; if(!Object.keys(c.dias).length&&!c.fora.length&&!c.mais.length) delete C.abas[a]; });
+  USER[k]=Object.keys(C.abas).length||C.novas.length||C.fora.length||C.tags.length?JSON.stringify(C):'';
+  if(depois){ clearTimeout(FS_ESPERA); FS_ESPERA=setTimeout(()=>DB.put(k,USER[k]),700); return; }
+  DB.put(k,USER[k]); rerender(); }
+
+/* ---------- tags: cada uma é um campo de Dados do cliente. As três primeiras são fixas; as outras, de quem criou ---------- */
+const FS_FIXAS=[{id:'nome', k:'Nome', r:'Nome do cliente', ex:'Carlos'},{id:'comercial', k:'Comercial', r:'Comercial que fez a demo / contato', ex:'Thyago'},{id:'sdr', k:'SDR', r:'Seu nome (SDR)', ex:'Beatriz'}];
+const FS_RESERVADAS=['saudacao','material','link'];
+const FS_SDR_KEY='rm_fusdr_sdr';   // o nome do SDR fica neste navegador; o resto, só na tela
+function fsTags(dono){ const time=fsCfg('cfg:fs').tags.map(t=>({...t,novo:'time'})); if(state.edit&&!dono) return time;
+  const tem=new Set(time.map(t=>norm(t.k))); return time.concat(fsCfg(dono||fsChaveMinha()).tags.filter(t=>!tem.has(norm(t.k))).map(t=>({...t,novo:'meu'}))); }
+const fsCampos=()=>FS_FIXAS.concat(fsTags());
 function fsV(){ if(!state.fsV){ let sdr=''; try{ sdr=localStorage.getItem(FS_SDR_KEY)||''; }catch(e){}
     if(!sdr&&NO_SITE){ const u=RM.sessao&&RM.sessao.usuario; if(u&&u.nome) sdr=String(u.nome).trim().split(/\s+/)[0]; }
-    state.fsV={nome:'', comercial:'', sdr, saud:'auto'}; }
+    state.fsV={v:{sdr}, saud:'auto', ini:fuIso(new Date()), mat:{}}; }
   return state.fsV; }
-function fsTr(){ return FS_TR.find(x=>x.id===(state.fsTab||'rec'))||FS_TR[0]; }
+const fsVal=id=>(fsV().v[id]||'').trim();
+function fsTr(){ const L=fsTrs(); return L.find(x=>x.id===(state.fsTab||'rec'))||L[0]; }
 function fsSaud(){ const s=fsV().saud; if(s&&s!=='auto') return s; const h=new Date().getHours(); return h<12?'Bom dia':h<18?'Boa tarde':'Boa noite'; }
-function fsValor(k){ if(k==='Saudação') return fsSaud(); if(k==='saudação') return fsSaud().toLowerCase(); const c=FS_CAMPO[k]; return c?(fsV()[c[0]]||'').trim():null; }
-function fsTitulo(tr,m){ return strip(txt('fs.'+tr.id+'.'+m.id+'.t',m.t)).trim(); }   // texto em HTML (com &amp;): vai direto na página
-function fsMsgTxt(tr,m){ return strip(txt('fs.'+tr.id+'.'+m.id+'.msg',m.msg)); }
-/* o que falta preencher numa lista de mensagens (nomes dos campos, sem repetir) */
-function fsFaltam(tr,ms){ const f=[]; ms.forEach(m=>{ (fsMsgTxt(tr,m).match(/\[(Nome|Comercial|SDR)\]/g)||[]).forEach(x=>{ const k=x.slice(1,-1), n=FS_CAMPO[k][1]; if(!fsValor(k)&&!f.includes(n)) f.push(n); }); }); return f; }
-/* troca as marcações pelo que foi preenchido; o que falta fica em vermelho */
-function fsPreencher(h){ return h.replace(/(?:<span class="var">)?\[(Nome|Comercial|SDR|Saudação|saudação)\](?:<\/span>)?/g,(x,k)=>{ const v=fsValor(k); return v?`<span class="var ok">${esc(v)}</span>`:`<span class="var">[${k}]</span>`; }); }
-function fsLinhaHTML(tr){ return tr.msgs.map((m,i)=>`<a class="fu-etapa" onclick="fsIr(${i})"><b>${i+1}</b><span>${fsTitulo(tr,m)}</span><small>${strip(txt('fs.'+tr.id+'.'+m.id+'.tag',m.tag)).trim()}</small></a>`).join(''); }
-function fsPassoHTML(tr,m,i){ const k='fs.'+tr.id+'.'+m.id, E=state.edit, corpo=T('pre',k+'.msg',fmtTpl(m.msg),`id="fs-${tr.id}-${m.id}" class="fu-msg"`);
-  return `<div class="fu-passo" id="fs-p-${i}">
-    <div class="fu-dia"><b>${i+1}</b>${T('span',k+'.tag',m.tag)}</div>
-    <div class="fu-corpo">
-      <div class="fu-top"><small>${esc(tr.n)} · Cadência ${esc(tr.cad)}</small>${T('h3',k+'.t',m.t)}</div>
-      <div class="fu-meta"><span><b>Canal:</b> WhatsApp</span></div>
-      <div class="fu-caixa">${E?corpo:fsPreencher(corpo)}<button class="btn-copy" onclick="fsCopiarMsg('${tr.id}','${m.id}',this)">Copiar mensagem</button></div>
-    </div></div>`; }
-function fsDicaTexto(tr){ const f=fsFaltam(tr,tr.msgs); return f.length?'Faltam preencher: '+f.join(', ')+'.':'Tudo preenchido. É só copiar e colar no WhatsApp.'; }
-function renderFsdr(){
-  const tr=fsTr(), V=fsV(), E=state.edit, N=FS_N();
-  $('#view').innerHTML=`<div class="crumb"><a onclick="go('home')">Visão geral</a> / Follow-up SDR</div>
-    <div class="t-head"><div><div class="eyebrow">Trilha de follow-up · SDR</div>${T('h1','fs.title','Follow-up do SDR')}${T('p','fs.lead','Escolha a aba conforme a situação do lead, preencha os dados do cliente uma vez e copie a mensagem pronta para colar no WhatsApp. Nome, comercial e saudação já entram sozinhos.','class="lead"')}</div>
-    <div class="rule"><div class="q">“</div><div class="t"><small>Regra de ouro</small>${T('b','fs.regra.b','Uma situação, uma aba, uma mensagem por vez.')}${T('p','fs.regra.p','Comece pelo modelo 1. Se não houver resposta, siga para a segunda tentativa e, por último, para a mensagem de encerramento.')}</div></div></div>
-    <div class="pb-stats">${[[FS_TR.length,'abas por situação do lead'],[3,'campos para preencher'],[3,'tentativas até o encerramento'],[N,'mensagens prontas']].map((s,i)=>`<div class="pb-stat ${i===3?'hl':''}"><b>${s[0]}</b><span>${s[1]}</span></div>`).join('')}</div>
-    <div class="tabs" role="tablist">${FS_TR.map(x=>`<div class="tab ${x===tr?'active':''}" role="tab" aria-selected="${x===tr}" tabindex="0" onclick="fsAba('${x.id}')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();fsAba('${x.id}')}">${esc(x.n)}<span class="fs-n">${x.msgs.length}</span></div>`).join('')}</div>
-    ${T('p','fs.'+tr.id+'.d',tr.d,'class="pb-intro"')}
-    ${E?'<div class="box tip"><b class="h">Modo edição</b>As mensagens aparecem com os campos entre colchetes. Mantenha [Nome], [Comercial], [SDR], [Saudação] (começo da frase, “Bom dia”) e [saudação] (no meio, “bom dia”) onde o preenchimento automático deve entrar.</div>':''}
+const FS_RE='\\[([^\\[\\]<>\\n]{1,40})\\]';
+/* o que está entre colchetes: um campo, a saudação ou o material. null = tag que não existe */
+function fsTag(nome){ const c=nome.replace(/&nbsp;|\u00a0/g,' ').replace(/\s+/g,' ').trim(), n=norm(c);
+  if(n==='saudacao') return {saud:c[0]==='S'?'inicio':'meio'}; if(n==='material'||n==='link') return {mat:n};
+  return fsCampos().find(x=>norm(x.k)===n)||null; }
+/* mensagem padrão em HTML: a do código vai como está; a incluída pela pessoa é texto */
+const fsEsc=s=>String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+const fsPad=(m,c)=>m.novo?fsEsc(m[c]):m[c];
+const fsPlano=h=>desesc(h.replace(/<br\s*\/?>/gi,'\n').replace(/<(div|p)\b[^>]*>/gi,'\n').replace(/<[^>]+>/g,''));
+function fsTitulo(tr,m){ return strip(txt('fs.'+tr.id+'.'+m.id+'.t',fsPad(m,'t'))).trim(); }   // texto em HTML (com &amp;): vai direto na página
+function fsMsgTxt(tr,m){ return strip(txt('fs.'+tr.id+'.'+m.id+'.msg',fsPad(m,'msg'))); }
+const fsUsa=(tr,m)=>(fsMsgTxt(tr,m).match(new RegExp(FS_RE,'g'))||[]).map(x=>x.slice(1,-1));
+/* material do contato com [Material] ou [Link]: o escolhido ou o primeiro sugerido, como no Follow-up */
+const fsTemMat=(tr,m)=>fsUsa(tr,m).some(x=>(fsTag(x)||{}).mat);
+const fsSug=m=>[...new Set(m.mats||[m.mat,...FS_SUG])].map(fuMat).filter(Boolean);
+function fsMat(tr,m){ return fsTemMat(tr,m)?fuMat(fsV().mat[tr.id+'.'+m.id])||fsSug(m)[0]:null; }
+/* o que falta preencher numa lista de mensagens (nomes dos campos, sem repetir) e as tags que ainda não têm campo */
+function fsFaltam(tr,ms){ const f=[]; ms.forEach(m=>fsUsa(tr,m).forEach(x=>{ const t=fsTag(x); if(t&&t.id&&!fsVal(t.id)&&!f.includes(t.r)) f.push(t.r); })); return f; }
+function fsSoltas(tr){ const s=[]; tr.msgs.forEach(m=>fsUsa(tr,m).forEach(x=>{ const n=x.replace(/\s+/g,' ').trim(); if(!fsTag(n)&&!s.some(y=>norm(y)===norm(n))) s.push(n); })); return s; }
+/* troca as tags pelo que foi preenchido; o que falta fica em vermelho */
+function fsPreencher(h,mat){ return h.replace(new RegExp('(?:<span class="var">)?'+FS_RE+'(?:</span>)?','g'),(x,k)=>{ const t=fsTag(k); if(!t) return x;
+  const v=t.saud?(t.saud==='inicio'?fsSaud():fsSaud().toLowerCase()):t.mat?(mat?(t.mat==='link'?mat.u:fuMatTexto(mat)):''):fsVal(t.id);
+  return v?`<span class="var ok">${esc(v)}</span>`:`<span class="var">[${k}]</span>`; }); }
+
+/* ---------- telas ---------- */
+const fsNumTxt=(ms,i)=>{ const n=fsNumeros(ms)[i].n; return n?n+'. ':''; };
+const fsDiaTxt=n=>n==null?'Avulsa':n?'D+'+n:'D0';
+function fsLinhaHTML(tr){ return tr.msgs.map((m,i)=>{ const d=m.dia==null?null:fuDiaDe(fsV().ini,m.dia).d; return `<a class="fu-etapa" onclick="fsIr(${i})"><b>${fsDiaTxt(m.dia)}</b><span>${fsTitulo(tr,m)}</span><small>${d?FU_SEM[d.getDay()]+', '+fuDdmm(d):'quando precisar'}</small></a>`; }).join(''); }
+function fsPassoHTML(tr,m,i){ const k='fs.'+tr.id+'.'+m.id, E=state.edit, mat=fsMat(tr,m), corpo=T('pre',k+'.msg',fmtTpl(fsPad(m,'msg')),`id="fs-${tr.id}-${m.id}" class="fu-msg"`);
+  return fuCartao({id:'fs-p-'+i, ...fsNumeros(tr.msgs)[i], dia:m.dia, ...(m.dia==null?{}:fuDiaDe(fsV().ini,m.dia)), k, t:fsPad(m,'t'), obj:fsPad(m,'obj')||'', canal:fsPad(m,'canal')||'WhatsApp', dica:fsPad(m,'dica')||'',
+    mat:fsTemMat(tr,m)?fuMatLista(`data-fsmat="${m.id}" onchange="fsMatTrocar(this)"`,fsSug(m),mat,tr.n):'', extra:m.novo==='meu'?`<a class="lnk" onclick="fsContato('${m.id}')">Editar mensagem</a>`:'',
+    ins:E?`<div class="fs-ins"><span>Inserir tag:</span>${fsCampos().map(c=>c.k).concat(['Saudação','saudação','Material']).map(c=>`<button type="button" onmousedown="event.preventDefault()" onclick="fsInserir('fs-${tr.id}-${m.id}',this.textContent)">[${esc(c)}]</button>`).join('')}</div>`:'',
+    corpo:E?corpo:fsPreencher(corpo,mat), copiar:`fsCopiarMsg('${m.id}',this)`}); }
+function fsDicaHTML(tr){ const f=fsFaltam(tr,tr.msgs), s=fsSoltas(tr);
+  return `${esc(f.length?'Faltam preencher: '+f.join(', ')+'.':'Tudo preenchido. É só copiar e colar no WhatsApp.')}${s.length?`<span class="fs-solta">Sem campo para preencher: ${s.map(x=>`<button type="button" data-k="${esc(desesc(x))}" onclick="fsTagNova(this.dataset.k)">Criar o campo [${x}]</button>`).join(' ')}</span>`:''}`; }
+function fsTagsHTML(){ const eu=fsDono();
+  return `<div class="fu-cad"><div class="fu-campos-h"><b>Tags das mensagens</b><span>O que vai entre colchetes é trocado pelo que você preenche acima. ${state.edit?'As tags criadas aqui valem para o time todo.':'As tags que você cria aparecem só para você.'}</span></div>
+    <div class="fs-tags">${fsCampos().map(t=>`<span class="fs-tag"><code>[${esc(t.k)}]</code>${esc(t.r)}${t.novo===eu?`<button type="button" title="Editar o campo" aria-label="Editar o campo ${esc(t.r)}" onclick="fsTagEditar('${t.id}')">${FS_LAPIS()}</button><button type="button" title="Remover a tag" aria-label="Remover a tag ${esc(t.k)}" onclick="fsTagTirar('${t.id}')">${FS_LIXO()}</button>`:''}</span>`).join('')}<span class="fs-tag"><code>[Saudação]</code>Bom dia, pelo horário</span><span class="fs-tag"><code>[Material]</code>Material do contato, com o link</span><button type="button" class="btn-sec" onclick="fsTagNova()">＋ Nova tag</button></div></div>`; }
+function fsCadHTML(tr){ const E=state.edit, eu=fsDono(), C=fsCfg(fsChave()), c=C.abas[tr.id], B=fsBase(), b=(B.find(x=>x.id===tr.id)||{msgs:[]}).msgs;
+  const fora=c?c.fora.map(id=>b.find(m=>m.id===id)).filter(Boolean):[], abasFora=C.fora.map(id=>B.find(x=>x.id===id)).filter(Boolean);
+  return `<div class="fu-campos-h"><b>Dias e contatos da cadência</b><span>${E?'Modo edição: vale para o time todo.':'Os seus ajustes valem só para você.'} O que cair no fim de semana passa para segunda; sem dia, a mensagem fica avulsa.</span></div>
+    <div class="fu-cad-g">${tr.msgs.map((m,i)=>{ const t=fsTitulo(tr,m); return `<div class="fs-ct"><div class="fs-ct-h"><span class="fu-cad-t" title="${t}">${fsNumTxt(tr.msgs,i)}${t}</span>${m.novo===eu&&!E?`<button type="button" title="Editar contato" aria-label="Editar ${t}" onclick="fsContato('${m.id}')">${FS_LAPIS()}</button>`:''}<button type="button" title="Tirar da cadência" aria-label="Tirar ${t} da cadência" onclick="fsContatoTirar('${m.id}')">${FS_LIXO()}</button></div>
+      <label><span class="fu-cad-i"><em>D+</em><input type="number" inputmode="numeric" min="0" max="${FS_DIA_MAX}" step="1" value="${m.dia==null?'':m.dia}" placeholder="avulsa" data-fsdia="${m.id}" oninput="fsDia(this)" onblur="fsDiaFim(this)" aria-label="${t}: dias depois do início"></span></label></div>`; }).join('')}
+      <button type="button" class="fs-mais" onclick="fsContato()">＋ Incluir contato</button></div>
+    ${fora.length?`<div class="fu-dores"><span>Tirados desta cadência:</span>${fora.map(m=>`<button type="button" class="chip" title="Voltar para a cadência" onclick="fsContatoVoltar('${m.id}')">＋ ${fsTitulo(tr,m)}</button>`).join('')}</div>`:''}
+    ${abasFora.length?`<div class="fu-dores"><span>Cadências tiradas:</span>${abasFora.map(a=>`<button type="button" class="chip" title="Voltar para as abas" onclick="fsAbaVoltar('${a.id}')">＋ ${esc(a.n)}</button>`).join('')}</div>`:''}
+    <div class="fu-cad-a"><button class="btn-sec" onclick="fsAbaNova()">＋ Nova cadência</button>${tr.novo===eu?`<button class="btn-sec" onclick="fsAbaEditar()">Renomear cadência</button>`:''}<button class="btn-sec" onclick="fsAbaTirar()">Tirar esta cadência</button>${c&&tr.novo!==eu?`<button class="btn-sec" onclick="fsVoltar()">${E?'Voltar à cadência original':'Voltar à cadência do time'}</button>`:''}</div>`; }
+function fsCadenciaHTML(tr){ const V=fsV(), E=state.edit;
+  return `${T('p','fs.'+tr.id+'.d',tr.novo?fsEsc(tr.d):tr.d,`class="pb-intro" data-ph="${E?'Descrição da cadência (opcional)':''}"`)}
+    ${E?'<div class="box tip"><b class="h">Modo edição</b>As mensagens aparecem com as tags entre colchetes: mantenha onde o preenchimento automático deve entrar. [Saudação] começa a frase (“Bom dia”), [saudação] fica no meio (“bom dia”) e [Material] vira a frase e o link do material escolhido no contato. O que você muda aqui vale para o time todo.</div>':''}
     <div class="fu-campos">
-      <div class="fu-campos-h"><b>Dados do cliente</b><span>Preencha uma vez: as mensagens já saem com o nome, o comercial e a saudação.</span></div>
+      <div class="fu-campos-h"><b>Dados do cliente</b><span>Preencha uma vez: as mensagens já saem com os dados e a saudação.</span></div>
       <div class="fu-grid">
-        <label>Nome do cliente<input data-fs="nome" value="${esc(V.nome)}" placeholder="Ex.: Carlos" autocomplete="off" oninput="fsCampo(this)"></label>
-        <label>Comercial que fez a demo / contato<input data-fs="comercial" value="${esc(V.comercial)}" placeholder="Ex.: Thyago" autocomplete="off" oninput="fsCampo(this)"></label>
-        <label>Seu nome (SDR)<input data-fs="sdr" value="${esc(V.sdr)}" placeholder="Ex.: Beatriz" autocomplete="off" oninput="fsCampo(this)"></label>
+        ${fsCampos().map(c=>`<label>${esc(c.r)}<input data-fs="${c.id}" value="${esc(V.v[c.id]||'')}"${c.ex?` placeholder="Ex.: ${esc(c.ex)}"`:''} maxlength="200" autocomplete="off" oninput="fsCampo(this)"></label>`).join('')}
         <label>Saudação<select data-fs="saud" onchange="fsCampo(this)">${[['auto','Automática (pelo horário)'],['Bom dia','Bom dia'],['Boa tarde','Boa tarde'],['Boa noite','Boa noite']].map(([v,l])=>`<option value="${v}"${V.saud===v?' selected':''}>${l}</option>`).join('')}</select></label>
+        <label>Início da cadência (D0)<input type="date" data-fs="ini" value="${esc(V.ini)}" onchange="fsCampo(this)"></label>
       </div>
-      <p class="fs-dica" id="fsDica" aria-live="polite">${esc(fsDicaTexto(tr))}</p>
-      <div class="fu-acoes"><button class="btn-copy" onclick="fsCopiarTudo(this)">Copiar toda a sequência</button><button class="btn-sec" onclick="fsLimpar()">Limpar dados</button></div>
+      <p class="fs-dica" id="fsDica" aria-live="polite">${fsDicaHTML(tr)}</p>
+      ${fsTagsHTML()}
+      <div class="fu-cad" id="fsCad">${fsCadHTML(tr)}</div>
+      <div class="fu-acoes"><button class="btn-copy" onclick="fsCopiarTudo(this)">Copiar toda a sequência</button><button class="btn-copy" onclick="fsAgenda(this)">Copiar agenda</button><button class="btn-sec" onclick="fsLimpar()">Limpar dados</button></div>
     </div>
     <div class="fu-linha fs-linha" id="fsLinha">${fsLinhaHTML(tr)}</div>
-    <div class="fu-passos" id="fsPassos">${tr.msgs.map((m,i)=>fsPassoHTML(tr,m,i)).join('')}</div>`;
+    <div class="fu-passos" id="fsPassos">${fsPassosHTML(tr)}</div>`; }
+const fsPassosHTML=tr=>tr.msgs.length?tr.msgs.map((m,i)=>fsPassoHTML(tr,m,i)).join(''):'<div class="empty">Nenhum contato nesta cadência ainda. Use “Incluir contato”.</div>';
+function renderFsdr(){
+  const L=fsTrs(), extra=['mat','boas'].includes(state.fsTab)?state.fsTab:'', tr=extra?null:fsTr(), fim=Math.max(0,...L.flatMap(t=>t.msgs.map(m=>m.dia||0))), maior=Math.max(0,...L.flatMap(t=>fsNumeros(t.msgs).map(x=>x.n)));
+  const aba=(id,n,cont)=>{ const on=extra?extra===id:!!tr&&tr.id===id; return `<div class="tab ${on?'active':''}" role="tab" aria-selected="${on}" tabindex="0" onclick="fsAba('${id}')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();fsAba('${id}')}">${n}${cont==null?'':`<span class="fs-n">${cont}</span>`}</div>`; };
+  $('#view').innerHTML=`<div class="crumb"><a onclick="go('home')">Visão geral</a> / Follow-up SDR</div>
+    <div class="t-head"><div><div class="eyebrow">Trilha de follow-up · SDR</div>${T('h1','fs.title','Follow-up do SDR')}${T('p','fs.lead','Escolha a aba conforme a situação do lead, preencha os dados do cliente uma vez e copie a mensagem pronta para colar no WhatsApp. Nome, comercial e saudação já entram sozinhos.','class="lead"')}</div>
+    <div class="rule"><div class="q">“</div><div class="t"><small>Regra de ouro</small>${T('b','fs.regra.b','Uma situação, uma aba, uma mensagem por vez.')}${T('p','fs.regra.p','Comece por um dos modelos de abertura. Sem resposta, mande um conteúdo e um caso real antes de pedir retorno. Por último, o encerramento.')}</div></div></div>
+    <div class="pb-stats">${[[maior,'contatos por lead'],[fim,'dias da abertura ao último contato'],[L.length,'cadências por situação do lead'],[FS_N(),'mensagens prontas']].map((s,i)=>`<div class="pb-stat ${i===3?'hl':''}"><b>${s[0]}</b><span>${s[1]}</span></div>`).join('')}</div>
+    <div class="tabs fs-abas" role="tablist">${L.map(x=>aba(x.id,esc(x.n),x.msgs.length)).join('')}${aba('mat','Conteúdos para enviar')}${aba('boas','Boas práticas')}</div>
+    ${extra==='mat'?fuMatHTML():extra==='boas'?fuBoasHTML('fs.bp',FS_BOAS):tr?fsCadenciaHTML(tr):`<div class="fu-campos">${fsCadVaziaHTML()}</div>`}`;
+  abaAVista();
 }
+/* todas as cadências foram tiradas: dá para voltar ou criar */
+function fsCadVaziaHTML(){ const C=fsCfg(fsChave()), f=C.fora.map(id=>fsBase().find(x=>x.id===id)).filter(Boolean);
+  return `<div class="fu-campos-h"><b>Nenhuma cadência</b><span>Volte uma das que foram tiradas ou crie outra.</span></div><div class="fu-dores">${f.map(a=>`<button type="button" class="chip" onclick="fsAbaVoltar('${a.id}')">＋ ${esc(a.n)}</button>`).join('')}</div><div class="fu-cad-a"><button class="btn-sec" onclick="fsAbaNova()">＋ Nova cadência</button></div>`; }
 function fsAba(id){ state.fsTab=id; render(); }
-/* campos: atualiza só as mensagens e o aviso, para não perder o foco do campo */
-function fsAtualizar(){ const tr=fsTr(), p=$('#fsPassos'), d=$('#fsDica'); if(p) p.innerHTML=tr.msgs.map((m,i)=>fsPassoHTML(tr,m,i)).join(''); if(d) d.textContent=fsDicaTexto(tr); }
-function fsCampo(el){ const k=el.dataset.fs; fsV()[k]=el.value; if(k==='sdr'){ try{ localStorage.setItem(FS_SDR_KEY,el.value.trim()); }catch(e){} } fsAtualizar(); }
-function fsLimpar(){ const V=fsV(); V.nome=''; V.comercial=''; render(); toast('Dados do cliente limpos'); }
+/* campos: atualiza só as mensagens e os avisos, para não perder o foco do campo */
+function fsAtualizar(){ const tr=fsTr(), p=$('#fsPassos'), d=$('#fsDica'), l=$('#fsLinha'); if(!tr) return; if(p) p.innerHTML=fsPassosHTML(tr); if(l) l.innerHTML=fsLinhaHTML(tr); if(d) d.innerHTML=fsDicaHTML(tr); }
+function fsCampo(el){ const k=el.dataset.fs, V=fsV(); if(k==='saud') V.saud=el.value; else if(k==='ini'){ if(!fuData(el.value)) return; V.ini=el.value; } else V.v[k]=el.value;
+  if(k==='sdr'){ try{ localStorage.setItem(FS_SDR_KEY,el.value.trim()); }catch(e){} } fsAtualizar(); }
+function fsLimpar(){ const sdr=fsV().v.sdr; state.fsV=null; fsV().v.sdr=sdr; render(); toast('Dados do cliente limpos'); }
 function fsIr(i){ const el=document.getElementById('fs-p-'+i); if(el) el.scrollIntoView({behavior:'smooth',block:'start'}); }
+function fsMatTrocar(sel){ const tr=fsTr(), id=sel.dataset.fsmat, i=tr.msgs.findIndex(m=>m.id===id), el=document.getElementById('fs-p-'+i); if(!el) return; fsV().mat[tr.id+'.'+id]=sel.value;
+  el.outerHTML=fsPassoHTML(tr,tr.msgs[i],i); const n=document.querySelector(`[data-fsmat="${id}"]`); if(n) n.focus({preventScroll:true}); }
 function fsTexto(tr,m){ const el=document.getElementById('fs-'+tr.id+'-'+m.id); return el?el.innerText.replace(/\n{3,}/g,'\n\n').trim():''; }
-function fsCopiarMsg(tid,mid,btn){ const tr=FS_TR.find(x=>x.id===tid), m=tr&&tr.msgs.find(x=>x.id===mid); if(!m) return; const f=fsFaltam(tr,[m]);
+function fsCopiarMsg(mid,btn){ const tr=fsTr(), m=tr.msgs.find(x=>x.id===mid); if(!m) return; const f=fsFaltam(tr,[m]);
   fuCopiar(fsTexto(tr,m),btn); if(f.length) toast('Copiado, mas falta preencher: '+f.join(', ')); }
 function fsCopiarTudo(btn){ const tr=fsTr(), f=fsFaltam(tr,tr.msgs);
-  fuCopiar(tr.msgs.map((m,i)=>`${i+1}. ${desesc(fsTitulo(tr,m)).replace(/\s+/g,' ')}\n${fsTexto(tr,m)}`).join('\n\n———\n\n'),btn); toast(f.length?'Sequência copiada, mas falta preencher: '+f.join(', '):'Sequência da aba copiada'); }
+  fuCopiar(tr.msgs.map((m,i)=>`${fsNumTxt(tr.msgs,i)}${desesc(fsTitulo(tr,m)).replace(/\s+/g,' ')} (${fsDiaTxt(m.dia)})\n${fsTexto(tr,m)}`).join('\n\n———\n\n'),btn); toast(f.length?'Sequência copiada, mas falta preencher: '+f.join(', '):'Sequência da aba copiada'); }
+function fsAgenda(btn){ const tr=fsTr(), V=fsV(), N=fsNumeros(tr.msgs);
+  fuCopiar(`Follow-up SDR${fsVal('nome')?' · '+fsVal('nome'):''} · ${tr.n}\n`+tr.msgs.map((m,i)=>{ const x=N[i]; if(!x.n||x.op) return ''; const {d}=fuDiaDe(V.ini,m.dia); return `${fsDiaTxt(m.dia)} · ${FU_SEM[d.getDay()]}, ${fuDdmm(d)} · Follow-up ${x.n}: ${desesc(fsTitulo(tr,m)).replace(/^(Abertura): modelo 1$/,'$1')}`; }).filter(Boolean).join('\n'),btn); }
 function fsAbrir(tab,i){ state.fsTab=tab; go('fusdr'); setTimeout(()=>fsIr(i),80); }
+/* modo edição: põe a tag onde está o cursor (ou no fim da mensagem) */
+function fsInserir(id,t){ const el=document.getElementById(id); if(!el) return; const s=getSelection();
+  if(!s.rangeCount||!el.contains(s.getRangeAt(0).commonAncestorContainer)){ el.focus(); const r=document.createRange(); r.selectNodeContents(el); r.collapse(false); s.removeAllRanges(); s.addRange(r); }
+  document.execCommand('insertText',false,t); }
+/* ao sair de um texto que mudou: a tag digitada fica destacada como as outras (roda antes de salvar) */
+document.addEventListener('focusout',e=>{ const el=e.target.closest&&e.target.closest('.fu-msg[data-tk^="fs."]'); if(!el||!state.edit||el.contentEditable!=='true') return;
+  const k=el.dataset.tk; if(!el._salvou&&valorDoCampo(el)===(img('txt:'+k)||DEF[k]||'').trim()) return;
+  el.innerHTML=el.innerHTML.replace(new RegExp('(?:<span class="var">)?'+FS_RE+'(?:</span>)?','g'),(x,t)=>fsTag(t)?`<span class="var">[${t}]</span>`:x); },true);
+
+/* ---------- incluir, tirar e mudar os dias dos contatos e das cadências ---------- */
+const fsDiaOk=el=>{ const v=el.value.trim(); return !el.validity.badInput&&(v===''||(Number.isInteger(+v)&&+v>=0&&+v<=FS_DIA_MAX)); };
+function fsDia(el){ el.dataset.mudou='1'; if(!fsDiaOk(el)) return; const id=el.dataset.fsdia, t=fsTr().id, v=el.value.trim();
+  fsMudar(C=>{ fsAb(C,t).dias[id]=v===''?null:+v; },true); fsAtualizar(); }
+/* ao sair do campo: arruma a ordem e volta o que não vale, depois do clique que tirou o foco */
+function fsDiaFim(el){ if(!el.dataset.mudou) return; if(!fsDiaOk(el)) toast('Use de 0 a '+FS_DIA_MAX+' dias, ou deixe vazio para a mensagem ficar avulsa.');
+  setTimeout(()=>{ const cx=$('#fsCad'), tr=fsTr(), f=document.activeElement, id=cx&&cx.contains(f)?f.dataset.fsdia:''; if(!cx||!tr) return; cx.innerHTML=fsCadHTML(tr);
+    const n=id&&cx.querySelector(`[data-fsdia="${id}"]`); if(n) n.focus({preventScroll:true}); },250); }
+async function fsContato(id){ const tr=fsTr(), C=fsCfg(fsChave()), at=id?(C.abas[tr.id]||{mais:[]}).mais.find(m=>m.id===id):null, E=state.edit; if(id&&!at) return;
+  const vale=tr.msgs.find(m=>m.id===id), ult=Math.max(0,...tr.msgs.map(m=>m.dia||0)), dia=at?(vale?vale.dia:at.dia):tr.msgs.length?Math.min(FS_DIA_MAX,ult+3):0;
+  const r=await Dlg.pedir({titulo:at?'Editar contato':'Incluir contato', icone:at?'lapis':'mais', texto:`Entra na cadência <b>${esc(tr.n)}</b>${E?', para o time todo.':', só para você.'}`, ok:at?'Salvar':'Incluir contato', campos:[
+    ...(at?[]:[{k:'mod', tipo:'modelos', rotulo:'Começar por um modelo', modelos:FS_MODELOS.map(m=>({n:m.n, v:{t:m.t, obj:m.obj, msg:m.msg, dica:m.dica}}))}]),
+    {k:'dia', rotulo:'Dias depois do início', valor:dia==null?'':dia, numero:true, max:3, placeholder:'avulsa', ajuda:'0 é o dia do início. Vazio deixa a mensagem avulsa, para usar quando precisar.'},
+    {k:'t', rotulo:'Título', valor:at?at.t:'', placeholder:'Ex.: Terceira tentativa', obrigatorio:true, max:80},
+    {k:'obj', rotulo:'Objetivo', valor:at?at.obj:'', placeholder:'Ex.: Pedir um retorno.', opcional:true, max:120},
+    {k:'msg', rotulo:'Mensagem', tipo:'textarea', linhas:9, valor:at?at.msg:'', placeholder:'Oi, [Nome], tudo bem?', obrigatorio:true, inserir:fsCampos().map(c=>c.k).concat(['Saudação','saudação','Material']).map(k=>'['+k+']'), ajuda:'Com a tag [Material], o contato ganha a lista de materiais, como no Follow-up.'},
+    {k:'dica', rotulo:'Como fazer', valor:at?at.dica:'', placeholder:'Ex.: Sem resposta até o dia seguinte, ligue.', opcional:true, max:300}],
+    validar:v=>v.dia!==''&&!(/^\d+$/.test(v.dia)&&+v.dia<=FS_DIA_MAX)?{erro:'Use de 0 a '+FS_DIA_MAX+' dias, ou deixe vazio.',campo:'dia'}:null}); if(!r) return;
+  const novo={id:id||uid('c'), dia:r.dia===''?null:+r.dia, t:r.t, obj:r.obj||'', canal:at?at.canal:'', dica:r.dica||'', msg:r.msg, mat:at?at.mat:(FS_MODELOS.find(x=>x.t===r.t)||{}).mat||''};
+  fsMudar(C=>{ const c=fsAb(C,tr.id), i=c.mais.findIndex(m=>m.id===novo.id); delete c.dias[novo.id]; if(i<0) c.mais.push(novo); else c.mais[i]=novo; });
+  toast(at?'Contato salvo ✓':'Contato incluído na cadência ✓'); const t2=fsTr(), p=t2.msgs.findIndex(m=>m.id===novo.id); if(!at&&p>=0) setTimeout(()=>fsIr(p),80); }
+async function fsContatoTirar(id){ const tr=fsTr(), m=tr.msgs.find(x=>x.id===id); if(!m) return;
+  if(m.novo===fsDono()){ if(!(await Dlg.confirmar({titulo:'Excluir este contato?', texto:`${dlgNome(desesc(fsTitulo(tr,m)))} e a mensagem dele são apagados.`, ok:'Excluir contato'}))) return;
+    fsMudar(C=>{ const c=fsAb(C,tr.id); c.mais=c.mais.filter(x=>x.id!==id); delete c.dias[id]; }); toast('Contato excluído'); return; }
+  fsMudar(C=>{ const c=fsAb(C,tr.id); if(!c.fora.includes(id)) c.fora.push(id); }); toast('Contato tirado. Dá para voltar em “Tirados desta cadência”.'); }
+function fsContatoVoltar(id){ const t=fsTr().id; fsMudar(C=>{ const c=fsAb(C,t); c.fora=c.fora.filter(x=>x!==id); }); toast('Contato de volta à cadência ✓'); }
+async function fsVoltar(){ const tr=fsTr(); if(!(await Dlg.confirmar({titulo:state.edit?'Voltar à cadência original?':'Voltar à cadência do time?', icone:'volta', texto:`Os dias mudados, os contatos tirados e os incluídos ${state.edit?'pelo time':'por você'} em ${dlgNome(tr.n)} são desfeitos.`, ok:'Voltar'}))) return; fsMudar(C=>{ delete C.abas[tr.id]; }); toast('Cadência de volta ao padrão ✓'); }
+const fsAbaCampos=a=>[{k:'n', rotulo:'Situação do lead (nome da aba)', valor:a?a.n:'', placeholder:'Ex.: Pediu para falar depois', obrigatorio:true, max:40},{k:'cad', rotulo:'Nome da cadência', valor:a?a.cad:'', placeholder:'Ex.: Biaretomada', opcional:true, max:40}];
+async function fsAbaNova(){ const tr=fsTr(), E=state.edit, DE='Copiar os contatos desta aba';
+  const r=await Dlg.pedir({titulo:'Nova cadência', icone:'aba', texto:E?'Ela aparece para o time todo.':'Ela aparece só para você.', ok:'Criar cadência', campos:[...fsAbaCampos(),{k:'d', rotulo:'Quando usar', placeholder:'Ex.: O lead pediu para retomar no mês que vem.', opcional:true, max:300},...(tr?[{k:'de', tipo:'opcoes', rotulo:'Começar com', opcoes:['Sem contatos',DE]}]:[])]}); if(!r) return;
+  const id=uid('a'), mais=r.de===DE?tr.msgs.map(m=>{ const k='fs.'+tr.id+'.'+m.id, p=(c,d)=>fsPlano(txt(k+c,d)).trim(); return {id:uid('c'), dia:m.dia, t:p('.t',fsPad(m,'t')), obj:p('.obj',fsPad(m,'obj')||''), canal:p('.canal',fsPad(m,'canal')||''), dica:p('.dica',fsPad(m,'dica')||''), msg:p('.msg',fsPad(m,'msg')), mat:m.mat||(m.mats||[])[0]||''}; }):[];
+  state.fsTab=id; fsMudar(C=>{ C.novas.push({id, n:r.n, cad:r.cad, d:r.d}); if(mais.length) fsAb(C,id).mais=mais; }); toast('Cadência criada ✓'); }
+async function fsAbaEditar(){ const tr=fsTr(), r=await Dlg.pedir({titulo:'Renomear cadência', icone:'lapis', ok:'Salvar', campos:fsAbaCampos(tr)}); if(!r) return; fsMudar(C=>{ const a=C.novas.find(x=>x.id===tr.id); if(a){ a.n=r.n; a.cad=r.cad; } }); toast('Nome salvo ✓'); }
+async function fsAbaTirar(){ const tr=fsTr(), meu=tr.novo===fsDono();
+  if(!(await Dlg.confirmar({titulo:meu?'Excluir esta cadência?':'Tirar esta cadência?', texto:`${dlgNome(tr.n)} sai das abas${state.edit?' do time todo':''}. ${meu?'Os contatos e as mensagens dela são apagados.':'Dá para voltar em “Cadências tiradas”.'}`, ok:meu?'Excluir cadência':'Tirar cadência'}))) return;
+  state.fsTab=''; fsMudar(C=>{ if(meu){ C.novas=C.novas.filter(x=>x.id!==tr.id); delete C.abas[tr.id]; } else C.fora.push(tr.id); }); toast(meu?'Cadência excluída':'Cadência tirada'); }
+function fsAbaVoltar(id){ state.fsTab=id; fsMudar(C=>{ C.fora=C.fora.filter(x=>x!==id); }); toast('Cadência de volta ✓'); }
+/* tags */
+async function fsTagNova(k){ const r=await Dlg.pedir({titulo:'Nova tag', icone:'mais', texto:`Vira um campo em <b>Dados do cliente</b>${state.edit?', para o time todo':', só para você'}. O que for preenchido entra no lugar da tag nas mensagens.`, ok:'Criar tag', campos:[
+    {k:'k', rotulo:'Tag', valor:k||'', placeholder:'Ex.: Loja', obrigatorio:true, max:30, previa:v=>`Na mensagem, escreva <b>[${esc(v.replace(/[\[\]]/g,'').trim()||'Loja')}]</b>.`},
+    {k:'r', rotulo:'Nome do campo', placeholder:'Ex.: Nome da loja', opcional:true, max:60},{k:'ex', rotulo:'Exemplo para mostrar no campo', placeholder:'Ex.: Auto Center Silva', opcional:true, max:60}],
+    validar:v=>{ const n=v.k.replace(/[\[\]]/g,'').trim(); if(!/^[\p{L}\d][\p{L}\d _.-]*$/u.test(n)) return {erro:'Use só letras, números e espaços na tag.',campo:'k'}; if(FS_RESERVADAS.includes(norm(n))||fsCampos().some(c=>norm(c.k)===norm(n))) return {erro:'Essa tag já existe.',campo:'k'}; }}); if(!r) return;
+  const n=r.k.replace(/[\[\]]/g,'').replace(/\s+/g,' ').trim(), id=uid('t'); fsMudar(C=>{ C.tags.push({id, k:n, r:r.r||n, ex:r.ex}); }); toast('Tag ['+n+'] criada ✓'); const el=document.querySelector(`[data-fs="${id}"]`); if(el) el.focus({preventScroll:true}); }
+async function fsTagEditar(id){ const t=fsCfg(fsChave()).tags.find(x=>x.id===id); if(!t) return; const r=await Dlg.pedir({titulo:'Campo da tag ['+t.k+']', icone:'lapis', ok:'Salvar', campos:[{k:'r', rotulo:'Nome do campo', valor:t.r, obrigatorio:true, max:60},{k:'ex', rotulo:'Exemplo para mostrar no campo', valor:t.ex, opcional:true, max:60}]}); if(!r) return;
+  fsMudar(C=>{ const x=C.tags.find(y=>y.id===id); if(x){ x.r=r.r; x.ex=r.ex; } }); toast('Campo salvo ✓'); }
+async function fsTagTirar(id){ const t=fsCfg(fsChave()).tags.find(x=>x.id===id); if(!t) return; const n=fsTrs().reduce((a,tr)=>a+tr.msgs.filter(m=>fsUsa(tr,m).some(x=>(fsTag(x)||{}).id===id)).length,0);
+  if(!(await Dlg.confirmar({titulo:'Remover a tag ['+t.k+']?', texto:n?`O campo some, e ${n===1?'a mensagem que usa':'as '+n+' mensagens que usam'} <b>[${esc(t.k)}]</b> ${n===1?'fica':'ficam'} com a tag sem preencher.`:'O campo some de Dados do cliente. Nenhuma mensagem usa essa tag.', ok:'Remover tag'}))) return; fsMudar(C=>{ C.tags=C.tags.filter(x=>x.id!==id); }); toast('Tag removida'); }
+
 /* busca do topo: as mensagens de todas as abas */
 function fsBusca(q){ const r=[], ws=q.split(/\s+/);
-  FS_TR.forEach(tr=>tr.msgs.forEach((m,i)=>{ const k='fs.'+tr.id+'.'+m.id;
-    const hay=norm(strip(txt(k+'.t',m.t)+' '+txt(k+'.tag',m.tag)+' '+txt(k+'.msg',m.msg))+' '+tr.n+' '+tr.cad+' follow-up follow up followup sdr mensagem whatsapp');
+  fsTrs().forEach(tr=>tr.msgs.forEach((m,i)=>{ const hay=norm(fsTitulo(tr,m)+' '+strip(txt('fs.'+tr.id+'.'+m.id+'.obj',fsPad(m,'obj')||''))+' '+fsMsgTxt(tr,m)+' '+tr.n+' '+tr.cad+' follow-up follow up followup sdr mensagem whatsapp');
     if(ws.every(w=>hay.includes(w))) r.push({tr,m,i}); }));
   return r; }
-function fsBuscaHTML(q){ if(NOV) return ''; const r=fsBusca(q); return r.length?`<div class="section-title" style="margin-top:24px">Follow-up SDR (${r.length})</div><div class="fu-busca">${r.map(({tr,m,i})=>`<a class="fu-res" onclick="fsAbrir('${tr.id}',${i})"><b>${esc(tr.n)} · ${strip(txt('fs.'+tr.id+'.'+m.id+'.tag',m.tag)).trim()}</b><span>${i+1}. ${fsTitulo(tr,m)}</span></a>`).join('')}</div>`:''; }
+function fsBuscaHTML(q){ if(NOV) return ''; const r=fsBusca(q); return r.length?`<div class="section-title" style="margin-top:24px">Follow-up SDR (${r.length})</div><div class="fu-busca">${r.map(({tr,m,i})=>`<a class="fu-res" onclick="fsAbrir('${tr.id}',${i})"><b>${esc(tr.n)} · ${fsDiaTxt(m.dia)}</b><span>${fsNumTxt(tr.msgs,i)}${fsTitulo(tr,m)}</span></a>`).join('')}</div>`:''; }
 /* materiais do módulo dentro dos tópicos */
 const modMats = mid => getL().mats.filter(m=>m.mod===mid);
 
@@ -3789,11 +3920,15 @@ function setImg(k,file){
 async function delImg(k){ if(!(await Dlg.confirmar({titulo:'Remover este print?', texto:'O espaço do print continua aí para você colocar outro.', ok:'Remover print'}))) return; USER[k]=''; DB.put(k,''); rerender(); }
 function toast(t){ let el=$('#toast'); if(!el){el=document.createElement('div');el.id='toast';document.body.appendChild(el);} el.textContent=t; el.classList.add('on'); clearTimeout(el._t); el._t=setTimeout(()=>el.classList.remove('on'),2200); }
 const SOURCE = '<!DOCTYPE html>\n'+document.documentElement.outerHTML;
+/* a página para baixar, com o cadencia-sdr.js dentro: a cópia abre sem internet e sem o site */
+async function fonteInteira(){ const tag='<script src="/cadencia-sdr.js"><\/script>', r=await fetch('/cadencia-sdr.js'); if(!r.ok) throw new Error('cadencia-sdr.js: '+r.status);
+  const js=await r.text(); return SOURCE.replace(tag,()=>'<script>'+js.replace(/<\/script/gi,'<\\/script')+'<\/script>'); }
 async function exportFile(){
-  const merged={...IMAGES}; for(const k in USER){ if(/^(declidas:|dec:avisadas$)/.test(k)) continue; /* quem leu cada diretriz fica só no servidor */ if(USER[k]) merged[k]=USER[k]; else delete merged[k]; }
+  let fonte; try{ fonte=await fonteInteira(); }catch(e){ console.error(e); toast('Não consegui baixar agora. Tente de novo.'); return; }
+  const merged={...IMAGES}; for(const k in USER){ if(/^(declidas:|dec:avisadas$|cadsdr:)/.test(k)) continue; /* quem leu cada diretriz e a cadência de cada SDR ficam só no servidor */ if(USER[k]) merged[k]=USER[k]; else delete merged[k]; }
   await embutir(merged);
   const embed='<script id="embed">window.EMBED='+JSON.stringify(merged)+';window.START_EDIT=false;<\/script>';
-  const out=SOURCE.replace(/<script id="embed">[\s\S]*?<\/script>/, ()=>embed);
+  const out=fonte.replace(/<script id="embed">[\s\S]*?<\/script>/, ()=>embed);
   const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([out],{type:'text/html'}));
   a.download='FAQ_ProcessosComerciais_Revenda_Mais.html'; document.body.appendChild(a); a.click(); a.remove();
   toast('Arquivo baixado com todos os prints ✓');
@@ -4162,6 +4297,7 @@ function simVoltar(){ if(!qEdSair(simVoltar)) return; state.simSel=null; render(
 addEventListener('beforeunload',e=>{ if(state.qEd&&state.qEd.sujo){ e.preventDefault(); e.returnValue=''; } });
 /* ---------- JANELAS DO SITE: no lugar do prompt, confirm e alert do navegador ---------- */
 // Dlg.pedir({titulo, texto, icone, campos:[{k, rotulo, valor, tipo:'texto'|'url'|'textarea'|'opcoes'|'data', opcoes, sugestoes, placeholder, ajuda, obrigatorio, previa}], ok, extra, validar})
+//   também: tipo 'modelos' com modelos:[{n, v:{campo: texto}}] (preenche outros campos), inserir:[textos] (põe no cursor) e numero:true
 //   devolve os valores ({k: texto}) ou null se a pessoa cancelou; com extra, o botão da esquerda devolve {extra:true}
 // Dlg.texto({titulo, rotulo, valor, ok}) → texto ou null · Dlg.confirmar({titulo, texto, ok, perigo}) → true/false
 const DLG_IC={
@@ -4181,11 +4317,12 @@ const DLG_IC={
 const Dlg={ atual:null,
   url(x){ x=String(x||'').trim(); if(!x) return ''; if(/^\s*(javascript|data|vbscript):/i.test(x)) return ''; return /^(https?:|mailto:|tel:|\/|#)/i.test(x)?x:'https://'+x; },
   campo(c,i){ const id='dlg-c'+i, v=c.valor==null?'':String(c.valor), ph=c.placeholder?` placeholder="${esc(c.placeholder)}"`:'';
+    if(c.tipo==='modelos') return `<div class="dlg-campo" data-k="${c.k}"><span class="dlg-rot">${esc(c.rotulo)}</span><div class="dlg-sug">${c.modelos.map((m,j)=>`<button type="button" data-mod="${j}" data-de="${c.k}">${esc(m.n)}</button>`).join('')}</div></div>`;
     let ctl;
     if(c.tipo==='textarea') ctl=`<textarea id="${id}" name="${c.k}" rows="${c.linhas||4}"${ph} maxlength="${c.max||4000}">${esc(v)}</textarea>`;
     else if(c.tipo==='opcoes') ctl=`<div class="dlg-ops" role="radiogroup" aria-labelledby="${id}">${c.opcoes.map(o=>`<label class="dlg-op"><input type="radio" name="${c.k}" value="${esc(o)}"${(v||c.opcoes[0])===o?' checked':''}><span>${esc(o)}</span></label>`).join('')}</div>`;
-    else ctl=`<input id="${id}" name="${c.k}" type="${c.tipo==='data'?'date':'text'}"${c.tipo==='url'?' inputmode="url" autocapitalize="off" spellcheck="false"':''} value="${esc(v)}"${ph} maxlength="${c.max||400}" autocomplete="off">`;
-    const sug=(c.sugestoes||[]).length?`<div class="dlg-sug">${c.sugestoes.map(x=>`<button type="button" data-sug="${esc(x)}" data-para="${c.k}"${x===v?' class="on"':''}>${esc(x)}</button>`).join('')}</div>`:'';
+    else ctl=`<input id="${id}" name="${c.k}" type="${c.tipo==='data'?'date':'text'}"${c.tipo==='url'?' inputmode="url" autocapitalize="off" spellcheck="false"':c.numero?' inputmode="numeric"':''} value="${esc(v)}"${ph} maxlength="${c.max||400}" autocomplete="off">`;
+    const sug=(c.sugestoes||[]).length?`<div class="dlg-sug">${c.sugestoes.map(x=>`<button type="button" data-sug="${esc(x)}" data-para="${c.k}"${x===v?' class="on"':''}>${esc(x)}</button>`).join('')}</div>`:(c.inserir||[]).length?`<div class="dlg-sug" aria-label="Inserir na mensagem">${c.inserir.map(x=>`<button type="button" data-ins="${esc(x)}" data-em="${c.k}">${esc(x)}</button>`).join('')}</div>`:'';
     const rot=!c.rotulo?'':c.tipo==='opcoes'?`<span class="dlg-rot" id="${id}">${esc(c.rotulo)}</span>`:`<label class="dlg-rot" for="${id}">${esc(c.rotulo)}${c.opcional?' <i>(opcional)</i>':''}</label>`;
     return `<div class="dlg-campo" data-k="${c.k}">${rot}${ctl}${sug}${c.ajuda?`<small class="dlg-aj">${c.ajuda}</small>`:''}${c.previa?'<div class="dlg-previa"></div>':''}</div>`; },
   pedir(o){ if(Dlg.atual) Dlg.atual.fim(null);
@@ -4199,7 +4336,7 @@ const Dlg={ atual:null,
         <div class="dlg-bts">${o.extra?`<button type="button" class="dlg-bt dlg-extra">${esc(o.extra)}</button>`:''}${o.so?'':`<button type="button" class="dlg-bt dlg-nao">${esc(o.cancelar||'Cancelar')}</button>`}<button type="submit" class="dlg-bt dlg-sim">${esc(o.ok||'OK')}</button></div></form>`;
       document.body.appendChild(fundo);
       const f=fundo.firstElementChild, erroEl=f.querySelector('.dlg-erro');
-      const valores=()=>{ const v={}; campos.forEach(c=>{ if(c.tipo==='opcoes'){ const r=f.querySelector(`input[name="${c.k}"]:checked`); v[c.k]=r?r.value:''; } else { const x=f.elements[c.k].value.trim(); v[c.k]=c.tipo==='url'?Dlg.url(x):x; } }); return v; };
+      const valores=()=>{ const v={}; campos.forEach(c=>{ if(c.tipo==='modelos') return; if(c.tipo==='opcoes'){ const r=f.querySelector(`input[name="${c.k}"]:checked`); v[c.k]=r?r.value:''; } else { const x=f.elements[c.k].value.trim(); v[c.k]=c.tipo==='url'?Dlg.url(x):x; } }); return v; };
       const erro=(msg,k)=>{ erroEl.textContent=msg; erroEl.hidden=!msg; f.querySelectorAll('[aria-invalid]').forEach(x=>x.removeAttribute('aria-invalid'));
         const el=k&&f.elements[k]; if(el&&el.focus){ el.setAttribute('aria-invalid','true'); el.focus(); } f.classList.remove('treme'); void f.offsetWidth; if(msg) f.classList.add('treme'); };
       const previa=c=>{ const box=f.querySelector(`.dlg-campo[data-k="${c.k}"] .dlg-previa`); if(box) box.innerHTML=c.previa(f.elements[c.k].value.trim())||''; };
@@ -4221,6 +4358,12 @@ const Dlg={ atual:null,
       const nao=f.querySelector('.dlg-nao'); if(nao) nao.onclick=()=>fim(null);
       const ex=f.querySelector('.dlg-extra'); if(ex) ex.onclick=()=>fim({extra:true});
       let baixou=null; fundo.addEventListener('mousedown',e=>{ baixou=e.target; }); fundo.addEventListener('click',e=>{ if(e.target===fundo&&baixou===fundo) fim(null); });
+      f.addEventListener('click',e=>{ const b=e.target.closest('[data-ins],[data-mod]'); if(!b) return;
+        if(b.dataset.ins){ const el=f.elements[b.dataset.em]; el.setRangeText(b.dataset.ins,el.selectionStart,el.selectionEnd,'end'); el.dispatchEvent(new Event('input',{bubbles:true})); el.focus(); return; }
+        const M=campos.find(c=>c.k===b.dataset.de).modelos, v=M[+b.dataset.mod].v;
+        const meu=Object.keys(v).find(k=>{ const x=f.elements[k].value.trim(); return x&&!M.some(m=>m.v[k]===x); });   // não apaga o que a pessoa escreveu
+        if(meu) return erro('Apague o que você escreveu para começar por um modelo.',meu);
+        erro(''); Object.keys(v).forEach(k=>{ f.elements[k].value=v[k]; }); f.querySelectorAll('[data-mod]').forEach(x=>x.classList.toggle('on',x===b)); });
       f.addEventListener('click',e=>{ const b=e.target.closest('[data-sug]'); if(!b) return; const el=f.elements[b.dataset.para]; el.value=b.dataset.sug; el.dispatchEvent(new Event('input',{bubbles:true})); el.focus(); });
       f.addEventListener('input',e=>{ erro(''); const c=campos.find(x=>x.k===e.target.name); if(!c) return; if(c.previa) previa(c);
         if(c.sugestoes) f.querySelectorAll(`[data-para="${c.k}"]`).forEach(b=>b.classList.toggle('on',b.dataset.sug===e.target.value.trim())); });
@@ -4263,7 +4406,7 @@ if(!window.NOVATO){ try{ const m=localStorage.getItem('rm_processos_edicao')??lo
 syncEditUI();
 if(NO_SITE){ RM.sessao.aoMudar(semEdicaoSemPermissao); RM.sessao.pronto.then(semEdicaoSemPermissao); }
 // /processos?aba=dec (a entrada abre #processos/dec, como no "Ver em Decisões e diretrizes" da janela da diretriz)
-(()=>{ const a=new URLSearchParams(location.search).get('aba'); if(a&&TOP_DEF[a]) state.view=a; })();
+(()=>{ const q=new URLSearchParams(location.search), a=q.get('aba'); if(a&&TOP_DEF[a]) state.view=a; if(a==='fusdr'&&q.get('cad')) state.fsTab=q.get('cad'); })();
 DB.open().then(()=>DB.all()).then(u=>{ USER=u; render(); });
 render();
 </script>
