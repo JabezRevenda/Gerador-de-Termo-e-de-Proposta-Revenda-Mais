@@ -240,7 +240,7 @@
   .btn-copy.ok{background:#16A34A;border-color:#16A34A}
   .tpl pre{white-space:pre-wrap;font-family:inherit;font-size:13.3px;line-height:1.6;background:var(--g1);border-radius:10px;padding:16px 18px;color:var(--text-heading, #2a2a2a)}
   .tpl .var{background:var(--no-bg, #FFE7EC);color:var(--red);font-weight:600;border-radius:4px;padding:0 3px}
-  #toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(20px);background:var(--black);color:#fff;padding:11px 18px;border-radius:30px;font-size:13px;opacity:0;transition:all .25s;z-index:60;pointer-events:none}
+  #toast{position:fixed;bottom:24px;left:calc(50% + var(--rm-menu-l,0px)/2);transform:translateX(-50%) translateY(20px);background:var(--black);color:#fff;padding:11px 18px;border-radius:30px;font-size:13px;opacity:0;transition:all .25s;z-index:60;pointer-events:none}
   #toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
   .shot-ph.edit{display:flex;align-items:center;gap:14px;text-align:left;padding:12px 14px 12px 18px}
   .ph-l{flex:1;min-width:0}
@@ -688,12 +688,13 @@
 html{scrollbar-gutter:stable}
 body{background:var(--bg-body, #f2f3f6)}
 aside{background:var(--bg-card, #fff);border-right:0;box-shadow:0 1px 2px rgba(17,24,39,.04), 0 8px 28px rgba(17,24,39,.06)}
-.logo-card{display:flex!important;padding:2px 4px 0!important}
+.logo-card{display:flex;padding:2px 4px 0!important}
+[data-rm-menu] .logo-card{display:none}   /* o logo fica no menu lateral; aqui só aparece na versão baixada */
 .logo-card img{height:28px!important;width:auto!important;max-width:none!important}
 @media (max-width:860px){ .logo-card img{height:24px!important} .brand-sub{display:none!important} }
 .brand{padding-top:4px}
 .brand-sub,.nav-label,.eyebrow,.rule .t small{text-transform:none!important;letter-spacing:0!important;font-size:12.5px!important;font-weight:600!important}
-.btn-menu{display:none;align-items:center;gap:6px;border:0;border-radius:12px;background:rgba(232,0,61,.08);color:#E8003D;font:600 13px 'Poppins',sans-serif;padding:8px 12px;cursor:pointer}
+.btn-menu{display:none;align-items:center;gap:6px;border:1px solid var(--border-input);border-radius:999px;background:var(--bg-card);color:var(--text-heading);font:600 14px 'Poppins',sans-serif;padding:8px 12px;cursor:pointer}
 .brand-sub{font-size:15px!important;font-weight:700!important;color:var(--text-heading, #111827)!important;padding-left:4px}
 .nav-label{color:var(--text-muted, #6b7280)}
 .nav-home,.mod-head,.topic{border-radius:12px;transition:background .25s cubic-bezier(.22,1,.36,1),color .25s}
@@ -803,12 +804,12 @@ button,.chip,.btn-start,.btn-sec,.mat-open,.mdl-btn,.btn-copy{border-radius:12px
   .faq-q .tag{display:none}
   .faq-a{padding:2px 14px 16px 14px!important}
   input,select,textarea{font-size:16px!important}
-  /* Menu do FAQ vira um botão: fechado mostra só o título */
-  aside{height:auto!important;position:sticky!important;top:0;z-index:20;padding:12px 14px!important;max-height:100vh;overflow-y:auto}
+  /* A lista de assuntos vira um botão */
+  aside{height:auto!important;position:sticky!important;top:var(--rm-menu-t,0px);z-index:20;padding:12px 14px!important;max-height:100vh;overflow-y:auto}
   .brand{flex-direction:row!important;align-items:center!important;justify-content:space-between;padding:0!important;margin:0!important;border-bottom:0!important}
   .app:not(.menu-aberto) aside > :not(.brand){display:none!important}
   .app.menu-aberto .brand{margin-bottom:12px!important}
-  .btn-menu{display:inline-flex!important}
+  .btn-menu{display:flex!important;width:100%;justify-content:center;min-height:44px}
   *{overflow-wrap:break-word}
 }
 @keyframes subir{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
@@ -1197,15 +1198,15 @@ document.addEventListener('DOMContentLoaded', function () {
   new MutationObserver(function () { if (agendado) return; agendado = true; requestAnimationFrame(function () { agendado = false; limpar(document.body); }); })
     .observe(document.body, { childList: true, subtree: true, characterData: true });
   limpar(document.body);
-  // Celular: botão Menu abre e fecha o menu; escolher um item fecha sozinho
+  // Celular: o botão abre e fecha a lista de assuntos; escolher um item fecha sozinho
   const app = document.querySelector('.app'), brand = document.querySelector('aside .brand');
   if (app && brand && !brand.querySelector('.btn-menu')) {
     const btn = document.createElement('button');
-    btn.type = 'button'; btn.className = 'btn-menu'; btn.textContent = 'Menu';
-    btn.addEventListener('click', function (e) { e.stopPropagation(); app.classList.toggle('menu-aberto'); btn.textContent = app.classList.contains('menu-aberto') ? 'Fechar' : 'Menu'; });
+    btn.type = 'button'; btn.className = 'btn-menu'; btn.textContent = 'Ver os assuntos';
+    btn.addEventListener('click', function (e) { e.stopPropagation(); app.classList.toggle('menu-aberto'); btn.textContent = app.classList.contains('menu-aberto') ? 'Fechar os assuntos' : 'Ver os assuntos'; });
     brand.appendChild(btn);
     document.querySelector('aside').addEventListener('click', function (e) {
-      if (e.target.closest('.topic, .nav-home') && app.classList.contains('menu-aberto')) { app.classList.remove('menu-aberto'); btn.textContent = 'Menu'; scrollTo(0, 0); }
+      if (e.target.closest('.topic, .nav-home') && app.classList.contains('menu-aberto')) { app.classList.remove('menu-aberto'); btn.textContent = 'Ver os assuntos'; scrollTo(0, 0); }
     });
   }
 });
@@ -1232,7 +1233,7 @@ document.addEventListener('DOMContentLoaded', function () {
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
         <input id="q" type="text" placeholder="Busque uma dúvida: decisor, no-show, motivo de perda..." autocomplete="off">
       </div>
-      <div class="top-r"><div data-rm-topo></div><button class="btn-edit" id="btnEdit" data-rm-precisa="processos.editar" onclick="toggleEdit()">✏️ Modo edição</button><button class="btn-exp" id="btnExp" onclick="exportFile()">⬇ Baixar versão final</button><div class="version">Versão <b>v3.3</b> · 26/11/2026</div></div>
+      <div class="top-r"><button class="btn-edit" id="btnEdit" data-rm-precisa="processos.editar" onclick="toggleEdit()">✏️ Modo edição</button><button class="btn-exp" id="btnExp" onclick="exportFile()">⬇ Baixar versão final</button><div class="version">Versão <b>v3.3</b> · 26/11/2026</div></div>
     </div>
     <div class="edit-bar" id="editBar">✏️ <b>Modo edição ligado.</b> <b>Textos:</b> clique em qualquer texto com contorno tracejado e edite; salva sozinho. Nos textos longos aparece a barra de formatação (títulos, listas, destaques, links, imagens e tabelas). <b>Páginas e abas:</b> “＋ Nova página” no menu, “＋ Nova aba” em cada tópico; renomeie, mova ou oculte a aba aberta. <b>Simulados:</b> clique num simulado (ou no teste de uma seção do Sou novo) para mudar as perguntas e a resposta certa. <b>Menu:</b> arraste módulos e tópicos para reordenar; use o lápis para renomear e a lixeira para remover. <b>Prints:</b> clique num espaço de print e cole com <b>Ctrl+V</b> (ou arraste a imagem). Tudo o que você editar já vale para todo o time, sem mandar arquivo. <b>Baixar versão final</b> só gera uma cópia para guardar ou usar sem internet.</div>
     <div id="view"></div>

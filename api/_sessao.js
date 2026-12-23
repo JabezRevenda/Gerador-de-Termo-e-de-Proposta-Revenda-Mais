@@ -7,7 +7,7 @@
 import { scrypt, randomBytes, timingSafeEqual, createHash } from 'node:crypto';
 import { rest, resposta } from './_comum.js';
 import { lerToken, cookieDe } from './_token.js';
-import { efetivas, pode } from './_permissoes.js';
+import { efetivas, pode, comercialDe } from './_permissoes.js';
 
 /* ---------- Tabela "usuarios" (trocada por uma falsa em memória nos testes e no servidor local) ---------- */
 const COLUNAS = 'id,email,nome,fone,papel,permissoes,ativo,senha_hash,convite_hash,convite_expira,sessao_versao,falhas,bloqueado_ate,ultimo_acesso,criado_em,criado_por,atualizado_em';
@@ -75,7 +75,7 @@ export function novoConvite() {
 /* ---------- Quem é a pessoa ---------- */
 /** O que as páginas podem ver do usuário (nunca o hash da senha nem o do link). */
 export function publico(u) {
-  return { id: u.id, nome: u.nome || '', email: u.email, fone: u.fone || '', papel: u.papel, permissoes: efetivas(u), admin: u.papel === 'admin' };
+  return { id: u.id, nome: u.nome || '', email: u.email, fone: u.fone || '', papel: u.papel, permissoes: efetivas(u), admin: u.papel === 'admin', comercial: comercialDe(u) };   // comercial: tem calculadora de metas
 }
 
 // Cada pedido confere a pessoa na tabela (para desligar alguém valer na hora), com uma cópia de 10 s por instância

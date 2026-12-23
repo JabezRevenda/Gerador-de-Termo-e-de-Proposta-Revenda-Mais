@@ -7,10 +7,10 @@
 // Travas: ninguém mexe no próprio papel, nas próprias permissões nem se desativa; sempre fica um administrador ativo;
 // e só administrador cria ou altera administrador ou dá a permissão "usuarios" (senão daria para se promover).
 import { waitUntil } from '@vercel/functions';
-import { resposta, deOutroSite, lerCorpo, lerJson, emailDe, nomeDe } from './_comum.js';
+import { resposta, deOutroSite, lerCorpo, emailDe, nomeDe } from './_comum.js';
 import { banco, exigir, publico, novoConvite, esquecer, Duplicado, DIAS_CONVITE } from './_sessao.js';
 import { GRUPOS, PAPEIS, COMERCIAL, papelDe, normalizar, proibida, marcaComercial, comercialDe, comComercial } from './_permissoes.js';
-import { CAMINHO as METAS } from './_metas.js';
+import { gruposDoPainel } from './_metas.js';
 import { registrar } from './_registro.js';
 
 export const registro = { depois: waitUntil, registrar: registrar };   // trocado no teste
@@ -34,12 +34,7 @@ function naLista(u) {
 }
 /** Quem a gestão pôs no time pelo painel antes de existir a escolha aqui: aparece com o grupo de lá. */
 async function doPainel(lista) {
-  if (!lista.some(function (u) { return !marcaComercial(u) && !comercialDe(u); })) return {};
-  try {
-    const f = await lerJson(METAS), o = {};
-    ((f && f.dados.pessoas) || []).forEach(function (p) { if (p.email && p.situacao !== 'fora') o[p.email] = p.grupo; });
-    return o;
-  } catch (e) { console.error(e); return {}; }   // sem o painel, a lista de usuários abre do mesmo jeito
+  return lista.some(function (u) { return !marcaComercial(u) && !comercialDe(u); }) ? gruposDoPainel() : {};
 }
 const NOME_COMERCIAL = { interno: 'interno', externo: 'externo', '': 'não é comercial', nao: 'não é comercial' };
 const nomePapel = function (id) { const p = papelDe(id); return p ? p.nome : id; };

@@ -49,22 +49,6 @@ body, body *:not(svg):not(svg *):not(.paper):not(.paper *):not(.rm-claro):not(.r
 body { background: var(--bg-body) !important; color: var(--text) !important; -webkit-font-smoothing: antialiased; }
 
 /* ---------- Distribuidor ---------- */
-[data-ferramenta="distribuidor"] .topbar { background: var(--bg-topo) !important; border-bottom: 0 !important; box-shadow: none !important; }
-@media (min-width: 1024px) {
-  [data-ferramenta="distribuidor"] .mainnav { background: transparent !important; }
-  [data-ferramenta="distribuidor"] .mainnav__list { gap: 6px !important; }
-  [data-ferramenta="distribuidor"] .mainnav__link { height: 36px !important; padding: 0 16px !important; border-radius: 999px !important; border: 1px solid color-mix(in srgb, var(--text-heading) 15%, transparent) !important;
-    background: var(--bg-card) !important; color: var(--text-heading) !important; font-size: 14px !important; font-weight: 400 !important; }
-  [data-ferramenta="distribuidor"] .mainnav__link:hover { border-color: color-mix(in srgb, var(--text-heading) 40%, transparent) !important; background: var(--bg-card) !important; }
-  [data-ferramenta="distribuidor"] .mainnav__link[aria-current="page"], [data-ferramenta="distribuidor"] .mainnav__mais.is-atual { background: var(--ink-forte) !important; border-color: var(--ink-forte) !important; color: var(--sobre-ink) !important; }
-  [data-ferramenta="distribuidor"] .mainnav__link > .icon:first-child { display: none; }
-  [data-ferramenta="distribuidor"] .mainnav__sub .mainnav__link { border: 0 !important; border-radius: 12px !important; height: 40px !important; width: 100%; }
-  [data-ferramenta="distribuidor"] .mainnav__sub .mainnav__link > .icon:first-child { display: inline-block; }
-  [data-ferramenta="distribuidor"] .mainnav__sub .mainnav__link[aria-current="page"] { background: var(--field) !important; color: var(--text-heading) !important; }
-}
-[data-ferramenta="distribuidor"] .mainnav__link[aria-current="page"] { background: var(--ink-forte) !important; color: var(--sobre-ink) !important; }
-[data-ferramenta="distribuidor"] .next-chip { background: var(--bg-card) !important; border: 1px solid var(--border-input) !important; color: var(--text-heading) !important; height: 36px !important; }
-[data-ferramenta="distribuidor"] .next-chip:hover { border-color: var(--text-heading) !important; }
 [data-ferramenta="distribuidor"] .page { max-width: 1280px !important; }
 
 [data-ferramenta="distribuidor"] .view__head { margin-bottom: 22px !important; }
@@ -150,21 +134,12 @@ body { background: var(--bg-body) !important; color: var(--text) !important; -we
 }
 
 /* ---------- Hub Comercial ---------- */
-[data-ferramenta="hub"] .side { background: var(--bg-topo) !important; border-bottom: 0 !important; }
-@media (min-width: 1000px) {
-  [data-ferramenta="hub"] .side .tabs { gap: 6px; }
-  [data-ferramenta="hub"] .side .tab { border: 1px solid color-mix(in srgb, var(--text-heading) 15%, transparent) !important; background: var(--bg-card) !important; border-radius: 999px !important;
-    color: var(--text-heading) !important; font-weight: 400 !important; height: 36px; padding: 0 16px !important; }
-  [data-ferramenta="hub"] .side .tab:hover { border-color: color-mix(in srgb, var(--text-heading) 40%, transparent) !important; }
-  [data-ferramenta="hub"] .side .tab svg { display: none; }
-  [data-ferramenta="hub"] .side .tab-pill { background: var(--ink-forte) !important; border-radius: 999px !important; }
-  [data-ferramenta="hub"] .side .tab.active { color: var(--sobre-ink) !important; border-color: transparent !important; background: transparent !important; }
-  [data-ferramenta="hub"] .side .tabs:not(:has(.tab-pill.pronto)) .tab.active { background: var(--ink-forte) !important; }
-}
-[data-ferramenta="hub"] .side-cta, [data-ferramenta="hub"] .calc-link, [data-ferramenta="hub"] .next-btn { border-radius: 999px !important; font-weight: 500 !important; }
-@media (min-width: 1000px) { [data-ferramenta="hub"] .side-dir .calc-link { background: var(--bg-card); border-color: var(--border-input) !important; height: 36px; display: inline-flex; align-items: center; padding: 0 16px !important; } }
-[data-ferramenta="hub"] .side-cta { height: 36px; padding: 0 16px !important; }
+[data-ferramenta="hub"] .next-btn { border-radius: 999px !important; font-weight: 500 !important; }
+/* O menu lateral já diz em que tela a pessoa está; só a calculadora tem título */
 [data-ferramenta="hub"] .page-header { display: none !important; }
+[data-ferramenta="hub"][data-rm-menu="lateral"] #viewControle .page-header { display: block !important; margin-bottom: 16px; }   /* no celular o nome está na barra */
+[data-ferramenta="hub"] main:has(> #viewControle:not(.hidden)) { max-width: 1180px; }
+[data-ferramenta="hub"] #viewControle .page-title { font-size: 24px; font-weight: 500; letter-spacing: -0.03em; }
 [data-ferramenta="hub"] main { padding-top: 26px !important; }
 [data-ferramenta="hub"] main .card { border: 1px solid var(--border) !important; box-shadow: none !important; }
 [data-ferramenta="hub"] main .card:hover { box-shadow: none !important; }
@@ -175,34 +150,6 @@ body { background: var(--bg-body) !important; color: var(--text) !important; -we
 [data-ferramenta="hub"] .subtab.active { background: var(--ink-forte) !important; border-color: var(--ink-forte) !important; color: var(--sobre-ink) !important; }
 [data-ferramenta="hub"] #renovNav .step, [data-ferramenta="hub"] .step { box-shadow: none !important; }
 [data-ferramenta="hub"] .composer { box-shadow: none !important; border: 1px solid var(--border) !important; }
-/* Topo do hub em telas menores: as abas encolhem e o perfil vira só o ícone */
-@media (max-width: 1380px) { [data-ferramenta="hub"] .rm-chip-rot { display: none; } }
-@media (min-width: 1000px) and (max-width: 1240px) {
-  [data-ferramenta="hub"] .side { gap: 12px !important; padding: 0 18px !important; }
-  [data-ferramenta="hub"] .side .tab { padding: 0 11px !important; font-size: 13px !important; }
-  [data-ferramenta="hub"] .rm-chip[data-rm-perfil] b { display: none; }
-  [data-ferramenta="hub"] .rm-chip[data-rm-fila] svg { display: none; }
-  [data-ferramenta="hub"] .logo-img { height: 24px !important; }
-}
-[data-ferramenta="hub"] a.tab { text-decoration: none; }
-@media (max-width: 999px) { [data-ferramenta="hub"] .tab-calc { display: none !important; } }
-/* Entrada: o canto de cima fica à direita */
-[data-ferramenta="entrada"] .topo [data-rm-topo] { margin-left: auto; }
-@media (max-width: 999px) {
-  [data-ferramenta="hub"] .side-dir [data-rm-topo] { position: fixed; top: 9px; right: 12px; z-index: 101; }
-  [data-ferramenta="hub"] .side-dir [data-rm-topo] [data-rm-tema] { position: static !important; }
-  [data-ferramenta="hub"] .calc-link.cel { display: none !important; }   /* a Calculadora fica na grade de ferramentas */
-  [data-ferramenta="hub"] .link-perfil { display: none !important; }
-  [data-ferramenta="hub"] .rm-chip[data-rm-perfil] b { display: none; }
-  [data-ferramenta="hub"] .rm-chip[data-rm-fila] svg { display: none; }
-}
-@media (max-width: 600px) {
-  .rm-topo { gap: 4px; }
-  .rm-chip { height: 34px; padding: 0 10px; }
-  .rm-chip[data-rm-fila] svg { display: none; }
-  .rm-topo .rm-tema { width: 34px; height: 34px; }
-}
-
 /* Janela do perfil (comum.js), no visual do painel */
 .rm-perfil { background: rgba(10, 10, 12, 0.5) !important; backdrop-filter: blur(3px); }
 .rm-perfil-card { border-radius: 24px !important; border: 1px solid var(--border); box-shadow: 0 24px 60px rgba(0,0,0,.22) !important; padding: 28px !important; }
@@ -216,15 +163,6 @@ body { background: var(--bg-body) !important; color: var(--text) !important; -we
 .rm-perfil-campo input { background: var(--bg-input) !important; border: 1px solid var(--border-input) !important; border-radius: 12px !important; height: 44px; font-size: 15px !important; }
 .rm-perfil-campo input:focus { border-color: var(--text-heading) !important; box-shadow: 0 0 0 3px color-mix(in srgb, var(--red) 22%, transparent) !important; }
 .rm-perfil-card button[type="submit"], .rm-perfil-salvar { border-radius: 999px !important; font-weight: 500 !important; height: 46px; }
-
-/* Acessos e Custos: no celular o canto de cima cabe (some o nome da página) */
-@media (max-width: 600px) {
-  [data-ferramenta="acessos"] .topo-t, [data-ferramenta="custos"] .topo-t { display: none; }
-  [data-ferramenta="acessos"] .topo, [data-ferramenta="custos"] .topo { gap: 8px; }
-  [data-ferramenta="acessos"] .topo-link, [data-ferramenta="custos"] .topo-link { padding: 8px 10px; }
-  [data-ferramenta="acessos"] .topo img, [data-ferramenta="custos"] .topo img { height: 22px; }
-}
-
 
 /* Contraste: textos sobre fundo escuro e campos no modo escuro */
 [data-ferramenta="distribuidor"] .next-card .card__title { color: rgba(255, 255, 255, 0.78) !important; }

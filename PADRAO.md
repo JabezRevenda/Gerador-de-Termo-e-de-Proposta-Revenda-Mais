@@ -6,8 +6,8 @@ Como o sistema é montado e como incluir uma funcionalidade nova sem fugir do pa
 
 | Endereço | Arquivo | O que é |
 |---|---|---|
-| `/` | `index.html` | Entrada: escolhe a ferramenta; dentro, a faixa do topo troca entre elas |
-| `/hub` | `hub.html` | Renovação, CRM, Propostas, Termo de Adesão IA e Controle |
+| `/` | `index.html` | Entrada: o cartão de boas-vindas e o menu lateral, que troca de ferramenta. Todas abrem dentro dela (menos a Calculadora de preços, que é para mostrar ao cliente) |
+| `/hub` | `hub.html` | Ficha do CRM, Propostas, Renovação, Termo de Adesão IA e Minha calculadora (para quem não é comercial, Controle do mês) |
 | `/processos` | `processos.html` | Processos Comerciais (decisões e diretrizes da diretoria, tutoriais em vídeo das ferramentas em `midia/tutoriais`, FAQ, trilha, simulados, materiais, artes de divulgação em `midia/artes`, Follow-up, Follow-up SDR, Dor × Solução) |
 | `/distribuidor` | `distribuidor.html` | Distribuidor de Leads (dashboard com a agenda do dia, distribuir, CRM em Kanban e lista, histórico, indicadores, bases, conversão) |
 | `/calculadora` | `calculadora.html` | Calculadora de planos para mostrar ao cliente |
@@ -115,7 +115,7 @@ if (eu instanceof Response) return eu;                                  // 401 s
 
 - **Na página**, `RM.pode('perm')` diz se pode; `data-rm-precisa="perm1 perm2"` esconde o elemento de quem não tem nenhuma delas; para o que é montado depois, use CSS com `html:not([data-rm-pode~="perm"])`. Abrir uma ferramenta sem permissão mostra o aviso de "não está liberada". O Distribuidor confere cada alteração antes de aplicar (`Permissao` em `distribuidor.html`, o mesmo cálculo de `permissaoDaMudanca` em `api/distribuidor.js`).
 
-O perfil (`nome`, `email`, `fone`) é o de quem entrou. Pela janela do perfil (canto de cima) a pessoa muda o nome, o telefone e a senha, e sai do sistema:
+O perfil (`nome`, `email`, `fone`) é o de quem entrou. Pela janela do perfil (o nome dela, no pé do menu) a pessoa muda o nome, o telefone e a senha, e sai do sistema:
 
 ```js
 RM.sessao.usuario        // { id, nome, email, fone, papel, permissoes, admin } ou null
@@ -195,12 +195,19 @@ const r = await RM.api('processos', { acao: 'ler' });   // lança Error com a me
   - estados (fundo e texto): `--ok`/`--ok-bg` (teve, aprovado), `--no`/`--no-bg` (no-show, erro), `--alerta`/`--alerta-bg` (a confirmar), `--info`, `--roxo`, `--amarelo-bg`.
   As cores próprias que o Processos e o Distribuidor tinham (`--g1`, `--c-bg`...) só apontam para essas.
 - **Visual do painel:** `painel.css`, carregado por último em todas as páginas, deixa tudo no visual do painel de supervisão: fonte Inter Tight, fundo cinza, menu em pílulas (a ativa preta), cartões de borda fina, sem títulos grandes nas abas. O `comum.js` marca a página (`<html data-ferramenta="hub">`) e as regras de cada ferramenta só valem nela. Documentos (`.paper`, `.rm-claro`) ficam com a fonte e as cores de sempre.
-- **Canto de cima igual em todas as ferramentas:** `<div data-rm-topo></div>` vira, pelo `comum.js`, o próximo da fila (lido em `api/distribuidor`, ação `proximo`), o botão de tema e o perfil. Dentro da entrada não há faixa de ferramentas: para trocar, o botão de grade (`<span data-rm-apps></span>`, já incluído no `data-rm-topo`) abre Hub, Processos, Distribuidor, Calculadora e Início; o logo também volta para o início. Botão ou link ao lado do logo (o **Menu** do Processos no celular) faz o que é dele e não volta para o início.
+- **Navegação, uma regra só:** o **menu lateral troca de ferramenta**, as **pílulas em cima trocam de tela dentro dela** e as **listas com nome filtram** ("Mês", "Mostrar", "Comercial"). Nada de ferramenta nas pílulas, nem de tela da ferramenta no menu (as do Hub são ferramentas para quem usa).
+  - O menu é montado pelo `comum.js` (`MENU`), igual em todas as páginas, em três grupos: Vender, Dia a dia e Gestão. Cada pessoa só vê o que pode abrir (`PRECISA`). Embaixo do Distribuidor vai o próximo da fila (lido em `api/distribuidor`, ação `proximo`); no pé, o perfil e o tema.
+  - Quem desenha é a janela de fora: a entrada. A ferramenta aberta dentro dela só avisa onde está (`RM.menu.aqui('hub/propostas')`) e quem é o próximo (`RM.menu.proximo(nome)`). Aberta direto pelo endereço, ela desenha o próprio menu.
+  - A partir de 900 px o menu fica ao lado e pode ser recolhido (só os ícones); a escolha fica no navegador, uma para tela grande, uma para tela menor e uma para o Processos, que já tem a lista de assuntos ao lado. Abaixo de 900 px ele abre pelo botão da barra de cima, que diz o nome da ferramenta.
+  - O que fica preso na tela desconta o menu: `top: var(--rm-menu-t, 0px)` em cima e `left: calc(50% + var(--rm-menu-l, 0px) / 2)` no que é centralizado embaixo.
+  - A ferramenta continua carregada ao trocar (o que estava preenchido não se perde). Ao voltar para ela, a página recebe o evento `rm-voltou`: é a hora de reler o que pode ter mudado em outra.
+  - Item novo: uma linha em `MENU`, a permissão em `PRECISA` e, se for página nova, uma linha em `APPS` (`index.html`). O `testes/menu.test.js` confere.
+- **Ler primeiro, editar quando pedir:** tela com muitos números abre só para ler, com um botão **Editar**; na edição aparecem os campos, a explicação de cada um e a barra **Descartar / Salvar** (é assim em Metas e realizado, no Painel de gestão).
 - **Modo escuro:** o botão de sol/lua (`<button data-rm-tema></button>`, preenchido pelo `comum.js`) vale para o sistema todo e é lembrado no navegador; sem escolha, segue o computador. Ele só troca as variáveis (`:root[data-tema="escuro"]` no `comum.css`), então cor nova feita com variável já funciona nos dois modos. Exceções de propósito: os cartões em degradê/preto e o branco de destaque dentro deles ficam iguais nos dois modos.
 - **Nada de caixa do navegador** (`confirm`, `prompt`, `alert`): use a janela do site, `await RM.janela.confirmar({ titulo, texto, ok })`, `RM.janela.texto(...)`, `RM.janela.pedir({ campos })` ou `RM.janela.aviso(...)` (`comum.js`). Remover já vem com botão vermelho e o foco no Cancelar; `texto` aceita HTML, então nomes e mensagens passam por `RM.esc`. O Processos tem a mesma janela por dentro (`Dlg`), porque a Trilha do novato exportada roda sem o `comum.js`.
 - **Documentos sempre claros:** propostas e termos ficam dentro de `.paper` (ou `.rm-claro`), que repete as cores claras; o PDF da calculadora usa um hub escondido que é sempre claro.
-- Logo da Revenda Mais (`/logo-revenda-mais.png`, com a classe `rm-logo`) no canto superior esquerdo de toda ferramenta, com 28 px de altura (24 px no celular). No escuro o `comum.js` troca para `/logo-revenda-mais-escuro.png`.
-- Títulos de tela em Poppins 800; cartões brancos com canto de 22 a 26 px e a sombra `--shadow-card`; botão principal vermelho (`--red`).
+- Logo da Revenda Mais (`/logo-revenda-mais.png`, com a classe `rm-logo`) no alto do menu lateral; clicar nele volta para o início. No escuro o `comum.js` troca para `/logo-revenda-mais-escuro.png`.
+- Títulos de tela com 30 px e peso 500 (24 px no celular); cartões brancos com canto de 22 a 26 px e a sombra `--shadow-card`; botão principal vermelho (`--red`).
 - Ícones de traço (estilo Lucide), sem emojis na interface.
 - Nada pode rolar para o lado: tabela larga rola dentro do próprio cartão (`overflow-x: auto` e `position: relative` na caixa da tabela). Conferir em 1440, 1024, 768 e 390 px.
 

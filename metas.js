@@ -237,7 +237,7 @@ const RMMetas = (function () {
         '<section class="mt-card"><h2>Resultado do mês</h2><div class="mt-sub mt-espaco">A marca indica 100% da meta' + limites + '</div>' + L('medidor') + '</section></div>' +
         '<div class="mt-g mt-g3"><section class="mt-card"><h2>' + (c.aberto ? 'Quanto falta' : 'Quanto faltou') + '</h2><div class="mt-sub mt-espaco">Para 100% em cada indicador</div>' + L('falta') + '</section>' +
         '<section class="mt-card"><h2>Ritmo e projeção</h2>' + L('ritmo') + '</section>' +
-        '<section class="mt-card"><h2>De onde vêm os números</h2>' + (o.propria ? '<div class="mt-sub">Metas e realizado que você digitou no Controle. Quando a gestão lançar as metas deste mês, elas entram no lugar.</div>'
+        '<section class="mt-card"><h2>De onde vêm os números</h2>' + (o.propria ? '<div class="mt-sub">Metas e realizado que você digitou. Quando a gestão lançar as metas deste mês, elas entram no lugar.</div>'
           : '<div class="mt-sub mt-espaco">Clique para conferir uma por uma</div>' + botao('vendas') + botao('reunioes') + (lido.ia === undefined ? '' : botao('ia')) + (aMao.length ? '<div class="mt-lin"><span>' + lista(aMao.map(function (k) { return LINHAS.find(function (l) { return l.k === k; }).nome; })) + '</span><b>pela gestão</b></div>' : '') + '<div data-lista></div>') + '</section></div>';
     };
     const vivo = function () { const p = partes().p; el.querySelectorAll('[data-vivo]').forEach(function (x) { x.innerHTML = p[x.dataset.vivo]; }); };

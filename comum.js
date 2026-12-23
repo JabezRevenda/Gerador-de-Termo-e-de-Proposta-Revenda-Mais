@@ -2,7 +2,7 @@
 //   RM.perfil  quem está usando: { nome, email, fone }, o mesmo em todas as ferramentas
 //   RM.api     chama uma função do servidor: await RM.api('controle', { acao: 'ler', ... })
 //   RM.tema    modo claro/escuro (segue o computador até a pessoa escolher); botão: <button data-rm-tema></button>
-//   Canto de cima igual em todas as ferramentas (próximo da fila, tema e perfil): <div data-rm-topo></div>
+//   RM.menu    menu lateral (troca de ferramenta, tema e perfil), desenhado sozinho; a ferramenta avisa a tela: RM.menu.aqui('hub/crm')
 //   RM.janela  janela do site no lugar de confirm/prompt/alert: await RM.janela.confirmar({ titulo, texto })
 //   RM.avisos  avisos no navegador e no celular (Web Push): RM.avisos.estado(), await RM.avisos.ligar()
 //   Diretriz nova da diretoria: abre sozinha numa janela ao abrir o sistema, até a pessoa marcar "Não quero ver novamente"
@@ -78,7 +78,8 @@
    * pergunta ao servidor quem é ("eu"); até a resposta, vale a cópia guardada no navegador.
    * Permissão na página só esconde o que a pessoa não usa: quem barra de verdade é o servidor. */
   const HUB = ['hub.renovacao', 'hub.crm', 'hub.propostas', 'hub.termoIa', 'hub.controle'];
-  const PRECISA = { hub: HUB, processos: ['processos'], distribuidor: ['distribuidor'], calculadora: ['calculadora'], gestao: ['gestao'], custos: ['custos'], acessos: ['acessos'], usuarios: ['usuarios'] };
+  const PRECISA = { hub: HUB, 'hub/renovacao': ['hub.renovacao'], 'hub/crm': ['hub.crm'], 'hub/propostas': ['hub.propostas'], 'hub/termoIa': ['hub.termoIa'], 'hub/controle': ['hub.controle'],
+    processos: ['processos'], distribuidor: ['distribuidor'], calculadora: ['calculadora'], gestao: ['gestao'], custos: ['custos'], acessos: ['acessos'], usuarios: ['usuarios'] };
   function lerCopia() {
     try { const u = JSON.parse(localStorage.getItem(CHAVE_USUARIO) || 'null'); return u && u.email && Array.isArray(u.permissoes) ? u : null; } catch (e) { return null; }
   }
@@ -91,7 +92,9 @@
       const u = sessao.usuario, quais = [].slice.call(arguments);
       return !!u && (u.admin || quais.some(function (p) { return u.permissoes.indexOf(p) !== -1; }));
     },
-    /** Pode abrir a ferramenta (hub, processos, distribuidor, calculadora, gestao, custos, acessos, usuarios)? */
+    /** Tem a própria calculadora de metas: é comercial em Usuários e pode abrir o Controle. */
+    temMetas() { return !!(sessao.usuario && sessao.usuario.comercial && sessao.pode('hub.controle')); },
+    /** Pode abrir a ferramenta ou a tela (as chaves de PRECISA: 'hub', 'hub/crm', 'processos', 'gestao'…)? */
     podeAbrir(id) { const p = PRECISA[id]; return !p || sessao.pode.apply(null, p); },
     /** Guarda o usuário que veio do servidor e avisa quem depende dele (perfil, menu, permissões). */
     definir(u) {
@@ -406,130 +409,206 @@
     try { if (sessionStorage.getItem(chave)) return; sessionStorage.setItem(chave, '1'); } catch (e) { /* sem armazenamento: registra mesmo assim */ }
     api('acessos', { acao: 'registrar', ferramenta: ferramenta }).catch(function () { /* sem conexão: não registra */ });
   }
-  /* ---------- Canto de cima, igual em todas as ferramentas: próximo da fila, tema e perfil ---------- */
-  const ICO_FILA = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6"/><path d="M16 4.6a3.5 3.5 0 0 1 0 6.8M18 14.3c2.1.7 3.5 2.8 3.5 5.7"/></svg>';
-  const ICO_PESSOA = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg>';
+  /* ---------- Menu lateral: troca de ferramenta, igual em todas (PADRAO.md, Navegação) ----------
+   * Quem desenha é a janela principal: a entrada, ou a ferramenta aberta direto pelo endereço. Dentro da entrada a
+   * ferramenta só avisa em que tela está (RM.menu.aqui) e o próximo da fila (RM.menu.proximo).
+   * <html data-rm-menu="lateral|gaveta">: a partir de 900 px ele fica ao lado; menor que isso, abre pelo botão da barra de cima. */
   const naEntrada = function () { try { return window.parent !== window && !!window.parent.document.getElementById('raiz'); } catch (e) { return false; } };
-  // Dentro da entrada, só a ferramenta que está na tela pergunta ao servidor
-  const aVista = function () {
-    if (document.hidden) return false;
-    try { const f = window.frameElement; return !f || (f.classList.contains('on') && f.offsetParent !== null); } catch (e) { return true; }
-  };
-  function montarTopo() {
-    const caixas = document.querySelectorAll('[data-rm-topo]:not(.rm-topo)');
-    if (!caixas.length) return;
-    caixas.forEach(function (c) {
-      c.classList.add('rm-topo');
-      c.innerHTML = '<span data-rm-apps></span><a class="rm-chip" data-rm-fila data-rm-precisa="distribuidor.proximo distribuidor.distribuir" href="/distribuidor#/distribuir?aba=fila" title="Próximo consultor do rodízio">' + ICO_FILA +
-          '<span class="rm-chip-rot">Próximo:</span><b data-rm-proximo>—</b></a>' +
-        '<button data-rm-tema></button>' +
-        '<button type="button" class="rm-chip" data-rm-perfil title="Seu perfil, o mesmo em todas as ferramentas">' + ICO_PESSOA + '<b data-rm-nome></b></button>';
-      c.querySelector('[data-rm-fila]').addEventListener('click', function (e) {
-        if (!naEntrada()) return;
-        e.preventDefault();
-        window.parent.location.hash = 'distribuidor';
-      });
-      c.querySelector('[data-rm-perfil]').addEventListener('click', function () { perfil.pedir(); });
-    });
-    montarApps();
-    tema.aplicar();
-    aplicarPermissoes();
-    topoNome();
-    if (topoUltimo) document.querySelectorAll('[data-rm-proximo]').forEach(function (b) { b.textContent = topoUltimo; });
-    if (topoLigado) return;
-    topoLigado = true;
-    perfil.aoMudar(topoNome);
-    sessao.aoMudar(topoFila);
-    topoFila();
-    setInterval(topoFila, 60000);
-    document.addEventListener('visibilitychange', topoFila);
-    window.addEventListener('focus', topoFila);
-  }
-  let topoLigado = false, topoUltimo = '';
+  const traco = function (d) { return '<svg viewBox="0 0 24 24" aria-hidden="true">' + d + '</svg>'; };
+  const ICO_CONTA = '<path d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2M9 12h6M9 16h4"/>';
+  // Agrupado pelo que a pessoa quer fazer. O id é o endereço na entrada (#hub/crm); quem vê cada item sai de PRECISA
+  const MENU = [
+    { itens: [
+      { id: 'inicio', nome: 'Início', ico: '<path d="M3 12l9-8 9 8M5 10v10h5v-6h4v6h5V10"/>' },
+      { id: 'hub/controle', nome: 'Minha calculadora', ico: '<path d="M4 18a8 8 0 1 1 16 0"/><path d="M12 18l4-5"/><path d="M8 21h8"/>' }
+    ] },
+    { nome: 'Vender', itens: [
+      { id: 'hub/crm', nome: 'Ficha do CRM', ico: '<path d="M21 12a8 8 0 0 1-11.5 7.2L4 21l1.8-5.2A8 8 0 1 1 21 12z"/>' },
+      { id: 'hub/propostas', nome: 'Propostas', ico: ICO_CONTA },
+      { id: 'hub/renovacao', nome: 'Renovação', ico: '<path d="M4 4v5h5M20 20v-5h-5"/><path d="M19.4 9A8 8 0 0 0 5 7.5M4.6 15A8 8 0 0 0 19 16.5"/>' },
+      { id: 'hub/termoIa', nome: 'Termo de Adesão IA', ico: '<path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/><path d="M19 16v4M17 18h4"/>' },
+      { id: 'calculadora', nome: 'Calculadora de preços', fora: true, ico: '<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7h8M8 11h.01M12 11h.01M16 11h.01M8 15h.01M12 15h.01M16 15h.01"/>' }
+    ] },
+    { nome: 'Dia a dia', itens: [
+      { id: 'distribuidor', nome: 'Distribuidor de Leads', ico: '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6"/><path d="M16 4.6a3.5 3.5 0 0 1 0 6.8M18 14.3c2.1.7 3.5 2.8 3.5 5.7"/>' },
+      { id: 'processos', nome: 'Processos Comerciais', ico: '<path d="M12 6.25v13m0-13C10.8 5.5 9.2 5 7.5 5S4.2 5.5 3 6.25v13C4.2 18.5 5.8 18 7.5 18s3.3.5 4.5 1.25m0-13C13.2 5.5 14.8 5 16.5 5s3.3.5 4.5 1.25v13c-1.2-.75-2.8-1.25-4.5-1.25s-3.3.5-4.5 1.25"/>' }
+    ] },
+    { nome: 'Gestão', itens: [
+      { id: 'gestao', nome: 'Painel de gestão', ico: '<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>' },
+      { id: 'usuarios', nome: 'Usuários e permissões', ico: '<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/>' },
+      { id: 'acessos', nome: 'Registro de acessos', ico: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>' },
+      { id: 'custos', nome: 'Custos da IA', ico: '<path d="M12 3v18M16.5 7.5C16 6 14.3 5.5 12 5.5c-2.5 0-4.5 1-4.5 3.2 0 4.6 9 2 9 6.6 0 2.2-2 3.2-4.5 3.2-2.4 0-4.2-.8-4.7-2.5"/>' }
+    ] }
+  ];
+  const TEM_MENU = !semTela && !NO_ARQUIVO && /^(entrada|hub|processos|distribuidor|gestao|usuarios|acessos|custos)$/.test(FERRAMENTA) && (window.parent === window || naEntrada());
+  const acima = TEM_MENU && naEntrada() && window.parent.RM && window.parent.RM.menu;   // o menu da entrada, para a ferramenta aberta dentro dela
+  const DONO = TEM_MENU && !acima;                     // esta janela desenha o menu
+  const DESATUALIZADA = DONO && window.parent !== window;   // entrada aberta desde antes do menu lateral: a ferramenta desenha o seu, e o clique recarrega tudo
+  const html = document.documentElement;
+  let atual = FERRAMENTA === 'entrada' ? (location.hash.slice(1) || 'inicio') : FERRAMENTA, proximo = '';
 
-  /* ---------- Trocar de ferramenta: botão de grade (<span data-rm-apps></span>), igual em todas ---------- */
-  const ICO_GRADE = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="5" r="1.7"/><circle cx="12" cy="5" r="1.7"/><circle cx="19" cy="5" r="1.7"/><circle cx="5" cy="12" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="19" cy="12" r="1.7"/><circle cx="5" cy="19" r="1.7"/><circle cx="12" cy="19" r="1.7"/><circle cx="19" cy="19" r="1.7"/></svg>';
-  const APPS = [
-    { id: 'hub', nome: 'Hub Comercial', ico: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"/></svg>' },
-    { id: 'processos', nome: 'Processos Comerciais', ico: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6.25v13m0-13C10.8 5.5 9.2 5 7.5 5S4.2 5.5 3 6.25v13C4.2 18.5 5.8 18 7.5 18s3.3.5 4.5 1.25m0-13C13.2 5.5 14.8 5 16.5 5s3.3.5 4.5 1.25v13c-1.2-.75-2.8-1.25-4.5-1.25s-3.3.5-4.5 1.25"/></svg>' },
-    { id: 'distribuidor', nome: 'Distribuidor de Leads', ico: ICO_FILA },
-    { id: 'calculadora', nome: 'Calculadora', fora: true, ico: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7h8M8 11h.01M12 11h.01M16 11h.01M8 15h.01M12 15h.01M16 15h.01"/></svg>' }
-  ];
-  // Administração: aparece no menu só para quem tem a permissão; abre fora da entrada, numa página própria
-  const ADMIN = [
-    { id: 'gestao', nome: 'Painel de gestão', ico: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 18a8 8 0 1 1 16 0"/><path d="M12 18l4-5"/><path d="M8 21h8"/></svg>' },
-    { id: 'usuarios', nome: 'Usuários e permissões', ico: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 2.9-6 6.5-6 1.4 0 2.7.4 3.7 1"/><rect x="14" y="14" width="7.5" height="6" rx="1.4"/><path d="M15.8 14v-1.5a2 2 0 0 1 4 0V14"/></svg>' },
-    { id: 'acessos', nome: 'Acessos', ico: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>' },
-    { id: 'custos', nome: 'Custos da IA', ico: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19h16M7 16V9M12 16V5M17 16v-4"/></svg>' }
-  ];
-  const ICO_CASA = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12l9-8 9 8M5 10v10h5v-6h4v6h5V10"/></svg>';
-  function irPara(id) {
-    if (id === 'calculadora') { window.open('/calculadora', '_blank', 'noopener'); return; }   // é para mostrar ao cliente: abre em outra guia
-    if (ADMIN.some(function (a) { return a.id === id; })) { (naEntrada() ? window.parent : window).location.href = '/' + id; return; }
-    // Dentro da entrada, troca a ferramenta na própria entrada; fora dela, abre a entrada já na ferramenta
-    if (naEntrada()) { window.parent.location.hash = id; return; }
-    if (FERRAMENTA === 'entrada') { location.hash = id; return; }
-    location.href = '/#' + id;
-  }
-  function montarApps() {
-    document.querySelectorAll('[data-rm-apps]:not(.rm-apps)').forEach(function (c) {
-      c.classList.add('rm-apps');
-      const atual = FERRAMENTA === 'entrada' ? (location.hash.slice(1).split('/')[0] || 'inicio') : FERRAMENTA;
-      c.innerHTML = '<button type="button" class="rm-chip rm-apps-btn" aria-haspopup="true" aria-expanded="false" title="Trocar de ferramenta" aria-label="Trocar de ferramenta">' + ICO_GRADE + '</button>' +
-        '<div class="rm-apps-menu" role="menu" hidden><div class="rm-apps-lista"></div>' +
-        '<button type="button" role="menuitem" class="rm-apps-inicio" data-ir="inicio"><span class="rm-apps-ic">' + ICO_CASA + '</span><span><b>Início</b><small>A tela de entrada</small></span></button></div>';
-      desenharApps(c, atual);
-      const btn = c.querySelector('.rm-apps-btn'), menu = c.querySelector('.rm-apps-menu');
-      const abrir = function (sim) { menu.hidden = !sim; btn.setAttribute('aria-expanded', String(sim)); btn.classList.toggle('on', sim); };
-      btn.addEventListener('click', function (e) { e.stopPropagation(); abrir(menu.hidden); });
-      menu.addEventListener('click', function (e) {
-        const it = e.target.closest('[data-ir]');
-        if (!it) return;
-        abrir(false);
-        if (it.dataset.ir !== atual || it.dataset.ir === 'inicio') irPara(it.dataset.ir);
+  const nomeDoItem = function (i) { return i.id === 'hub/controle' && !sessao.temMetas() ? 'Controle do mês' : i.nome; };
+  const itemDoMenu = function (id) { let x = null; MENU.forEach(function (g) { g.itens.forEach(function (i) { if (i.id === id) x = i; }); }); return x; };
+  const enderecoDe = function (id) {
+    if (id === 'calculadora') return '/calculadora';   // é para mostrar ao cliente: abre em outra guia
+    return (FERRAMENTA === 'entrada' ? '' : DESATUALIZADA ? '/?novo=1' : '/') + '#' + id;
+  };
+
+  const menu = {
+    /** A ferramenta avisa em que tela está: marca no menu e guarda no endereço (voltar e recarregar caem nela). */
+    aqui(id) {
+      if (acima) { acima.aqui(id); return; }
+      if (!DONO) return;
+      if (FERRAMENTA === 'entrada') {
+        const h = location.hash.slice(1);
+        if (h.split('/')[0] !== id.split('/')[0]) return;   // aviso de uma ferramenta que não está na tela
+        if (h !== id) history.replaceState(null, '', '#' + id);
+      }
+      menu.marcar(id);
+    },
+    /** Marca o item e refaz o que depende dele (largura do menu, nome na barra do celular, título da aba). */
+    marcar(id) {
+      atual = id;
+      if (!DONO) return;
+      document.querySelectorAll('.rm-menu [data-id]').forEach(function (a) {
+        const on = a.dataset.id === atual;
+        a.classList.toggle('on', on);
+        if (on) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
       });
-      document.addEventListener('click', function (e) { if (!c.contains(e.target)) abrir(false); });
-      document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !menu.hidden) { abrir(false); btn.focus(); } });
+      const item = itemDoMenu(atual), t = document.querySelector('.rm-barra-t');
+      if (t) t.innerHTML = item && item.id !== 'inicio' ? '<b>' + esc(nomeDoItem(item)) + '</b>' : '<img class="rm-logo" src="/logo-revenda-mais.png" alt="Revenda Mais"/>';
+      if (FERRAMENTA === 'entrada') document.title = (item && item.id !== 'inicio' ? nomeDoItem(item) : 'Hub Comercial') + ' · Revenda Mais';
+      tema.aplicar();
+      menuLargura();
+    },
+    /** Próximo da fila, embaixo do Distribuidor de Leads. */
+    proximo(nome) {
+      if (acima) { acima.proximo(nome); return; }
+      proximo = nome || '';
+      const p = document.querySelector('.rm-menu [data-proximo]');
+      if (p) { p.textContent = proximo ? 'Próximo: ' + proximo : ''; p.hidden = !proximo; }
+    }
+  };
+  window.RM.menu = menu;
+
+  if (TEM_MENU) {
+    // Dentro da entrada, quem manda é a largura da janela toda, não a do quadro
+    const w = acima ? window.parent : window, lado = w.matchMedia('(min-width: 900px)');
+    const modo = function () { menuGaveta(false); html.setAttribute('data-rm-menu', lado.matches ? 'lateral' : 'gaveta'); menuLargura(); };
+    if (DONO) html.setAttribute('data-rm-dono', '');
+    lado.addEventListener('change', modo);
+    ['(min-width: 1240px)', '(min-width: 1600px)'].forEach(function (q) { w.matchMedia(q).addEventListener('change', menuLargura); });
+    modo();
+  }
+  // Recolhido (só os ícones) ou aberto: a escolha fica por tamanho de tela, e à parte no Processos, que já tem a lista de assuntos do lado
+  function menuChave() { return 'rm_menu_' + (atual === 'processos' ? 'processos' : matchMedia('(min-width: 1240px)').matches ? 'largo' : 'estreito'); }
+  function menuRecolhido() {
+    let v = null;
+    try { v = localStorage.getItem(menuChave()); } catch (e) { /* sem armazenamento: o padrão */ }
+    return v ? v === 'recolhido' : !matchMedia(atual === 'processos' ? '(min-width: 1600px)' : '(min-width: 1240px)').matches;
+  }
+  function menuLargura() {
+    if (!DONO) return;
+    const r = html.getAttribute('data-rm-menu') === 'lateral' && menuRecolhido();
+    html.toggleAttribute('data-rm-recolhido', r);
+    const b = document.querySelector('.rm-menu-recolher');
+    if (b) { b.title = r ? 'Abrir o menu' : 'Recolher o menu'; b.setAttribute('aria-label', b.title); b.setAttribute('aria-expanded', String(!r)); }
+    document.querySelectorAll('.rm-menu [data-id], .rm-menu [data-rm-perfil]').forEach(function (a) { if (r) a.title = a.dataset.nome; else a.removeAttribute('title'); });
+  }
+  function menuGaveta(sim) {
+    const m = document.querySelector('.rm-menu');
+    if (!DONO || !m) return;
+    const era = html.hasAttribute('data-rm-gaveta');
+    html.toggleAttribute('data-rm-gaveta', sim);
+    // Aberta, o resto da página não recebe foco; fechada, é a gaveta que não recebe
+    [].forEach.call(document.body.children, function (el) { if (!el.matches('.rm-menu, .rm-menu-veu, script')) el.inert = sim; });
+    const b = document.querySelector('.rm-barra-bt');
+    b.setAttribute('aria-expanded', String(sim));
+    if (sim) (m.querySelector('.on') || m.querySelector('a')).focus();
+    else if (era) b.focus();
+  }
+  function menuItens() {
+    const c = document.querySelector('.rm-menu-itens');
+    if (!c) return;
+    c.innerHTML = MENU.map(function (g) {
+      const l = g.itens.filter(function (i) { return sessao.podeAbrir(i.id); });
+      if (!l.length) return '';
+      return '<div class="rm-menu-gr"' + (g.nome ? ' role="group" aria-label="' + g.nome + '"><b>' + g.nome + '</b>' : '>') + l.map(function (i) {
+        const nome = nomeDoItem(i);
+        return '<a class="rm-menu-it" data-id="' + i.id + '" data-nome="' + esc(nome) + '" href="' + enderecoDe(i.id) + '"' + (i.fora ? ' target="_blank" rel="noopener"' : DESATUALIZADA ? ' target="_top"' : '') + '>' + traco(i.ico) +
+          '<span>' + esc(nome) + (i.id === 'distribuidor' ? '<small data-proximo hidden></small>' : '') + '</span>' + (i.fora ? '<i title="Abre em outra guia">' + traco('<path d="M8 16L17 7M9 7h8v8"/>') + '</i>' : '') + '</a>';
+      }).join('') + '</div>';
+    }).join('');
+    const p = document.querySelector('.rm-menu [data-rm-perfil]');
+    p.dataset.nome = 'Seu perfil';
+    p.querySelector('span').textContent = perfil.primeiroNome() || 'Entrar';
+    menu.proximo(proximo);
+    menu.marcar(atual);
+  }
+  function montarMenu() {
+    if (!DONO || document.querySelector('.rm-menu')) return;
+    const logo = '<img class="rm-logo" src="/logo-revenda-mais.png" alt="Revenda Mais, ir para o início"/>';
+    const m = document.createElement('nav');
+    m.className = 'rm-menu';
+    m.setAttribute('aria-label', 'Ferramentas');
+    m.innerHTML = '<div class="rm-menu-cab"><a class="rm-menu-logo" data-ir href="' + enderecoDe('inicio') + '"' + (DESATUALIZADA ? ' target="_top"' : '') + '>' + logo + '</a>' +
+        '<button type="button" class="rm-menu-bt rm-menu-recolher">' + traco('<rect x="3" y="4" width="18" height="16" rx="3"/><path d="M9 4v16"/>') + '</button>' +
+        '<button type="button" class="rm-menu-bt rm-menu-fechar" aria-label="Fechar o menu">' + traco('<path d="M18 6L6 18M6 6l12 12"/>') + '</button></div>' +
+      '<div class="rm-menu-itens"></div>' +
+      '<div class="rm-menu-pe"><button type="button" class="rm-menu-it" data-rm-perfil>' + traco('<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/>') + '<span></span></button><button data-rm-tema></button></div>';
+    const barra = document.createElement('div');
+    barra.className = 'rm-barra';
+    barra.innerHTML = '<button type="button" class="rm-menu-bt rm-barra-bt" aria-expanded="false" aria-label="Abrir o menu">' + traco('<path d="M4 7h16M4 12h16M4 17h16"/>') + '</button><div class="rm-barra-t"></div>';
+    const veu = document.createElement('div');
+    veu.className = 'rm-menu-veu';
+    document.body.prepend(barra, m, veu);
+    barra.querySelector('button').addEventListener('click', function () { menuGaveta(true); });
+    veu.addEventListener('click', function () { menuGaveta(false); });
+    m.querySelector('.rm-menu-fechar').addEventListener('click', function () { menuGaveta(false); });
+    m.querySelector('.rm-menu-recolher').addEventListener('click', function () {
+      try { localStorage.setItem(menuChave(), menuRecolhido() ? 'aberto' : 'recolhido'); } catch (e) { /* sem armazenamento: fica como está */ }
+      menuLargura();
     });
+    m.querySelector('[data-rm-perfil]').addEventListener('click', function () { menuGaveta(false); perfil.pedir(); });
+    m.addEventListener('click', function (e) {
+      const a = e.target.closest('a[href]');
+      if (!a || e.ctrlKey || e.metaKey || e.shiftKey) return;
+      menuGaveta(false);
+      // O Hub aberto direto (/hub) troca de tela sem sair da página: não perde o que está preenchido
+      const p = (a.dataset.id || '').split('/');
+      if (p[1] && p[0] === FERRAMENTA && typeof window.abrirAba === 'function') { e.preventDefault(); window.abrirAba(p[1]); }
+    });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && html.hasAttribute('data-rm-gaveta')) menuGaveta(false); });
+    menuItens();
+    sessao.aoMudar(menuItens);
+    sessao.aoMudar(fila);
+    fila();
+    setInterval(fila, 60000);
+    document.addEventListener('visibilitychange', fila);
+    window.addEventListener('focus', fila);
   }
-  /** Só as ferramentas que a pessoa pode abrir (refeito quando as permissões mudam). */
-  function desenharApps(c, atual) {
-    const item = function (a) {
-      return '<button type="button" role="menuitem" class="rm-apps-it' + (a.id === atual ? ' on' : '') + '" data-ir="' + a.id + '"' + (a.id === atual ? ' aria-current="page"' : '') + '><span class="rm-apps-ic">' + a.ico + '</span>' + a.nome + '</button>';
-    };
-    const ferr = APPS.filter(function (a) { return sessao.podeAbrir(a.id); });
-    const adm = ADMIN.filter(function (a) { return sessao.podeAbrir(a.id); });
-    c.querySelector('.rm-apps-lista').innerHTML =
-      '<div class="rm-apps-rot">Ir para</div>' + (ferr.length ? '<div class="rm-apps-grade">' + ferr.map(item).join('') + '</div>' : '<p class="rm-apps-vazio">Nenhuma ferramenta liberada para o seu usuário ainda.</p>') +
-      (adm.length ? '<div class="rm-apps-rot">Administração</div><div class="rm-apps-grade">' + adm.map(item).join('') + '</div>' : '');
+  function fila() {
+    if (document.hidden || !sessao.pode('distribuidor.proximo', 'distribuidor.distribuir')) return;   // ver o próximo é permissão à parte (quem distribui já vê)
+    api('distribuidor', { acao: 'proximo' }).then(function (r) { menu.proximo(r.proximo || ''); }).catch(function () { /* sem conexão: fica o último */ });
   }
-  sessao.aoMudar(function () {
-    document.querySelectorAll('.rm-apps').forEach(function (c) { desenharApps(c, FERRAMENTA === 'entrada' ? (location.hash.slice(1).split('/')[0] || 'inicio') : FERRAMENTA); });
-  });
-  window.RM.apps = montarApps;
+  /** Vai para uma ferramenta ou tela ('inicio', 'hub/crm', 'gestao'), de qualquer janela. */
+  function irPara(id) {
+    if (FERRAMENTA === 'entrada') location.hash = id;
+    else (naEntrada() ? window.parent : window).location.href = '/#' + id;
+  }
   window.RM.irPara = irPara;
-  function topoNome() { document.querySelectorAll('[data-rm-nome]').forEach(function (b) { b.textContent = perfil.primeiroNome() || 'Entrar'; }); }
-  function topoFila() {
-    if (!aVista() || !sessao.pode('distribuidor.proximo', 'distribuidor.distribuir')) return;   // ver o próximo é permissão à parte (quem distribui já vê)
-    api('distribuidor', { acao: 'proximo' }).then(function (r) {
-      topoUltimo = r.proximo || '—';
-      document.querySelectorAll('[data-rm-proximo]').forEach(function (b) { b.textContent = topoUltimo; });
-    }).catch(function () { /* sem conexão: fica o último */ });
-  }
-  window.RM.topo = montarTopo;
-  const montarTudo = function () { montarTopo(); montarApps(); aplicarPermissoes(); };
+  const montarTudo = function () { montarMenu(); aplicarPermissoes(); tema.aplicar(); };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', montarTudo); else montarTudo();
 
-  // Dentro da entrada (sem a faixa de ferramentas), clicar no logo volta para o início.
-  // Botão ao lado do logo (o "Menu" do Processos no celular) faz o que é dele.
+  // Dentro da entrada, um link para outra ferramenta (/usuarios, /#hub/termo) troca de ferramenta, em vez de abrir uma dentro da outra
   document.addEventListener('click', function (e) {
-    if (window.parent === window || !e.target.closest || e.target.closest('button, a, input') || !e.target.closest('.rm-logo, .brand, .logo-card')) return;
-    try {
-      if (!window.parent.document.getElementById('raiz')) return;
-      e.preventDefault(); e.stopPropagation();
-      window.parent.location.hash = 'inicio';
-    } catch (er) { /* outro site */ }
-  }, true);
+    const a = acima && e.target.closest && e.target.closest('a[href]');
+    if (!a || (a.target && a.target !== '_self') || e.button || e.ctrlKey || e.metaKey || e.shiftKey || a.origin !== location.origin) return;
+    const pag = a.pathname.slice(1), id = pag ? pag : a.hash.slice(1) || 'inicio';
+    if (id === FERRAMENTA || (pag && (!PRECISA[pag] || pag === 'calculadora'))) return;
+    e.preventDefault();
+    irPara(id);
+  });
 
   // O hub escondido que a calculadora usa para gerar o PDF (aria-hidden) não conta como acesso
   let escondido = false;

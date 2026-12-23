@@ -86,60 +86,33 @@ a { color:var(--c-link); }
 }
 .icon--accent { color:var(--c-teal); }
 
-/* ---------- 3. Barra superior ---------- */
+/* ---------- 3. Telas do Distribuidor, em pílulas ---------- */
 .topbar {
-  position: sticky; top: 0; z-index: 40;
-  display: flex; align-items: center; gap: 8px;
-  height: var(--bar-h); padding: 0 12px 0 16px;
-  background:var(--c-bar); color:#fff;
+  position: sticky; top: var(--rm-menu-t, 0px); z-index: 40;
+  display: flex; align-items: center; gap: 12px; height: var(--bar-h); padding: 0 22px;
+  background:var(--bg-topo); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
 }
-.brand { display: flex; align-items: center; text-decoration: none; color:#fff; margin-right: auto; }
-.brand__name { font-size: 1.35rem; letter-spacing: -.02em; font-weight: 500; }
-.brand__name strong { font-weight: 800; }
-.topbar__menu {
-  order: 3;
-  display: grid; place-items: center;
-  width: 48px; height: 48px; border:0; border-radius:10px;
-  background:var(--c-accent); color:#fff; cursor: pointer;
-}
-.topbar__menu:hover { background:var(--c-accent-dark); }
-
-.mainnav {
-  position: fixed; inset: var(--bar-h) 0 auto 0;
-  background:var(--c-bar);
-  box-shadow:0 16px 30px rgba(0,0,0,.25);
-  transform: translateY(-8px); opacity: 0; visibility: hidden;
-  transition: opacity .18s ease, transform .18s ease, visibility .18s;
-}
-.mainnav.is-open { transform: none; opacity: 1; visibility: visible; }
-.mainnav__list { display: flex; flex-direction: column; padding: 8px; }
+.mainnav { min-width: 0; }
+.mainnav__list { display: flex; align-items: center; gap: 6px; }
 .mainnav__link {
-  position: relative;
-  display: flex; align-items: center; gap: 12px;
-  min-height: 48px; padding: 10px 14px; border-radius:10px;
-  color:#e6e8f0; text-decoration: none; font-weight: 500;
+  position: relative; display: flex; align-items: center; gap: 8px; height: 36px; box-sizing: border-box; padding: 0 16px; border-radius:999px;
+  border: 1px solid color-mix(in srgb, var(--text-heading) 15%, transparent); background:var(--bg-card); color:var(--text-heading);
+  font-size: 14px; text-decoration: none; white-space: nowrap; cursor: pointer; transition: border-color .2s, background .2s;
 }
-.mainnav__link:hover { background:var(--c-bar-hover); color:#fff; }
-.mainnav__link[aria-current="page"] { background:var(--c-accent); color:#fff; }
+.mainnav__link:hover { border-color: color-mix(in srgb, var(--text-heading) 40%, transparent); }
+.mainnav__link[aria-current="page"], .mainnav__mais.is-atual { background:var(--ink-forte); border-color:var(--ink-forte); color:var(--sobre-ink); }
+.mainnav__link > .icon:first-child { display: none; }
 .badge {
   min-width: 20px; height: 20px; padding: 0 6px; border-radius:99px;
   background:#ffcc33; color:var(--text, #2b2d38); font-size: .72rem; font-weight: 800;
   display: inline-grid; place-items: center;
 }
 
-.next-chip {
-  order: 2;
-  display: flex; align-items: center; gap: 6px;
-  height: 40px; padding: 0 12px; border-radius:99px;
-  background:rgba(255,255,255,.1); color:#fff; text-decoration: none; font-size: .85rem;
-  max-width: 46vw;
-}
-.next-chip:hover { background:rgba(255,255,255,.18); }
-.next-chip strong { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-#avisoChip { position: relative; }
-#avisoChip::after { content: ''; position: absolute; top: 7px; right: 9px; width: 7px; height: 7px; border-radius:50%; background:var(--c-accent, #E8003D); }
-button.next-chip { border:0; font: inherit; cursor: pointer; }
-.next-chip__label { display: none; }
+/* Sino: ligar os avisos de lead neste aparelho */
+.aviso-chip { position: relative; flex: none; margin-left: auto; display: grid; place-items: center; width: 40px; height: 36px; padding: 0; border: 1px solid var(--border-input); border-radius: 999px; background: var(--bg-card); color: var(--text-heading); cursor: pointer; }
+.aviso-chip[hidden] { display: none; }
+.aviso-chip:hover { border-color: var(--text-heading); }
+.aviso-chip::after { content: ''; position: absolute; top: 7px; right: 9px; width: 7px; height: 7px; border-radius:50%; background:var(--c-accent, #E8003D); }
 
 /* ---------- 4. Layout de páginas ---------- */
 .page { max-width: 1320px; margin: 0 auto; padding: 20px 14px 60px; outline:none; }
@@ -475,7 +448,6 @@ select.input { cursor: pointer; padding-right: 32px; }
   .kpi__value { font-size: 2.5rem; }
   .field-row { grid-template-columns: 1fr 1fr; }
   .toolbar__search { flex: 1 1 260px; }
-  .next-chip__label { display: inline; }
   .modal { place-items: center; padding: 20px; }
   .modal__dialog { max-width: 560px; border-radius:20px; }
   .toasts { left: auto; right: 20px; bottom: 20px; width: 380px; }
@@ -492,19 +464,6 @@ select.input { cursor: pointer; padding-right: 32px; }
 }
 
 @media (min-width: 1024px) {
-  /* Navegação vira a barra horizontal de ícones do painel original */
-  .topbar { padding: 0 20px 0 20px; gap: 0; }
-  .brand { margin-right: 20px; }
-  .topbar__menu { display: none; }
-  .mainnav {
-    position: static; transform: none; opacity: 1; visibility: visible;
-    background:none; box-shadow:none; height: 100%; margin-right: auto;
-  }
-  .mainnav__list { flex-direction: row; height: 100%; padding: 0; }
-  .mainnav__link { height: 100%; min-height: 0; border-radius:0; padding: 0 18px; gap: 8px; font-size: .9rem; }
-  .mainnav__link[aria-current="page"] { background:var(--c-accent); }
-  .mainnav__link .badge { position: absolute; top: 10px; right: 4px; }
-  .next-chip { order: 0; max-width: none; }
 
   .grid--kpi { grid-template-columns: repeat(4, 1fr); }
   .grid--dash { grid-template-columns: 1fr 2fr; }
@@ -836,13 +795,6 @@ textarea.cv-input { resize: vertical; line-height: 1.5; }
 .cv-split__item { background:var(--bg-suave, #fafbfe); }
 .cv-check input { accent-color: var(--cv-red); }
 
-/* Logo oficial na barra superior */
-.brand__logo { display: block; height: 44px; width: auto; }
-@media (min-width: 1024px) and (max-width: 1300px) {
-  .brand__logo { height: 38px; }
-  .mainnav__link { padding: 0 12px; }
-}
-
 /* CRM: Kanban por etapa e lista, no visual do painel de supervisão */
 .selo{display:inline-flex;align-items:center;height:24px;padding:0 10px;border-radius:999px;border:1px solid color-mix(in srgb,var(--text-heading) 25%,transparent);font-size:11px;font-weight:500;color:var(--text-heading);white-space:nowrap}
 .crm-topo{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:24px 48px;align-items:end;margin:6px 0 22px}
@@ -973,25 +925,9 @@ button.crm-col__fina:hover{color:var(--text-heading)}
 --c-border:#eceef2;--c-row-head:#f5f6f8;--c-link:#B5002F;--radius:22px;--radius-sm:12px;--shadow:0 1px 2px rgba(17,24,39,.04), 0 8px 28px rgba(17,24,39,.06);
 --font:'Poppins','Segoe UI',system-ui,sans-serif;--focus:0 0 0 3px rgba(232,0,61,.25)}
 html{scrollbar-gutter:stable}
-.topbar{background:var(--bg-topo, rgba(255,255,255,.94))!important;color:var(--text-heading, #111827)!important;border-bottom:1px solid var(--border, #eceef2);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
-.brand{display:flex!important;margin-right:20px}
-.brand__logo{height:28px!important;width:auto}
-.mainnav{background:var(--bg-card, #fff)!important}
-.mainnav__link{color:var(--text-label, #4b5563)!important;border-radius:12px!important;transition:background .25s cubic-bezier(.22,1,.36,1),color .25s}
-.mainnav__link:hover{background:var(--field, #f5f6f8)!important;color:var(--text-heading, #111827)!important}
-.mainnav__link[aria-current="page"]{background:rgba(232,0,61,.08)!important;color:#E8003D!important}
-.next-chip{background:var(--field, #f5f6f8)!important;color:var(--text-heading, #111827)!important}
-.next-chip:hover{background:var(--bg-hover, #eceef2)!important}
 .page:focus,.page:focus-visible{box-shadow:none!important}
 .view__title{font-weight:700;letter-spacing:-.02em}
 .card,.panel,.kpi,.stat{border:0!important;box-shadow:0 1px 2px rgba(17,24,39,.04), 0 8px 28px rgba(17,24,39,.06)!important;border-radius:22px!important}
-.topbar{height:68px!important}
-@media (min-width:1024px){
-  .mainnav{margin:0 auto!important;height:auto!important}
-  .mainnav__list{height:auto!important;gap:4px;align-items:center}
-  .mainnav__link{height:auto!important;min-height:0!important;padding:9px 14px!important;font-size:14px!important;font-weight:500!important}
-  .mainnav__link .badge{top:-6px!important;right:-6px!important}
-}
 .badge{background:#E8003D!important;color:#fff!important}
 .page{max-width:1180px;padding-top:28px!important}
 .view__title{font-size:30px!important;font-weight:800!important;letter-spacing:-.02em;color:var(--text-heading, #111827)!important}
@@ -1055,41 +991,32 @@ html{scrollbar-gutter:stable}
 /* no escuro o fundo do aviso é claro: o texto e o ícone precisam ser escuros */
 :root[data-tema="escuro"] .toast:not(.toast--error) { color:var(--sobre-ink, #111113); }
 :root[data-tema="escuro"] .toast--ok .icon { color:#15803d; }
-/* Tela de 1024 a 1439 px: o chip do próximo sem o rótulo "Próximo:", para caber numa linha */
-@media (min-width:1024px) and (max-width:1439px){
-  .next-chip__label{display:none!important}
-  .brand{margin-right:12px!important}
-}
-/* Seis itens no menu: botões um pouco mais estreitos até 1279 px, para o perfil caber na linha */
-@media (min-width:1024px) and (max-width:1279px){
-  [data-ferramenta="distribuidor"] .mainnav .mainnav__link{padding:0 12px!important}
-}
-/* Menu: Dashboard, Distribuir, CRM, Histórico e Indicadores em destaque; Bases, Conversão, Qualidade e Ajustes em "Gestão" */
+/* Dashboard, Distribuir, CRM, Histórico e Indicadores em destaque; Bases, Conversão, Qualidade e Ajustes em "Gestão" */
 .mainnav__grupo{position:relative}
-.mainnav__mais{border:0;background:none;font:inherit;cursor:pointer;width:100%;text-align:left}
-.mainnav__mais.is-atual{background:rgba(232,0,61,.08)!important;color:#E8003D!important}
-.mainnav__seta{width:14px!important;height:14px!important;transition:transform .2s}
+.mainnav__mais{font:inherit;font-size:14px}
+.mainnav__seta{width:14px;height:14px;transition:transform .2s}
 .mainnav__grupo.is-open .mainnav__seta{transform:rotate(180deg)}
-.badge--ponto{min-width:8px!important;width:8px;height:8px;padding:0!important;font-size:0!important}
-.mainnav__sub{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}
-@media (min-width:1024px){
-  .mainnav__sub{display:none;position:absolute;top:calc(100% + 10px);left:0;min-width:210px;padding:6px;background:var(--bg-card, #fff);border-radius:16px;
-    box-shadow:0 2px 4px rgba(17,24,39,.05),0 14px 36px rgba(17,24,39,.12);z-index:60;gap:2px}
+.badge--ponto{position:absolute;top:4px;right:4px;min-width:8px!important;width:8px;height:8px;padding:0!important;font-size:0!important}
+.mainnav__sub{list-style:none;margin:0;padding:0;display:flex;gap:6px}
+@media (min-width:920px){
+  .mainnav__sub{display:none;position:absolute;top:calc(100% + 10px);left:0;min-width:210px;padding:6px;background:var(--bg-card, #fff);border:1px solid var(--border);border-radius:16px;
+    box-shadow:0 14px 36px rgba(17,24,39,.12);z-index:60;gap:2px;flex-direction:column}
   .mainnav__grupo.is-open .mainnav__sub{display:flex}
-  .mainnav__sub .mainnav__link{width:100%;justify-content:flex-start}
-  .mainnav__sub .mainnav__link > svg{display:inline-block!important}
-  .mainnav__sub .badge{position:static!important;margin-left:auto}
-  .badge--ponto{position:absolute!important;top:4px!important;right:4px!important}
+  .mainnav__sub .mainnav__link{border:0;border-radius:12px;height:40px}
+  .mainnav__sub .mainnav__link:hover,.mainnav__sub .mainnav__link[aria-current="page"]{background:var(--field);color:var(--text-heading)}
+  .mainnav__sub .mainnav__link > .icon:first-child{display:block}
+  .mainnav__sub .badge{margin-left:auto}
 }
-@media (max-width:1023px){
-  /* No menu do celular a lista de Gestão já vem aberta, com o título como separador */
-  .mainnav__mais{pointer-events:none;min-height:0!important;padding:14px 14px 4px!important;font-size:12px!important;color:var(--text-dim, #9ca3af)!important;background:none!important}
-  .mainnav__mais > svg,.badge--ponto{display:none!important}
+/* Tela estreita: as pílulas rolam de lado e as de Gestão vêm na mesma fila */
+@media (max-width:919px){
+  .topbar{padding:0 14px}
+  .mainnav{overflow-x:auto;scrollbar-width:none;margin-left:-14px;padding-left:14px}
+  .mainnav::-webkit-scrollbar{display:none}
+  .mainnav__mais{display:none}
 }
 /* Histórico */
 .hist-abrir{border:0;background:none;padding:0;font:inherit;font-weight:600;color:var(--text-heading, #111827);text-align:left;cursor:pointer;text-decoration:underline;text-decoration-color:#d1d5db;text-underline-offset:3px}
 .hist-obs{white-space:normal!important;font-size:.8rem;max-width:320px;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
-.mainnav__mais{position:relative}
 .t-editar{width:1%;padding-right:4px!important}
 .hist-editar{display:inline-flex;align-items:center;gap:6px;border:0;background:rgba(232,0,61,.08);color:#E8003D;font:600 12.5px 'Poppins',sans-serif;border-radius:10px;padding:7px 11px;cursor:pointer;white-space:nowrap;transition:background .2s}
 .hist-editar:hover{background:rgba(232,0,61,.16)}
@@ -1098,7 +1025,6 @@ html{scrollbar-gutter:stable}
 html:not([data-rm-pode~="distribuidor.editar"]) .hist-editar,
 html:not([data-rm-pode~="distribuidor.distribuir"]) #histBody .icon-btn--danger,
 html:not([data-rm-pode~="distribuidor.gestao"]) #hint-leadSdr{display:none!important}
-html:not([data-rm-pode~="distribuidor.distribuir"]) a.next-chip{pointer-events:none}
 .hist-id{font-weight:700;color:var(--text-heading, #111827);white-space:nowrap;font-variant-numeric:tabular-nums}
 .hist-abrir:hover{color:#E8003D;text-decoration-color:currentColor}
 .hist-para{display:inline-block;font-weight:700;color:#E8003D;background:rgba(232,0,61,.08);border-radius:999px;padding:3px 10px;white-space:nowrap}
@@ -1347,16 +1273,10 @@ a.funil__linha:hover > span:first-child{text-decoration:underline}
 .ficha__item b{font-weight:600;color:var(--text-heading, #111827);overflow-wrap:anywhere}
 .ficha__item--largo{grid-column:1/-1}
 .ficha__item--largo b{font-weight:400;font-size:13.5px;line-height:1.55;color:var(--text-label, #374151);white-space:pre-line}
-/* Celular: abas rolam de lado (nada cortado) e o topo fica com logo, aviso, perfil e menu */
+/* Celular: abas rolam de lado (nada cortado) */
 .tabs{overflow-x:auto;flex-wrap:nowrap!important;scrollbar-width:none}
 .tabs::-webkit-scrollbar{display:none}
 .tabs__tab{flex:none!important;white-space:nowrap}
-@media (max-width:559px){
-  a.next-chip{display:none!important}
-  .brand__logo{height:24px!important}
-  .brand{margin-right:auto!important}
-}
-@media (max-width:399px){ #perfilChipName{display:none} }
 /* Tabelas largas (histórico com as colunas da planilha) rolam dentro do cartão em qualquer tela */
 .table-wrap{overflow-x:auto;max-width:100%;position:relative}   /* relative: os rótulos invisíveis (sr-only) ficam presos aqui e não esticam a página */
 .view,.card{min-width:0}
@@ -1365,7 +1285,6 @@ a.funil__linha:hover > span:first-child{text-decoration:underline}
 /* Cores próprias do Distribuidor apontam para as do hub (comum.css): mudam juntas no modo escuro */
 :root{--c-bar:var(--bg-card,#fff);--c-bar-hover:var(--field,#f5f6f8);--c-bg:var(--bg-body,#f2f3f6);--c-surface:var(--bg-card,#fff);--c-text:var(--text,#1f2937);
   --c-text-soft:var(--text-muted,#6b7280);--c-border:var(--border,#eceef2);--c-row-head:var(--field,#f5f6f8);--c-link:var(--red,#E8003D)}
-.topbar .rm-tema{margin-left:4px}
 </style><link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700&display=swap" rel="stylesheet"><link rel="stylesheet" href="/painel.css"/>
 </head>
 <body>
@@ -1413,17 +1332,9 @@ a.funil__linha:hover > span:first-child{text-decoration:underline}
 
   <a class="skip-link" href="#main">Pular para o conteúdo</a>
 
-  <!-- ===== Barra superior (inspirada no painel Revenda Mais) ===== -->
+  <!-- ===== Telas do Distribuidor. Trocar de ferramenta, tema e perfil ficam no menu lateral (comum.js) ===== -->
   <header class="topbar">
-    <a class="brand" href="#/dashboard" aria-label="Revenda Mais, ir para o dashboard">
-      <img class="brand__logo rm-logo" src="/logo-revenda-mais.png" alt="Revenda Mais" width="131" height="50">
-    </a>
-
-    <button class="topbar__menu" type="button" id="menuToggle" aria-expanded="false" aria-controls="mainNav" aria-label="Abrir menu">
-      <svg class="icon"><use href="#i-menu"/></svg>
-    </button>
-
-    <nav class="mainnav" id="mainNav" aria-label="Navegação principal">
+    <nav class="mainnav" id="mainNav" aria-label="Telas do Distribuidor">
       <ul class="mainnav__list">
         <li><a class="mainnav__link" href="#/dashboard" data-route="dashboard"><svg class="icon"><use href="#i-home"/></svg><span>Dashboard</span></a></li>
         <li data-rm-precisa="distribuidor.distribuir"><a class="mainnav__link" href="#/distribuir" data-route="distribuir"><svg class="icon"><use href="#i-share"/></svg><span>Distribuir</span></a></li>
@@ -1442,20 +1353,9 @@ a.funil__linha:hover > span:first-child{text-decoration:underline}
       </ul>
     </nav>
 
-    <span data-rm-apps></span>
-    <a class="next-chip" href="#/distribuir?aba=fila" title="Próximo consultor do rodízio" data-rm-precisa="distribuidor.proximo distribuidor.distribuir">
-      <svg class="icon"><use href="#i-users"/></svg>
-      <span class="next-chip__label">Próximo:</span>
-      <strong id="nextChipName">—</strong>
-    </a>
-    <button class="next-chip" type="button" id="avisoChip" hidden title="Receber aviso no navegador quando chegar lead para você">
+    <button class="aviso-chip" type="button" id="avisoChip" hidden title="Receber aviso no navegador quando chegar lead para você">
       <svg class="icon"><use href="#i-bell"/></svg>
       <span class="sr-only" id="avisoChipTxt">Ativar avisos</span>
-    </button>
-    <button data-rm-tema></button>
-    <button class="next-chip" type="button" id="perfilChip" title="Seu perfil (o mesmo do Hub Comercial)">
-      <svg class="icon"><use href="#i-user"/></svg>
-      <strong id="perfilChipName">Entrar</strong>
     </button>
   </header>
 
@@ -4274,12 +4174,11 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
      5. TELAS
      ====================================================================== */
 
-  /* ---------- Cabeçalho (chip "Próximo") ---------- */
+  /* ---------- Cabeçalho (próximo da fila, no menu lateral, e as pendências da Qualidade) ---------- */
   const Header = {
     render() {
       const next = Domain.nextConsultant();
-      $('#nextChipName').textContent = next ? next.nome : 'ninguém ativo';
-      $('#perfilChipName').textContent = Perfil.get()?.nome.split(' ')[0] || 'Seu perfil';
+      if (Permissao.pode('distribuidor.proximo', 'distribuidor.distribuir')) RM.menu.proximo(next ? next.nome : 'ninguém ativo');
       const q = Domain.quality().total;
       const badge = $('#qualityBadge');
       badge.hidden = q === 0;
@@ -7630,7 +7529,7 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
       $('#navMais').classList.toggle('is-atual', !!$(`#navGestao [data-route="${name}"]`));
       Menu.fecharGestao();
       document.title = `${VIEWS[name].title} · Distribuidor de Leads · Revenda Mais`;
-      Menu.close();
+      if (changed) $('#mainNav [aria-current]')?.scrollIntoView({ block: 'nearest', inline: 'center' });   // tela estreita: a pílula atual à vista
       VIEWS[name].render();
       VIEWS[name].onRoute?.(params);
       if (changed) {
@@ -7646,30 +7545,14 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
     },
   };
 
-  /* --- Menu mobile --- */
+  /* --- "Gestão": abre a lista ao clicar; fecha ao clicar fora ou com Esc --- */
   const Menu = {
     init() {
-      const btn = $('#menuToggle');
-      btn.addEventListener('click', () => (btn.getAttribute('aria-expanded') === 'true' ? Menu.close() : Menu.open()));
-      document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && btn.getAttribute('aria-expanded') === 'true') { Menu.close(); btn.focus(); } });
-      document.addEventListener('click', (e) => { if (!e.target.closest('#mainNav, #menuToggle')) Menu.close(); });
-      // "Gestão": no computador abre a lista ao clicar; fecha ao clicar fora ou com Esc
       $('#navMais').addEventListener('click', () => { const aberto = $('#navGrupo').classList.toggle('is-open'); $('#navMais').setAttribute('aria-expanded', String(aberto)); });
       document.addEventListener('click', (e) => { if (!e.target.closest('#navGrupo')) Menu.fecharGestao(); });
       document.addEventListener('keydown', (e) => { if (e.key === 'Escape') Menu.fecharGestao(); });
     },
     fecharGestao() { $('#navGrupo').classList.remove('is-open'); $('#navMais').setAttribute('aria-expanded', 'false'); },
-    open() {
-      $('#mainNav').classList.add('is-open');
-      $('#menuToggle').setAttribute('aria-expanded', 'true');
-      $('#menuToggle').setAttribute('aria-label', 'Fechar menu');
-      $('.mainnav__link', $('#mainNav')).focus();
-    },
-    close() {
-      $('#mainNav').classList.remove('is-open');
-      $('#menuToggle').setAttribute('aria-expanded', 'false');
-      $('#menuToggle').setAttribute('aria-label', 'Abrir menu');
-    },
   };
 
   function init() {
@@ -7698,7 +7581,6 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
     Aviso.render();
     Aviso.inscrever();   // renova a inscrição a cada visita (o navegador pode trocar)
     $('#avisoChip').addEventListener('click', Aviso.ativar);
-    $('#perfilChip').addEventListener('click', () => Perfil.edit());
     // Perfil alterado no Hub (outra aba ou o quadro ao lado) aparece aqui também
     window.addEventListener('storage', (e) => { if (e.key === PERFIL_KEY) Header.render(); });
     // Permissões mudaram (ou a sessão foi conferida): refaz o menu e sai de uma tela que deixou de ser liberada
