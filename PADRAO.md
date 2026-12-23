@@ -194,11 +194,21 @@ const r = await RM.api('processos', { acao: 'ler' });   // lança Error com a me
   - texto: `--text-heading`, `--text`, `--text-label`, `--text-muted`, `--text-dim`; borda: `--border`; marca: `--red`, `--red-dark`, `--red-light`;
   - estados (fundo e texto): `--ok`/`--ok-bg` (teve, aprovado), `--no`/`--no-bg` (no-show, erro), `--alerta`/`--alerta-bg` (a confirmar), `--info`, `--roxo`, `--amarelo-bg`.
   As cores próprias que o Processos e o Distribuidor tinham (`--g1`, `--c-bg`...) só apontam para essas.
-- **Visual do painel:** `painel.css`, carregado por último em todas as páginas, deixa tudo no visual do painel de supervisão: fonte Inter Tight, fundo cinza, menu em pílulas (a ativa preta), cartões de borda fina, sem títulos grandes nas abas. O `comum.js` marca a página (`<html data-ferramenta="hub">`) e as regras de cada ferramenta só valem nela. Documentos (`.paper`, `.rm-claro`) ficam com a fonte e as cores de sempre.
+- **Visual do painel:** `painel.css`, carregado por último em todas as páginas, deixa tudo no visual do painel de supervisão: fonte Inter Tight, fundo cinza, telas em pílulas (a atual preta), cartões de borda fina. O `comum.js` marca a página (`<html data-ferramenta="hub">`) e as regras de cada ferramenta só valem nela. Documentos (`.paper`, `.rm-claro`) ficam com a fonte e as cores de sempre.
+- **A régua (igual em todas as ferramentas):** trocar de ferramenta só muda o conteúdo; cabeçalho, margens e cartões ficam no mesmo lugar. Fica no `painel.css`:
+  - Largura `--pag-max` (1240 px) com margem `--pag-x` (28 px; 16 no celular), em `main`, `.pagina` ou `.page`. Tela mais estreita que isso, só dentro de um cartão.
+  - Cabeçalho `<header class="rm-cab"><div class="rm-cab-in">`: o nome (`.rm-cab-t`, o mesmo do menu, 22 px), as telas da ferramenta (`.rm-abas`, a atual com `.on` ou `aria-current="page"`) e, à direita (`.rm-cab-dir`), o que vale para a tela toda: mês, período, "Novo". No celular o nome fica só na barra do menu.
+  - Título dentro da tela: 20 px. Título de cartão: 16 px, peso 600. Número de destaque: 34 px, peso 400, com o nome em 13 px em cima. Cartão: `--raio-card`, borda de 1 px, sem sombra.
+  - Botão comum `.rm-bt`; filtro com nome `.f-rot`; opções dentro da tela `.seg` (trilho cinza, a escolhida em branco).
+- **Movimento, um só (`comum.css`):** três tempos, `--t-toque` (mouse e toque), `--t-troca` (uma coisa vira outra) e `--t-entra` (conteúdo que chega), todos com a curva `--suave`, e uma entrada só, `rmEntra`. Não criar `@keyframes` nem tempo próprio para tela que entra.
+  - O cabeçalho e o menu não se mexem; quem entra é o conteúdo. Ao trocar de tela, `RM.entrar(elemento)`; ao filtrar, digitar ou atualizar números, nada.
+  - A marca do item atual desliza até o próximo: `RM.marca(caixa, seletor)`. O `comum.js` já liga no menu, em toda `.rm-abas` e em `.tabs[role="tablist"]`.
+  - Entre ferramentas, a entrada (`index.html`) segura a tela anterior até a nova estar desenhada (aviso `rm-pronta`, do `comum.js`), para não piscar em branco. Conteúdo que espera o servidor leva `data-rm-espera` até o `RM.entrar`.
+  - Quem pediu menos movimento no aparelho não vê nenhum: a regra é uma só, no `comum.css`.
 - **Navegação, uma regra só:** o **menu lateral troca de ferramenta**, as **pílulas em cima trocam de tela dentro dela** e as **listas com nome filtram** ("Mês", "Mostrar", "Comercial"). Nada de ferramenta nas pílulas, nem de tela da ferramenta no menu (as do Hub são ferramentas para quem usa).
   - O menu é montado pelo `comum.js` (`MENU`), igual em todas as páginas, em três grupos: Vender, Dia a dia e Gestão. Cada pessoa só vê o que pode abrir (`PRECISA`). Embaixo do Distribuidor vai o próximo da fila (lido em `api/distribuidor`, ação `proximo`); no pé, o perfil e o tema.
   - Quem desenha é a janela de fora: a entrada. A ferramenta aberta dentro dela só avisa onde está (`RM.menu.aqui('hub/propostas')`) e quem é o próximo (`RM.menu.proximo(nome)`). Aberta direto pelo endereço, ela desenha o próprio menu.
-  - A partir de 900 px o menu fica ao lado e pode ser recolhido (só os ícones); a escolha fica no navegador, uma para tela grande, uma para tela menor e uma para o Processos, que já tem a lista de assuntos ao lado. Abaixo de 900 px ele abre pelo botão da barra de cima, que diz o nome da ferramenta.
+  - A partir de 900 px o menu fica ao lado e pode ser recolhido (só os ícones); a escolha fica no navegador, uma para tela grande e uma para tela menor, e vale em todas as ferramentas. Abaixo de 900 px ele abre pelo botão da barra de cima, que diz o nome da ferramenta.
   - O que fica preso na tela desconta o menu: `top: var(--rm-menu-t, 0px)` em cima e `left: calc(50% + var(--rm-menu-l, 0px) / 2)` no que é centralizado embaixo.
   - A ferramenta continua carregada ao trocar (o que estava preenchido não se perde). Ao voltar para ela, a página recebe o evento `rm-voltou`: é a hora de reler o que pode ter mudado em outra.
   - Item novo: uma linha em `MENU`, a permissão em `PRECISA` e, se for página nova, uma linha em `APPS` (`index.html`). O `testes/menu.test.js` confere.
@@ -207,7 +217,7 @@ const r = await RM.api('processos', { acao: 'ler' });   // lança Error com a me
 - **Nada de caixa do navegador** (`confirm`, `prompt`, `alert`): use a janela do site, `await RM.janela.confirmar({ titulo, texto, ok })`, `RM.janela.texto(...)`, `RM.janela.pedir({ campos })` ou `RM.janela.aviso(...)` (`comum.js`). Remover já vem com botão vermelho e o foco no Cancelar; `texto` aceita HTML, então nomes e mensagens passam por `RM.esc`. O Processos tem a mesma janela por dentro (`Dlg`), porque a Trilha do novato exportada roda sem o `comum.js`.
 - **Documentos sempre claros:** propostas e termos ficam dentro de `.paper` (ou `.rm-claro`), que repete as cores claras; o PDF da calculadora usa um hub escondido que é sempre claro.
 - Logo da Revenda Mais (`/logo-revenda-mais.png`, com a classe `rm-logo`) no alto do menu lateral; clicar nele volta para o início. No escuro o `comum.js` troca para `/logo-revenda-mais-escuro.png`.
-- Títulos de tela com 30 px e peso 500 (24 px no celular); cartões brancos com canto de 22 a 26 px e a sombra `--shadow-card`; botão principal vermelho (`--red`).
+- Botão principal vermelho (`--red`), um por tela.
 - Ícones de traço (estilo Lucide), sem emojis na interface.
 - Nada pode rolar para o lado: tabela larga rola dentro do próprio cartão (`overflow-x: auto` e `position: relative` na caixa da tabela). Conferir em 1440, 1024, 768 e 390 px.
 

@@ -15,14 +15,8 @@ html { scrollbar-gutter: stable; }
 html, body { overflow-x: clip; }
 body { min-height: 100vh; }
 .hidden { display: none !important; }
-.topo { position: sticky; top: var(--rm-menu-t, 0px); z-index: 20; min-height: 64px; padding: 12px 28px; background: var(--bg-topo); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); display: flex; align-items: center; gap: 10px 18px; flex-wrap: wrap; }
-.topo nav { display: flex; gap: 6px; }
-.f-rot { display: inline-flex; align-items: center; height: 36px; border: 1px solid var(--border-input); border-radius: 10px; background: var(--bg-card); font-size: 13px; color: var(--text-muted); padding-left: 12px; cursor: pointer; }
-.f-rot:hover { border-color: var(--text-heading); } .f-rot:focus-within { border-color: var(--text-heading); box-shadow: 0 0 0 3px color-mix(in srgb, var(--red) 22%, transparent); }
-.f-rot select { font: inherit; font-weight: 600; color: var(--text-heading); height: 34px !important; border: 0 !important; background-color: transparent !important; box-shadow: none !important; outline: 0; padding: 0 30px 0 8px !important; cursor: pointer; width: auto; }
-.pagina { max-width: 1280px; margin: 0 auto; padding: 16px 28px 110px; }
 .cab { display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: center; justify-content: space-between; margin-bottom: 18px; }
-.cab h1 { font-size: 24px; font-weight: 500; letter-spacing: -0.03em; color: var(--text-heading); }
+.cab h1 { font-size: 20px; font-weight: 500; letter-spacing: -0.03em; color: var(--text-heading); }
 .linha-f { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 0 0 14px; }
 .linha-f .mt-sub { margin-left: 4px; }
 .solto { margin-bottom: 18px; }
@@ -91,14 +85,9 @@ details.filtros { margin-top: 10px; font-size: 12.5px; color: var(--text-muted);
 .recado.on { opacity: 1; transform: translate(-50%, 0); } .recado.erro { background: var(--mt-no); color: #fff; }
 .erro-msg { background: var(--no-bg); color: var(--no); font-size: 14px; border-radius: 14px; padding: 12px 16px; margin-bottom: 18px; }
 
-/* Telas menores: as abas rolam de lado */
-@media (max-width: 1080px) {
-  .topo nav { flex: 1; min-width: 0; overflow-x: auto; scrollbar-width: none; }
-}
 #tela .apagar { margin-top: 12px; }
 #tela .perigo { margin-top: 14px; color: var(--no); border-color: currentColor; }
 @media (max-width: 600px) {
-  .topo { padding: 10px 14px; gap: 8px 10px; } .pagina { padding: 12px 14px 110px; } .cab h1 { font-size: 21px; }
   .nomes td:first-child { white-space: normal; min-width: 128px; }
 }
 </style>
@@ -106,13 +95,14 @@ details.filtros { margin-top: 10px; font-size: 12.5px; color: var(--text-muted);
 </head>
 <body>
 
-<header class="topo mt" style="container-type:normal">
-  <nav id="abas" aria-label="Telas do painel"></nav>
-</header>
+<header class="rm-cab"><div class="rm-cab-in">
+  <div class="rm-cab-t">Painel de gestão</div>
+  <nav class="rm-abas" id="abas" aria-label="Telas do painel"></nav>
+</div></header>
 
 <main class="pagina">
   <div class="erro-msg hidden" id="erro" role="alert"></div>
-  <div id="tela" class="mt"></div>
+  <div id="tela" class="mt" data-rm-espera></div>
 </main>
 <div class="barra-salvar hidden" id="salvar"><span id="salvarTxt"></span><button type="button" class="leve" data-a="descartar" id="btnDescartar">Descartar</button><button type="button" data-a="salvarMetas" id="btnSalvar">Salvar</button></div>
 <div class="recado" id="recado" role="status"></div>
@@ -627,10 +617,12 @@ function conferirAntiga() {
 
 /* ---------- Página ---------- */
 function topo() {
-  $('abas').innerHTML = Object.keys(ABAS).map((k) => '<button type="button" class="mt-b' + (k === aba ? ' on' : '') + '" data-a="aba" data-v="' + k + '"' + (k === aba ? ' aria-current="page"' : '') + '>' + ABAS[k][0] + '</button>').join('');
-  document.fonts.ready.then(() => { const n = $('abas'), on = n.querySelector('.on'); n.scrollLeft = on.offsetLeft - n.offsetLeft - 60; });   // celular: a aba atual à vista
+  $('abas').innerHTML = Object.keys(ABAS).map((k) => '<button type="button"' + (k === aba ? ' class="on"' : '') + ' data-a="aba" data-v="' + k + '"' + (k === aba ? ' aria-current="page"' : '') + '>' + ABAS[k][0] + '</button>').join('');
+  document.fonts.ready.then(() => { const n = $('abas'), on = n.querySelector('.on'); n.scrollTo({ left: on.offsetLeft - 60, behavior: 'smooth' }); });   // celular: a aba atual à vista
 }
+let entrou = false;
 function render() {
+  if (!entrou) { entrou = true; queueMicrotask(() => RM.entrar($('tela'))); }
   const foco = document.activeElement && document.activeElement.id;
   $('tela').innerHTML = ABAS[aba][1]();
   if (aba === 'geral') grafico();
@@ -643,7 +635,7 @@ function irAba(a) {
   if (a !== 'metas' && !Object.keys(ed).length) editando = false;
   aba = ABAS[a] ? a : 'geral';
   if (location.hash.slice(1) !== aba) history.replaceState(null, '', '#' + aba);
-  topo(); render(); scrollTo(0, 0);
+  topo(); render(); scrollTo(0, 0); RM.entrar($('tela'));
 }
 let recadoT = null;
 function recado(t, erro) {

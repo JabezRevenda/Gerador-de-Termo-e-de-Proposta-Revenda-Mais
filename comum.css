@@ -24,6 +24,9 @@
   --success: #059669;
   --error: #dc2626;
   --suave: cubic-bezier(0.22, 1, 0.36, 1);   /* movimentos: começam rápidos e assentam devagar */
+  --t-toque: .15s;    /* resposta ao mouse e ao toque */
+  --t-troca: .28s;    /* uma coisa vira outra: ferramenta, aba, janela, menu */
+  --t-entra: .42s;    /* conteúdo novo que chega */
   --fonte: 'Poppins', sans-serif;
   --raio-card: 26px;
   --raio-campo: 14px;
@@ -77,7 +80,23 @@
   --amarelo-bg: rgba(234,179,8,0.14);
 }
 :root[data-tema="escuro"] .paper, :root[data-tema="escuro"] .rm-claro { color-scheme: light; }
-html { transition: background-color 0.25s ease; }
+html { transition: background-color var(--t-troca) ease; }
+
+/* Movimento, um só no sistema todo. O cabeçalho e o menu ficam parados; quem se mexe é o conteúdo.
+   RM.entrar(el): as partes da tela nova sobem de leve, uma depois da outra. Só ao trocar de tela, nunca ao atualizar números. */
+@keyframes rmEntra { from { opacity: 0; transform: translateY(8px); } }
+@keyframes rmCresce { from { transform: scaleX(0); } }
+[data-rm-entra] > * { animation: rmEntra var(--t-entra) var(--suave) both; }
+[data-rm-entra] > :nth-child(2) { animation-delay: .04s; } [data-rm-entra] > :nth-child(3) { animation-delay: .08s; }
+[data-rm-entra] > :nth-child(4) { animation-delay: .12s; } [data-rm-entra] > :nth-child(n+5) { animation-delay: .16s; }
+/* Esperando os dados: o conteúdo só aparece pronto; se demorar, aparece como está */
+[data-rm-espera] > * { animation: rmEntra var(--t-troca) var(--suave) 1s both; }
+/* A marca do item atual desliza até o próximo (RM.marca): no menu, nas abas e nas opções */
+.rm-marca { position: absolute; left: 0; top: 0; z-index: 0; border-radius: 999px; background: var(--ink-forte); pointer-events: none; opacity: 0;
+  transition: transform var(--t-troca) var(--suave), width var(--t-troca) var(--suave), height var(--t-troca) var(--suave), opacity var(--t-toque); }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01ms !important; animation-delay: 0s !important; transition-duration: .01ms !important; transition-delay: 0s !important; scroll-behavior: auto !important; }
+}
 body { background-color: var(--bg-body); }
 
 /* Botão de tema (comum.js): sol no escuro, lua no claro */
@@ -94,21 +113,22 @@ body { background-color: var(--bg-body); }
 :root[data-rm-dono][data-rm-menu="gaveta"] { --rm-menu-t: 56px; }
 :root[data-rm-dono] body { box-sizing: border-box; padding-left: var(--rm-menu-l, 0px); padding-top: var(--rm-menu-t, 0px); }
 .rm-menu { position: fixed; z-index: 45; inset: 0 auto 0 0; width: var(--rm-menu-l); box-sizing: border-box; display: flex; flex-direction: column;
-  background: var(--bg-card); border-right: 1px solid var(--border); padding: 14px 12px 12px; font-family: var(--fonte); }
+  background: var(--bg-card); border-right: 1px solid var(--border); padding: 14px 12px 12px; font-family: var(--fonte); overflow: hidden; transition: width var(--t-troca) var(--suave); }
 .rm-menu svg, .rm-barra svg { width: 19px; height: 19px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 .rm-menu-cab { display: flex; align-items: center; justify-content: space-between; min-height: 40px; padding: 0 0 0 10px; margin-bottom: 12px; }
 .rm-menu-logo { display: flex; } .rm-menu-logo img { height: 25px; width: auto; display: block; }
 .rm-menu-bt { width: 40px; height: 40px; flex: none; display: grid; place-items: center; padding: 0; border: 0; border-radius: 11px; background: none; color: var(--text-muted); cursor: pointer; }
 .rm-menu-bt:hover { background: var(--bg-hover); color: var(--text-heading); }
-.rm-menu-itens { flex: 1; min-height: 0; overflow-y: auto; scrollbar-width: thin; }
+.rm-menu-itens { position: relative; flex: 1; min-height: 0; overflow-x: hidden; overflow-y: auto; scrollbar-width: thin; }
+.rm-menu .rm-marca { background: var(--red-light); border-radius: 11px; }
 .rm-menu-gr + .rm-menu-gr { margin-top: 16px; }
 .rm-menu-gr > b { display: block; padding: 0 10px 4px; font-size: 12px; font-weight: 500; color: var(--text-muted); }
-.rm-menu-it { display: flex; align-items: center; gap: 11px; width: 100%; box-sizing: border-box; min-height: 40px; padding: 7px 10px; border: 0; border-radius: 11px; background: none;
-  color: var(--text-label); font: 500 14px/1.2 var(--fonte); letter-spacing: -0.005em; text-align: left; text-decoration: none; cursor: pointer; transition: background .15s, color .15s; }
-.rm-menu-it svg { color: var(--text-muted); }
+.rm-menu-it { position: relative; z-index: 1; display: flex; align-items: center; gap: 11px; width: 100%; box-sizing: border-box; min-height: 40px; padding: 7px 10px; border: 0; border-radius: 11px; background: none;
+  color: var(--text-label); font: 500 14px/1.2 var(--fonte); letter-spacing: -0.005em; text-align: left; text-decoration: none; cursor: pointer; transition: background var(--t-toque), color var(--t-toque); }
+.rm-menu-it svg { color: var(--text-muted); transition: color var(--t-toque); }
 .rm-menu-it:hover { background: var(--bg-hover); color: var(--text-heading); }
-.rm-menu-it.on { background: var(--red-light); color: var(--red); font-weight: 600; } .rm-menu-it.on svg { color: var(--red); }
-.rm-menu-it span { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.rm-menu-it.on { color: var(--red); font-weight: 600; } .rm-menu-it.on svg { color: var(--red); }
+.rm-menu-it span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }   /* em uma linha também enquanto o menu abre */
 .rm-menu-it small { display: block; margin-top: 2px; font-size: 12px; font-weight: 400; color: var(--text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .rm-menu-it small[hidden] { display: none; }
 .rm-menu-it i { margin: 0 -2px 0 auto; display: flex; } .rm-menu-it i svg { width: 14px; height: 14px; }
@@ -129,13 +149,12 @@ body { background-color: var(--bg-body); }
   background: var(--bg-card); border-bottom: 1px solid var(--border); font-family: var(--fonte); }
 .rm-barra .rm-menu-bt { width: 44px; height: 44px; color: var(--text-heading); } .rm-barra svg { width: 22px; height: 22px; }
 .rm-barra-t { min-width: 0; } .rm-barra-t img { height: 23px; width: auto; display: block; } .rm-barra-t b { display: block; font-size: 16px; font-weight: 600; color: var(--text-heading); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-[data-rm-menu="gaveta"] .rm-menu { z-index: 1901; width: min(304px, calc(100vw - 48px)); border-right: 0; padding-bottom: calc(12px + env(safe-area-inset-bottom)); visibility: hidden; transform: translateX(-100%); transition: transform .25s var(--suave), visibility 0s .25s; }
+[data-rm-menu="gaveta"] .rm-menu { z-index: 1901; width: min(304px, calc(100vw - 48px)); border-right: 0; padding-bottom: calc(12px + env(safe-area-inset-bottom)); visibility: hidden; transform: translateX(-100%); transition: transform var(--t-troca) var(--suave), visibility 0s var(--t-troca); }
 [data-rm-menu="gaveta"] .rm-menu-it { min-height: 44px; font-size: 15px; }
 [data-rm-menu="gaveta"] .rm-menu-recolher { display: none; } [data-rm-menu="gaveta"] .rm-menu-fechar { display: grid; width: 44px; height: 44px; }
 :root[data-rm-gaveta] { overflow: hidden; }
-[data-rm-gaveta] .rm-menu { visibility: visible !important; transform: none !important; transition: transform .25s var(--suave) !important; }
-[data-rm-gaveta] .rm-menu-veu { display: block; position: fixed; inset: 0; z-index: 1900; background: rgba(10, 10, 12, .45); }
-@media (prefers-reduced-motion: reduce) { .rm-menu { transition: none !important; } }
+[data-rm-gaveta] .rm-menu { visibility: visible !important; transform: none !important; transition: transform var(--t-troca) var(--suave) !important; }
+[data-rm-gaveta] .rm-menu-veu { display: block; position: fixed; inset: 0; z-index: 1900; background: rgba(10, 10, 12, .45); animation: rmDlgFundo var(--t-troca) var(--suave); }
 @media print { .rm-menu, .rm-barra, .rm-menu-veu { display: none !important; } :root[data-rm-dono] body { padding: 0; } }
 
 /* Janela do perfil (comum.js): a mesma em todas as ferramentas */

@@ -33,9 +33,9 @@ body {
 /* ── MAIN ── */
 main {
   width: 100%;
-  max-width: 880px;
+  max-width: var(--pag-max);
   margin: 0 auto;
-  padding: 36px 28px 90px;
+  padding: 8px var(--pag-x) 90px;
   flex: 1;
 }
 
@@ -62,7 +62,7 @@ main {
   margin-bottom: 18px;
   overflow: hidden;
   transition: box-shadow 0.25s, border-color 0.25s;
-  animation: fadeUp 0.55s var(--suave) both;
+  animation: rmEntra var(--t-entra) var(--suave) both;
   box-shadow:var(--shadow-card);
 }
 .card:nth-child(1) { animation-delay: 0.04s; }
@@ -70,17 +70,12 @@ main {
 .card:nth-child(3) { animation-delay: 0.12s; }
 .card:nth-child(4) { animation-delay: 0.16s; }
 
-@keyframes fadeUp {
-  from { opacity: 0; transform: translateY(10px); }
-  to { opacity: 1; transform: none; }
-}
 /* Toda tela entra do mesmo jeito: títulos, etapas, caixas e cartões sobem de leve */
-main > section:not(.hidden) > *:not(.card), #renovNav:not(.hidden), .subtabs:not(.hidden) { animation: fadeUp 0.5s var(--suave) both; }
+main > section:not(.hidden) > *:not(.card) { animation: rmEntra var(--t-entra) var(--suave) both; }
 /* Botões respondem ao toque */
 button { transition-timing-function: var(--suave); }
 button:not(:disabled):active { transform: scale(0.97); }
-.card, .step, .next-step, .composer, .ola-btn { transition: box-shadow 0.3s var(--suave), border-color 0.3s var(--suave), background 0.3s var(--suave), transform 0.3s var(--suave); }
-.step:hover, .ola-btn:hover { transform: translateY(-1px); }
+.card, .next-step, .composer { transition: border-color var(--t-toque), background var(--t-toque); }
 .hidden { animation: none !important; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.01ms !important; animation-delay: 0s !important; transition-duration: 0.01ms !important; }
@@ -266,7 +261,7 @@ input::placeholder, textarea::placeholder { color:var(--text-dim); font-weight: 
 .toast.error { background:var(--error); color:#fff; }
 
 @media (max-width: 600px) {
-  main { padding: 20px 16px 40px; }
+  main { padding-bottom: 40px; }
   .page-title { font-size: 30px; }
   .card-body { grid-template-columns: 1fr; }
   .field.span2 { grid-column: span 1; }
@@ -280,37 +275,6 @@ input::placeholder, textarea::placeholder { color:var(--text-dim); font-weight: 
 /* ══════════════════════════════════════════════════════════
    ABAS — Renovação (fluxo em 3 etapas) + documentos avulsos
    ══════════════════════════════════════════════════════════ */
-
-/* ── Etapas da renovação ── */
-.steps-barra { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 10px; }
-.steps-barra-t { font-size: 13px; font-weight: 500; color:var(--text-muted); }
-.steps { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 32px; }
-.subtabs { display: flex; gap: 4px; background:var(--segmento, #e8e9ed); border-radius:16px; padding: 5px; margin-bottom: 32px; }
-.subtab {
-  flex: 1; font-family: 'Poppins', sans-serif; font-size: 13px; font-weight: 600; color:var(--text-muted);
-  background:transparent; border:none; border-radius:12px;
-  padding: 11px 14px; cursor: pointer; transition: color 0.15s, background 0.15s, box-shadow 0.15s;
-}
-.subtab:hover { color:var(--text-heading); }
-.subtab.active { color:var(--red); background:var(--bg-card, #fff); font-weight: 700; box-shadow:var(--shadow-card); }
-.step {
-  font-family: 'Poppins', sans-serif; text-align: left;
-  display: flex; align-items: center; gap: 12px;
-  background:var(--bg-card); border:1.5px solid transparent; border-radius:18px; box-shadow:var(--shadow-card);
-  padding: 14px 16px; cursor: pointer; transition: border-color 0.15s, background 0.15s, box-shadow 0.15s;
-  position: relative;
-}
-.step:hover { box-shadow:var(--shadow-card-hover); }
-.step.active { border-color:var(--red); background:var(--bg-card, #fff); }
-.step-n {
-  width: 32px; height: 32px; border-radius:10px; flex-shrink: 0;
-  background:var(--bg-hover, #eceef1); color:var(--text-muted);
-  font-size: 13px; font-weight: 800; display: flex; align-items: center; justify-content: center;
-}
-.step.active .step-n { background:var(--red); color:#fff; }
-.step-txt { display: flex; flex-direction: column; min-width: 0; }
-.step-t { font-size: 13px; font-weight: 700; color:var(--text-heading); line-height: 1.3; }
-.step.active .step-t { color:var(--red); }
 
 /* ── Chamada para a próxima etapa ── */
 .next-step {
@@ -687,7 +651,7 @@ input::placeholder, textarea::placeholder { color:var(--text-dim); font-weight: 
 .import-box {
   background:var(--bg-card);
   border:1px solid var(--border);
-  border-radius:22px;
+  border-radius:var(--raio-card);
   padding: 20px 24px;
   margin-bottom: 18px;
   transition: background 0.15s, border-color 0.15s;
@@ -718,20 +682,20 @@ input::placeholder, textarea::placeholder { color:var(--text-dim); font-weight: 
 .imp-modos .import-btn:not(.sec) { border:1.5px solid var(--red); }
 
 /* ── CRM: caixa única, como no ChatGPT ── */
-.conversa { max-width: 760px; margin: 0 auto 26px; display: flex; flex-direction: column; gap: 12px; }
-.conversa-t { font-size: 28px; font-weight: 700; letter-spacing: -0.02em; color:var(--text-heading); text-align: center; margin-bottom: 14px; display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 4px 12px; }
+.conversa { margin: 0 0 26px; display: flex; flex-direction: column; gap: 12px; }
+.conversa-t { font-size: 20px; font-weight: 500; letter-spacing: -0.03em; color:var(--text-heading); margin-bottom: 2px; display: flex; align-items: center; flex-wrap: wrap; gap: 4px 12px; }
 /* Reunião ou ligação: o fundo branco desliza até a escolhida */
-.modo { position: relative; display: inline-flex; background:var(--segmento, #e8e9ed); border-radius:16px; padding: 4px; }
-.modo button { position: relative; z-index: 1; font: inherit; font-size: 24px; font-weight: 700; letter-spacing: -0.02em; color:var(--text-muted); background:none; border:0; border-radius:12px; padding: 2px 14px; cursor: pointer; transition: color 0.3s var(--suave); }
+.modo { position: relative; display: inline-flex; background:var(--segmento, #e8e9ed); border-radius:999px; padding: 3px; }
+.modo button { position: relative; z-index: 1; font: inherit; font-size: 15px; font-weight: 600; letter-spacing: -0.01em; color:var(--text-muted); background:none; border:0; border-radius:999px; min-height: 34px; padding: 4px 16px; cursor: pointer; transition: color 0.3s var(--suave); }
 .modo button.on { color:var(--red); }
-.modo-pill { position: absolute; top: 4px; left: 0; height: calc(100% - 8px); border-radius:12px; background:var(--bg-card, #fff); box-shadow:var(--shadow-card); transition: transform 0.45s var(--suave), width 0.45s var(--suave); }
-.anexo { display: inline-flex; align-items: center; gap: 8px; max-width: 100%; font-size: 13px; font-weight: 600; color:var(--text-heading); background:var(--bg-body, #f2f3f6); border-radius:12px; padding: 8px 10px; margin-bottom: 8px; animation: fadeUp 0.4s var(--suave) both; }
+.modo-pill { position: absolute; top: 3px; left: 0; height: calc(100% - 6px); border-radius:999px; background:var(--bg-card, #fff); box-shadow:var(--shadow-card); transition: transform var(--t-troca) var(--suave), width var(--t-troca) var(--suave); }
+.anexo { display: inline-flex; align-items: center; gap: 8px; max-width: 100%; font-size: 13px; font-weight: 600; color:var(--text-heading); background:var(--bg-body, #f2f3f6); border-radius:12px; padding: 8px 10px; margin-bottom: 8px; animation: rmEntra var(--t-troca) var(--suave) both; }
 .anexo svg { color:var(--red); flex: none; }
 .anexo span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .anexo button { border:0; background:none; font-size: 18px; line-height: 1; color:var(--text-muted); cursor: pointer; padding: 0 4px; }
 .reu-lig { font-size: 11px; font-weight: 600; color:var(--alerta, #b45309); background:var(--alerta-bg, #fdf3e3); border-radius:999px; padding: 2px 8px; }
 .composer {
-  background:var(--bg-card); border:1px solid var(--border); border-radius:28px;
+  background:var(--bg-card); border:1px solid var(--border); border-radius:var(--raio-card);
   box-shadow:var(--shadow-card); padding: 16px 14px 10px 20px; transition: border-color 0.15s, background 0.15s;
 }
 .composer:focus-within { border-color:rgba(232,0,61,0.3); }
@@ -759,7 +723,7 @@ input::placeholder, textarea::placeholder { color:var(--text-dim); font-weight: 
 .composer-enviar.parar svg { display: none; }
 .composer-enviar.parar::before { content: ''; width: 12px; height: 12px; border-radius:3px; background:var(--bg-card, #fff); }
 .composer-enviar.parar:disabled { opacity: 1; }
-.composer-pe { font-size: 12px; color:var(--text-dim); text-align: center; line-height: 1.6; }
+.composer-pe { font-size: 12px; color:var(--text-dim);  line-height: 1.6; }
 .composer-pe b { color:var(--text-muted); }
 .link-btn { font: inherit; color:var(--text-muted); background:none; border:none; padding: 0; cursor: pointer; text-decoration: underline; text-underline-offset: 2px; }
 .link-btn:hover { color:var(--red); }
@@ -777,8 +741,6 @@ input::placeholder, textarea::placeholder { color:var(--text-dim); font-weight: 
 @media (prefers-reduced-motion: reduce) { .pensando-pt, .pensando-t, .composer-ic.gravando { animation: none; } .pensando-t { color:var(--text-heading); } }
 @media (max-width: 700px) {
   .conversa { margin-top: 2vh; }
-  .conversa-t { font-size: 22px; margin-bottom: 6px; }
-  .modo button { font-size: 19px; padding: 2px 11px; }
   .composer { border-radius:24px; padding: 12px 10px 8px 16px; }
 }
 
@@ -899,38 +861,6 @@ input::placeholder, textarea::placeholder { color:var(--text-dim); font-weight: 
 /* ══════════════════════════════════════════════════════════
    PERFIL — quem está usando (salvo só neste navegador, sem login)
    ══════════════════════════════════════════════════════════ */
-.ola {
-  position: relative; overflow: hidden; isolation: isolate;
-  background:#0b0b0f; color:#fff; border-radius:28px; padding: 30px 30px 18px;
-  margin-bottom: 26px;
-  display: flex; flex-direction: column; gap: 26px;
-}
-.ola::before { content: ''; position: absolute; z-index: -1; border-radius:50%; filter: blur(8px); }
-.ola::before {
-  width: 520px; height: 360px; right: -140px; top: -170px; transform: rotate(-18deg);
-  background:radial-gradient(closest-side, #ff2d5e, #E8003D 45%, rgba(176,0,46,0.65) 70%, rgba(176,0,46,0) 100%);
-}
-.ola-t { font-size: 30px; font-weight: 700; letter-spacing: -0.02em; line-height: 1.15; }
-.ola-acoes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
-.ola .ola-btn {
-  font-size: 14px; font-weight: 600; letter-spacing: 0; text-transform: none; text-align: left;
-  display: flex; flex-direction: column; align-items: flex-start; justify-content: space-between; gap: 18px;
-  min-height: 96px; padding: 16px 18px; border-radius:20px; border:none;
-  color:#fff; background:rgba(255,255,255,0.08); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
-  transition: background 0.15s, transform 0.15s;
-}
-.ola .ola-btn svg { width: 22px; height: 22px; }
-.ola .ola-btn:hover { background:rgba(255,255,255,0.14); transform: translateY(-1px); color:#fff; }
-.ola .ola-btn.claro { background:#fff; color:#111827; }   /* destaque branco no cartão escuro, nos dois modos */
-.ola .ola-btn.claro:hover { background:#f5f6f8; color:#111827; }
-.ola-btn {
-  font-family: 'Poppins', sans-serif; font-size: 12px; font-weight: 600;
-  color:var(--text-label); background:var(--bg-card); border:1px solid var(--border); border-radius:12px;
-  padding: 9px 14px; cursor: pointer; transition: color 0.15s, border-color 0.15s;
-}
-.ola-btn:hover { color:var(--red); border-color:var(--border-focus); }
-
-
 .rv-intro { font-size: 12px; color:var(--text-label, #4b5563); line-height: 1.65; margin-bottom: 22px; }
 .rv-intro b { color:var(--text-heading, #111827); font-weight: 700; }
 
@@ -1025,28 +955,16 @@ input::placeholder, textarea::placeholder { color:var(--text-dim); font-weight: 
   .addon-val, .addon-tipo { width: 100%; }
   .chk-grid.tres { grid-template-columns: 1fr; }
   #rv_itensCard .rv-item .rv-col-parte { width: 100%; }
-  .steps { gap: 6px; }
-  .step { flex-direction: column; align-items: center; text-align: center; gap: 6px; padding: 10px 6px; }
-  .step-txt { align-items: center; }
-  .step-t { font-size: 11px; }
   .next-step { flex-direction: column; align-items: stretch; }
   .import-top { flex-direction: column; align-items: stretch; }
   .import-acoes { flex-direction: column; }
   .fin-arq, .email-prev, .fin-leitura { grid-column: span 1; }
-  .subtab { font-size: 11.5px; padding: 10px 8px; }
   .fin-arq { flex-wrap: wrap; }
-  .ola { padding: 22px 18px 14px; border-radius:24px; gap: 20px; }
-  .ola::before { width: 380px; height: 280px; right: -170px; top: -150px; }
-  .ola-t { font-size: 24px; }
-  .ola-acoes { gap: 8px; }
-  .ola .ola-btn { font-size: 12.5px; min-height: 74px; padding: 12px; border-radius:16px; gap: 8px; line-height: 1.25; }
   .fin-arq .import-acoes, .fin-arq > .import-btn { width: 100%; }
   .preview-wrap { padding: 12px; }
 }
 /* ── Controle do mês ── */
 .ctl-erro { grid-column: span 2; font-size: 13px; color:var(--error); font-weight: 500; }
-.ctl-barra { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; margin-bottom: 18px; }
-.ctl-barra input[type=month] { width: auto; margin: 0; background:var(--bg-card, #fff); border-color:var(--border); }
 .ctl-status { font-size: 13px; color:var(--text-muted); }
 .ctl-status.erro { color:var(--error); }
 .ctl-status button { font: inherit; color:var(--red); background:none; border:none; text-decoration: underline; cursor: pointer; padding: 0; }
@@ -1121,33 +1039,21 @@ html, body { overflow-x: clip; }
 <body>
 
 <div class="conteudo">
+<!-- Cabeçalho: o nome, as telas e o que vale para a tela toda (data-do-grupo: só aparece naquela parte) -->
+<header class="rm-cab"><div class="rm-cab-in">
+  <h1 class="rm-cab-t" id="cabTitulo"></h1>
+  <nav class="rm-abas" id="subPropostas" data-do-grupo="propostas" aria-label="Telas de Propostas">
+    <button type="button" id="tabProposta" onclick="trocarAba('proposta')">Proposta Comercial</button>
+    <button type="button" id="tabPropostaRenov" onclick="trocarAba('propostaRenov')">Proposta de Renovação</button>
+  </nav>
+  <nav class="rm-abas" id="renovNav" data-do-grupo="renovacao" aria-label="Etapas da renovação">
+    <button type="button" id="passo1" onclick="trocarAba('termo')"><b>1</b>Termo de Renovação</button>
+    <button type="button" id="passo2" onclick="trocarAba('financeiro')"><b>2</b>Enviar ao Financeiro</button>
+  </nav>
+  <div class="rm-cab-dir"><button type="button" class="rm-bt" data-do-grupo="renovacao" onclick="novaRenovacao(false)">&#8634; Nova renovação</button><span class="ctl-status" id="ctlStatus" data-do-grupo="controle"></span><label class="f-rot" data-do-grupo="controle"><span>Mês</span><input type="month" id="ctl_mes"/></label></div>
+</div></header>
 <main>
   <div class="aviso-teams hidden" id="avisoTeams" role="status"></div>
-  <div class="ola-t hidden" id="olaTitulo" aria-hidden="true"></div>
-
-  <!-- Propostas: os documentos de venda e de renovação -->
-  <div class="subtabs hidden" id="subPropostas">
-    <button class="subtab" id="tabProposta" onclick="trocarAba('proposta')">Proposta Comercial</button>
-    <button class="subtab" id="tabPropostaRenov" onclick="trocarAba('propostaRenov')">Proposta de Renovação</button>
-  </div>
-
-  <!-- Renovação: as duas etapas do processo, na ordem em que acontecem -->
-  <div id="renovNav">
-  <div class="steps-barra">
-    <span class="steps-barra-t">Etapas</span>
-    <button type="button" class="ola-btn" onclick="novaRenovacao(false)">&#8634; Nova renovação</button>
-  </div>
-  <nav class="steps" id="renovSteps">
-    <button class="step active" id="passo1" onclick="trocarAba('termo')">
-      <span class="step-n">1</span>
-      <span class="step-txt"><span class="step-t">Termo de Renovação</span></span>
-    </button>
-    <button class="step" id="passo2" onclick="trocarAba('financeiro')">
-      <span class="step-n">2</span>
-      <span class="step-txt"><span class="step-t">Enviar ao Financeiro</span></span>
-    </button>
-  </nav>
-  </div>
 
   <section id="viewTermo">
   <div class="page-header">
@@ -2193,10 +2099,6 @@ html, body { overflow-x: clip; }
 
   <!-- Controle do mês: renovações (salvas no servidor, api/controle.js) e a calculadora de metas, que vem do Painel de gestão -->
   <section id="viewControle" class="hidden">
-    <div class="page-header">
-      <h1 class="page-title">Controle do mês</h1>
-    </div>
-
     <!-- Sem login: o Controle é de quem está no perfil do hub (pelo e-mail) -->
     <div class="card hidden" id="ctlEntrar">
       <div class="card-body">
@@ -2207,11 +2109,6 @@ html, body { overflow-x: clip; }
     </div>
 
     <div class="hidden" id="ctlPainel">
-      <div class="ctl-barra">
-        <input type="month" id="ctl_mes" aria-label="Mês"/>
-        <span class="ctl-status" id="ctlStatus"></span>
-      </div>
-
       <!-- Primeiro o resultado do mês; embaixo, o que a pessoa lança. No menu e na entrada é "Minha calculadora" -->
       <!-- Calculadora de metas: só para ver; quem alimenta é o Painel de gestão (/gestao) -->
       <div id="ctlMetas"></div>
@@ -2754,11 +2651,11 @@ const ABAS = {
 };
 // Cada parte do hub é um item do menu lateral (comum.js) e tem a sua permissão (Usuários): sem ela, some do menu e não abre
 const GRUPOS = {
-  renovacao: { nav: 'renovNav',     titulo: 'Renovação',            precisa: 'hub.renovacao' },
-  crm:       { titulo: 'Ficha do CRM',                                     precisa: 'hub.crm' },
-  propostas: { nav: 'subPropostas', titulo: 'Gerador de Propostas', precisa: 'hub.propostas' },
-  termoIa:   { titulo: 'Gerador de Termos',                       precisa: 'hub.termoIa' },
-  controle:  { titulo: 'Controle do mês',                         precisa: 'hub.controle' }
+  renovacao: { titulo: 'Renovação',          precisa: 'hub.renovacao' },
+  crm:       { titulo: 'Ficha do CRM',       precisa: 'hub.crm' },
+  propostas: { titulo: 'Propostas',          precisa: 'hub.propostas' },
+  termoIa:   { titulo: 'Termo de Adesão IA', precisa: 'hub.termoIa' },
+  controle:  { titulo: 'Controle do mês',    precisa: 'hub.controle' }
 };
 const grupoLiberado = function (g) { return RM.pode(GRUPOS[g].precisa); };
 // Ao voltar para uma parte, reabre a tela em que a pessoa estava
@@ -2775,17 +2672,16 @@ function trocarAba(aba) {
   ultimaAba[grupo] = aba; grupoAtual = grupo;
   Object.keys(ABAS).forEach(function (k) {
     document.getElementById(ABAS[k].view).classList.toggle('hidden', k !== aba);
-    if (ABAS[k].tab) document.getElementById(ABAS[k].tab).classList.toggle('active', k === aba);
+    if (ABAS[k].tab) document.getElementById(ABAS[k].tab).classList.toggle('on', k === aba);
   });
-  Object.keys(GRUPOS).forEach(function (g) {
-    if (GRUPOS[g].nav) document.getElementById(GRUPOS[g].nav).classList.toggle('hidden', g !== grupo);
-  });
+  document.querySelectorAll('[data-do-grupo]').forEach(function (e) { e.classList.toggle('hidden', e.dataset.doGrupo !== grupo); });
+  document.getElementById('cabTitulo').textContent = GRUPOS[grupo].titulo;
   [1, 2].forEach(function (n) {
-    document.getElementById('passo' + n).classList.toggle('active', ABAS[aba].passo === n);
+    document.getElementById('passo' + n).classList.toggle('on', ABAS[aba].passo === n);
   });
   document.title = GRUPOS[grupo].titulo + ' · Revenda Mais';
   RM.menu.aqui('hub/' + grupo);
-  window.scrollTo({ top: 0, behavior: window.scrollY > 600 ? 'instant' : 'smooth' });   // de longe, sobe direto: a tela nova já entra animada
+  window.scrollTo({ top: 0, behavior: 'instant' });   // a tela nova já entra animada
   if (aba === 'proposta') setTimeout(pAjustarEscala, 30);
   if (aba === 'termoIa') setTimeout(taAjustarEscala, 30);
   if (aba === 'propostaRenov') setTimeout(rvAjustarEscala, 30);
@@ -6082,10 +5978,6 @@ function aplicarPerfil() {
   set('p_consultorContato', p.fone);
   set('rv_consultorContato', p.fone);
   set('fin_solicitante', p.nome ? p.nome + (p.email ? ' (' + p.email + ')' : '') : '');
-  const h = new Date().getHours();
-  const nome = primeiroNome(p.nome);
-  document.getElementById('olaTitulo').textContent =
-    (h < 12 ? 'Bom dia' : h < 18 ? 'Boa tarde' : 'Boa noite') + (nome ? ', ' + nome : '');
   pRender();
   rvRender();
   finRender();
@@ -6123,7 +6015,7 @@ let abaPedida = new URLSearchParams(location.search).get('aba');
 if (abaPedida) history.replaceState(null, '', location.pathname + location.hash);
 // Abre na primeira parte liberada para o usuário (e sai de uma que deixou de ser liberada)
 function abaInicialLiberada() {
-  document.querySelector('#viewControle .page-title').textContent = RM.sessao.temMetas() ? 'Minha calculadora' : 'Controle do mês';   // o mesmo nome do menu
+  if (RM.sessao.temMetas()) { GRUPOS.controle.titulo = 'Minha calculadora'; if (grupoAtual === 'controle') document.getElementById('cabTitulo').textContent = GRUPOS.controle.titulo; }   // o mesmo nome do menu
   if (abaPedida) { const a = abaPedida; abaPedida = null; if (abrirAba(a)) return; }
   if (grupoAtual && grupoLiberado(grupoAtual)) { RM.menu.aqui('hub/' + grupoAtual); return; }
   const primeira = Object.keys(GRUPOS).find(grupoLiberado);
@@ -6350,7 +6242,7 @@ async function ctlDelLoja(i) {
 
 function ctlStatus(txt, erro) {
   const el = document.getElementById('ctlStatus');
-  el.className = 'ctl-status' + (erro ? ' erro' : '');
+  el.classList.toggle('erro', !!erro);
   el.innerHTML = txt;
 }
 

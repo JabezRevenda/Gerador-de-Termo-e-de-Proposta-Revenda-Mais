@@ -15,20 +15,19 @@
 /* Entrada do Hub Comercial: o cartão da saudação com as ferramentas do dia a dia. Quem troca de ferramenta é o menu lateral
    (comum.js); as já abertas continuam carregadas, sem perder o que estava preenchido. */
 * { box-sizing: border-box; margin: 0; padding: 0; }
-html, body, #raiz, #entrada, #ferramentas { height: 100%; }
+html, body, #raiz { height: 100%; }
 html, body { overflow-x: clip; }
 body { font-family: 'Poppins', sans-serif; background:var(--bg); color:var(--heading); }
 button { font-family: inherit; cursor: pointer; }
 .hidden { display: none !important; }
 svg.ic { width: 22px; height: 22px; fill:none; stroke:currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; flex: none; }
-@keyframes subir { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
-@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; } }
 
 /* Entrada */
-.pagina { max-width: 880px; margin: 0 auto; padding: 32px 28px 48px; }
+#entrada { overflow-y: auto; scrollbar-gutter: stable; }
+#entrada .pagina { padding-top: 24px; }
 .ola {
-  position: relative; overflow: hidden; isolation: isolate; animation: subir 0.55s var(--suave) both;
-  background:var(--ink); color:#fff; border-radius:28px; padding: 30px 30px 18px;
+  position: relative; overflow: hidden; isolation: isolate;
+  background:var(--ink); color:#fff; border-radius:var(--raio-card); padding: 28px 28px 18px;
   display: flex; flex-direction: column; gap: 26px;
 }
 .ola::before {
@@ -36,14 +35,14 @@ svg.ic { width: 22px; height: 22px; fill:none; stroke:currentColor; stroke-width
   width: 520px; height: 360px; right: -140px; top: -170px; transform: rotate(-18deg);
   background:radial-gradient(closest-side, #ff2d5e, #E8003D 45%, rgba(176,0,46,0.65) 70%, rgba(176,0,46,0) 100%);
 }
-.ola-t { font-size: 30px; font-weight: 700; letter-spacing: -0.02em; line-height: 1.15; }
+.ola-t { font-size: 28px; font-weight: 500; letter-spacing: -0.03em; line-height: 1.15; }
 .ola-acoes { display: grid; grid-template-columns: repeat(var(--n, 3), minmax(0, 1fr)); gap: 10px; }
 .ola-vazio { font-size: 14px; line-height: 1.6; color: rgba(255,255,255,0.78); max-width: 560px; }
 .ola-btn {
   text-align: left; display: flex; flex-direction: column; align-items: flex-start; justify-content: space-between; gap: 18px;
   min-height: 112px; padding: 16px 18px; border-radius:20px; border:none;
   color:#fff; background:rgba(255,255,255,0.08); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
-  transition: background 0.25s var(--suave), transform 0.25s var(--suave);
+  transition: background var(--t-toque), transform var(--t-toque) var(--suave);
 }
 .ola-btn:hover { background:rgba(255,255,255,0.14); transform: translateY(-1px); }
 .ola-btn:active { transform: scale(0.98); }
@@ -52,17 +51,19 @@ svg.ic { width: 22px; height: 22px; fill:none; stroke:currentColor; stroke-width
 .ola-btn b { display: block; font-size: 14px; font-weight: 600; }
 .ola-btn small { display: block; font-size: 12px; font-weight: 400; opacity: 0.7; margin-top: 2px; }
 
-/* Dentro: a ferramenta ocupa todo o espaço ao lado do menu (comum.js) */
-.dentro { height: 100%; display: flex; flex-direction: column; }
-.palco { position: relative; flex: 1; min-height: 0; }
-.palco iframe { position: absolute; inset: 0; width: 100%; height: 100%; border:0; background:var(--bg); opacity: 0; transition: opacity 0.35s var(--suave); }
-.palco iframe.on { opacity: 1; z-index: 1; }
-.palco iframe:not(.on) { visibility: hidden; }   /* fora da tela, também não recebe o foco do teclado */
+/* O palco: o início e as ferramentas, um por cima do outro. A nova aparece por cima da que estava, que só sai depois:
+   como o cabeçalho e as margens são iguais em todas, o que muda na tela é só o conteúdo. */
+.palco { position: relative; height: 100%; }
+.palco > * { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; background: var(--bg); opacity: 0; visibility: hidden; transition: opacity 0s var(--t-troca), visibility 0s var(--t-troca); }
+.palco > .on { opacity: 1; visibility: visible; z-index: 1; transition: opacity var(--t-troca) var(--suave); }
+/* A primeira vez que uma ferramenta abre: a que estava continua na tela, com uma linha andando em cima */
+.palco::after { content: ''; position: absolute; z-index: 2; inset: 0 0 auto; height: 2px; background: var(--red); transform-origin: left; transform: scaleX(0); opacity: 0; }
+.palco.abrindo::after { opacity: 1; transform: scaleX(.85); transition: transform 2.4s var(--suave) .15s, opacity 0s .15s; }
 
 @media (min-width: 701px) and (max-width: 860px) { .ola-acoes { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 700px) {
-  .pagina { padding: 16px 16px 40px; }
-  .ola { padding: 22px 18px 14px; border-radius:24px; gap: 20px; }
+  #entrada .pagina { padding-top: 16px; }
+  .ola { padding: 22px 18px 14px; gap: 20px; }
   .ola::before { width: 380px; height: 280px; right: -170px; top: -150px; }
   .ola-t { font-size: 24px; }
   .ola-acoes { grid-template-columns: minmax(0, 1fr); gap: 8px; }
@@ -113,32 +114,35 @@ function entrada() {
     }).join('') + '</div>' : '<p class="ola-vazio">Nenhuma ferramenta foi liberada para o seu usuário ainda. Peça a quem cuida dos usuários para liberar o que você vai usar.</p>') +
     '</section></main>';
 }
-function casca() {
-  return '<div class="dentro"><div class="palco"></div></div>';
-}
-
-// A entrada e as ferramentas ficam as duas na página; voltar ao início só esconde as ferramentas
+// O início e as ferramentas ficam todos no palco; trocar só muda quem está na frente
+let alvo = '';
 function desenhar() {
   const r = rota(), raiz = document.getElementById('raiz');
-  if (!raiz.children.length) raiz.innerHTML = '<div id="entrada"></div><div id="ferramentas">' + casca() + '</div>';
-  const entrada_ = document.getElementById('entrada');
-  if (r === 'inicio') { entrada_.innerHTML = entrada(); RM.menu.marcar('inicio'); }   // refaz: saudação da hora e perfil atual
-  entrada_.classList.toggle('hidden', r !== 'inicio');
-  document.getElementById('ferramentas').classList.toggle('hidden', r === 'inicio');
-  if (r !== 'inicio') {
-    const tela = location.hash.slice(1).split('/')[1] || '';
+  if (!raiz.children.length) {
+    raiz.innerHTML = '<div class="palco"><div id="entrada"></div></div>';
+    quadros.inicio = document.getElementById('entrada'); quadros.inicio.pronta = true;
+  }
+  if (r === 'inicio') {
+    const primeira = alvo !== 'inicio';
+    quadros.inicio.innerHTML = entrada();   // refaz: saudação da hora e perfil atual
+    if (primeira) RM.entrar(quadros.inicio.querySelector('.pagina'));
+    RM.menu.marcar('inicio');
+    mostrar('inicio');
+  } else {
     RM.menu.marcar(location.hash.slice(1));   // o Hub acerta depois: #hub/termo é a tela, e no menu ela fica em Renovação
-    mostrar(r, tela);
+    mostrar(r, location.hash.slice(1).split('/')[1] || '');
   }
 }
 function mostrar(id, tela) {
   if (!quadros[id]) {
     const app = APPS.find(function (a) { return a.id === id; });
-    const f = document.createElement('iframe');
+    const f = document.createElement('iframe'), pronta = function () { f.pronta = true; trocar(); };
     f.title = app.nome; f.src = '/' + app.id + (tela ? '?aba=' + encodeURIComponent(tela) : '');
+    f.addEventListener('load', pronta);
+    setTimeout(pronta, 6000);   // internet muito lenta: aparece como estiver
     document.querySelector('.palco').appendChild(f);
     quadros[id] = f;
-  } else {
+  } else if (id !== 'inicio') {
     try {
       const w = quadros[id].contentWindow;
       if (tela && typeof w.abrirAba === 'function') w.abrirAba(tela);
@@ -146,8 +150,16 @@ function mostrar(id, tela) {
       if (!quadros[id].classList.contains('on')) w.dispatchEvent(new w.Event('rm-voltou'));
     } catch (e) { /* ainda carregando */ }
   }
-  for (const k in quadros) quadros[k].classList.toggle('on', k === id);
+  alvo = id;
+  trocar();
 }
+function trocar() {
+  const pronta = quadros[alvo].pronta;
+  document.querySelector('.palco').classList.toggle('abrindo', !pronta);
+  if (pronta) for (const k in quadros) quadros[k].classList.toggle('on', k === alvo);
+}
+// A ferramenta avisa quando já está desenhada, sem esperar as imagens (comum.js)
+window.addEventListener('rm-pronta', function (e) { if (quadros[e.detail]) { quadros[e.detail].pronta = true; trocar(); } });
 
 window.addEventListener('hashchange', desenhar);
 if (location.search) history.replaceState(null, '', '/' + location.hash);

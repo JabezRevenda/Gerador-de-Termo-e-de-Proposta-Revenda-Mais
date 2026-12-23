@@ -47,7 +47,7 @@
   --shadow: 0 1px 2px rgba(20, 24, 40, .04), 0 4px 14px rgba(20, 24, 40, .05);
   --shadow-lg: 0 20px 50px rgba(20, 24, 40, .25);
   --font: "Inter", "Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", Arial, sans-serif;
-  --bar-h: 64px;
+  --bar-h: 72px;
   --focus: 0 0 0 3px rgba(227, 36, 76, .35);
 }
 
@@ -86,21 +86,7 @@ a { color:var(--c-link); }
 }
 .icon--accent { color:var(--c-teal); }
 
-/* ---------- 3. Telas do Distribuidor, em pílulas ---------- */
-.topbar {
-  position: sticky; top: var(--rm-menu-t, 0px); z-index: 40;
-  display: flex; align-items: center; gap: 12px; height: var(--bar-h); padding: 0 22px;
-  background:var(--bg-topo); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
-}
-.mainnav { min-width: 0; }
-.mainnav__list { display: flex; align-items: center; gap: 6px; }
-.mainnav__link {
-  position: relative; display: flex; align-items: center; gap: 8px; height: 36px; box-sizing: border-box; padding: 0 16px; border-radius:999px;
-  border: 1px solid color-mix(in srgb, var(--text-heading) 15%, transparent); background:var(--bg-card); color:var(--text-heading);
-  font-size: 14px; text-decoration: none; white-space: nowrap; cursor: pointer; transition: border-color .2s, background .2s;
-}
-.mainnav__link:hover { border-color: color-mix(in srgb, var(--text-heading) 40%, transparent); }
-.mainnav__link[aria-current="page"], .mainnav__mais.is-atual { background:var(--ink-forte); border-color:var(--ink-forte); color:var(--sobre-ink); }
+/* ---------- 3. Cabeçalho: .rm-cab e .rm-abas (painel.css); aqui, só a lista "Gestão" e o sino ---------- */
 .mainnav__link > .icon:first-child { display: none; }
 .badge {
   min-width: 20px; height: 20px; padding: 0 6px; border-radius:99px;
@@ -115,9 +101,7 @@ a { color:var(--c-link); }
 .aviso-chip::after { content: ''; position: absolute; top: 7px; right: 9px; width: 7px; height: 7px; border-radius:50%; background:var(--c-accent, #E8003D); }
 
 /* ---------- 4. Layout de páginas ---------- */
-.page { max-width: 1320px; margin: 0 auto; padding: 20px 14px 60px; outline:none; }
-.view { animation: fade .2s ease; }
-@keyframes fade { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+.page { margin: 0 auto; outline:none; }
 .view__head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 18px; }
 .view__title { display: flex; align-items: center; gap: 10px; font-size: 1.4rem; font-weight: 600; color:var(--c-text); }
 .view__title .icon { color:var(--c-text-soft); }
@@ -417,13 +401,13 @@ select.input { cursor: pointer; padding-right: 32px; }
 
 /* ---------- 9. Modal e toasts ---------- */
 .modal { position: fixed; inset: 0; z-index: 60; display: grid; place-items: end center; }
-.modal__backdrop { position: absolute; inset: 0; background:rgba(20, 22, 32, .55); animation: fade .15s; }
+.modal__backdrop { position: absolute; inset: 0; background:rgba(20, 22, 32, .55); animation: fade var(--t-troca) var(--suave); }
 .modal__dialog {
   position: relative; width: 100%; max-height: 92vh; overflow: auto;
   background:var(--bg-card, #fff); border-radius:20px 20px 0 0; box-shadow:var(--shadow-lg);
-  animation: up .2s ease; padding-bottom: env(safe-area-inset-bottom);
+  animation: up var(--t-troca) var(--suave); padding-bottom: env(safe-area-inset-bottom);
 }
-@keyframes up { from { transform: translateY(30px); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes up { from { transform: translateY(12px); opacity: 0; } to { transform: none; opacity: 1; } }
 .modal__head { display: flex; align-items: center; justify-content: space-between; padding: 16px 18px 6px; }
 .modal__title { font-size: 1.1rem; font-weight: 600; }
 .modal__body { padding: 8px 18px; }
@@ -434,7 +418,7 @@ select.input { cursor: pointer; padding-right: 32px; }
 .toast {
   display: flex; align-items: center; gap: 10px;
   padding: 12px 16px; border-radius:12px; background:var(--c-bar); color:#fff;
-  box-shadow:var(--shadow-lg); font-size: .92rem; animation: up .2s ease; pointer-events: auto;
+  box-shadow:var(--shadow-lg); font-size: .92rem; animation: up var(--t-troca) var(--suave); pointer-events: auto;
 }
 .toast--ok .icon { color:#6fe0a0; }
 .toast--error { background:var(--c-danger); }
@@ -514,7 +498,7 @@ select.input { cursor: pointer; padding-right: 32px; }
 .ind-filtros .ind-filtro--data { flex:0 1 165px; }
 .ind-periodos { flex:1 1 100%; flex-wrap:wrap; align-self:flex-start; }
 .ind-resumo { font-size:.85rem; color:var(--c-text-soft); margin:0 2px 18px; }
-.ind-secao { font-size:18px; font-weight:800; color:var(--text-heading, #111827); letter-spacing:-.01em; margin:22px 0 12px; }
+.ind-secao { font-size:16px; font-weight:600; color:var(--text-heading, #111827); letter-spacing:-.01em; margin:22px 0 12px; }
 .ind-kpis { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; }
 @media (min-width:1024px) { .ind-kpis { grid-template-columns:repeat(3,minmax(0,1fr)); } }
 .ind-cad { display:grid; gap:12px; align-items:start; }
@@ -693,7 +677,7 @@ th[aria-sort="ascending"] .ind-ordem::after { content:' ↑'; }
 .cv-empty__icon { width: 44px; height: 44px; fill:none; stroke:var(--cv-red); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 .cv-empty h2 { margin: 12px 0 8px; font-size: 1.2rem; }
 .cv-empty p { line-height: 1.55; }
-.cv-empty .cv-btn { margin: 8px 0; }
+.cv-empty .btn { margin: 16px 0; }
 
 /* Filtros */
 .cv-filters { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 12px 16px; margin-bottom: 16px; }
@@ -981,8 +965,7 @@ html{scrollbar-gutter:stable}
   input,select,textarea,.input{font-size:16px!important}
 }
 
-@keyframes fade{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
-.view{animation:fade .5s cubic-bezier(.22,1,.36,1)!important}
+@keyframes fade{from{opacity:0}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 /* Avisos de canto escuros, legíveis sobre o fundo claro (a barra do tema ficou branca) */
 .toast { background:var(--text-heading, #111827); color:#fff; }
@@ -993,26 +976,22 @@ html{scrollbar-gutter:stable}
 :root[data-tema="escuro"] .toast--ok .icon { color:#15803d; }
 /* Dashboard, Distribuir, CRM, Histórico e Indicadores em destaque; Bases, Conversão, Qualidade e Ajustes em "Gestão" */
 .mainnav__grupo{position:relative}
-.mainnav__mais{font:inherit;font-size:14px}
 .mainnav__seta{width:14px;height:14px;transition:transform .2s}
 .mainnav__grupo.is-open .mainnav__seta{transform:rotate(180deg)}
 .badge--ponto{position:absolute;top:4px;right:4px;min-width:8px!important;width:8px;height:8px;padding:0!important;font-size:0!important}
-.mainnav__sub{list-style:none;margin:0;padding:0;display:flex;gap:6px}
 @media (min-width:920px){
-  .mainnav__sub{display:none;position:absolute;top:calc(100% + 10px);left:0;min-width:210px;padding:6px;background:var(--bg-card, #fff);border:1px solid var(--border);border-radius:16px;
+  .rm-abas{overflow:visible}
+  .rm-abas .mainnav__sub{display:none;position:absolute;top:calc(100% + 10px);left:0;min-width:210px;padding:6px;background:var(--bg-card, #fff);border:1px solid var(--border);border-radius:16px;
     box-shadow:0 14px 36px rgba(17,24,39,.12);z-index:60;gap:2px;flex-direction:column}
-  .mainnav__grupo.is-open .mainnav__sub{display:flex}
-  .mainnav__sub .mainnav__link{border:0;border-radius:12px;height:40px}
-  .mainnav__sub .mainnav__link:hover,.mainnav__sub .mainnav__link[aria-current="page"]{background:var(--field);color:var(--text-heading)}
+  .rm-abas .mainnav__grupo.is-open .mainnav__sub{display:flex;align-items:stretch;animation:rmEntra var(--t-troca) var(--suave) both}
+  .rm-abas .mainnav__sub .mainnav__link{display:flex;border-radius:12px;height:40px}
+  .rm-abas .mainnav__sub .mainnav__link:hover,.rm-abas .mainnav__sub .mainnav__link[aria-current="page"]{background:var(--field);color:var(--text-heading)}
   .mainnav__sub .mainnav__link > .icon:first-child{display:block}
   .mainnav__sub .badge{margin-left:auto}
 }
 /* Tela estreita: as pílulas rolam de lado e as de Gestão vêm na mesma fila */
 @media (max-width:919px){
-  .topbar{padding:0 14px}
-  .mainnav{overflow-x:auto;scrollbar-width:none;margin-left:-14px;padding-left:14px}
-  .mainnav::-webkit-scrollbar{display:none}
-  .mainnav__mais{display:none}
+  .rm-abas .mainnav__mais{display:none}
 }
 /* Histórico */
 .hist-abrir{border:0;background:none;padding:0;font:inherit;font-weight:600;color:var(--text-heading, #111827);text-align:left;cursor:pointer;text-decoration:underline;text-decoration-color:#d1d5db;text-underline-offset:3px}
@@ -1177,11 +1156,6 @@ a.funil__linha:hover > span:first-child{text-decoration:underline}
 .dash-comp{order:4;align-self:flex-start;display:inline-block;margin-top:6px;font-size:11.5px;font-weight:600;color:var(--text-muted, #6b7280);background:var(--field, #f5f6f8);border-radius:999px;padding:2px 9px}
 .dash-comp.is-bom{color:var(--ok, #15803d);background:var(--ok-bg, #e7f6ec)}
 .dash-comp.is-ruim{color:var(--no, #b91c1c);background:var(--no-bg, #fde8ec)}
-[data-ferramenta="distribuidor"] .dash-kpi.ind-kpi--hero .kpi__value{font-size:56px!important}
-@media (max-width:519px){
-  [data-ferramenta="distribuidor"] .dash-kpi.ind-kpi .kpi__value{font-size:34px!important}
-  [data-ferramenta="distribuidor"] .dash-kpi.ind-kpi--hero .kpi__value{font-size:42px!important}
-}
 .dash-reun__grade{display:grid;grid-template-columns:minmax(0,1fr);gap:14px}
 @media (min-width:1024px){ .dash-reun__grade{grid-template-columns:minmax(0,1fr) minmax(0,1fr)} .dash-reun__largo{grid-column:1/-1} }
 .dash-reun__cab{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
@@ -1333,8 +1307,9 @@ a.funil__linha:hover > span:first-child{text-decoration:underline}
   <a class="skip-link" href="#main">Pular para o conteúdo</a>
 
   <!-- ===== Telas do Distribuidor. Trocar de ferramenta, tema e perfil ficam no menu lateral (comum.js) ===== -->
-  <header class="topbar">
-    <nav class="mainnav" id="mainNav" aria-label="Telas do Distribuidor">
+  <header class="rm-cab"><div class="rm-cab-in">
+    <div class="rm-cab-t">Distribuidor de Leads</div>
+    <nav class="rm-abas" id="mainNav" aria-label="Telas do Distribuidor">
       <ul class="mainnav__list">
         <li><a class="mainnav__link" href="#/dashboard" data-route="dashboard"><svg class="icon"><use href="#i-home"/></svg><span>Dashboard</span></a></li>
         <li data-rm-precisa="distribuidor.distribuir"><a class="mainnav__link" href="#/distribuir" data-route="distribuir"><svg class="icon"><use href="#i-share"/></svg><span>Distribuir</span></a></li>
@@ -1353,11 +1328,11 @@ a.funil__linha:hover > span:first-child{text-decoration:underline}
       </ul>
     </nav>
 
-    <button class="aviso-chip" type="button" id="avisoChip" hidden title="Receber aviso no navegador quando chegar lead para você">
+    <div class="rm-cab-dir"><button class="aviso-chip" type="button" id="avisoChip" hidden title="Receber aviso no navegador quando chegar lead para você">
       <svg class="icon"><use href="#i-bell"/></svg>
       <span class="sr-only" id="avisoChipTxt">Ativar avisos</span>
-    </button>
-  </header>
+    </button></div>
+  </div></header>
 
   <main id="main" class="page" tabindex="-1">
 
