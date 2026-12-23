@@ -397,7 +397,9 @@ const RMMetas = (function () {
     document.addEventListener('focusout', sumir);
   }
 
-  return { LINHAS: LINHAS, PLANILHAS: PLANILHAS, qual: qual, esc: esc, norm: norm, n1: n1, pct: pct, pts: pts, nomeMes: nomeMes, mesCurto: mesCurto, dia: dia, media: media, somaMes: somaMes,
+  const VERSAO = 2;   // igual à do api/_metas.js; vai no "v" de cada pedido, e o servidor manda recarregar a página que ficou para trás
+
+  return { VERSAO: VERSAO, LINHAS: LINHAS, PLANILHAS: PLANILHAS, qual: qual, esc: esc, norm: norm, n1: n1, pct: pct, pts: pts, nomeMes: nomeMes, mesCurto: mesCurto, dia: dia, media: media, somaMes: somaMes,
     feriados: feriados, dias: dias, calcular: calcular, faixa: faixa, rotulo: rotulo, etiqueta: etiqueta, resumo: resumo, barra: barra, celula: celula, legenda: legenda, historico: historico, evolucao: evolucao, kpi: kpi, fonte: fonte, montar: montar,
     trocarLinha: trocarLinha, lerPlanilha: lerPlanilha, dataDe: dataDe, sugerir: sugerir, lerAntiga: lerAntiga };
 })();
