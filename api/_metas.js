@@ -20,6 +20,9 @@ import { marcaComercial, comercialDe, comComercial } from './_permissoes.js';
 import { diaDe } from './_registro.js';
 
 export const CAMINHO = 'gestao/metas.json';
+// A versão da conta: igual à VERSAO do metas.js (o teste confere). Some 1 nos dois quando mudar o que a página lê daqui
+// (regras, pesos...): a página aberta desde antes faria a conta errada, e em vez disso pede para recarregar.
+export const VERSAO = 2;
 export const caminhoLinhas = function (mes, tipo) { return 'gestao/planilhas/' + mes + '-' + tipo + '.json'; };
 
 // As linhas da calculadora e o peso de cada uma (%), iguais a CTL_LINHAS em precos.js (o teste confere)
@@ -466,6 +469,8 @@ export async function metas(request, corpo, anotar) {
   const acao = corpo.acao, gestao = ['metas-ler', 'metas-gravar', 'metas-conferir'].indexOf(acao) !== -1;
   const eu = await (gestao ? exigir(request, corpo, 'gestao') : exigir(request, corpo, 'hub.controle', 'gestao'));
   if (eu instanceof Response) return eu;
+  const velha = (Number(corpo.v) || 0) < VERSAO;
+  const recarregar = function (antes) { return resposta(409, { erro: antes + 'A calculadora mudou desde que esta página foi aberta. Recarregue a página (F5) para ver os números certos.', codigo: 'recarregar' }); };
   try {
     if (acao === 'metas-gravar') {
       const r = await gravar(corpo, eu);
@@ -473,10 +478,11 @@ export async function metas(request, corpo, anotar) {
       // Muitas mudanças de uma vez (as metas do time inteiro): as primeiras por extenso e o total
       const ev = r.eventos;
       if (ev.length) anotar(eu, ev.length > 40 ? ev.slice(0, 39).concat('Mais ' + (ev.length - 39) + ' mudanças nas metas do time') : ev);
-      return resposta(200, r.painel);
+      return velha ? recarregar('Salvo. ') : resposta(200, r.painel);
     }
     if (acao === 'metas-conferir') return resposta(200, { planilhas: await conferir(limpas(corpo.planilhas)) });
     const a = await lerJson(CAMINHO), d = completo(a && a.dados);
+    if (velha && (acao === 'metas-ler' || acao === 'metas-minhas')) return recarregar('');
     if (acao === 'metas-ler') {
       const usuarios = await banco.listar();
       return resposta(200, paraPainel(comUsuarios(d, usuarios), usuarios));

@@ -6,7 +6,7 @@ import vm from 'node:vm';
 import { mock } from 'node:test';
 import { POST, blob, registro } from '../api/controle.js';
 import { sessoes, banco } from '../api/_sessao.js';
-import { LINHAS, REGRAS, CAMINHO, caminhoLinhas } from '../api/_metas.js';
+import { LINHAS, REGRAS, VERSAO, CAMINHO, caminhoLinhas } from '../api/_metas.js';
 import { bancoEmMemoria, logar } from './falsos.js';
 
 const hoje = function (d) { mock.timers.setTime(Date.parse(d + 'T15:00:00Z')); };
@@ -35,7 +35,7 @@ const bia = await usuario('Bia Moura', 'bia@x.com', 'consultor'), caio = await u
 await usuario('Sdr Teste', 'sdr@x.com', 'sdr');
 const chamar = async function (quem, corpo) {
   logar(sessoes, quem);
-  const r = await POST(new Request('http://x/api/controle', { method: 'POST', body: JSON.stringify(corpo) }));
+  const r = await POST(new Request('http://x/api/controle', { method: 'POST', body: JSON.stringify(Object.assign({ v: VERSAO }, corpo)) }));
   return { status: r.status, json: await r.json() };
 };
 const gravar = async function (corpo) { return chamar(gestor, Object.assign({ acao: 'metas-gravar' }, corpo)); };
@@ -318,12 +318,23 @@ r = await chamar(gestor, { acao: 'metas-ler' });
 assert.deepEqual([r.json.regras.verde, r.json.regras.tetos, r.json.regras.teto, r.json.regras.tetoPor], [90, REGRAS.tetos, undefined, undefined]);
 assert.deepEqual(REGRAS.tetos, { novas: 0, ia: 0, renov: 150, reun: 150 });   // salvar regras não muda o padrão
 
+// Página aberta desde antes de a conta mudar (sem "v" ou com um menor): pede para recarregar, em vez de fazer a conta errada
+for (const v of [undefined, VERSAO - 1]) for (const [quem, acao] of [[gestor, 'metas-ler'], [caio, 'metas-minhas']]) {
+  r = await chamar(quem, { acao: acao, v: v });
+  assert.deepEqual([r.status, r.json.codigo, r.json.regras], [409, 'recarregar', undefined]); assert.match(r.json.erro, /^A calculadora mudou.*F5/);
+}
+r = await gravar({ v: undefined, regras: { verde: 95 } });   // o que ela mandou gravar não se perde
+assert.deepEqual([r.status, r.json.codigo], [409, 'recarregar']); assert.match(r.json.erro, /^Salvo\./);
+assert.equal((await chamar(gestor, { acao: 'metas-ler' })).json.regras.verde, 95);
+assert.equal((await chamar(bia, { acao: 'metas-ler', v: undefined })).status, 403);   // quem não pode continua sem poder
+
 /* ---------- As contas (metas.js, a mesma no hub e no painel) ---------- */
 const c = {};
 vm.createContext(c);
 vm.runInContext(fs.readFileSync(new URL('../precos.js', import.meta.url), 'utf8') + '\n' + fs.readFileSync(new URL('../metas.js', import.meta.url), 'utf8') + '\nthis.M = RMMetas;', c);
 const M = c.M, puro = function (v) { return JSON.parse(JSON.stringify(v)); };   // o vm tem os próprios Array e Object
 assert.deepEqual(puro(M.LINHAS).map(function (l) { return [l.k, l.nome, l.peso]; }), Object.keys(LINHAS).map(function (k) { return [k, LINHAS[k].nome, LINHAS[k].peso]; }));   // servidor e página com as mesmas linhas
+assert.equal(M.VERSAO, VERSAO);
 
 assert.deepEqual(puro(M.dias('2026-12', '2026-12-21')), { t: 22, p: 15, f: 7 });   // 23 dias de semana menos o Natal
 assert.equal(M.dias('2026-12', '2026-12-31', ['2026-12-24', '2026-12-31']).t, 20);

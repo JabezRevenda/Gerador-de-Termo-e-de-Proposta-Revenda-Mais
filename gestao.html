@@ -624,10 +624,10 @@ function receber(j) {
 }
 async function carregar(quieto) {
   try {
-    receber(await RM.api('controle', { acao: 'metas-ler' }));
+    receber(await RM.api('controle', { acao: 'metas-ler', v: RMMetas.VERSAO }));
     $('erro').classList.add('hidden');
     topo(); render();
-  } catch (e) { if (!quieto) { $('erro').textContent = e.message; $('erro').classList.remove('hidden'); } }
+  } catch (e) { if (!quieto || (e.dados || {}).codigo === 'recarregar') { $('erro').textContent = e.message; $('erro').classList.remove('hidden'); } }
 }
 /** Grava e redesenha com o que o servidor devolveu. true se deu certo. */
 let gravando = false;
@@ -635,7 +635,7 @@ async function gravar(corpo, ok, botao) {
   if (gravando) return false;
   gravando = true;
   if (botao) botao.disabled = true;
-  try { receber(await RM.api('controle', Object.assign({ acao: 'metas-gravar' }, corpo))); recado(ok); return true; }
+  try { receber(await RM.api('controle', Object.assign({ acao: 'metas-gravar', v: RMMetas.VERSAO }, corpo))); recado(ok); return true; }
   catch (e) { recado(e.message, true); return false; }
   finally { gravando = false; if (botao) botao.disabled = false; }
 }

@@ -6309,21 +6309,23 @@ function ctlContar() {
 }
 
 /* ---------- Calculadora de metas (a mesma do Painel de gestão, em metas.js; aqui só para ver) ---------- */
-let ctlMetas = null, ctlMetasErro = '', ctlMetasEm = 0;   // a resposta de "metas-minhas"
+let ctlMetas = null, ctlMetasErro = '', ctlMetasVelha = false, ctlMetasEm = 0;   // a resposta de "metas-minhas"
 async function ctlMetasLer() {
   const eu = ctl;
   if (ctlMetas && ctlMetas.de === eu.email && Date.now() - ctlMetasEm < 60000) return;
   if (ctlMetas && ctlMetas.de !== eu.email) ctlMetas = null;
   ctlMetasErro = '';
   try {
-    const r = await RM.api('controle', { acao: 'metas-minhas' });
+    const r = await RM.api('controle', { acao: 'metas-minhas', v: RMMetas.VERSAO });
     if (ctl !== eu) return;   // o perfil mudou no meio do caminho
     const igual = ctlMetas && JSON.stringify(ctlMetas.r) === JSON.stringify(r);
     ctlMetas = { de: eu.email, r: r }; ctlMetasEm = Date.now();
     if (igual) return;        // nada mudou: não desfaz uma simulação aberta
   } catch (e) {
-    if (ctl !== eu || ctlMetas) return;
-    ctlMetasErro = e.message;
+    if (ctl !== eu) return;
+    ctlMetasVelha = (e.dados || {}).codigo === 'recarregar';   // a conta mudou: os números que já estão na tela também não valem
+    if (ctlMetas && !ctlMetasVelha) return;
+    ctlMetas = null; ctlMetasErro = e.message;
   }
   ctlMetasRender();
 }
@@ -6343,7 +6345,7 @@ function ctlMetasRender() {
   if (!ctl || !ctl.dados) return;   // o Controle ainda está abrindo: ele chama de novo
   const el = document.getElementById('ctlMetas'), mes = ctlMetas ? ctlMetas.r.hoje.slice(0, 7) : ctlMesAtual();
   const recado = function (h) { el.className = 'mt'; el.onclick = el.oninput = null; el.innerHTML = '<div class="mt-g"><section class="mt-card"><h2>Calculadora de metas</h2><p class="mt-sub" style="margin-top:6px">' + h + '</p></section></div>'; };
-  if (!ctlMetas) { recado(ctlMetasErro ? esc(ctlMetasErro) + ' <button type="button" class="mt-ver" onclick="ctlMetasLer()">Tentar de novo</button>' : 'Carregando…'); return; }
+  if (!ctlMetas) { recado(ctlMetasErro ? esc(ctlMetasErro) + ' <button type="button" class="mt-ver" onclick="' + (ctlMetasVelha ? 'location.reload()">Recarregar a página' : 'ctlMetasLer()">Tentar de novo') + '</button>' : 'Carregando…'); return; }
   const r = ctlMetas.r, ctx = { regras: r.regras, hoje: r.hoje, ate: r.ate }, reg = r.meses[mes], antigas = ctlMetasAntigas(mes);
   const oficial = reg && (!antigas || RMMetas.calcular(reg, mes, ctx).tem);
   if (oficial || antigas) {
