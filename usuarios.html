@@ -21,12 +21,6 @@ button { cursor: pointer; }
 svg.ic { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; flex: none; }
 @keyframes subir { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
 
-.topo { position: sticky; top: 0; z-index: 10; height: 64px; padding: 0 28px; background: var(--bg-topo); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
-  display: flex; align-items: center; gap: 16px; }
-.topo img { height: 26px; display: block; }
-.topo-t { font-size: 14px; font-weight: 500; color: var(--muted); padding-left: 16px; border-left: 1px solid var(--border); }
-.topo [data-rm-topo] { margin-left: auto; }
-
 .pagina { max-width: 1240px; margin: 0 auto; padding: 24px 28px 60px; }
 .barra { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 18px; }
 .barra h1 { font-size: 30px; font-weight: 500; color: var(--heading); letter-spacing: -0.03em; margin-right: auto; }
@@ -63,7 +57,7 @@ tbody tr:hover td { background: var(--bg-hover); }
 td.pessoa b { display: block; font-weight: 600; white-space: nowrap; }
 td.pessoa small { display: block; color: var(--muted); font-size: 12.5px; }
 td.acoes { text-align: right; white-space: nowrap; }
-td .t-soft { color: var(--muted); font-size: 13px; white-space: nowrap; }
+td .t-soft { color: var(--muted); font-size: 12.5px; white-space: nowrap; margin: 3px 0 0 2px; }
 .chips { display: flex; flex-wrap: wrap; gap: 4px; max-width: 420px; }
 .chip { font-size: 12px; border-radius: 999px; padding: 3px 9px; background: var(--field); color: var(--text-label); white-space: nowrap; }
 .tag { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 600; border-radius: 999px; padding: 4px 10px; white-space: nowrap; }
@@ -130,7 +124,6 @@ td .t-soft { color: var(--muted); font-size: 13px; white-space: nowrap; }
 
 @media (max-width: 900px) { .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); } .papeis { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 @media (max-width: 640px) {
-  .topo { padding: 0 14px; gap: 10px; } .topo-t { display: none; }
   .pagina { padding: 18px 14px 40px; }
   .barra h1 { font-size: 24px; width: 100%; }
   .linha, .grupos { grid-template-columns: minmax(0, 1fr); }
@@ -148,7 +141,7 @@ td .t-soft { color: var(--muted); font-size: 13px; white-space: nowrap; }
   tbody td { display: block; padding: 0; border: 0; background: none !important; min-width: 0; }
   td.pessoa { grid-column: 1 / -1; }
   td.pessoa b { white-space: normal; }
-  td.so-largo { display: none; }
+  td.so-largo, .so-tabela { display: none; }
   td.comercial { grid-column: 1 / -1; order: 9; } td.comercial select { width: 100%; height: 40px; }
   td.vazio { grid-column: 1 / -1; }
 }
@@ -157,12 +150,6 @@ td .t-soft { color: var(--muted); font-size: 13px; white-space: nowrap; }
 <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700&display=swap" rel="stylesheet"><link rel="stylesheet" href="/painel.css"/>
 </head>
 <body>
-
-<header class="topo">
-  <img class="rm-logo" src="/logo-revenda-mais.png" alt="Revenda Mais"/>
-  <span class="topo-t">Usuários</span>
-  <div data-rm-topo></div>
-</header>
 
 <main class="pagina">
   <div class="barra">
@@ -187,8 +174,8 @@ td .t-soft { color: var(--muted); font-size: 13px; white-space: nowrap; }
     <p class="recado" id="recado" role="status">Em <b>Comercial</b>, escolha quem é interno e quem é externo: é o que vale nas metas e no Painel de gestão. Não muda o que a pessoa acessa.</p>
     <div class="tabela-wrap">
       <table>
-        <thead><tr><th scope="col">Pessoa</th><th scope="col">Papel</th><th scope="col">Comercial</th><th scope="col" class="so-largo">Pode usar</th><th scope="col">Situação</th><th scope="col" class="so-largo">Último acesso</th><th scope="col"><span class="sr-only">Ações</span></th></tr></thead>
-        <tbody id="lista"><tr><td colspan="7" class="vazio">Carregando…</td></tr></tbody>
+        <thead><tr><th scope="col">Pessoa</th><th scope="col">Papel</th><th scope="col">Comercial</th><th scope="col" class="so-largo">Pode usar</th><th scope="col">Situação</th><th scope="col"><span class="sr-only">Ações</span></th></tr></thead>
+        <tbody id="lista"><tr><td colspan="6" class="vazio">Carregando…</td></tr></tbody>
       </table>
     </div>
   </section>
@@ -230,6 +217,7 @@ function resumo(u) {
   return saida.length ? saida : ['Nada liberado'];
 }
 
+window.addEventListener('rm-voltou', () => { if (!document.querySelector('.fundo')) carregar(); });   // voltou pelo menu: o grupo pode ter mudado no Painel de gestão
 async function carregar() {
   try {
     const r = await RM.api('usuarios', { acao: 'listar' });
@@ -243,10 +231,15 @@ async function carregar() {
   } catch (e) {
     el('erro').textContent = e.message;
     el('erro').classList.remove('hidden');
-    el('lista').innerHTML = '<tr><td colspan="7" class="vazio">Não consegui carregar os usuários.</td></tr>';
+    el('lista').innerHTML = '<tr><td colspan="6" class="vazio">Não consegui carregar os usuários.</td></tr>';
   }
 }
 
+/** As três primeiras e quantas faltam: a lista inteira está na janela da pessoa (e ao passar o mouse). */
+function chips(u) {
+  const t = resumo(u), sobra = t.length > 4 ? t.length - 3 : 0;
+  return (sobra ? t.slice(0, 3) : t).map((x) => '<span class="chip">' + esc(x) + '</span>').join('') + (sobra ? '<span class="chip" title="' + esc(t.join(', ')) + '">+ ' + sobra + '</span>' : '');
+}
 function desenhar() {
   const q = RM.norm(el('busca').value), papel = el('fPapel').value, sit = el('fSituacao').value, com = el('fComercial').value;
   const ativos = usuarios.filter((u) => u.ativo);
@@ -269,11 +262,10 @@ function desenhar() {
     return '<tr data-id="' + u.id + '"><td class="pessoa"><b>' + esc(u.nome || '—') + (u.id === euId ? ' <span class="tag neutro">você</span>' : '') + '</b><small>' + esc(u.email) + '</small></td>' +
       '<td><span class="papel' + (u.admin ? ' admin' : '') + '">' + esc(papelNome(u.papel)) + '</span></td>' +
       '<td class="comercial"><select data-comercial="' + u.id + '"' + (u.comercial ? '' : ' class="nao"') + (podeMexer ? '' : ' disabled') + ' aria-label="Comercial: ' + esc(u.nome || u.email) + '">' + COMERCIAL.map((c) => '<option value="' + c[0] + '"' + (c[0] === u.comercial ? ' selected' : '') + '>' + c[1] + '</option>').join('') + '</select></td>' +
-      '<td class="so-largo"><div class="chips">' + resumo(u).map((t) => '<span class="chip">' + esc(t) + '</span>').join('') + '</div></td>' +
-      '<td><span class="tag ' + s[0] + '">' + s[1] + '</span></td>' +
-      '<td class="so-largo"><span class="t-soft">' + quando(u.ultimoAcesso) + '</span></td>' +
+      '<td class="so-largo"><div class="chips">' + chips(u) + '</div></td>' +
+      '<td><span class="tag ' + s[0] + '">' + s[1] + '</span>' + (u.ultimoAcesso ? '<div class="t-soft so-tabela" title="Último acesso">' + quando(u.ultimoAcesso) + '</div>' : '') + '</td>' +
       '<td class="acoes">' + (podeMexer ? '<button type="button" class="btn pequeno" data-link="' + u.id + '">' + (u.temSenha ? 'Novo link' : 'Link de acesso') + '</button>' : '') + '</td></tr>';
-  }).join('') : '<tr><td colspan="7" class="vazio">' + (usuarios.length ? 'Ninguém com esse filtro.' : 'Nenhum usuário ainda.') + '</td></tr>';
+  }).join('') : '<tr><td colspan="6" class="vazio">' + (usuarios.length ? 'Ninguém com esse filtro.' : 'Nenhum usuário ainda.') + '</td></tr>';
 }
 /** Quem não é administrador não mexe em administrador (nem em quem cuida de usuários). */
 const podeAlterar = (u) => souAdmin || !(u.admin || u.permissoesSalvas.includes('usuarios')) || u.id === euId;
@@ -433,7 +425,7 @@ function editar(u) {
         ativo: u ? r.querySelector('#uAtivo').checked : true } });
       j.fechar();
       await carregar();
-      if (eu) RM.sessao.conferir();   // o próprio nome mudou: o canto de cima acompanha
+      if (eu) RM.sessao.conferir();   // o próprio nome mudou: o menu acompanha
       if (resp.codigo) mostrarLink(resp.usuario, resp.codigo, true);
     } catch (e) { btn.disabled = false; erroJ(e.message); }
   });

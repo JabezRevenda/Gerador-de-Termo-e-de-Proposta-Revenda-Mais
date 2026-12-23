@@ -60,7 +60,7 @@ export async function POST(request) {
   const corpo = await lerCorpo(request, LIMITE);
   if (corpo instanceof Response) return corpo;
 
-  // O próximo da fila aparece no canto de cima de todas as ferramentas, para quem pode ver (VER_PROXIMO).
+  // O próximo da fila aparece no menu lateral, em todas as ferramentas, para quem pode ver (VER_PROXIMO).
   // Ler os leads: "distribuidor". A Conversão é da gestão. Gravar: depende do que mudou (permissaoDaMudanca).
   const eu = await exigir(request, corpo, ...(corpo.acao === 'proximo' ? VER_PROXIMO : /Conversao$/.test(corpo.acao || '') ? ['distribuidor.gestao'] : ['distribuidor']));
   if (eu instanceof Response) return eu;
@@ -77,7 +77,7 @@ export async function POST(request) {
     }
   }
 
-  // Só o nome do próximo da fila: o canto de cima de todas as ferramentas mostra (comum.js)
+  // Só o nome do próximo da fila: o menu lateral mostra (comum.js)
   if (corpo.acao === 'proximo') {
     try {
       const r = await lerJson(CAMINHO);

@@ -8,7 +8,7 @@
 export const GRUPOS = [
   { id: 'hub', nome: 'Hub Comercial', tipo: 'itens', itens: [
     { id: 'hub.renovacao', nome: 'Renovação', desc: 'Termo de Renovação e envio ao Financeiro' },
-    { id: 'hub.crm', nome: 'CRM', desc: 'Ficha do lead com IA (reunião, ligação e Teams)' },
+    { id: 'hub.crm', nome: 'Ficha do CRM', desc: 'Ficha do lead com IA (reunião, ligação e Teams)' },
     { id: 'hub.propostas', nome: 'Propostas', desc: 'Proposta Comercial e Proposta de Renovação' },
     { id: 'hub.termoIa', nome: 'Termo de Adesão IA', desc: 'Gerador do termo de adesão da IA' },
     { id: 'hub.controle', nome: 'Controle do mês', desc: 'Renovações, metas e reuniões da pessoa' },
@@ -24,7 +24,7 @@ export const GRUPOS = [
     { id: 'distribuidor.distribuir', nome: 'Distribuir', desc: 'Registra distribuições, pula a fila, troca o consultor e exclui registros' },
     { id: 'distribuidor.gestao', nome: 'Gestão', desc: 'Bases, SDRs, rodízio, Conversão, Qualidade e Ajustes' }
   ], extras: [
-    { id: 'distribuidor.proximo', nome: 'Ver o próximo da fila', desc: 'Mostra no alto das ferramentas quem é o próximo do rodízio e avisa a pessoa quando ela for a próxima', inclusoEm: 'distribuidor.distribuir' }
+    { id: 'distribuidor.proximo', nome: 'Ver o próximo da fila', desc: 'Mostra no menu quem é o próximo do rodízio e avisa a pessoa quando ela for a próxima', inclusoEm: 'distribuidor.distribuir' }
   ] },
   { id: 'admin', nome: 'Administração', tipo: 'itens', itens: [
     { id: 'gestao', nome: 'Painel de gestão', desc: 'Calculadora, metas e médias de todos os comerciais, com as planilhas de vendas e reuniões (só administrador e gestor)' },

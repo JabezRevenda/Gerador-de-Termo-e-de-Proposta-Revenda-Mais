@@ -158,6 +158,13 @@ blob.get = async function () { return { statusCode: 200, stream: new Response(JS
 let us = await lista();
 assert.equal(us['carla@revendamais.com.br'].comercial, 'externo');   // sem escolha, vale o papel
 assert.equal(us['gestora@revendamais.com.br'].comercial, 'externo');  // posta no time pelo painel, antes de existir a escolha
+// A página sabe pela sessão se a pessoa tem calculadora de metas ("Minha calculadora" no menu e no início)
+const minha = async function () { return (await chamar(sessao, { acao: 'eu' }, gestoraCookie)).json.usuario.comercial; };
+assert.equal(await minha(), 'externo');   // sem a marca em Usuários, vale o time do painel
+const doPainel = blob.get;
+blob.get = async function () { throw new Error('fora do ar'); };
+assert.equal(await minha(), '');          // sem o painel, a sessão continua abrindo
+blob.get = doPainel;
 // O próprio administrador se marca, sem mudar o papel nem o acesso
 const minhas = us['gestora@revendamais.com.br'].permissoes.length;
 r = await chamar(usuarios, { acao: 'comercial', id: gestora.id, comercial: 'interno' }, gestoraCookie);
@@ -165,6 +172,8 @@ assert.equal(r.status, 200); assert.equal(r.json.usuario.comercial, 'interno'); 
 r = await chamar(usuarios, { acao: 'salvar', usuario: { id: gestora.id, nome: 'Gestora', email: gestora.email, papel: 'admin', comercial: 'externo' } }, gestoraCookie);
 assert.equal(r.status, 200); assert.equal(r.json.usuario.comercial, 'externo');
 assert.equal((await chamar(usuarios, { acao: 'comercial', id: gestora.id, comercial: 'chefe' }, gestoraCookie)).status, 400);
+await chamar(usuarios, { acao: 'comercial', id: gestora.id, comercial: 'nao' }, gestoraCookie);
+assert.equal(await minha(), '');          // "não é comercial" escolhido em Usuários ganha do time do painel
 // A marca não vira permissão, e salvar sem dizer nada (tela antiga aberta) não apaga a escolha
 const carla = us['carla@revendamais.com.br'];
 r = await chamar(usuarios, { acao: 'comercial', id: carla.id, comercial: 'nao' }, gestoraCookie);

@@ -15,16 +15,9 @@ body { font-family: 'Poppins', sans-serif; background:var(--bg); color:var(--tex
 button, select { font-family: inherit; }
 .hidden { display: none !important; }
 
-.topo { position: sticky; top: 0; z-index: 10; height: 64px; padding: 0 28px; background:var(--bg-topo, rgba(255,255,255,.94));
-  backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); border-bottom:1px solid var(--border); display: flex; align-items: center; gap: 16px; }
-.topo img { height: 26px; display: block; }
-.topo-t { font-size: 14px; font-weight: 500; color:var(--muted); padding-left: 16px; border-left:1px solid var(--border); }
-.topo-link { margin-left: auto; font-size: 13px; font-weight: 600; color:var(--heading); text-decoration: none; background:var(--bg); border-radius:999px; padding: 8px 14px; }
-.topo-link:hover { color:var(--red); }
-
 .pagina { max-width: 1240px; margin: 0 auto; padding: 24px 28px 60px; }
 .barra { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 18px; }
-.barra h1 { font-size: 28px; font-weight: 800; color:var(--heading); letter-spacing: -0.02em; margin-right: auto; }
+.barra h1 { font-size: 30px; font-weight: 500; color:var(--heading); letter-spacing: -0.03em; margin-right: auto; }
 .barra small { font-size: 13px; color:var(--muted); }
 .barra select { font-size: 14px; font-weight: 600; color:var(--heading); background:var(--bg-card, #fff); border:1px solid var(--border); border-radius:12px; padding: 9px 12px; }
 .atualizar { font-size: 13px; font-weight: 600; color:var(--heading); background:var(--bg-card, #fff); border:1px solid var(--border); border-radius:12px; padding: 9px 14px; cursor: pointer; }
@@ -66,6 +59,7 @@ button, select { font-family: inherit; }
 table { width: 100%; border-collapse:collapse; font-size: 14px; }
 th { text-align: left; font-size: 12px; font-weight: 500; color:var(--muted); padding: 10px 12px; border-bottom:1px solid var(--border); white-space: nowrap; }
 td { padding: 11px 12px; border-bottom:1px solid var(--border); color:var(--heading); white-space: nowrap; }
+td.quebra { white-space: normal; min-width: 220px; }
 tr:last-child td { border-bottom:0; }
 td.n, th.n { text-align: right; font-variant-numeric: tabular-nums; }
 td small, .kpi-v small { font-size: 11.5px; font-weight: 500; color:var(--dim); margin-left: 4px; }
@@ -90,7 +84,7 @@ td.quem small, td.onde small { display: block; margin: 0; }
 .mais { display: block; margin: 0 auto 16px; font-size: 13px; font-weight: 600; color:var(--red); background:var(--red-light); border:0; border-radius:12px; padding: 9px 16px; cursor: pointer; }
 @media (max-width: 960px) { .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); } .duas { grid-template-columns: minmax(0, 1fr); } }
 @media (max-width: 560px) {
-  .topo { padding: 0 16px; } .pagina { padding: 18px 16px 40px; }
+  .pagina { padding: 18px 16px 40px; }
   .barra h1 { font-size: 24px; width: 100%; }
   .kpi-v { font-size: 22px; }
   .eixo span:nth-child(even) { visibility: hidden; }
@@ -102,16 +96,9 @@ td.quem small, td.onde small { display: block; margin: 0; }
 </head>
 <body>
 
-<header class="topo">
-  <img class="rm-logo" src="/logo-revenda-mais.png" alt="Revenda Mais"/>
-  <span class="topo-t">Acessos</span>
-  <a class="topo-link" href="/custos">Custos</a>
-  <div data-rm-topo></div>
-</header>
-
 <main class="pagina">
   <div class="barra">
-    <h1>Acessos e alterações</h1>
+    <h1>Registro de acessos</h1>
     <small id="atualizado"></small>
     <select id="periodo" aria-label="Período" onchange="carregar()">
       <option value="0">Hoje</option>
@@ -156,6 +143,7 @@ const tipo = (e) => /^Abriu /.test(e.acao) ? 'acesso' : /fila/i.test(e.acao) && 
 const quemTxt = (e) => e.nome || 'Sem perfil';
 const hora = (iso) => new Date(iso).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
 
+window.addEventListener('rm-voltou', carregar);   // voltou pelo menu lateral
 async function carregar() {
   const dias = +el('periodo').value;
   const hoje = new Date().toLocaleDateString('sv-SE', { timeZone: 'America/Sao_Paulo' });
@@ -208,7 +196,7 @@ function desenhar() {
     ? '<tr><th>Pessoa</th><th>Último acesso</th><th class="n">Acessos</th><th class="n">Alterações</th><th>Ferramentas</th></tr>' +
       [...porPessoa.values()].sort((a, b) => b.ultimo.localeCompare(a.ultimo)).map((x) =>
         '<tr><td class="quem"><b>' + RM.esc(x.nome) + '</b><small>' + RM.esc(x.email || '') + '</small></td><td>' + hora(x.ultimo) + '</td><td class="n">' + x.acessos +
-        '</td><td class="n">' + x.alteracoes + '</td><td>' + RM.esc([...x.ferr].join(', ')) + '</td></tr>').join('')
+        '</td><td class="n">' + x.alteracoes + '</td><td class="quebra">' + RM.esc([...x.ferr].join(', ')) + '</td></tr>').join('')
     : '<tr><td class="vazio-t">Nenhum acesso no período.</td></tr>';
 
   el('contagem').textContent = lista.length === eventos.length ? eventos.length + ' registros' : lista.length + ' de ' + eventos.length + ' registros';

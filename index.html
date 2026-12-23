@@ -12,8 +12,8 @@
 <script src="/comum.js"></script>
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet"/>
 <style>
-/* Entrada do Hub Comercial: mesmos elementos do hub (barra branca com o logo e o cartão escuro
-   da saudação). Dentro, uma faixa fina no topo troca de ferramenta sem perder o que estava aberto. */
+/* Entrada do Hub Comercial: o cartão da saudação com as ferramentas do dia a dia. Quem troca de ferramenta é o menu lateral
+   (comum.js); as já abertas continuam carregadas, sem perder o que estava preenchido. */
 * { box-sizing: border-box; margin: 0; padding: 0; }
 html, body, #raiz, #entrada, #ferramentas { height: 100%; }
 html, body { overflow-x: clip; }
@@ -25,13 +25,6 @@ svg.ic { width: 22px; height: 22px; fill:none; stroke:currentColor; stroke-width
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; } }
 
 /* Entrada */
-.topo { height: 68px; display: flex; align-items: center; padding: 0 28px; background:var(--bg-card, #fff); border-bottom:1px solid var(--border); }
-.topo img { height: 28px; display: block; }
-.topo .perfil { margin-left: auto; display: inline-flex; align-items: center; gap: 8px; font: 600 13px var(--fonte); color:var(--heading);
-  background:var(--bg); border:1px solid var(--border); border-radius:999px; padding: 8px 14px; cursor: pointer; transition: border-color 0.15s, color 0.15s; }
-.topo .perfil:hover { color:var(--red); border-color:var(--border-focus); }
-.topo .perfil .ic { width: 16px; height: 16px; }
-.topo .rm-tema { margin-left: 8px; }
 .pagina { max-width: 880px; margin: 0 auto; padding: 32px 28px 48px; }
 .ola {
   position: relative; overflow: hidden; isolation: isolate; animation: subir 0.55s var(--suave) both;
@@ -46,10 +39,6 @@ svg.ic { width: 22px; height: 22px; fill:none; stroke:currentColor; stroke-width
 .ola-t { font-size: 30px; font-weight: 700; letter-spacing: -0.02em; line-height: 1.15; }
 .ola-acoes { display: grid; grid-template-columns: repeat(var(--n, 3), minmax(0, 1fr)); gap: 10px; }
 .ola-vazio { font-size: 14px; line-height: 1.6; color: rgba(255,255,255,0.78); max-width: 560px; }
-.ola-adm { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: -10px; }
-.ola-adm span { font-size: 12px; color: rgba(255,255,255,0.6); margin-right: 2px; }
-.ola-adm a { font-size: 12.5px; font-weight: 500; color: #fff; text-decoration: none; border-radius: 999px; padding: 6px 12px; background: rgba(255,255,255,0.08); transition: background 0.25s var(--suave); }
-.ola-adm a:hover { background: rgba(255,255,255,0.16); }
 .ola-btn {
   text-align: left; display: flex; flex-direction: column; align-items: flex-start; justify-content: space-between; gap: 18px;
   min-height: 112px; padding: 16px 18px; border-radius:20px; border:none;
@@ -63,34 +52,21 @@ svg.ic { width: 22px; height: 22px; fill:none; stroke:currentColor; stroke-width
 .ola-btn b { display: block; font-size: 14px; font-weight: 600; }
 .ola-btn small { display: block; font-size: 12px; font-weight: 400; opacity: 0.7; margin-top: 2px; }
 
-/* Dentro: faixa simples no topo com o início e as três ferramentas */
+/* Dentro: a ferramenta ocupa todo o espaço ao lado do menu (comum.js) */
 .dentro { height: 100%; display: flex; flex-direction: column; }
-.faixa { height: 46px; flex: none; display: flex; align-items: center; gap: 4px; padding: 0 16px; background:var(--bg); border-bottom:1px solid var(--border); overflow-x: auto; scrollbar-width: none; }
-.faixa::-webkit-scrollbar { display: none; }
-.faixa button { flex: none; border:0; background:none; color:var(--muted); font-size: 13px; font-weight: 600; border-radius:10px; padding: 6px 12px; display: flex; align-items: center; gap: 7px; white-space: nowrap; transition: background 0.25s var(--suave), color 0.25s var(--suave), box-shadow 0.25s var(--suave); }
-.faixa button svg { width: 17px; height: 17px; }
-.faixa button:hover { color:var(--heading); }
-.faixa button.on { background:var(--bg-card, #fff); color:var(--red); box-shadow:var(--shadow); }
-.faixa .inicio { padding: 6px 8px; margin-right: 4px; }
-.faixa .curto { display: none; }
-.faixa .sep { width: 1px; height: 18px; background:var(--border); flex: none; margin: 0 4px 0 0; }
 .palco { position: relative; flex: 1; min-height: 0; }
 .palco iframe { position: absolute; inset: 0; width: 100%; height: 100%; border:0; background:var(--bg); opacity: 0; transition: opacity 0.35s var(--suave); }
 .palco iframe.on { opacity: 1; z-index: 1; }
-.palco iframe:not(.on) { pointer-events: none; }
+.palco iframe:not(.on) { visibility: hidden; }   /* fora da tela, também não recebe o foco do teclado */
 
 @media (min-width: 701px) and (max-width: 860px) { .ola-acoes { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 700px) {
-  .topo { height: 60px; padding: 0 16px; } .topo img { height: 24px; }
   .pagina { padding: 16px 16px 40px; }
   .ola { padding: 22px 18px 14px; border-radius:24px; gap: 20px; }
   .ola::before { width: 380px; height: 280px; right: -170px; top: -150px; }
   .ola-t { font-size: 24px; }
   .ola-acoes { grid-template-columns: minmax(0, 1fr); gap: 8px; }
   .ola-btn { flex-direction: row; align-items: center; justify-content: flex-start; min-height: 0; padding: 14px; border-radius:16px; gap: 14px; }
-  .faixa { padding: 0 8px; }
-  .faixa .longo { display: none; } .faixa .curto { display: inline; }
-  .faixa button { padding: 6px 10px; }
 }
 </style>
 <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700&display=swap" rel="stylesheet"><link rel="stylesheet" href="/painel.css"/>
@@ -102,22 +78,19 @@ const ICONES = {
   hub: '<svg class="ic" viewBox="0 0 24 24"><path d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"/></svg>',
   processos: '<svg class="ic" viewBox="0 0 24 24"><path d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg>',
   distribuidor: '<svg class="ic" viewBox="0 0 24 24"><path d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/></svg>',
-  metas: '<svg class="ic" viewBox="0 0 24 24"><path d="M4 18a8 8 0 1 1 16 0"/><path d="M12 18l4-5"/><path d="M8 21h8"/></svg>',
-  casa: '<svg class="ic" viewBox="0 0 24 24"><path d="M3 12l9-8 9 8M5 10v10h5v-6h4v6h5V10"/></svg>',
-  pessoa: '<svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg>'
+  metas: '<svg class="ic" viewBox="0 0 24 24"><path d="M4 18a8 8 0 1 1 16 0"/><path d="M12 18l4-5"/><path d="M8 21h8"/></svg>'
 };
+// Tudo o que abre aqui dentro. As três primeiras são as do cartão; as de gestão ficam só no menu
 const APPS = [
-  { id: 'hub', nome: 'Hub Comercial', curto: 'Hub', desc: 'Propostas, termos e ficha do lead', src: '/hub' },
-  { id: 'processos', nome: 'Processos Comerciais', curto: 'Processos', desc: 'FAQ, treinamento e política', src: '/processos' },
-  { id: 'distribuidor', nome: 'Distribuidor de Leads', curto: 'Leads', desc: 'Rodízio, bases e conversão', src: '/distribuidor' }
-];
-const ADMIN = [
+  { id: 'hub', nome: 'Hub Comercial', desc: 'Propostas, termos e ficha do lead' },
+  { id: 'processos', nome: 'Processos Comerciais', desc: 'FAQ, treinamento e política' },
+  { id: 'distribuidor', nome: 'Distribuidor de Leads', desc: 'Rodízio, bases e conversão' },
   { id: 'gestao', nome: 'Painel de gestão' },
   { id: 'usuarios', nome: 'Usuários e permissões' },
   { id: 'acessos', nome: 'Registro de acessos' },
   { id: 'custos', nome: 'Custos da IA' }
 ];
-// A calculadora de metas de quem entrou: é a tela Controle do Hub, só para quem é comercial em Usuários
+// A calculadora de metas de quem entrou: é a primeira tela do menu, só para quem é comercial em Usuários
 const MINHA = { id: 'hub/controle', ico: 'metas', nome: 'Minha calculadora', desc: 'Minhas metas e o resultado do mês' };
 const quadros = {};   // ferramentas já abertas continuam carregadas
 
@@ -133,32 +106,28 @@ function saudacao() {
   return (h < 12 ? 'Bom dia' : h < 18 ? 'Boa tarde' : 'Boa noite') + (nome ? ', ' + nome : '');
 }
 function entrada() {
-  const apps = liberadas().concat(RM.sessao.temMetas() ? [MINHA] : []), adm = ADMIN.filter(function (a) { return RM.sessao.podeAbrir(a.id); });
-  return '<header class="topo"><img class="rm-logo" src="/logo-revenda-mais.png" alt="Revenda Mais"/>' +
-    '<div data-rm-topo></div></header><main class="pagina"><section class="ola">' +
+  const apps = liberadas().filter(function (a) { return a.desc; }).concat(RM.sessao.temMetas() ? [MINHA] : []);
+  return '<main class="pagina"><section class="ola">' +
     '<div class="ola-t">' + saudacao() + '</div>' + (apps.length ? '<div class="ola-acoes" style="--n:' + apps.length + '">' + apps.map(function (a, i) {
       return '<button type="button" class="ola-btn' + (i ? '' : ' claro') + '" onclick="ir(\'' + a.id + '\')">' + ICONES[a.ico || a.id] + '<span><b>' + a.nome + '</b><small>' + a.desc + '</small></span></button>';
     }).join('') + '</div>' : '<p class="ola-vazio">Nenhuma ferramenta foi liberada para o seu usuário ainda. Peça a quem cuida dos usuários para liberar o que você vai usar.</p>') +
-    (adm.length ? '<nav class="ola-adm" aria-label="Administração"><span>Administração</span>' + adm.map(function (a) { return '<a href="/' + a.id + '">' + a.nome + '</a>'; }).join('') + '</nav>' : '') +
     '</section></main>';
 }
 function casca() {
-  // Sem faixa em cima: a ferramenta ocupa a tela toda; o logo dela volta para o início (comum.js)
   return '<div class="dentro"><div class="palco"></div></div>';
 }
 
 // A entrada e as ferramentas ficam as duas na página; voltar ao início só esconde as ferramentas
 function desenhar() {
   const r = rota(), raiz = document.getElementById('raiz');
-  document.title = (r === 'inicio' ? 'Hub Comercial' : APPS.find(function (a) { return a.id === r; }).nome) + ' · Revenda Mais';
   if (!raiz.children.length) raiz.innerHTML = '<div id="entrada"></div><div id="ferramentas">' + casca() + '</div>';
   const entrada_ = document.getElementById('entrada');
-  if (r === 'inicio') { entrada_.innerHTML = entrada(); RM.topo(); RM.tema.aplicar(); }   // refaz: saudação da hora e perfil atual (e o logo do tema)
+  if (r === 'inicio') { entrada_.innerHTML = entrada(); RM.menu.marcar('inicio'); }   // refaz: saudação da hora e perfil atual
   entrada_.classList.toggle('hidden', r !== 'inicio');
   document.getElementById('ferramentas').classList.toggle('hidden', r === 'inicio');
   if (r !== 'inicio') {
     const tela = location.hash.slice(1).split('/')[1] || '';
-    if (tela) history.replaceState(null, '', '/#' + r);   // tira a tela do endereço: o mesmo link funciona de novo depois
+    RM.menu.marcar(location.hash.slice(1));   // o Hub acerta depois: #hub/termo é a tela, e no menu ela fica em Renovação
     mostrar(r, tela);
   }
 }
@@ -166,17 +135,22 @@ function mostrar(id, tela) {
   if (!quadros[id]) {
     const app = APPS.find(function (a) { return a.id === id; });
     const f = document.createElement('iframe');
-    f.title = app.nome; f.src = app.src + (tela ? '?aba=' + encodeURIComponent(tela) : '');
+    f.title = app.nome; f.src = '/' + app.id + (tela ? '?aba=' + encodeURIComponent(tela) : '');
     document.querySelector('.palco').appendChild(f);
     quadros[id] = f;
-  } else if (tela) {
-    try { const w = quadros[id].contentWindow; if (w && typeof w.abrirAba === 'function') w.abrirAba(tela); } catch (e) {}
+  } else {
+    try {
+      const w = quadros[id].contentWindow;
+      if (tela && typeof w.abrirAba === 'function') w.abrirAba(tela);
+      // Voltou para uma ferramenta que já estava aberta: ela busca o que pode ter mudado nas outras
+      if (!quadros[id].classList.contains('on')) w.dispatchEvent(new w.Event('rm-voltou'));
+    } catch (e) { /* ainda carregando */ }
   }
   for (const k in quadros) quadros[k].classList.toggle('on', k === id);
-  document.querySelectorAll('[data-app]').forEach(function (b) { b.classList.toggle('on', b.dataset.app === id); b.setAttribute('aria-current', b.dataset.app === id ? 'page' : 'false'); });
 }
 
 window.addEventListener('hashchange', desenhar);
+if (location.search) history.replaceState(null, '', '/' + location.hash);
 // Quem entrou vem do login (comum.js confere com o servidor ao abrir). Mudou o nome ou as permissões: refaz.
 RM.perfil.aoMudar(function () { if (rota() === 'inicio') desenhar(); });
 RM.sessao.aoMudar(function () { if (location.hash.slice(1) && rota() === 'inicio') history.replaceState(null, '', '/'); desenhar(); });

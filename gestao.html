@@ -15,9 +15,8 @@ html { scrollbar-gutter: stable; }
 html, body { overflow-x: clip; }
 body { min-height: 100vh; }
 .hidden { display: none !important; }
-.topo { position: sticky; top: 0; z-index: 20; min-height: 64px; padding: 12px 28px; background: var(--bg-topo); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); display: flex; align-items: center; gap: 10px 18px; flex-wrap: wrap; }
-.topo > img { height: 26px; display: block; }
-.topo nav { display: flex; gap: 6px; } .topo [data-rm-topo] { margin-left: auto; }
+.topo { position: sticky; top: var(--rm-menu-t, 0px); z-index: 20; min-height: 64px; padding: 12px 28px; background: var(--bg-topo); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); display: flex; align-items: center; gap: 10px 18px; flex-wrap: wrap; }
+.topo nav { display: flex; gap: 6px; }
 .f-rot { display: inline-flex; align-items: center; height: 36px; border: 1px solid var(--border-input); border-radius: 10px; background: var(--bg-card); font-size: 13px; color: var(--text-muted); padding-left: 12px; cursor: pointer; }
 .f-rot:hover { border-color: var(--text-heading); } .f-rot:focus-within { border-color: var(--text-heading); box-shadow: 0 0 0 3px color-mix(in srgb, var(--red) 22%, transparent); }
 .f-rot select { font: inherit; font-weight: 600; color: var(--text-heading); height: 34px !important; border: 0 !important; background-color: transparent !important; box-shadow: none !important; outline: 0; padding: 0 30px 0 8px !important; cursor: pointer; width: auto; }
@@ -85,23 +84,21 @@ details.filtros { margin-top: 10px; font-size: 12.5px; color: var(--text-muted);
 .time select, .time input { width: 100%; min-width: 130px; }
 .pe { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 14px; }
 
-.barra-salvar { position: fixed; left: 50%; bottom: 20px; transform: translateX(-50%); z-index: 30; display: flex; align-items: center; gap: 10px; background: var(--ink-forte); color: var(--sobre-ink); border-radius: 999px; padding: 8px 8px 8px 20px; font-size: 14px; box-shadow: 0 12px 34px rgba(0,0,0,.24); white-space: nowrap; }
+.barra-salvar { position: fixed; left: calc(50% + var(--rm-menu-l, 0px) / 2); bottom: 20px; transform: translateX(-50%); z-index: 30; display: flex; align-items: center; gap: 10px; background: var(--ink-forte); color: var(--sobre-ink); border-radius: 999px; padding: 8px 8px 8px 20px; font-size: 14px; box-shadow: 0 12px 34px rgba(0,0,0,.24); white-space: nowrap; }
 .barra-salvar button { font: inherit; font-weight: 600; border: 0; border-radius: 999px; padding: 9px 18px; cursor: pointer; background: var(--red); color: #fff; }
 .barra-salvar button.leve { background: transparent; color: inherit; font-weight: 500; padding: 9px 10px; }
-.recado { position: fixed; left: 50%; bottom: 84px; transform: translate(-50%, 10px); z-index: 40; max-width: calc(100vw - 32px); background: var(--ink-forte); color: var(--sobre-ink); font-size: 14px; border-radius: 14px; padding: 11px 16px; opacity: 0; pointer-events: none; transition: opacity .2s, transform .2s; }
+.recado { position: fixed; left: calc(50% + var(--rm-menu-l, 0px) / 2); bottom: 84px; transform: translate(-50%, 10px); z-index: 40; max-width: calc(100vw - 32px); background: var(--ink-forte); color: var(--sobre-ink); font-size: 14px; border-radius: 14px; padding: 11px 16px; opacity: 0; pointer-events: none; transition: opacity .2s, transform .2s; }
 .recado.on { opacity: 1; transform: translate(-50%, 0); } .recado.erro { background: var(--mt-no); color: #fff; }
 .erro-msg { background: var(--no-bg); color: var(--no); font-size: 14px; border-radius: 14px; padding: 12px 16px; margin-bottom: 18px; }
 
-/* Telas menores: o mês e as abas descem para a segunda linha, e as abas rolam */
+/* Telas menores: as abas rolam de lado */
 @media (max-width: 1080px) {
-  .topo [data-rm-topo] { margin-left: auto; }
-  .topo::after { content: ""; order: 1; width: 100%; height: 0; margin-bottom: -10px; }
-  .topo nav { order: 3; flex: 1; min-width: 0; overflow-x: auto; scrollbar-width: none; }
+  .topo nav { flex: 1; min-width: 0; overflow-x: auto; scrollbar-width: none; }
 }
 #tela .apagar { margin-top: 12px; }
 #tela .perigo { margin-top: 14px; color: var(--no); border-color: currentColor; }
 @media (max-width: 600px) {
-  .topo { padding: 10px 14px; gap: 8px 10px; } .topo > img { height: 22px; } .pagina { padding: 12px 14px 110px; } .cab h1 { font-size: 21px; }
+  .topo { padding: 10px 14px; gap: 8px 10px; } .pagina { padding: 12px 14px 110px; } .cab h1 { font-size: 21px; }
   .nomes td:first-child { white-space: normal; min-width: 128px; }
 }
 </style>
@@ -110,9 +107,7 @@ details.filtros { margin-top: 10px; font-size: 12.5px; color: var(--text-muted);
 <body>
 
 <header class="topo mt" style="container-type:normal">
-  <img class="rm-logo" src="/logo-revenda-mais.png" alt="Revenda Mais"/>
   <nav id="abas" aria-label="Telas do painel"></nav>
-  <div data-rm-topo></div>
 </header>
 
 <main class="pagina">
@@ -292,7 +287,7 @@ function vCalc() {
   if (!l.some((p) => p.id === pid)) pid = (comMeta(calculadoras(mes))[0] || { p: l[0] }).p.id;
   const p = P.pessoas.find((x) => x.id === pid), r = (P.meses[mes] || {})[pid];
   const grupo = (g, t) => { const x = l.filter((y) => y.grupo === g); return x.length ? '<optgroup label="' + t + '">' + x.map((y) => opcao(y.id, pid, y.nome)).join('') + '</optgroup>' : ''; };
-  return titulo(p.nome, ponto(p.grupo) + ' · ' + (mes !== P.hoje.slice(0, 7) ? 'só a gestão vê ' + nomeMes(mes) + '; no Controle aparece o mês atual' : 'a mesma calculadora que aparece no Controle ' + (p.email && !p.semLogin ? 'da pessoa' : '(sem login ativo, a pessoa não vê)')),
+  return titulo(p.nome, ponto(p.grupo) + ' · ' + (mes !== P.hoje.slice(0, 7) ? 'só a gestão vê ' + nomeMes(mes) + '; em Minha calculadora aparece o mês atual' : (p.email && !p.semLogin ? 'a mesma que a pessoa vê em Minha calculadora' : 'sem login ativo, a pessoa não vê')),
     filtroMes() + filtro_('Comercial', 'pessoa', grupo('interno', 'Internos') + grupo('externo', 'Externos')) + (r && calc(mes, pid).tem ? '<button type="button" class="mt-b" data-a="copiar">Copiar resumo</button>' : '')) +
     (r ? '<div id="calculadora"></div><div id="evolucao" class="mt"></div>' : '<section class="mt-card"><h2>Nada lançado em ' + nomeMes(mes) + '</h2><p class="mt-sub mt-espaco">Lance as metas para a calculadora aparecer.</p><button type="button" class="mt-b on" data-a="aba" data-v="metas">Lançar as metas</button></section>');
 }
@@ -404,7 +399,7 @@ function vMetas() {
       return topo + '<tr><td>' + (editando ? esc(p.nome) : '<button type="button" class="nome" data-a="ver" data-v="' + esc(p.id) + '" title="Abrir a calculadora">' + esc(p.nome) + '</button>') + (p.semLogin ? '<small>sem login ativo</small>' : '') + (verPesos && r.depois ? '<small>só em ' + M + '</small>' : '') + '</td>' + (editando ? cel(p, r) : ler(p, r)) +
         (verPesos ? '<td data-soma="' + esc(p.id) + '"></td>' : '<td data-res="' + esc(p.id) + '"></td>') + '</tr>';
     }).join('') || '<tr><td colspan="7">Ninguém neste grupo. Coloque as pessoas em Time e regras.</td></tr>') + '</tbody></table></div>' +
-    '<p class="mt-sub mt-legenda">' + (verPesos ? '"Só em ' + M + '": no mês seguinte a pessoa volta ao que era. "Em diante": passa para os próximos meses, até um em que ela já tenha pesos próprios.' : 'Dias fora (férias, entrada no meio do mês) são dias úteis e reduzem a meta na mesma proporção. O comercial vê a calculadora dele no Controle, só do mês atual, e não muda nada.') + '</p></section>';
+    '<p class="mt-sub mt-legenda">' + (verPesos ? '"Só em ' + M + '": no mês seguinte a pessoa volta ao que era. "Em diante": passa para os próximos meses, até um em que ela já tenha pesos próprios.' : 'Dias fora (férias, entrada no meio do mês) são dias úteis e reduzem a meta na mesma proporção. O comercial vê a dele em Minha calculadora, só do mês atual, e não muda nada.') + '</p></section>';
 }
 function resultados() {
   document.querySelectorAll('[data-res]').forEach((x) => { const c = RMMetas.calcular(comEdicao(mes, x.dataset.res), mes, ctx()); x.innerHTML = c.tem ? '<b>' + pct(c.total) + '</b>' : '–'; });
@@ -689,7 +684,7 @@ async function zerarDados() {
   const on = (id) => !!($(id) && $(id).checked), todos = $('zMes').value === 'todos', quando = todos ? 'todos os meses' : nomeMes(mes);
   const o = [on('zReal') && 'as planilhas e o realizado de ' + quando, on('zMetas') && 'as metas, os pesos e os dias ausentes de ' + quando, on('zNomes') && 'quem é quem nas planilhas', on('zSoltos') && 'os nomes antigos que não estão em Usuários'].filter(Boolean);
   if (!o.length) { recado('Marque o que é para apagar.', true); return; }
-  if (!semRascunho() || !await RM.janela.confirmar({ titulo: 'Zerar os dados?', ok: 'Zerar', texto: 'Saem do painel e do Controle de cada comercial:<br>' + o.map((x) => '• ' + x).join('<br>') + '<br><br>Não dá para desfazer.' })) return;
+  if (!semRascunho() || !await RM.janela.confirmar({ titulo: 'Zerar os dados?', ok: 'Zerar', texto: 'Saem do painel e da calculadora de cada comercial:<br>' + o.map((x) => '• ' + x).join('<br>') + '<br><br>Não dá para desfazer.' })) return;
   await gravarERedesenhar({ zerar: Object.assign({ meses: todos ? 'todos' : [mes], metas: on('zMetas'), nomes: on('zNomes'), soltos: on('zSoltos') }, on('zReal') ? { planilhas: Object.keys(PLANILHAS), real: LINHAS.map((l) => l.k) } : {}) }, 'Dados zerados');
 }
 
@@ -867,11 +862,15 @@ document.addEventListener('submit', (e) => {
 window.addEventListener('resize', () => { if (P && aba === 'geral') grafico(); });
 window.addEventListener('beforeunload', (e) => { if (Object.keys(ed).length || pre) e.preventDefault(); });
 window.addEventListener('hashchange', () => { if (P && location.hash.slice(1) !== aba) irAba(location.hash.slice(1)); });
-// Voltou para a aba depois de um tempo: traz o que outra pessoa da gestão mudou (sem perder o que está sendo digitado)
-document.addEventListener('visibilitychange', async () => {
+// Voltou para cá, de outra aba do navegador ou de outra ferramenta do menu: traz o que mudou (sem perder o que está sendo digitado)
+async function voltou(espera) {
+  if (document.visibilityState !== 'visible' || !P) return;
   // Conferindo uma planilha e foi criar alguém em Usuários: na volta, a lista já tem a pessoa
-  if (document.visibilityState === 'visible' && pre && pre.nomes && [...pre.nomes.values()].some((x) => x.para === undefined)) { await carregar(true); if (pre) { pre.nomes.forEach((x, k) => { if (x.para === undefined) sugerirDono(x, k); }); render(); } return; }
-  if (document.visibilityState === 'visible' && P && !Object.keys(ed).length && !pre && !antiga && Date.now() - lidoEm > 60000 && !/^(INPUT|SELECT)$/.test(document.activeElement.tagName)) carregar(true); });
+  if (pre && pre.nomes && [...pre.nomes.values()].some((x) => x.para === undefined)) { await carregar(true); if (pre) { pre.nomes.forEach((x, k) => { if (x.para === undefined) sugerirDono(x, k); }); render(); } return; }
+  if (!Object.keys(ed).length && !pre && !antiga && Date.now() - lidoEm > espera && (!espera || !/^(INPUT|SELECT)$/.test(document.activeElement.tagName))) carregar(true);
+}
+document.addEventListener('visibilitychange', () => voltou(60000));
+window.addEventListener('rm-voltou', () => voltou(0));
 
 if (ABAS[location.hash.slice(1)]) aba = location.hash.slice(1);
 RM.sessao.pronto.then((u) => { if (u && RM.pode('gestao')) carregar(); });
