@@ -17,9 +17,10 @@ body { min-height: 100vh; }
 .hidden { display: none !important; }
 .topo { position: sticky; top: 0; z-index: 20; min-height: 64px; padding: 12px 28px; background: var(--bg-topo); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); display: flex; align-items: center; gap: 10px 18px; flex-wrap: wrap; }
 .topo > img { height: 26px; display: block; }
-.topo nav { display: flex; gap: 6px; }
-.topo #mes { margin-left: auto; }
-.topo #mes, .cab select { border-radius: 999px !important; padding-left: 14px !important; }
+.topo nav { display: flex; gap: 6px; } .topo [data-rm-topo] { margin-left: auto; }
+.f-rot { display: inline-flex; align-items: center; height: 36px; border: 1px solid var(--border-input); border-radius: 10px; background: var(--bg-card); font-size: 13px; color: var(--text-muted); padding-left: 12px; cursor: pointer; }
+.f-rot:hover { border-color: var(--text-heading); } .f-rot:focus-within { border-color: var(--text-heading); box-shadow: 0 0 0 3px color-mix(in srgb, var(--red) 22%, transparent); }
+.f-rot select { font: inherit; font-weight: 600; color: var(--text-heading); height: 34px !important; border: 0 !important; background-color: transparent !important; box-shadow: none !important; outline: 0; padding: 0 30px 0 8px !important; cursor: pointer; width: auto; }
 .pagina { max-width: 1280px; margin: 0 auto; padding: 16px 28px 110px; }
 .cab { display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: center; justify-content: space-between; margin-bottom: 18px; }
 .cab h1 { font-size: 24px; font-weight: 500; letter-spacing: -0.03em; color: var(--text-heading); }
@@ -53,6 +54,18 @@ body { min-height: 100vh; }
 .edit .tira { width: 26px; flex: none; font: inherit; font-size: 17px; line-height: 1; color: var(--text-dim); background: none; border: 0; padding: 0; border-radius: 8px; cursor: pointer; }
 .edit .tira:hover:not(:disabled) { color: var(--red); background: var(--field); } .edit .tira:disabled { visibility: hidden; }
 .edit .sem-linha input { opacity: .45; } .edit .nao-tem { font-size: 13px; color: var(--text-dim); }
+.edit .rot { display: flex; justify-content: flex-end; gap: 4px; margin-top: 2px; } .edit .rot i { width: 56px; font-style: normal; font-weight: 400; font-size: 11.5px; text-align: center; color: var(--text-muted); }
+.edit .origem { display: block; min-height: 17px; margin-top: 3px; line-height: 1.2; } .edit .origem small { font-size: 11.5px; }
+.edit .volta { font: inherit; font-size: 11.5px; color: var(--red); background: none; border: 0; padding: 0; cursor: pointer; text-decoration: underline; text-underline-offset: 2px; }
+.edit tbody tr:not(.faixa):not(.todos) td { vertical-align: top; } .edit:not(.lendo) tbody tr:not(.faixa):not(.todos) td:first-child, .edit:not(.lendo) td[data-res], .edit:not(.lendo) td[data-soma] { padding-top: 16px !important; }
+.lendo .de { color: var(--text-muted); } .lendo .mao { color: var(--mt-md-t, var(--text-label)); }
+.lendo .nome { font-weight: 500; padding: 0; } .lendo td.ler { padding-top: 7px; }
+.lendo td.ler { cursor: pointer; border-radius: 10px; } .lendo td.ler:hover { background: var(--field); box-shadow: inset 0 0 0 1px var(--border-input); }
+.seg { display: inline-flex; padding: 3px; gap: 2px; border-radius: 999px; background: var(--segmento); }
+.seg button { font: inherit; font-size: 13px; font-weight: 500; min-height: 34px; padding: 5px 16px; border: 0; border-radius: 999px; background: none; color: var(--text-label); cursor: pointer; white-space: nowrap; }
+.seg button.on { background: var(--bg-card); color: var(--text-heading); box-shadow: var(--shadow); }
+.entre { justify-content: space-between; } .entre .linha-f { margin: 0; }
+.barra-salvar button:disabled { opacity: .45; cursor: default; }
 .ruim { color: var(--no) !important; }
 
 .soltar { border: 1.5px dashed var(--border-input); border-radius: 18px; padding: 18px; text-align: center; margin-top: 14px; color: var(--text-muted); font-size: 13.5px; }
@@ -83,7 +96,6 @@ details.filtros { margin-top: 10px; font-size: 12.5px; color: var(--text-muted);
 @media (max-width: 1080px) {
   .topo [data-rm-topo] { margin-left: auto; }
   .topo::after { content: ""; order: 1; width: 100%; height: 0; margin-bottom: -10px; }
-  .topo #mes { order: 2; margin-left: 0; }
   .topo nav { order: 3; flex: 1; min-width: 0; overflow-x: auto; scrollbar-width: none; }
 }
 #tela .apagar { margin-top: 12px; }
@@ -100,7 +112,6 @@ details.filtros { margin-top: 10px; font-size: 12.5px; color: var(--text-muted);
 <header class="topo mt" style="container-type:normal">
   <img class="rm-logo" src="/logo-revenda-mais.png" alt="Revenda Mais"/>
   <nav id="abas" aria-label="Telas do painel"></nav>
-  <select id="mes" aria-label="Mês"></select>
   <div data-rm-topo></div>
 </header>
 
@@ -108,7 +119,7 @@ details.filtros { margin-top: 10px; font-size: 12.5px; color: var(--text-muted);
   <div class="erro-msg hidden" id="erro" role="alert"></div>
   <div id="tela" class="mt"></div>
 </main>
-<div class="barra-salvar hidden" id="salvar"><span id="salvarTxt"></span><button type="button" class="leve" data-a="descartar">Descartar</button><button type="button" data-a="salvarMetas" id="btnSalvar">Salvar</button></div>
+<div class="barra-salvar hidden" id="salvar"><span id="salvarTxt"></span><button type="button" class="leve" data-a="descartar" id="btnDescartar">Descartar</button><button type="button" data-a="salvarMetas" id="btnSalvar">Salvar</button></div>
 <div class="recado" id="recado" role="status"></div>
 
 <script src="/precos.js"></script>
@@ -119,7 +130,7 @@ const $ = (id) => document.getElementById(id);
 const ABAS = { geral: ['Visão geral', vGeral], calc: ['Calculadoras', vCalc], metas: ['Metas e realizado', vMetas], planilhas: ['Planilhas', vPlanilhas], time: ['Time e regras', vTime] };
 const GRUPO = { interno: 'Interno', externo: 'Externo' };
 let P = null;                      // o painel, como veio do servidor
-let aba = 'geral', mes = '', filtro = 'todos', pid = '', verPesos = false, soMes = true;   // soMes: os pesos mudados valem só no mês aberto
+let aba = 'geral', mes = '', filtro = 'todos', pid = '', verPesos = false, editando = false, soMes = true;   // soMes: os pesos mudados valem só no mês aberto
 let ed = {};                       // o que mudou em Metas e realizado e ainda não foi salvo: { mes: { id: { meta, pesos, so, real, aus } } }
 let pre = null, antiga = null;     // planilhas lidas (e a calculadora antiga) esperando a conferência
 let lidoEm = 0;
@@ -131,6 +142,13 @@ const ponto = (g) => '<span class="grupo-t"><i class="mt-ponto ' + g + '"></i>' 
 const opcao = (v, atual, t) => '<option value="' + esc(v) + '"' + (v === atual ? ' selected' : '') + '>' + esc(t) + '</option>';
 const plural = (n, um, varios) => n1(n) + ' ' + (n === 1 ? um : varios);
 const titulo = (t, s, dir) => '<div class="cab"><div><h1>' + esc(t) + '</h1><div class="mt-sub">' + s + '</div></div>' + (dir ? '<div class="mt-botoes">' + dir + '</div>' : '') + '</div>';
+/* Filtro é sempre uma lista com o nome do que ela muda na frente (Mês, Mostrar, Comercial), perto do que muda; aba e botão têm outra cara */
+const filtro_ = (rot, id, op) => '<label class="f-rot"><span>' + rot + '</span><select id="' + id + '">' + op + '</select></label>';
+function filtroMes() {
+  const atual = P.hoje.slice(0, 7), ms = new Set(Object.keys(P.meses).concat(mes)), tem = mesesComMeta();
+  for (let i = -5; i <= 1; i++) ms.add(RMMetas.somaMes(atual, i));
+  return filtro_('Mês', 'mes', [...ms].sort().reverse().map((m) => opcao(m, mes, nomeMes(m) + (m === atual ? ' (atual)' : tem.indexOf(m) === -1 ? ' (vazio)' : ''))).join(''));
+}
 
 /** Quem conta no mês: quem está no painel e tem alguma coisa nele; do mês atual em diante, também quem ainda não tem nada. */
 function noMes(m) {
@@ -174,14 +192,11 @@ const mesesComMeta = () => Object.keys(P.meses).sort().filter((m) => comMeta(cal
 const mesesComDados = () => mesesComMeta().filter((m) => comMeta(calculadoras(m)).some((x) => !x.c.vazio));
 
 /* ---------- Visão geral ---------- */
-function filtros() {
-  return '<div class="linha-f" role="group" aria-label="Quem aparece">' + [['todos', 'Todos'], ['interno', 'Internos'], ['externo', 'Externos']].map(([k, t]) =>
-    '<button type="button" class="mt-b' + (filtro === k ? ' on' : '') + '" aria-pressed="' + (filtro === k) + '" data-a="filtro" data-v="' + k + '">' + t + '</button>').join('') + '</div>';
-}
+const filtros = () => filtro_('Mostrar', 'grupo', opcao('todos', filtro, 'Todos') + opcao('interno', filtro, 'Só internos') + opcao('externo', filtro, 'Só externos'));
 function vGeral() {
   const todos = calculadoras(mes), l = comMeta(todos), aberto = mes >= P.hoje.slice(0, 7);
   const semDono = nomesDoMes().filter((x) => P.nomes[norm(x.nome)] === undefined);
-  const cab = titulo('Time em ' + nomeMes(mes), esc(RMMetas.fonte(P.ate[mes])));
+  const cab = titulo('Time em ' + nomeMes(mes), esc(RMMetas.fonte(P.ate[mes])), filtroMes());
   const avisos = avisoSoltos() + (semDono.length ? '<div class="mt-dica solto" style="margin-top:0">' + plural(semDono.length, 'nome das planilhas ainda não conta', 'nomes das planilhas ainda não contam') + ' para ninguém: ' + esc(semDono.map((x) => x.nome).join(', ')) + '. <button type="button" class="mt-ver" data-a="aba" data-v="planilhas">Dizer quem é</button></div>' : '');
   if (!l.length) {
     return cab + avisos + '<section class="mt-card solto"><h2>' + nomeMes(mes) + ' ainda não tem metas</h2><p class="mt-sub mt-espaco">Com as metas de cada um e as planilhas, as médias e o ranking aparecem aqui.</p><div class="mt-botoes">' +
@@ -200,7 +215,7 @@ function vGeral() {
       RMMetas.kpi(aberto ? 'No ritmo da meta' : 'Bateram a meta', n('ok') + '<span class="mt-sub" style="letter-spacing:0"> de ' + l.length + '</span>', n('md') + (aberto ? ' perto do ritmo · ' : ' quase lá · ') + n('no') + (aberto ? ' abaixo' : ' abaixo da meta')) + '</div>' +
     '<div class="mt-g mt-g2"><section class="mt-card"><h2>Médias por indicador</h2><div class="mt-sub mt-espaco">Média do % realizado de cada um e, embaixo, a média de entregas e de meta</div>' + medias(l, aberto) + '</section>' +
     '<section class="mt-card"><h2>Média mês a mês</h2><div class="mt-sub">Linha tracejada = 100% da meta</div><div class="graf" id="graf"></div></section></div>' +
-    filtros() + ranking(todos, aberto) + historicoTime();
+    ranking(todos, aberto) + historicoTime();
 }
 function medias(l, aberto) {
   const linha = (t, g) => {
@@ -220,7 +235,7 @@ function medias(l, aberto) {
 function ranking(todos, aberto) {
   const l = doGrupo(todos, filtro);
   let pos = 0;
-  return '<section class="mt-card solto"><h2>Calculadora de cada um</h2><div class="mt-sub mt-espaco">Clique no nome para abrir a calculadora completa</div><div class="mt-rola"><table class="mt-tab rank"><thead><tr><th>Comercial</th><th class="mt-esq">Atingimento</th><th>Resultado</th>' + (aberto ? '<th>Projeção</th>' : '') +
+  return '<section class="mt-card solto"><div class="mt-topo mt-espaco"><div><h2>Calculadora de cada um</h2><div class="mt-sub">Clique no nome para abrir a calculadora completa</div></div>' + filtros() + '</div><div class="mt-rola"><table class="mt-tab rank"><thead><tr><th>Comercial</th><th class="mt-esq">Atingimento</th><th>Resultado</th>' + (aberto ? '<th>Projeção</th>' : '') +
     LINHAS.map((k) => '<th>' + k.nome + '</th>').join('') + '<th>Situação</th></tr></thead><tbody>' + (l.map(({ p, c }) => {
       const tem = c && c.tem, r = (P.meses[mes] || {})[p.id];
       return '<tr' + (tem ? '' : ' class="sem-meta"') + '><td><button type="button" class="nome" data-a="ver" data-v="' + esc(p.id) + '">' + (tem ? ++pos + '. ' : '') + esc(p.nome) + '</button><small>' + ponto(p.grupo) + '</small></td>' +
@@ -273,12 +288,12 @@ function grafico() {
 /* ---------- Calculadoras ---------- */
 function vCalc() {
   const l = noMes(mes).slice().sort(porNome);
-  if (!l.length) return titulo('Calculadoras', 'Ninguém no time em ' + nomeMes(mes) + '.');
+  if (!l.length) return titulo('Calculadoras', 'Ninguém no time em ' + nomeMes(mes) + '.', filtroMes());
   if (!l.some((p) => p.id === pid)) pid = (comMeta(calculadoras(mes))[0] || { p: l[0] }).p.id;
   const p = P.pessoas.find((x) => x.id === pid), r = (P.meses[mes] || {})[pid];
   const grupo = (g, t) => { const x = l.filter((y) => y.grupo === g); return x.length ? '<optgroup label="' + t + '">' + x.map((y) => opcao(y.id, pid, y.nome)).join('') + '</optgroup>' : ''; };
   return titulo(p.nome, ponto(p.grupo) + ' · ' + (mes !== P.hoje.slice(0, 7) ? 'só a gestão vê ' + nomeMes(mes) + '; no Controle aparece o mês atual' : 'a mesma calculadora que aparece no Controle ' + (p.email && !p.semLogin ? 'da pessoa' : '(sem login ativo, a pessoa não vê)')),
-    '<select id="pessoa" aria-label="Comercial">' + grupo('interno', 'Internos') + grupo('externo', 'Externos') + '</select>' + (r && calc(mes, pid).tem ? '<button type="button" class="mt-b" data-a="copiar">Copiar resumo</button>' : '')) +
+    filtroMes() + filtro_('Comercial', 'pessoa', grupo('interno', 'Internos') + grupo('externo', 'Externos')) + (r && calc(mes, pid).tem ? '<button type="button" class="mt-b" data-a="copiar">Copiar resumo</button>' : '')) +
     (r ? '<div id="calculadora"></div><div id="evolucao" class="mt"></div>' : '<section class="mt-card"><h2>Nada lançado em ' + nomeMes(mes) + '</h2><p class="mt-sub mt-espaco">Lance as metas para a calculadora aparecer.</p><button type="button" class="mt-b on" data-a="aba" data-v="metas">Lançar as metas</button></section>');
 }
 function depoisCalc() {
@@ -339,33 +354,62 @@ function comEdicao(m, id) {
 }
 const doTime = () => doGrupo(P.pessoas.filter((p) => p.situacao !== 'fora' && (ativo(p) || (P.meses[mes] || {})[p.id])), filtro).sort((a, b) => (a.grupo === b.grupo ? 0 : a.grupo === 'interno' ? -1 : 1) || porNome(a, b));
 const mesAnterior = () => mesesComMeta().filter((m) => m < mes).pop();
+/** De onde vem o realizado: da planilha, ou digitado por cima dela (aí não muda quando sobe uma planilha nova). */
+function origem(r, k, editar, id) {
+  if (r.lido[k] === undefined) return '';
+  if (r.ajuste[k] === undefined) return editar ? '<small>da planilha</small>' : '';
+  return editar ? '<button type="button" class="volta" data-a="voltar" data-p="' + esc(id) + '" data-k="' + k + '" title="Tirar o que foi digitado e usar o da planilha">usar ' + n1(r.lido[k]) + ' da planilha</button>'
+    : '<small class="mao">à mão · planilha ' + n1(r.lido[k]) + '</small>';
+}
+/** Quantos números do mês, dos que estão na lista, foram digitados por cima da planilha: [{ id, k }]. */
+const porCima = () => doTime().flatMap((p) => { const r = comEdicao(mes, p.id); return LINHAS.filter((l) => r.pesos[l.k] && r.lido[l.k] !== undefined && r.ajuste[l.k] !== undefined).map((l) => ({ id: p.id, k: l.k })); });
 function vMetas() {
-  const l = doTime(), ant = mesAnterior();
+  const l = doTime(), ant = mesAnterior(), M = nomeMes(mes), semMetas = !l.some((p) => { const r = comEdicao(mes, p.id); return LINHAS.some((k) => r.meta[k.k]); });
   const campo = (p, r, t, k, nome) => {
     const v = t === 'real' ? r.ajuste[k] : t === 'aus' ? r.aus || '' : t === 'meta' ? r.meta[k] || '' : r.pesos[k], mudou = t === 'aus' ? ((ed[mes] || {})[p.id] || {}).aus !== undefined : (((ed[mes] || {})[p.id] || {})[t] || {})[k] !== undefined;
     return '<input type="number" min="0" step="any" inputmode="decimal"' + (mudou ? ' class="mudou"' : '') + ' data-e="' + t + '" data-p="' + esc(p.id) + '" data-k="' + (k || '') + '" value="' + (v === undefined ? '' : v) + '"' +
       (t === 'real' && r.lido[k] !== undefined ? ' placeholder="' + r.lido[k] + '"' : '') + ' aria-label="' + esc(nome + ' de ' + p.nome) + '"/>';
   };
+  // Lendo: "2 de 9" e o %; clicar no número abre a edição já nele. Editando: as caixas, com a meta e o realizado
+  const abre = (p, t, k) => ' class="ler" data-a="editar" data-t="' + t + '" data-p="' + esc(p.id) + '" data-k="' + (k || '') + '" title="Clique para editar"';
+  const ler = (p, r) => {
+    const c = RMMetas.calcular(r, mes, ctx());
+    return LINHAS.map((k) => {
+      if (verPesos) return '<td' + abre(p, 'pesos', k.k) + '>' + (r.pesos[k.k] ? n1(r.pesos[k.k]) + '%' : '<span class="nao-tem">não tem</span>') + '</td>';
+      if (!r.pesos[k.k]) return '<td><span class="nao-tem">não tem</span></td>';
+      const x = c.ls.find((z) => z.k === k.k);
+      return '<td' + abre(p, r.meta[k.k] ? 'real' : 'meta', k.k) + '>' + (r.meta[k.k] ? '<b>' + n1(r.real[k.k]) + '</b> <span class="de">de ' + n1(r.meta[k.k]) + '</span><small>' + pct(x ? x.pct : 0) + '</small>' : '<span class="nao-tem">sem meta</span>' + (r.real[k.k] ? '<small>' + n1(r.real[k.k]) + ' feitos</small>' : '')) + origem(r, k.k) + '</td>';
+    }).join('') + (verPesos ? '' : '<td' + abre(p, 'aus') + '>' + (r.aus ? plural(r.aus, 'dia', 'dias') : '<span class="nao-tem">–</span>') + '</td>');
+  };
   const cel = (p, r) => LINHAS.map((k) => '<td>' + (verPesos ? '<span class="par">' + campo(p, r, 'pesos', k.k, 'Peso em ' + k.nome) + '<button type="button" class="tira" data-a="linha" data-p="' + esc(p.id) + '" data-k="' + k.k + '"></button></span>'
-    : !r.pesos[k.k] ? '<span class="nao-tem">não tem</span>' : '<span class="par">' + campo(p, r, 'meta', k.k, 'Meta em ' + k.nome) + campo(p, r, 'real', k.k, 'Realizado em ' + k.nome) + '</span>') + '</td>').join('');
+    : !r.pesos[k.k] ? '<span class="nao-tem">não tem</span>' : '<span class="par">' + campo(p, r, 'meta', k.k, 'Meta em ' + k.nome) + campo(p, r, 'real', k.k, 'Realizado em ' + k.nome) + '</span><span class="origem" data-origem="' + esc(p.id) + '" data-k="' + k.k + '"></span>') + '</td>').join('') + (verPesos ? '' : '<td>' + campo(p, r, 'aus', '', 'Dias fora') + '</td>');
   const todosIn = (t, k, nome) => '<input type="number" min="0" step="any" data-todos="' + t + '" data-k="' + k + '" aria-label="' + esc(nome + ' para todos da lista') + '"/>';
+  const cima = verPesos ? [] : porCima();
+  const dica = editando
+    ? (verPesos ? '<section class="mt-card solto"><h2>Quem tem cada linha</h2><div class="mt-sub">O × tira a linha da pessoa, e o + põe de volta. O peso que sai vai para as outras linhas, e a soma tem que dar 100%. O que você mudar vale:</div><div class="linha-f" role="group" aria-label="Até quando vale a mudança" style="margin:12px 0 0">' +
+        [[1, 'Só em ' + M], ['', 'De ' + M + ' em diante']].map(([v, t]) => '<button type="button" class="mt-b' + (soMes === !!v ? ' on' : '') + '" aria-pressed="' + (soMes === !!v) + '" data-a="soMes" data-v="' + v + '">' + t + '</button>').join('') + '</div></section>'
+      : '<div class="mt-dica solto" style="margin-top:0"><b>Como preencher:</b> na primeira caixa vai a <b>meta</b>; na segunda, o <b>realizado</b>. Onde está escrito "da planilha", o número entra sozinho: só digite se precisar corrigir. Renovações são sempre à mão. O Enter desce para a próxima pessoa.</div>')
+    : semMetas && !verPesos ? '<section class="mt-card solto"><h2>' + M + ' ainda não tem metas</h2><p class="mt-sub mt-espaco">' + (ant ? 'Comece com as mesmas de ' + nomeMes(ant) + ' e ajuste o que mudou, ou preencha do zero.' : 'Preencha a meta de cada um. O realizado vem das planilhas.') + '</p><div class="mt-botoes">' +
+        (ant ? '<button type="button" class="mt-b on" data-a="copiarMes">Copiar metas de ' + nomeMes(ant) + '</button>' : '') + '<button type="button" class="mt-b' + (ant ? '' : ' on') + '" data-a="editar" data-t="meta">Preencher do zero</button></div></section>'
+    : cima.length ? '<div class="mt-dica solto" style="margin-top:0"><b>' + plural(cima.length, 'número foi digitado', 'números foram digitados') + ' por cima da planilha</b> e não ' + (cima.length === 1 ? 'muda' : 'mudam') + ' quando você sobe uma nova. <button type="button" class="mt-ver" data-a="voltarTodos">Usar os da planilha</button></div>' : '';
   let g = '';
-  return titulo(verPesos ? 'Linhas e pesos de ' + nomeMes(mes) : 'Metas e realizado de ' + nomeMes(mes), 'O comercial vê, mas não muda, e só acompanha o mês atual.',
-      (ant ? '<button type="button" class="mt-b" data-a="copiarMes">Copiar metas de ' + nomeMes(ant) + '</button>' : '') + '<button type="button" class="mt-b' + (verPesos ? ' on' : '') + '" data-a="pesos" aria-pressed="' + verPesos + '">' + (verPesos ? 'Voltar às metas' : 'Linhas e pesos') + '</button>') +
-    (verPesos ? '<section class="mt-card solto"><h2>Quem tem cada linha</h2><div class="mt-sub">O × tira a linha da pessoa, e o + põe de volta. O que você mudar vale:</div><div class="linha-f" role="group" aria-label="Até quando vale a mudança" style="margin:12px 0 0">' +
-      [[1, 'Só em ' + nomeMes(mes)], ['', 'De ' + nomeMes(mes) + ' em diante']].map(([v, t]) => '<button type="button" class="mt-b' + (soMes === !!v ? ' on' : '') + '" aria-pressed="' + (soMes === !!v) + '" data-a="soMes" data-v="' + v + '">' + t + '</button>').join('') + '</div></section>' : '') +
-    filtros() + '<section class="mt-card"><div class="mt-rola"><table class="mt-tab edit"><thead><tr><th>Comercial</th>' + LINHAS.map((k) => '<th>' + k.nome + '<small>' + (verPesos ? 'peso %' : 'meta · realizado') + '</small></th>').join('') + (verPesos ? '<th>Soma</th>' : '<th>Dias úteis<small>ausente</small></th><th>Resultado</th>') + '</tr></thead><tbody>' +
-    '<tr class="todos"><td><b>Preencher todos</b><small>os da lista abaixo</small></td>' + LINHAS.map((k) => '<td>' + (verPesos ? '<span class="par">' + todosIn('pesos', k.k, 'Peso em ' + k.nome) + '<i class="tira"></i></span>' : '<span class="par">' + todosIn('meta', k.k, 'Meta em ' + k.nome) + '<input type="number" disabled style="visibility:hidden" aria-hidden="true"/></span>') + '</td>').join('') + (verPesos ? '<td></td>' : '<td></td><td></td>') + '</tr>' +
+  return titulo(verPesos ? 'Linhas e pesos de ' + M : 'Metas e realizado de ' + M, editando ? 'Editando. Nada muda para o comercial até você salvar.' : verPesos ? 'Quem tem cada linha na calculadora, e quanto ela pesa.' : 'Clique num número para mudar, ou em Editar para mudar vários.',
+      filtroMes() + (ant && !verPesos && (editando || !semMetas) ? '<button type="button" class="mt-b" data-a="copiarMes">Copiar metas de ' + nomeMes(ant) + '</button>' : '') + (editando ? '' : '<button type="button" class="mt-b on" data-a="editar" data-t="' + (verPesos ? 'pesos' : 'meta') + '" id="btnEditar">Editar</button>')) +
+    '<div class="linha-f entre"><div class="seg" role="group" aria-label="O que editar">' + [['', 'Valores'], [1, 'Linhas e pesos']].map(([v, t]) => '<button type="button"' + (verPesos === !!v ? ' class="on"' : '') + ' aria-pressed="' + (verPesos === !!v) + '" data-a="pesos" data-v="' + v + '">' + t + '</button>').join('') + '</div>' + filtros() + '</div>' + dica +
+    '<section class="mt-card"><div class="mt-rola"><table class="mt-tab edit' + (editando ? '' : ' lendo') + '"><thead><tr><th>Comercial</th>' + LINHAS.map((k) => '<th>' + k.nome + (verPesos ? '<small>peso</small>' : editando ? '<span class="par rot"><i>meta</i><i>realizado</i></span>' : '<small>realizado de meta</small>') + '</th>').join('') + (verPesos ? '<th>Soma</th>' : '<th>Dias fora<small>férias, entrada no mês</small></th><th>Resultado</th>') + '</tr></thead><tbody>' +
+    (editando ? '<tr class="todos"><td><b>Igual para todos</b><small>preenche a coluna inteira</small></td>' + LINHAS.map((k) => '<td>' + (verPesos ? '<span class="par">' + todosIn('pesos', k.k, 'Peso em ' + k.nome) + '<i class="tira"></i></span>' : '<span class="par">' + todosIn('meta', k.k, 'Meta em ' + k.nome) + '<input type="number" disabled style="visibility:hidden" aria-hidden="true"/></span>') + '</td>').join('') + (verPesos ? '<td></td>' : '<td></td><td></td>') + '</tr>' : '') +
     (l.map((p) => {
       const r = comEdicao(mes, p.id), topo = p.grupo !== g ? '<tr class="faixa"><td colspan="7"><span class="mt-ponto ' + p.grupo + '"></span> ' + GRUPO[p.grupo] + 's</td></tr>' : '';
       g = p.grupo;
-      return topo + '<tr><td>' + esc(p.nome) + (p.semLogin ? '<small>sem login ativo</small>' : '') + (verPesos && r.depois ? '<small>só em ' + nomeMes(mes) + '</small>' : '') + '</td>' + cel(p, r) + (verPesos ? '<td data-soma="' + esc(p.id) + '"></td>' : '<td>' + campo(p, r, 'aus', '', 'Dias ausentes') + '</td><td data-res="' + esc(p.id) + '"></td>') + '</tr>';
+      return topo + '<tr><td>' + (editando ? esc(p.nome) : '<button type="button" class="nome" data-a="ver" data-v="' + esc(p.id) + '" title="Abrir a calculadora">' + esc(p.nome) + '</button>') + (p.semLogin ? '<small>sem login ativo</small>' : '') + (verPesos && r.depois ? '<small>só em ' + M + '</small>' : '') + '</td>' + (editando ? cel(p, r) : ler(p, r)) +
+        (verPesos ? '<td data-soma="' + esc(p.id) + '"></td>' : '<td data-res="' + esc(p.id) + '"></td>') + '</tr>';
     }).join('') || '<tr><td colspan="7">Ninguém neste grupo. Coloque as pessoas em Time e regras.</td></tr>') + '</tbody></table></div>' +
-    '<p class="mt-sub mt-legenda">' + (verPesos ? 'Os pesos de cada pessoa precisam somar 100%. Ao tirar uma linha, o peso dela vai para as outras. "Só em ' + nomeMes(mes) + '": no mês seguinte a pessoa volta ao que era. "Em diante": passa para os próximos meses, até um em que ela já tenha pesos próprios.' : 'Lojas novas, IA e Reuniões vêm das planilhas (o número cinza). Digite só para corrigir; apague para voltar ao da planilha. Renovações são lançadas aqui. Dias ausentes (férias, entrada no meio do mês) reduzem a meta na mesma proporção.') + '</p></section>';
+    '<p class="mt-sub mt-legenda">' + (verPesos ? '"Só em ' + M + '": no mês seguinte a pessoa volta ao que era. "Em diante": passa para os próximos meses, até um em que ela já tenha pesos próprios.' : 'Dias fora (férias, entrada no meio do mês) são dias úteis e reduzem a meta na mesma proporção. O comercial vê a calculadora dele no Controle, só do mês atual, e não muda nada.') + '</p></section>';
 }
 function resultados() {
   document.querySelectorAll('[data-res]').forEach((x) => { const c = RMMetas.calcular(comEdicao(mes, x.dataset.res), mes, ctx()); x.innerHTML = c.tem ? '<b>' + pct(c.total) + '</b>' : '–'; });
   document.querySelectorAll('[data-soma]').forEach((x) => { const r = comEdicao(mes, x.dataset.soma), s = LINHAS.reduce((a, l) => a + r.pesos[l.k], 0); x.innerHTML = '<b>' + n1(s) + '%</b>'; x.classList.toggle('ruim', Math.abs(s - 100) > 0.01); });
+  document.querySelectorAll('[data-origem]').forEach((x) => { const h = origem(comEdicao(mes, x.dataset.origem), x.dataset.k, true, x.dataset.origem); if (x.innerHTML !== h) x.innerHTML = h; });
   document.querySelectorAll('button.tira').forEach((b) => {
     const pesos = comEdicao(mes, b.dataset.p).pesos, tem = !!pesos[b.dataset.k], t = (tem ? 'Tirar ' : 'Colocar ') + LINHAS.find((l) => l.k === b.dataset.k).nome + (tem ? ' de ' : ' de volta para ') + P.pessoas.find((p) => p.id === b.dataset.p).nome;
     b.textContent = tem ? '×' : '+'; b.title = t; b.setAttribute('aria-label', t);
@@ -380,8 +424,9 @@ function anotar(id, t, k, v) {
 }
 function barraSalvar() {
   const n = Object.keys(ed).reduce((s, m) => s + Object.keys(ed[m]).length, 0);
-  $('salvar').classList.toggle('hidden', !n);
-  $('salvarTxt').textContent = plural(n, 'pessoa com mudança', 'pessoas com mudança') + ' em ' + Object.keys(ed).sort().map(nomeMes).join(', ');
+  $('salvar').classList.toggle('hidden', !n && !(editando && aba === 'metas'));
+  $('salvarTxt').textContent = n ? plural(n, 'pessoa com mudança', 'pessoas com mudança') + ' em ' + Object.keys(ed).sort().map(nomeMes).join(', ') : 'Editando ' + nomeMes(mes);
+  $('btnDescartar').textContent = n ? 'Descartar' : 'Sair da edição'; $('btnSalvar').disabled = !n;
 }
 
 /* ---------- Planilhas ---------- */
@@ -410,7 +455,7 @@ function vPlanilhas() {
       (x ? '<button type="button" class="mt-ver apagar" data-a="apagarPlanilha" data-v="' + t + '">Apagar ' + PLANILHAS[t].nome + ' de ' + nomeMes(mes) + '</button>' : '') + '</section>';
   };
   const nomes = nomesDoMes().sort((a, b) => (P.nomes[norm(a.nome)] === undefined ? 0 : 1) - (P.nomes[norm(b.nome)] === undefined ? 0 : 1));
-  return titulo('Planilhas', 'Suba o relatório do mês inteiro sempre que quiser atualizar. O painel compara com o que já tem e soma só o que veio a mais. Pode escolher as três de uma vez.') + (pre ? '' : avisoSoltos()) + (pre ? conferir() : '<div class="mt-g mt-g2" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))">' +
+  return titulo('Planilhas', 'Suba o relatório do mês inteiro sempre que quiser atualizar. O painel compara com o que já tem e soma só o que veio a mais. Pode escolher as três de uma vez.', filtroMes()) + (pre ? '' : avisoSoltos()) + (pre ? conferir() : '<div class="mt-g mt-g2" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))">' +
       caixa('vendas', 'Cada linha conta 1 em Lojas novas, no mês da data_venda') + caixa('reunioes', 'Cada linha conta 1 em Reuniões, no mês da data da reunião') + caixa('ia', 'Cada linha da aba Controle conta 1 em IA, no mês da Data Contratação') + '</div>' +
     (nomes.length ? '<section class="mt-card"><h2>Quem é quem nas planilhas</h2><div class="mt-sub mt-espaco">Os nomes de ' + nomeMes(mes) + ' e o usuário de cada um. Mudar aqui já refaz as contas.</div>' +
       '<div class="mt-rola"><table class="mt-tab nomes"><thead><tr><th>Nome na planilha</th><th>Vendas</th><th>Reuniões</th><th>IA</th><th class="mt-esq">Conta para</th></tr></thead><tbody>' +
@@ -589,10 +634,6 @@ function conferirAntiga() {
 function topo() {
   $('abas').innerHTML = Object.keys(ABAS).map((k) => '<button type="button" class="mt-b' + (k === aba ? ' on' : '') + '" data-a="aba" data-v="' + k + '"' + (k === aba ? ' aria-current="page"' : '') + '>' + ABAS[k][0] + '</button>').join('');
   document.fonts.ready.then(() => { const n = $('abas'), on = n.querySelector('.on'); n.scrollLeft = on.offsetLeft - n.offsetLeft - 60; });   // celular: a aba atual à vista
-  const atual = P.hoje.slice(0, 7), ms = new Set(Object.keys(P.meses).concat(mes));
-  for (let i = -5; i <= 1; i++) ms.add(RMMetas.somaMes(atual, i));
-  const tem = mesesComMeta();
-  $('mes').innerHTML = [...ms].sort().reverse().map((m) => opcao(m, mes, nomeMes(m) + (tem.indexOf(m) !== -1 ? ' •' : ''))).join('');
 }
 function render() {
   const foco = document.activeElement && document.activeElement.id;
@@ -604,6 +645,7 @@ function render() {
   if (foco && $(foco) && document.activeElement !== $(foco)) $(foco).focus({ preventScroll: true });
 }
 function irAba(a) {
+  if (a !== 'metas' && !Object.keys(ed).length) editando = false;
   aba = ABAS[a] ? a : 'geral';
   if (location.hash.slice(1) !== aba) history.replaceState(null, '', '#' + aba);
   topo(); render(); scrollTo(0, 0);
@@ -653,9 +695,21 @@ async function zerarDados() {
 
 const ACOES = {
   aba: (b) => irAba(b.dataset.v),
-  filtro: (b) => { filtro = b.dataset.v; render(); const x = document.querySelector('[data-a="filtro"][data-v="' + filtro + '"]'); if (x) x.focus({ preventScroll: true }); },
   ver: (b) => { pid = b.dataset.v; irAba('calc'); },
-  pesos: () => { verPesos = !verPesos; render(); },
+  pesos: (b) => { verPesos = !!b.dataset.v; render(); const x = document.querySelector('.seg .on'); if (x) x.focus({ preventScroll: true }); },
+  editar: (b) => {   // pelo botão, começa na primeira caixa; por um número, na caixa dele
+    editando = true; render();
+    const d = b.dataset, x = document.querySelector('[data-e="' + d.t + '"]' + (d.p ? '[data-p="' + CSS.escape(d.p) + '"][data-k="' + d.k + '"]' : ''));
+    if (x) x.focus({ preventScroll: !d.p });
+  },
+  voltar: (b) => {
+    const x = document.querySelector('[data-e="real"][data-p="' + CSS.escape(b.dataset.p) + '"][data-k="' + b.dataset.k + '"]');
+    anotar(b.dataset.p, 'real', b.dataset.k, ''); x.value = ''; x.classList.add('mudou'); x.focus(); resultados(); barraSalvar();
+  },
+  voltarTodos: () => {   // fica na edição, para a gestão conferir antes de salvar
+    const l = porCima(); l.forEach((x) => anotar(x.id, 'real', x.k, '')); editando = true; render();
+    recado(plural(l.length, 'número voltou', 'números voltaram') + ' para o da planilha. Confira e salve.');
+  },
   soMes: (b) => {   // vale também para o que já foi mudado neste mês e ainda não foi salvo
     soMes = !!b.dataset.v; Object.values(ed[mes] || {}).forEach((e) => { if (e.pesos) e.so = soMes; }); render();
     const x = document.querySelector('[data-a="soMes"].on'); if (x) x.focus({ preventScroll: true });
@@ -671,7 +725,7 @@ const ACOES = {
     resultados(); barraSalvar();
   },
   copiarMes: () => {
-    const ant = mesAnterior();
+    const ant = mesAnterior(); editando = true;
     let n = 0; const faltam = [];
     doTime().forEach((p) => {
       const de = P.meses[ant][p.id], r = comEdicao(mes, p.id);
@@ -684,7 +738,7 @@ const ACOES = {
     render();
     recado(n ? 'Metas de ' + plural(n, 'pessoa copiadas', 'pessoas copiadas') + '. ' + (faltam.length ? 'Falta alguma meta para: ' + faltam.slice(0, 6).join(', ') + (faltam.length > 6 ? ' e mais ' + (faltam.length - 6) : '') + '.' : 'Confira e salve.') : 'Todos da lista já têm meta neste mês (ou não tinham em ' + nomeMes(ant) + ').');
   },
-  descartar: async () => { if (await RM.janela.confirmar({ titulo: 'Descartar as mudanças?', texto: 'O que você digitou e não salvou se perde.', ok: 'Descartar', icone: 'volta' })) { ed = {}; render(); } },
+  descartar: async () => { if (!Object.keys(ed).length) { editando = false; render(); return; } if (await RM.janela.confirmar({ titulo: 'Descartar as mudanças?', texto: 'O que você digitou e não salvou se perde.', ok: 'Descartar', icone: 'volta' })) { ed = {}; editando = false; render(); } },
   salvarMetas: async (b) => {
     for (const m of Object.keys(ed)) for (const id of Object.keys(ed[m])) {
       const pesos = comEdicao(m, id).pesos, s = LINHAS.reduce((a, l) => a + pesos[l.k], 0);
@@ -696,7 +750,7 @@ const ACOES = {
       if (e.pesos && e.so) e.depois = (b && b.depois) || pesosEm(m, id);   // só neste mês: nos próximos fica o que já valia
       delete e.so;
     }));
-    if (await gravar({ meses }, 'Salvo', b)) { ed = {}; topo(); render(); }
+    if (await gravar({ meses }, 'Salvo', b)) { ed = {}; editando = false; topo(); render(); }
   },
   copiar: async (b) => {
     const t = RMMetas.resumo(P.pessoas.find((p) => p.id === pid).nome, calc(mes, pid));
@@ -754,9 +808,18 @@ document.addEventListener('input', (e) => {
   else return;
   resultados(); barraSalvar();
 });
+document.addEventListener('focusin', (e) => { if (e.target.dataset.e || e.target.dataset.todos) e.target.select(); });
+// Enter desce para a próxima pessoa, na mesma coluna, como numa planilha (com Shift, sobe)
+document.addEventListener('keydown', (e) => {
+  const d = e.target.dataset || {};
+  if (e.key !== 'Enter' || !d.e) return;
+  const l = [...document.querySelectorAll('[data-e="' + d.e + '"][data-k="' + d.k + '"]')], x = l[l.indexOf(e.target) + (e.shiftKey ? -1 : 1)];
+  e.preventDefault(); if (x) x.focus(); else e.target.blur();
+});
 document.addEventListener('change', async (e) => {
   const t = e.target;
   if (t.id === 'mes') { mes = t.value; render(); }
+  else if (t.id === 'grupo') { filtro = t.value; render(); }
   else if (t.id === 'pessoa') { pid = t.value; render(); }
   else if (t.dataset.arquivo !== undefined) { await lerArquivos(t.files); t.value = ''; }
   else if (t.dataset.mesOk) { const [i, m] = t.dataset.mesOk.split('|'); pre.arquivos[i].ok[m] = t.checked; }

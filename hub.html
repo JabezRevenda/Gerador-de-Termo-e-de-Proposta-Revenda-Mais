@@ -2344,14 +2344,15 @@ html, body { overflow-x: clip; }
         <span class="ctl-quem"><span id="ctlQuem"></span></span>
       </div>
 
+      <!-- Primeiro o resultado do mês; embaixo, o que a pessoa lança. A entrada abre aqui em "Minha calculadora" -->
+      <!-- Calculadora de metas: só para ver; quem alimenta é o Painel de gestão (/gestao) -->
+      <div id="ctlMetas"></div>
+
       <div class="card">
         <div class="card-header"><span class="card-title">Renovações</span><span class="ctl-conta" id="ctlConta"></span></div>
         <div class="ctl-lojas" id="ctlLojas"></div>
         <div class="ctl-add"><button type="button" class="btn-ghost" onclick="ctlAddLoja()">+ Adicionar loja</button></div>
       </div>
-
-      <!-- Calculadora de metas: só para ver; quem alimenta é o Painel de gestão (/gestao) -->
-      <div id="ctlMetas"></div>
 
       <div class="card">
         <div class="card-header"><span class="card-title">Reuniões</span><span class="ctl-conta" id="reuConta"></span></div>
@@ -6275,7 +6276,8 @@ function abaInicialLiberada() {
   if (primeira) trocarGrupo(primeira);
 }
 RM.sessao.aoMudar(abaInicialLiberada);
-if (RM.sessao.usuario) abaInicialLiberada(); else RM.sessao.pronto.then(abaInicialLiberada);
+// Só depois de o resto deste script rodar: um link direto para o Controle usa o que está declarado mais abaixo
+if (RM.sessao.usuario) queueMicrotask(abaInicialLiberada); else RM.sessao.pronto.then(abaInicialLiberada);
 
 /* ══════════════════════════════════════════════════════════════════
    CONTROLE DO MÊS — renovações de cada vendedor e a calculadora dele (esta vem do Painel de gestão).

@@ -10,9 +10,18 @@ import { waitUntil } from '@vercel/functions';
 import { deOutroSite, lerCorpo, emailDe, nomeDe } from './_comum.js';
 import { criarToken, montarCookie, DURACAO } from './_token.js';
 import { banco, sessoes, publico, hashSenha, confereSenha, senhaFraca, hashCodigo, esquecer } from './_sessao.js';
+import { marcaComercial, pode } from './_permissoes.js';
+import { gruposDoPainel } from './_metas.js';
 import { registrar } from './_registro.js';
 
 export const registro = { depois: waitUntil, registrar: registrar };   // trocado no teste
+
+/** O usuário para a página. Administrador e gestor também vendem: sem a marca em Usuários, vale o time do Painel de gestão. */
+async function quem(u) {
+  const p = publico(u);
+  if (!p.comercial && !marcaComercial(u) && pode(u, 'hub.controle')) p.comercial = (await gruposDoPainel())[u.email] || '';
+  return p;
+}
 
 const TENTATIVAS = 5;            // erradas seguidas, e o e-mail fica bloqueado por
 const BLOQUEIO = 15 * 60000;     // 15 minutos
@@ -57,7 +66,7 @@ export async function POST(request) {
       const agora = new Date().toISOString();
       await banco.mudar(u.id, { falhas: 0, bloqueado_ate: null, ultimo_acesso: agora });
       registro.depois(registro.registrar(request, { nome: u.nome, email: u.email }, 'login', 'Entrou no sistema'));
-      return json(200, { usuario: publico(u) }, await cookieDaSessao(request, u));
+      return json(200, { usuario: await quem(u) }, await cookieDaSessao(request, u));
     }
 
     if (corpo.acao === 'sair') return json(200, { ok: true }, apagar);
@@ -78,7 +87,7 @@ export async function POST(request) {
       });
       esquecer(u.id);
       registro.depois(registro.registrar(request, { nome: u.nome, email: u.email }, 'login', u.senha_hash ? 'Criou uma senha nova pelo link de acesso' : 'Fez o primeiro acesso e criou a senha'));
-      return json(200, { usuario: publico(novo) }, await cookieDaSessao(request, novo));
+      return json(200, { usuario: await quem(novo) }, await cookieDaSessao(request, novo));
     }
 
     // Daqui para baixo, só logado
@@ -89,7 +98,7 @@ export async function POST(request) {
       // Renova o cookie uma vez por dia de uso e anota o último acesso (sem gravar a cada página aberta)
       const velho = Date.now() - Number(u._token.n || 0) > 864e5;
       if (velho) await banco.mudar(u.id, { ultimo_acesso: new Date().toISOString() });
-      return json(200, { usuario: publico(u) }, velho ? await cookieDaSessao(request, u) : null);
+      return json(200, { usuario: await quem(u) }, velho ? await cookieDaSessao(request, u) : null);
     }
 
     if (corpo.acao === 'perfil') {
@@ -98,7 +107,7 @@ export async function POST(request) {
       const novo = await banco.mudar(u.id, { nome: nome, fone: foneDe(corpo.fone) });
       esquecer(u.id);
       if (novo.nome !== u.nome) registro.depois(registro.registrar(request, { nome: novo.nome, email: u.email }, 'usuarios', 'Mudou o próprio nome de ' + u.nome + ' para ' + novo.nome));
-      return json(200, { usuario: publico(novo) });
+      return json(200, { usuario: await quem(novo) });
     }
 
     if (corpo.acao === 'senha') {
@@ -108,7 +117,7 @@ export async function POST(request) {
       const novo = await banco.mudar(u.id, { senha_hash: await hashSenha(corpo.nova), sessao_versao: (Number(u.sessao_versao) || 1) + 1 });
       esquecer(u.id);
       registro.depois(registro.registrar(request, { nome: u.nome, email: u.email }, 'login', 'Trocou a senha'));
-      return json(200, { usuario: publico(novo) }, await cookieDaSessao(request, novo));   // este aparelho continua; os outros saem
+      return json(200, { usuario: await quem(novo) }, await cookieDaSessao(request, novo));   // este aparelho continua; os outros saem
     }
 
     return json(400, { erro: 'Ação inválida.' });

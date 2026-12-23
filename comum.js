@@ -92,6 +92,8 @@
       return !!u && (u.admin || quais.some(function (p) { return u.permissoes.indexOf(p) !== -1; }));
     },
     /** Pode abrir a ferramenta (hub, processos, distribuidor, calculadora, gestao, custos, acessos, usuarios)? */
+    /** Tem a própria calculadora de metas: é comercial em Usuários e pode abrir o Controle. */
+    temMetas() { return !!(sessao.usuario && sessao.usuario.comercial && sessao.pode('hub.controle')); },
     podeAbrir(id) { const p = PRECISA[id]; return !p || sessao.pode.apply(null, p); },
     /** Guarda o usuário que veio do servidor e avisa quem depende dele (perfil, menu, permissões). */
     definir(u) {
@@ -453,6 +455,7 @@
     { id: 'hub', nome: 'Hub Comercial', ico: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"/></svg>' },
     { id: 'processos', nome: 'Processos Comerciais', ico: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6.25v13m0-13C10.8 5.5 9.2 5 7.5 5S4.2 5.5 3 6.25v13C4.2 18.5 5.8 18 7.5 18s3.3.5 4.5 1.25m0-13C13.2 5.5 14.8 5 16.5 5s3.3.5 4.5 1.25v13c-1.2-.75-2.8-1.25-4.5-1.25s-3.3.5-4.5 1.25"/></svg>' },
     { id: 'distribuidor', nome: 'Distribuidor de Leads', ico: ICO_FILA },
+    { id: 'hub/controle', nome: 'Minha calculadora', ico: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 18a8 8 0 1 1 16 0"/><path d="M12 18l4-5"/><path d="M8 21h8"/></svg>' },
     { id: 'calculadora', nome: 'Calculadora', fora: true, ico: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7h8M8 11h.01M12 11h.01M16 11h.01M8 15h.01M12 15h.01M16 15h.01"/></svg>' }
   ];
   // Administração: aparece no menu só para quem tem a permissão; abre fora da entrada, numa página própria
@@ -497,7 +500,7 @@
     const item = function (a) {
       return '<button type="button" role="menuitem" class="rm-apps-it' + (a.id === atual ? ' on' : '') + '" data-ir="' + a.id + '"' + (a.id === atual ? ' aria-current="page"' : '') + '><span class="rm-apps-ic">' + a.ico + '</span>' + a.nome + '</button>';
     };
-    const ferr = APPS.filter(function (a) { return sessao.podeAbrir(a.id); });
+    const ferr = APPS.filter(function (a) { return a.id === 'hub/controle' ? sessao.temMetas() : sessao.podeAbrir(a.id); });
     const adm = ADMIN.filter(function (a) { return sessao.podeAbrir(a.id); });
     c.querySelector('.rm-apps-lista').innerHTML =
       '<div class="rm-apps-rot">Ir para</div>' + (ferr.length ? '<div class="rm-apps-grade">' + ferr.map(item).join('') + '</div>' : '<p class="rm-apps-vazio">Nenhuma ferramenta liberada para o seu usuário ainda.</p>') +

@@ -101,6 +101,15 @@ function idNovo(d, nome) {
   return id;
 }
 
+/** { e-mail: 'interno' | 'externo' } de quem a gestão pôs no time pelo painel (vale para quem não tem a marca em Usuários). */
+export async function gruposDoPainel() {
+  try {
+    const f = await lerJson(CAMINHO), o = {};
+    ((f && f.dados.pessoas) || []).forEach(function (p) { if (p.email && p.situacao !== 'fora') o[p.email] = p.grupo; });
+    return o;
+  } catch (e) { console.error(e); return {}; }   // sem o painel, quem chamou segue do mesmo jeito
+}
+
 /** Qual das contagens do porNome vale, pelas regras. */
 const qual = function (tipo, regras) { return tipo === 'reunioes' ? (regras.repetida === 'uma' ? 1 : 0) : tipo === 'ia' ? { sempre: 0, mes: 1, nunca: 2 }[regras.iaCancelada] : 0; };
 /** Quais contagens a linha de IA entra: [todas, sem as canceladas no mesmo mês, sem nenhuma cancelada]. */

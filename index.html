@@ -79,6 +79,7 @@ svg.ic { width: 22px; height: 22px; fill:none; stroke:currentColor; stroke-width
 .palco iframe.on { opacity: 1; z-index: 1; }
 .palco iframe:not(.on) { pointer-events: none; }
 
+@media (min-width: 701px) and (max-width: 860px) { .ola-acoes { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 700px) {
   .topo { height: 60px; padding: 0 16px; } .topo img { height: 24px; }
   .pagina { padding: 16px 16px 40px; }
@@ -101,6 +102,7 @@ const ICONES = {
   hub: '<svg class="ic" viewBox="0 0 24 24"><path d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"/></svg>',
   processos: '<svg class="ic" viewBox="0 0 24 24"><path d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg>',
   distribuidor: '<svg class="ic" viewBox="0 0 24 24"><path d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/></svg>',
+  metas: '<svg class="ic" viewBox="0 0 24 24"><path d="M4 18a8 8 0 1 1 16 0"/><path d="M12 18l4-5"/><path d="M8 21h8"/></svg>',
   casa: '<svg class="ic" viewBox="0 0 24 24"><path d="M3 12l9-8 9 8M5 10v10h5v-6h4v6h5V10"/></svg>',
   pessoa: '<svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg>'
 };
@@ -115,6 +117,8 @@ const ADMIN = [
   { id: 'acessos', nome: 'Registro de acessos' },
   { id: 'custos', nome: 'Custos da IA' }
 ];
+// A calculadora de metas de quem entrou: é a tela Controle do Hub, só para quem é comercial em Usuários
+const MINHA = { id: 'hub/controle', ico: 'metas', nome: 'Minha calculadora', desc: 'Minhas metas e o resultado do mês' };
 const quadros = {};   // ferramentas já abertas continuam carregadas
 
 // Só as ferramentas que o usuário pode abrir (permissões em Usuários; o servidor confere de novo)
@@ -129,11 +133,11 @@ function saudacao() {
   return (h < 12 ? 'Bom dia' : h < 18 ? 'Boa tarde' : 'Boa noite') + (nome ? ', ' + nome : '');
 }
 function entrada() {
-  const apps = liberadas(), adm = ADMIN.filter(function (a) { return RM.sessao.podeAbrir(a.id); });
+  const apps = liberadas().concat(RM.sessao.temMetas() ? [MINHA] : []), adm = ADMIN.filter(function (a) { return RM.sessao.podeAbrir(a.id); });
   return '<header class="topo"><img class="rm-logo" src="/logo-revenda-mais.png" alt="Revenda Mais"/>' +
     '<div data-rm-topo></div></header><main class="pagina"><section class="ola">' +
     '<div class="ola-t">' + saudacao() + '</div>' + (apps.length ? '<div class="ola-acoes" style="--n:' + apps.length + '">' + apps.map(function (a, i) {
-      return '<button type="button" class="ola-btn' + (i ? '' : ' claro') + '" onclick="ir(\'' + a.id + '\')">' + ICONES[a.id] + '<span><b>' + a.nome + '</b><small>' + a.desc + '</small></span></button>';
+      return '<button type="button" class="ola-btn' + (i ? '' : ' claro') + '" onclick="ir(\'' + a.id + '\')">' + ICONES[a.ico || a.id] + '<span><b>' + a.nome + '</b><small>' + a.desc + '</small></span></button>';
     }).join('') + '</div>' : '<p class="ola-vazio">Nenhuma ferramenta foi liberada para o seu usuário ainda. Peça a quem cuida dos usuários para liberar o que você vai usar.</p>') +
     (adm.length ? '<nav class="ola-adm" aria-label="Administração"><span>Administração</span>' + adm.map(function (a) { return '<a href="/' + a.id + '">' + a.nome + '</a>'; }).join('') + '</nav>' : '') +
     '</section></main>';
