@@ -6211,7 +6211,7 @@ function ctlMetasRender() {
   const r = ctlMetas.r, ctx = { regras: r.regras, hoje: r.hoje, ate: r.ate }, reg = r.meses[mes], antigas = ctlMetasAntigas(mes);
   const oficial = reg && (!antigas || RMMetas.calcular(reg, mes, ctx).tem);
   if (oficial || antigas) {
-    RMMetas.montar(el, { reg: oficial ? reg : antigas, mes: mes, ctx: oficial ? ctx : { regras: r.regras, hoje: r.hoje, ate: {} }, propria: !oficial,
+    RMMetas.montar(el, { reg: oficial ? reg : antigas, mes: mes, ctx: oficial ? ctx : { regras: r.regras, hoje: r.hoje, ate: {} }, propria: !oficial, comp: oficial ? r.comp : null,
       sub: oficial ? '' : 'Digitado por você, antes do Painel de gestão', linhas: function () { return RM.api('controle', { acao: 'metas-linhas', mes: mes }); } });
     return;
   }

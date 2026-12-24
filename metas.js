@@ -165,6 +165,30 @@ const RMMetas = (function () {
       '<section class="mt-card"><h2>Histórico por indicador</h2><div class="mt-sub mt-espaco">% realizado e, embaixo, realizado / meta de cada mês</div>' + historico({ meses: m, ctx: o.ctx }) + '</section>';
   }
 
+  /** Você e a média do time, dia a dia, em linha. c = o "comp" do api/_metas.js: { dias, eu, time, n, semDia }. */
+  function comparacao(c) {
+    const f = c.dias.length - 1, dif = Math.round((c.eu[f] - c.time[f]) * 10) / 10;
+    return '<section class="mt-card mt-solta"><div class="mt-topo"><div><h2>Você e a média do time</h2><div class="mt-sub">Resultado acumulado no mês, até ' + dia(c.dias[f]) + ' · média de ' + c.n + ' comerciais, com você</div></div>' +
+      '<span class="mt-tag ' + (dif > 0 ? 't-ok' : dif < 0 ? 't-no' : 't-nd') + '">' + (dif ? n1(Math.abs(dif)) + (Math.abs(dif) === 1 ? ' ponto ' : ' pontos ') + (dif > 0 ? 'acima' : 'abaixo') + ' da média' : 'igual à média') + '</span></div>' +
+      '<div class="mt-chaves"><span><i></i>Você <b>' + pct(c.eu[f], 1) + '</b></span><span><i class="time"></i>Média do time <b>' + pct(c.time[f], 1) + '</b></span></div><div class="mt-graf" data-graf></div>' +
+      (c.semDia ? '<p class="mt-sub mt-legenda">Renovações e números lançados à mão não têm dia: entram no último ponto.</p>' : '') + '</section>';
+  }
+  function linhasDoTime(c, larg) {
+    const W = Math.max(260, larg), H = 240, E = 44, D = 14, C = 12, B = 28, f = c.dias.length - 1, mx = Math.max(50, Math.ceil(Math.max.apply(null, c.eu.concat(c.time)) / 25) * 25), passo = mx > 150 ? 50 : 25;
+    const X = function (i) { return f ? E + 8 + (W - E - D - 8) * i / f : (E + W - D) / 2; }, Y = function (v) { return C + (H - C - B) * (1 - v / mx); }, cada = Math.max(1, Math.ceil((f + 1) * 46 / (W - E - D)));
+    let s = '';
+    for (let g = 0; g <= mx; g += passo) s += '<path d="M' + E + ' ' + Y(g) + 'H' + (W - D) + '" stroke="var(--border)"/><text x="' + (E - 8) + '" y="' + (Y(g) + 4) + '" text-anchor="end">' + g + '%</text>';
+    [[c.time, 'var(--mt-nd)'], [c.eu, 'var(--mt-int)']].forEach(function (l) {
+      s += '<path d="M' + l[0].map(function (v, i) { return X(i) + ' ' + Y(v); }).join('L') + '" fill="none" stroke="' + l[1] + '" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/><circle cx="' + X(f) + '" cy="' + Y(l[0][f]) + '" r="4.5" fill="' + l[1] + '" stroke="var(--bg-card)" stroke-width="2"/>';
+    });
+    c.dias.forEach(function (d, i) {
+      const l = f ? (W - E - D - 8) / f : W - E - D;
+      if ((f - i) % cada === 0) s += '<text x="' + X(i) + '" y="' + (H - 6) + '" text-anchor="' + (i === f && f ? 'end' : 'middle') + '"' + (i === f && f ? ' dx="' + D + '"' : '') + '>' + dia(d) + '</text>';
+      s += '<rect x="' + (X(i) - l / 2) + '" y="0" width="' + l + '" height="' + H + '" fill="transparent" data-dica="' + esc('Até ' + dia(d) + '\n' + pct(c.eu[i], 1) + '  Você\n' + pct(c.time[i], 1) + '  Média do time') + '"/>';
+    });
+    return '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="' + esc('Você: ' + pct(c.eu[f], 1) + '. Média do time: ' + pct(c.time[f], 1)) + '">' + s + '</svg>';
+  }
+
   /** De onde vieram os números do mês, em palavras. */
   function fonte(ate) {
     const o = [];
@@ -175,7 +199,7 @@ const RMMetas = (function () {
   }
 
   /** A calculadora. o = { reg, mes, ctx, sub, linhas: () => Promise<{ vendas, reunioes, ia }>, propria: a pessoa digitou (antes do painel),
-   *  linha: (k, fora) => tirar ou pôr de volta um indicador (só no painel), seguinte: { mes, pesos } do mês que vem } */
+   *  comp: a comparação com a média do time (só no Controle), linha: (k, fora) => tirar ou pôr de volta um indicador (só no painel), seguinte: { mes, pesos } do mês que vem } */
   function montar(el, o) {
     const R = o.ctx.regras, ate = (o.ctx.ate || {})[o.mes] || {}, of = calcular(o.reg, o.mes, o.ctx), lido = o.reg.lido || {}, ajuste = o.reg.ajuste || {};
     const tem = function (k) { return of.ls.some(function (l) { return l.k === k; }); }, sem = LINHAS.filter(function (l) { return !tem(l.k); });
@@ -219,6 +243,14 @@ const RMMetas = (function () {
       if (n === undefined) return '<div class="mt-lin"><span>' + P.nome + '</span><b>' + (ajuste[P.k] === undefined ? 'sem planilha' : 'lançadas pela gestão') + '</b></div>';
       return '<div class="mt-lin"><span>' + P.nome + ' até ' + dia(ate[P.k]) + '</span>' + (n ? '<button type="button" class="mt-ver" data-mt="ver" data-tipo="' + tipo + '" aria-expanded="' + (aberta === tipo) + '">' + n + ' ' + (n === 1 ? P.um : P.varios) + '</button>' : '<b>nenhuma</b>') + '</div>';
     };
+    // O gráfico acompanha a largura do cartão (menu recolhido, celular virado, aba que só agora apareceu)
+    const tracar = function () {
+      const g = el.querySelector('[data-graf]');
+      if (g && g.clientWidth && g.dataset.w !== String(g.clientWidth)) { g.dataset.w = g.clientWidth; g.innerHTML = linhasDoTime(o.comp, g.clientWidth); }
+    };
+    if (el.mtOlho) el.mtOlho.disconnect();
+    el.mtOlho = o.comp && window.ResizeObserver ? new ResizeObserver(tracar) : null;
+    if (el.mtOlho) el.mtOlho.observe(el);
     const desenhar = function () {
       const x = partes(), c = x.c, L = function (k) { return '<div data-vivo="' + k + '">' + x.p[k] + '</div>'; }, S = function (k) { return '<span data-vivo="' + k + '">' + x.p[k] + '</span>'; };
       el.classList.add('mt');
@@ -234,11 +266,12 @@ const RMMetas = (function () {
         }).join('') +
         '<tr class="mt-tot"><td colspan="2">Realizado mensal</td><td colspan="2"></td><td class="mt-vale"></td><td>' + S('total') + '</td></tr></tbody></table></div>' +
         (o.linha && !sim && (sem.length || /(volta|voltam|sai|saem) /.test(noSeguinte())) ? '<div class="mt-fora">' + (sem.length ? '<span>Fora desta calculadora:</span>' : '') + sem.map(function (l) { return '<button type="button" class="mt-b" data-mt="por" data-k="' + l.k + '" aria-label="Colocar ' + esc(l.nome) + ' de volta">+ ' + esc(l.nome) + '</button>'; }).join('') + '<span class="mt-sub">' + noSeguinte() + '</span></div>' : '') + L('obs') + '</section>' +
-        '<section class="mt-card"><h2>Resultado do mês</h2><div class="mt-sub mt-espaco">A marca indica 100% da meta' + limites + '</div>' + L('medidor') + '</section></div>' +
+        '<section class="mt-card"><h2>Resultado do mês</h2><div class="mt-sub mt-espaco">A marca indica 100% da meta' + limites + '</div>' + L('medidor') + '</section></div>' + (o.comp ? comparacao(o.comp) : '') +
         '<div class="mt-g mt-g3"><section class="mt-card"><h2>' + (c.aberto ? 'Quanto falta' : 'Quanto faltou') + '</h2><div class="mt-sub mt-espaco">Para 100% em cada indicador</div>' + L('falta') + '</section>' +
         '<section class="mt-card"><h2>Ritmo e projeção</h2>' + L('ritmo') + '</section>' +
         '<section class="mt-card"><h2>De onde vêm os números</h2>' + (o.propria ? '<div class="mt-sub">Metas e realizado que você digitou. Quando a gestão lançar as metas deste mês, elas entram no lugar.</div>'
           : '<div class="mt-sub mt-espaco">Clique para conferir uma por uma</div>' + botao('vendas') + botao('reunioes') + (lido.ia === undefined ? '' : botao('ia')) + (aMao.length ? '<div class="mt-lin"><span>' + lista(aMao.map(function (k) { return LINHAS.find(function (l) { return l.k === k; }).nome; })) + '</span><b>pela gestão</b></div>' : '') + '<div data-lista></div>') + '</section></div>';
+      tracar();
     };
     const vivo = function () { const p = partes().p; el.querySelectorAll('[data-vivo]').forEach(function (x) { x.innerHTML = p[x.dataset.vivo]; }); };
     const ver = async function (b) {

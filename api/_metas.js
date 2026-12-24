@@ -4,7 +4,7 @@
 //   metas-ler      {}                 permissão gestao       tudo: time, meses, regras, nomes das planilhas
 //   metas-gravar   { ... }            permissão gestao       uma ou várias mudanças de uma vez (ver gravar)
 //   metas-conferir { planilhas }      permissão gestao       o que cada planilha traz de novo, sem gravar nada
-//   metas-minhas   {}                 permissão hub.controle só a calculadora de quem está logado, só do mês atual
+//   metas-minhas   {}                 permissão hub.controle só a calculadora de quem está logado, só do mês atual, e a média do time dia a dia (comp)
 //   metas-linhas   { mes, id? }       as lojas, reuniões e IAs do mês (outra pessoa ou outro mês: só com gestao)
 //
 //   gestao/metas.json   { pessoas: [{ id, nome, email, grupo, situacao }], regras, nomes: { 'nome na planilha': id | '' },
@@ -172,6 +172,68 @@ function ateDe(d, mes) {
   const o = {}, pl = d.planilhas[mes] || {};
   Object.keys(DA_PLANILHA).forEach(function (t) { if (pl[t]) o[DA_PLANILHA[t]] = pl[t].ate; });
   return o;
+}
+
+/* ---------- A pessoa e a média do time, dia a dia ---------- */
+export const MIN_TIME = 3;   // com menos gente que isso, a média mostraria o resultado de um colega
+/** Feriados nacionais e dias úteis do mês: iguais aos do metas.js (o teste confere). */
+function uteisDe(mes, extras) {
+  const ano = +mes.slice(0, 4), a = ano % 19, b = Math.floor(ano / 100), c = ano % 100, e = b % 4, f = Math.floor((b + 8) / 25), g = Math.floor((b - f + 1) / 3);
+  const h = (19 * a + b - Math.floor(b / 4) - g + 15) % 30, l = (32 + 2 * e + 2 * Math.floor(c / 4) - h - c % 4) % 7, m = Math.floor((a + 11 * h + 22 * l) / 451), x = h + l - 7 * m + 114;
+  const santa = new Date(Date.UTC(ano, Math.floor(x / 31) - 1, x % 31 + 1) - 2 * 864e5).toISOString().slice(0, 10);
+  const fora = ['01-01', '04-21', '05-01', '09-07', '10-12', '11-02', '11-15', '11-20', '12-25'].map(function (y) { return ano + '-' + y; }).concat(santa, extras || []), o = [];
+  for (let i = 1; i <= new Date(Date.UTC(ano, +mes.slice(5), 0)).getUTCDate(); i++) {
+    const y = new Date(Date.UTC(ano, +mes.slice(5) - 1, i)), s = y.toISOString().slice(0, 10), w = y.getUTCDay();
+    if (w && w < 6 && fora.indexOf(s) === -1) o.push(s);
+  }
+  return o;
+}
+/** O resultado do mês (%), a mesma conta do metas.js (o teste confere). null: não tem meta. */
+function totalDe(reg, reais, regras, uteis) {
+  const fator = Math.max(0, 1 - (reg.aus || 0) / (uteis || 1));
+  let soma = 0, tem = false;
+  CHAVES.forEach(function (k) {
+    if (!reg.pesos[k] || !reg.meta[k]) return;
+    tem = true;
+    const p = (reais[k] || 0) / Math.max(1, Math.round(reg.meta[k] * fator)) * 100, teto = regras.tetos[k];
+    soma += (teto ? Math.min(p, teto) : p) * reg.pesos[k] / 100;
+  });
+  return tem ? soma : null;
+}
+/** Compara a pessoa com a média de quem tem meta no mês (ela junto, como no painel): { dias, eu, time, n, semDia }.
+ *  linhas: { vendas, reunioes, ia } do mês. Só saem médias, nunca o número de um colega. O que não tem dia (Renovações e o que a
+ *  gestão digitou) entra no último ponto, que é o resultado de agora; semDia diz se há algum. null: não dá para comparar. */
+export function comparar(d, mes, id, linhas) {
+  const ate = ateDe(d, mes), fim = [ate.novas, ate.reun].filter(Boolean).sort().pop(), regs = doMes(d, mes);
+  if (!fim) return null;
+  const uteis = uteisDe(mes, d.regras.feriados), t = uteis.length, dias = uteis.filter(function (x) { return x < fim; }).concat(fim);
+  const time = d.pessoas.filter(function (p) { return p.email && p.situacao !== 'fora' && regs[p.id] && totalDe(regs[p.id], {}, d.regras, t) !== null; }).map(function (p) { return p.id; });
+  if (time.length < MIN_TIME || time.indexOf(id) === -1) return null;
+  const datas = {}, vistas = new Set();
+  Object.keys(DA_PLANILHA).forEach(function (tipo) {
+    (linhas[tipo] || []).forEach(function (l) {
+      const dono = d.nomes[norm(l.r)], chave = [norm(l.r), l.c || norm(l.l), l.d].join('|');
+      if (!dono || (tipo === 'ia' && !contaIA(l)[qual('ia', d.regras)])) return;
+      if (tipo === 'reunioes' && d.regras.repetida === 'uma') { if (vistas.has(chave)) return; vistas.add(chave); }
+      datas[dono] = datas[dono] || {};
+      (datas[dono][DA_PLANILHA[tipo]] = datas[dono][DA_PLANILHA[tipo]] || []).push(l.d);
+    });
+  });
+  let semDia = false;
+  const curva = {};
+  time.forEach(function (p) {
+    const r = regs[p], ate_ = function (dia) {
+      const o = {};
+      CHAVES.forEach(function (k) { o[k] = Math.min(r.real[k], ((datas[p] || {})[k] || []).filter(function (x) { return x <= dia; }).length); });
+      return o;
+    };
+    const comDia = ate_(mes + '-31');
+    if (CHAVES.some(function (k) { return r.pesos[k] && r.meta[k] && r.real[k] > comDia[k]; })) semDia = true;
+    curva[p] = dias.map(function (x, i) { return totalDe(r, i === dias.length - 1 ? r.real : ate_(x), d.regras, t); });
+  });
+  const casa = function (v) { return Math.round(v * 10) / 10; };
+  return { dias: dias, eu: curva[id].map(casa), n: time.length, semDia: semDia,
+    time: dias.map(function (x, i) { return casa(time.reduce(function (s, p) { return s + curva[p][i]; }, 0) / time.length); }) };
 }
 
 function paraPainel(d, usuarios) {
@@ -501,7 +563,14 @@ export async function metas(request, corpo, anotar) {
       // O comercial acompanha só o mês atual; os outros meses são da gestão, no painel
       const meses = {}, ate = {}, m = diaDe().slice(0, 7), r = minha && doMes(d, m)[minha.id];
       if (r) { delete r.depois; delete r.proprio; meses[m] = r; ate[m] = ateDe(d, m); }
-      return resposta(200, { pessoa: minha && { id: minha.id, nome: minha.nome, grupo: minha.grupo }, meses: meses, ate: ate, regras: d.regras, hoje: diaDe() });
+      const saida = { pessoa: minha && { id: minha.id, nome: minha.nome, grupo: minha.grupo }, meses: meses, ate: ate, regras: d.regras, hoje: diaDe() };
+      if (r) try {   // sem a comparação, a calculadora abre do mesmo jeito
+        const linhas = {};
+        await Promise.all(Object.keys(d.planilhas[m] || {}).map(async function (t) { const f = await lerJson(caminhoLinhas(m, t)); linhas[t] = f ? f.dados.linhas : []; }));
+        const comp = comparar(d, m, minha.id, linhas);
+        if (comp) saida.comp = comp;
+      } catch (e) { console.error(e); }
+      return resposta(200, saida);
     }
     // metas-linhas: as da própria pessoa, no mês atual; as de outra ou de outro mês, só a gestão
     const id = corpo.id && pode(eu, 'gestao') ? corpo.id : minha && minha.id;
