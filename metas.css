@@ -90,6 +90,19 @@
 .mt-cel { border-radius: 9px; padding: 8px 6px; text-align: center; font-weight: 600; min-width: 68px; cursor: default; }
 .mt-cel small { display: block; margin: 0; color: inherit; font-weight: 400; font-size: 12px; }
 
+/* Você e a média do time: o gráfico de linha da calculadora */
+.mt-solta { margin-bottom: 18px; }
+.mt-graf { margin-top: 10px; min-height: 240px; } .mt-graf svg { display: block; width: 100%; height: auto; }
+.mt-chaves { display: flex; flex-wrap: wrap; gap: 6px 20px; font-size: 14px; color: var(--text-label); }
+.mt-chaves span { display: inline-flex; align-items: center; gap: 7px; } .mt-chaves b { font-weight: 600; color: var(--text-heading); }
+.mt-chaves i { width: 16px; height: 0; border-top: 3px solid var(--mt-int); border-radius: 2px; } .mt-chaves .time { border-color: var(--mt-nd); }
+
+/* Cabeçalho preso no topo ao descer. Cabendo na largura, prende na página, embaixo da barra de telas (--cab-h); não cabendo, a tabela rola dentro do cartão */
+.mt-fixa .mt-tab thead th { position: sticky; top: 0; z-index: 2; background: var(--bg-card); box-shadow: inset 0 -1px 0 var(--border); }
+.mt-fixa .mt-tab thead th:first-child { z-index: 3; }
+.mt-fixa { max-height: calc(100vh - var(--rm-menu-t, 0px) - var(--cab-h, 0px) - 40px); max-height: calc(100dvh - var(--rm-menu-t, 0px) - var(--cab-h, 0px) - 40px); overflow: auto; }
+@container (min-width: 960px) { .mt-fixa { max-height: none; overflow: visible; } .mt-fixa .mt-tab thead th { top: calc(var(--rm-menu-t, 0px) + var(--cab-h, 0px)); } }
+
 .mt-flutua { position: fixed; pointer-events: none; z-index: 3500; max-width: 260px; background: var(--ink-forte); color: var(--sobre-ink); border-radius: 10px; padding: 8px 11px; font: 12.5px/1.45 var(--fonte); white-space: pre-line; opacity: 0; }
 .mt-flutua.on { opacity: 1; }
 

@@ -6,7 +6,7 @@ import vm from 'node:vm';
 import { mock } from 'node:test';
 import { POST, blob, registro } from '../api/controle.js';
 import { sessoes, banco } from '../api/_sessao.js';
-import { LINHAS, REGRAS, VERSAO, CAMINHO, caminhoLinhas } from '../api/_metas.js';
+import { LINHAS, REGRAS, VERSAO, CAMINHO, caminhoLinhas, comparar } from '../api/_metas.js';
 import { bancoEmMemoria, logar } from './falsos.js';
 
 const hoje = function (d) { mock.timers.setTime(Date.parse(d + 'T15:00:00Z')); };
@@ -342,6 +342,28 @@ assert.ok(M.feriados(2026).includes('2026-04-03') && M.feriados(2027).includes('
 
 const regras = { verde: 100, amarelo: 85, tetos: { novas: 0, ia: 0, renov: 150, reun: 150 }, repetida: 'todas', feriados: [] };
 assert.deepEqual(REGRAS.tetos, regras.tetos);
+
+/* ---------- Você e a média do time (api/_metas.js), com a mesma conta da página ---------- */
+{
+  const gente = ['ana', 'beto', 'cida'], metaDe = { novas: 9, ia: 1, renov: 5, reun: 20 };
+  const base = { pessoas: gente.map(function (g) { return { id: g, nome: g, email: g + '@x.com', grupo: 'interno', situacao: 'ativo' }; }), regras: Object.assign({}, REGRAS, { feriados: ['2026-12-24'] }), nomes: { ana: 'ana', beto: 'beto', cida: 'cida' },
+    meses: { '2026-12': { ana: { meta: metaDe, real: { renov: 4, reun: 3 }, base: { reun: 2 } }, beto: { meta: metaDe, aus: 5, real: { renov: 20 } }, cida: { meta: metaDe, pesos: { novas: 80, ia: 20, renov: 0, reun: 0 } } } },
+    planilhas: { '2026-12': { vendas: { ate: '2026-12-21', porNome: { ana: [1, 1], beto: [2, 2], cida: [1, 1] } }, reunioes: { ate: '2026-12-18', porNome: { ana: [2, 2] } } } } };
+  const v = function (r_, d) { return { c: '1' + d, l: 'Loja', r: r_, d: d, x: '' }; };
+  const linhas = { vendas: [v('ana', '2026-12-05'), v('beto', '2026-12-01'), v('beto', '2026-12-21'), v('cida', '2026-12-10')], reunioes: [v('ana', '2026-12-02'), v('ana', '2026-12-18')] };
+  const x = comparar(base, '2026-12', 'ana', linhas), regs = (await import('../api/_metas.js')).doMes(base, '2026-12'), ctx = { regras: base.regras, hoje: '2026-12-22', ate: { '2026-12': { novas: '2026-12-21', reun: '2026-12-18' } } };
+  const tot = gente.map(function (g) { return M.calcular(regs[g], '2026-12', ctx).total; }), casa = function (n_) { return Math.round(n_ * 10) / 10; };
+  assert.equal(x.eu.at(-1), casa(tot[0])); assert.equal(x.time.at(-1), casa((tot[0] + tot[1] + tot[2]) / 3));   // o fim da linha é o resultado que a página mostra
+  assert.deepEqual([x.dias.length, x.dias[0], x.dias.at(-1), x.n, x.semDia], [M.dias('2026-12', '2026-12-21').p, '2026-12-01', '2026-12-21', 3, true]);
+  assert.equal(x.eu[0], 0); assert.equal(x.eu[1], 1); assert.equal(x.eu[x.dias.indexOf('2026-12-07')], 6.6);   // a venda de sábado aparece na segunda
+  assert.ok(!/beto|cida/.test(JSON.stringify(x)));
+  for (const [ano, m] of [[2026, '04'], [2027, '03'], [2028, '04'], [2026, '11']]) {   // os mesmos dias úteis da página, com a Sexta-feira Santa
+    const mm = ano + '-' + m, fim = mm + '-28', b = { pessoas: base.pessoas, regras: REGRAS, nomes: {}, meses: { [mm]: base.meses['2026-12'] }, planilhas: { [mm]: { vendas: { ate: fim, porNome: {} } } } };
+    const dias = comparar(b, mm, 'ana', {}).dias; assert.equal(dias.filter(function (y) { return y < fim; }).length, M.dias(mm, mm + '-27').p);
+  }
+  base.pessoas[2].situacao = 'fora';   // só duas pessoas: a média mostraria o número da outra
+  assert.equal(comparar(base, '2026-12', 'ana', linhas), null);
+}
 const reg = function (meta, real, pesos, aus) { const f = function (l) { return { novas: l[0], ia: l[1], renov: l[2], reun: l[3] }; }; return { meta: f(meta), real: f(real), pesos: f(pesos || [50, 10, 20, 20]), aus: aus || 0 }; };
 const ctx = { regras: regras, hoje: '2026-12-22', ate: { '2026-12': { novas: '2026-12-21', reun: '2026-12-21' } } };
 let k = M.calcular(reg([11, 1, 5, 20], [9, 2, 5, 27]), '2026-11', ctx);   // mês fechado: 9/11, IA e reuniões acima da meta
