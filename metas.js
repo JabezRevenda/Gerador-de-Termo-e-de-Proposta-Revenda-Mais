@@ -1,6 +1,7 @@
 // Calculadora de metas: as contas, a leitura das planilhas e o desenho, iguais no Controle do hub (a de cada um,
 // só para ver) e no Painel de gestão (a de todos). Carregue depois do precos.js (CTL_LINHAS) e com o metas.css.
 //   RMMetas.calcular(reg, mes, ctx, sim)   o resultado do mês; ctx = { regras, hoje, ate } e reg = o mês da pessoa (api/_metas.js)
+//   RMMetas.grupo(lista)                   média, projeção, situação e soma por indicador de um grupo (tela e relatório do painel)
 //   RMMetas.montar(el, o)                  a calculadora na página (com o simulador)
 //   RMMetas.evolucao(o)                    média, melhor mês e o histórico por indicador
 //   RMMetas.lerPlanilha(tabela, o)         linhas do Excel (listas de células) → vendas, reuniões ou IA, separadas por mês
@@ -105,6 +106,23 @@ const RMMetas = (function () {
     return c.aberto ? { ok: 'no ritmo da meta', md: 'perto do ritmo', no: 'abaixo do ritmo', nd: 'aguardando dados' }[c.st] : { ok: 'meta batida', md: 'quase lá', no: 'abaixo da meta' }[c.st];
   };
   const etiqueta = function (c) { return '<span class="mt-tag t-' + c.st + '">' + rotulo(c) + '</span>'; };
+
+  /** Os números de um grupo de comerciais no mês: a tela e o relatório do painel usam estes. l = [{ c: o calcular() da pessoa, ou null, reg }].
+   *  Na média entra só quem tem meta: n de time. st = quantos em cada situação. ls = por indicador, a soma de quem tem aquela meta (real, meta,
+   *  pct e falta), a média do % de cada um (media), quantos têm (n) e o que fez quem não tem (fora: não entra em conta nenhuma). */
+  function grupo(l) {
+    const x = l.filter(function (y) { return y.c && y.c.tem; }), pr = x.filter(function (y) { return y.c.proj; }), st = { ok: 0, md: 0, no: 0, nd: 0 };
+    x.forEach(function (y) { st[y.c.st]++; });
+    return { time: l.length, n: x.length, vazio: x.every(function (y) { return y.c.vazio; }), media: media(x.map(function (y) { return y.c.total; })), proj: media(pr.map(function (y) { return y.c.proj.total; })), st: st,
+      ls: LINHAS.map(function (k) {
+        const o = { k: k.k, nome: k.nome, n: 0, real: 0, meta: 0, fora: 0 }, ps = [];
+        l.forEach(function (y) {
+          const z = y.c && y.c.ls.find(function (w) { return w.k === k.k; });
+          if (z && z.meta) { o.n++; o.real += z.real; o.meta += z.meta; ps.push(z.pct); } else if (y.reg) o.fora += y.reg.real[k.k] || 0;
+        });
+        return Object.assign(o, { pct: o.meta ? o.real / o.meta * 100 : null, falta: Math.max(0, o.meta - o.real), media: media(ps) });
+      }) };
+  }
 
   /** Texto curto para mandar à pessoa. */
   function resumo(nome, c) {
@@ -433,6 +451,6 @@ const RMMetas = (function () {
   const VERSAO = 2;   // igual à do api/_metas.js; vai no "v" de cada pedido, e o servidor manda recarregar a página que ficou para trás
 
   return { VERSAO: VERSAO, LINHAS: LINHAS, PLANILHAS: PLANILHAS, qual: qual, esc: esc, norm: norm, n1: n1, pct: pct, pts: pts, nomeMes: nomeMes, mesCurto: mesCurto, dia: dia, media: media, somaMes: somaMes,
-    feriados: feriados, dias: dias, calcular: calcular, faixa: faixa, rotulo: rotulo, etiqueta: etiqueta, resumo: resumo, barra: barra, celula: celula, legenda: legenda, historico: historico, evolucao: evolucao, kpi: kpi, fonte: fonte, montar: montar,
+    feriados: feriados, dias: dias, calcular: calcular, grupo: grupo, faixa: faixa, rotulo: rotulo, etiqueta: etiqueta, resumo: resumo, barra: barra, celula: celula, legenda: legenda, historico: historico, evolucao: evolucao, kpi: kpi, fonte: fonte, montar: montar,
     trocarLinha: trocarLinha, lerPlanilha: lerPlanilha, dataDe: dataDe, sugerir: sugerir, lerAntiga: lerAntiga };
 })();

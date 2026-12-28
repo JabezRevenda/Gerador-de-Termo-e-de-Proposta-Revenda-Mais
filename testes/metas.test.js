@@ -381,6 +381,16 @@ assert.equal(k.proj, null); assert.equal(M.rotulo(k), 'aguardando dados');   // 
 assert.equal(M.rotulo(M.calcular(reg([0, 0, 0, 0], [3, 0, 0, 0]), '2026-12', ctx)), 'sem meta');
 assert.match(M.resumo('Bia Moura', M.calcular(reg([11, 1, 5, 20], [6, 0, 5, 20]), '2026-12', ctx)), /^Oi, Bia! Parcial de Dez\/2026: 67% da meta\.\nFaltam 5 em Lojas novas e 1 em IA\.\nRestam 7 dias úteis\. Maior impacto: cada entrega em IA soma 10 pts\.$/);
 
+// Os números de um grupo (Visão geral e relatório): a soma é de quem tem a meta, a média é do % de cada um, e o resto fica à parte
+{
+  const um = function (r_) { return { reg: r_, c: M.calcular(r_, '2026-11', ctx) }; };
+  const g = M.grupo([um(reg([10, 1, 4, 20], [5, 1, 4, 20])), um(reg([6, 0, 0, 0], [6, 2, 0, 0], [100, 0, 0, 0])), um(reg([0, 0, 0, 0], [3, 0, 0, 0])), { c: null, reg: undefined }]), L = puro(g.ls);
+  assert.deepEqual([g.time, g.n, g.media, puro(g.st)], [4, 2, 87.5, { ok: 1, md: 0, no: 1, nd: 0 }]);   // 75% e 100%: sem meta não entra na média
+  assert.deepEqual(L[0], { k: 'novas', nome: 'Lojas novas', n: 2, real: 11, meta: 16, fora: 3, pct: 68.75, falta: 5, media: 75 });
+  assert.deepEqual([L[1].n, L[1].real, L[1].fora, L[1].falta], [1, 1, 2, 0]);   // a IA de quem não tem meta de IA fica fora da conta
+  const nada = M.grupo([]); assert.deepEqual([nada.n, nada.vazio, nada.media, nada.proj, nada.ls[0].pct, nada.ls[0].media], [0, true, null, null, null, null]);
+}
+
 // Sem um indicador: a linha some mesmo com meta e com reuniões na planilha, e o peso vai para os outros
 const P4 = { novas: 50, ia: 10, renov: 20, reun: 20 }, soma100 = function (o) { return Math.abs(Object.values(puro(o)).reduce(function (a, b) { return a + b; }, 0) - 100) < 1e-9; };
 const semReun = M.trocarLinha(P4, 'reun', true);

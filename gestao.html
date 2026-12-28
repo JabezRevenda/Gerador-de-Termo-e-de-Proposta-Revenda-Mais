@@ -166,7 +166,7 @@ function juntarPelo(k, v) {
 const avisoSoltos = () => P.soltos.length ? '<div class="mt-dica solto" style="margin-top:0"><b>' + plural(P.soltos.length, 'nome antigo não está', 'nomes antigos não estão') + ' em Usuários</b> e, por isso, não ' + (P.soltos.length === 1 ? 'conta' : 'contam') + ' aqui: ' + esc(P.soltos.slice(0, 8).map((p) => p.nome).join(', ')) + (P.soltos.length > 8 ? ' e mais ' + (P.soltos.length - 8) : '') + '. <button type="button" class="mt-ver" data-a="aba" data-v="time">Juntar com Usuários</button></div>' : '';
 /** As calculadoras do mês, da maior para a menor; sem meta vai para o fim. */
 function calculadoras(m) {
-  return noMes(m).map((p) => ({ p, c: (P.meses[m] || {})[p.id] ? calc(m, p.id) : null }))
+  return noMes(m).map((p) => ({ p, reg: (P.meses[m] || {})[p.id], c: (P.meses[m] || {})[p.id] ? calc(m, p.id) : null }))
     .sort((a, b) => (b.c && b.c.tem ? b.c.total : -1) - (a.c && a.c.tem ? a.c.total : -1) || porNome(a.p, b.p));
 }
 const comMeta = (l) => l.filter((x) => x.c && x.c.tem);
@@ -176,11 +176,17 @@ const mesesComMeta = () => Object.keys(P.meses).sort().filter((m) => comMeta(cal
 /** Meses que já têm resultado: o mês em andamento só entra depois da primeira planilha ou lançamento. */
 const mesesComDados = () => mesesComMeta().filter((m) => comMeta(calculadoras(m)).some((x) => !x.c.vazio));
 
+/** Nomes das planilhas do mês que ainda não são de ninguém: não contam em nada. */
+const nomesSemDono = () => nomesDoMes().filter((x) => P.nomes[norm(x.nome)] === undefined);
+/** Indicadores que contam 0 só porque ninguém lançou: Renovações não vêm de planilha, e a de IA pode ainda não ter subido. l = quem tem meta no mês. */
+const naoLancados = (l) => LINHAS.filter((k) => ((k.k === 'ia' && !(P.planilhas[mes] || {}).ia) || k.k === 'renov') && l.some((x) => x.c.ls.some((z) => z.k === k.k && z.meta)) && l.every((x) => x.reg.ajuste[k.k] === undefined));
+const comMetaDe = (x) => x.time > x.n ? n1(x.n) + ' de ' + n1(x.time) + ' com meta' : plural(x.n, 'pessoa', 'pessoas');
+
 /* ---------- Visão geral ---------- */
 const filtros = () => filtro_('Mostrar', 'grupo', opcao('todos', filtro, 'Todos') + opcao('interno', filtro, 'Só internos') + opcao('externo', filtro, 'Só externos'));
 function vGeral() {
   const todos = calculadoras(mes), l = comMeta(todos), aberto = mes >= P.hoje.slice(0, 7);
-  const semDono = nomesDoMes().filter((x) => P.nomes[norm(x.nome)] === undefined);
+  const semDono = nomesSemDono();
   const cab = titulo('Time em ' + nomeMes(mes), esc(RMMetas.fonte(P.ate[mes])), filtroMes());
   const avisos = avisoSoltos() + (semDono.length ? '<div class="mt-dica solto" style="margin-top:0">' + plural(semDono.length, 'nome das planilhas ainda não conta', 'nomes das planilhas ainda não contam') + ' para ninguém: ' + esc(semDono.map((x) => x.nome).join(', ')) + '. <button type="button" class="mt-ver" data-a="aba" data-v="planilhas">Dizer quem é</button></div>' : '');
   if (!l.length) {
@@ -188,31 +194,26 @@ function vGeral() {
       '<button type="button" class="mt-b on" data-a="aba" data-v="metas">Lançar as metas</button><button type="button" class="mt-b" data-a="aba" data-v="planilhas">Subir as planilhas</button></div></section>' + ranking(todos, aberto);
   }
   const semDados = l.every((x) => x.c.vazio) ? '<div class="mt-dica solto" style="margin-top:0">As metas de ' + nomeMes(mes) + ' já estão aqui. Agora faltam as planilhas de vendas, de reuniões e de IA. <button type="button" class="mt-ver" data-a="aba" data-v="planilhas">Subir as planilhas</button></div>' : '';
-  // Renovações não vêm de planilha, e a de IA pode ainda não ter subido: sem lançamento, contam 0 e puxam as médias para baixo
-  const faltam = semDados ? [] : LINHAS.filter((k) => ((k.k === 'ia' && !(P.planilhas[mes] || {}).ia) || k.k === 'renov') && l.some((x) => x.c.ls.some((z) => z.k === k.k && z.meta && z.peso)) && l.every((x) => P.meses[mes][x.p.id].ajuste[k.k] === undefined));
+  const faltam = semDados ? [] : naoLancados(l);
   const lancar = faltam.length ? '<div class="mt-dica solto" style="margin-top:0">' + faltam.map((k) => k.nome).join(' e ') + (faltam.length > 1 || faltam[0].k === 'renov' ? ' ainda não foram lançadas em ' + nomeMes(mes) + ' e, por enquanto, contam 0 nas médias. ' : ' ainda não tem planilha em ' + nomeMes(mes) + ' e, por enquanto, conta 0 nas médias. ') + (faltam[0].k === 'ia' ? '<button type="button" class="mt-ver" data-a="aba" data-v="planilhas">Subir a planilha de IA</button>' : '') + (faltam.length > 1 ? ' · ' : '') + (faltam[faltam.length - 1].k === 'renov' ? '<button type="button" class="mt-ver" data-a="aba" data-v="metas">Lançar Renovações</button>' : '') + '</div>' : '';
   const caixa = (t, g) => {
-    const x = doGrupo(l, g), pr = x.filter((y) => y.c.proj), time = doGrupo(todos, g).length;   // sem meta no mês fica fora da média
-    return RMMetas.kpi(t, x.some((y) => !y.c.vazio) ? pct(mediaDe(x), 1) : '–', (time > x.length ? n1(x.length) + ' de ' + n1(time) + ' com meta' : plural(x.length, 'pessoa', 'pessoas')) + (aberto && pr.length ? ' · projeção ' + pct(media(pr.map((y) => y.c.proj.total))) : ''), g);
+    const x = RMMetas.grupo(doGrupo(todos, g));   // sem meta no mês fica fora da média
+    return RMMetas.kpi(t, x.vazio ? '–' : pct(x.media, 1), comMetaDe(x) + (aberto && x.proj != null ? ' · projeção ' + pct(x.proj) : ''), g);
   };
-  const n = (s) => l.filter((x) => x.c.st === s).length;
+  const st = RMMetas.grupo(l).st;
   return cab + avisos + semDados + lancar + '<div class="mt-g mt-g4">' + caixa('Média geral', 'todos') + caixa('Média dos internos', 'interno') + caixa('Média dos externos', 'externo') +
-      RMMetas.kpi(aberto ? 'No ritmo da meta' : 'Bateram a meta', n('ok') + '<span class="mt-sub" style="letter-spacing:0"> de ' + l.length + '</span>', n('md') + (aberto ? ' perto do ritmo · ' : ' quase lá · ') + n('no') + (aberto ? ' abaixo' : ' abaixo da meta')) + '</div>' +
+      RMMetas.kpi(aberto ? 'No ritmo da meta' : 'Bateram a meta', st.ok + '<span class="mt-sub" style="letter-spacing:0"> de ' + l.length + '</span>', st.md + (aberto ? ' perto do ritmo · ' : ' quase lá · ') + st.no + (aberto ? ' abaixo' : ' abaixo da meta')) + '</div>' +
     '<div class="mt-g mt-g2"><section class="mt-card"><h2>Médias por indicador</h2><div class="mt-sub mt-espaco">Média do % realizado de cada um e, embaixo, a média de entregas e de meta</div>' + medias(l, aberto) + '</section>' +
     '<section class="mt-card"><h2>Média mês a mês</h2><div class="mt-sub">Linha tracejada = 100% da meta</div><div class="graf" id="graf"></div></section></div>' +
     ranking(todos, aberto) + historicoTime();
 }
 function medias(l, aberto) {
   const linha = (t, g) => {
-    const x = doGrupo(l, g);
-    if (!x.length) return '';
-    const pr = x.filter((y) => y.c.proj);
-    return '<tr' + (g === 'todos' ? ' class="media-g"' : '') + '><td><span class="grupo-t" style="font-size:14px;color:inherit"><i class="mt-ponto ' + g + '"></i>' + t + '</span></td>' + LINHAS.map((k) => {
-      const ls = x.map((y) => y.c.ls.find((z) => z.k === k.k)).filter((z) => z && z.meta && z.peso);
-      if (!ls.length) return '<td>–</td>';
-      const soma = (c) => ls.reduce((s, z) => s + z[c], 0);
-      return '<td><span tabindex="0" data-dica="' + esc(t + ' · ' + k.nome + '\nSoma: ' + n1(soma('real')) + ' de ' + n1(soma('meta')) + '\n' + plural(ls.length, 'pessoa', 'pessoas') + ' com esta meta') + '">' + pct(media(ls.map((z) => z.pct))) + '</span><small>' + n1(soma('real') / ls.length) + ' de ' + n1(soma('meta') / ls.length) + '</small></td>';
-    }).join('') + '<td><b>' + pct(mediaDe(x), 1) + '</b>' + (aberto && pr.length ? '<small>projeção ' + pct(media(pr.map((y) => y.c.proj.total))) + '</small>' : '') + '</td></tr>';
+    const x = RMMetas.grupo(doGrupo(l, g));
+    if (!x.n) return '';
+    return '<tr' + (g === 'todos' ? ' class="media-g"' : '') + '><td><span class="grupo-t" style="font-size:14px;color:inherit"><i class="mt-ponto ' + g + '"></i>' + t + '</span></td>' + x.ls.map((k) => !k.n ? '<td>–</td>' :
+      '<td><span tabindex="0" data-dica="' + esc(t + ' · ' + k.nome + '\nSoma: ' + n1(k.real) + ' de ' + n1(k.meta) + '\n' + plural(k.n, 'pessoa', 'pessoas') + ' com esta meta') + '">' + pct(k.media) + '</span><small>' + n1(k.real / k.n) + ' de ' + n1(k.meta / k.n) + '</small></td>').join('') +
+      '<td><b>' + pct(x.media, 1) + '</b>' + (aberto && x.proj != null ? '<small>projeção ' + pct(x.proj) + '</small>' : '') + '</td></tr>';
   };
   return '<div class="mt-rola"><table class="mt-tab"><thead><tr><th>Grupo</th>' + LINHAS.map((k) => '<th>' + k.nome + '</th>').join('') + '<th>Resultado</th></tr></thead><tbody>' +
     linha('Internos', 'interno') + linha('Externos', 'externo') + linha('Geral', 'todos') + '</tbody></table></div>';
@@ -220,7 +221,7 @@ function medias(l, aberto) {
 function ranking(todos, aberto) {
   const l = doGrupo(todos, filtro);
   let pos = 0;
-  return '<section class="mt-card solto"><div class="mt-topo mt-espaco"><div><h2>Calculadora de cada um</h2><div class="mt-sub">Clique no nome para abrir a calculadora completa</div></div>' + filtros() + '</div><div class="mt-rola"><table class="mt-tab rank"><thead><tr><th>Comercial</th><th class="mt-esq">Atingimento</th><th>Resultado</th>' + (aberto ? '<th>Projeção</th>' : '') +
+  return '<section class="mt-card solto"><div class="mt-topo mt-espaco"><div><h2>Calculadora de cada um</h2><div class="mt-sub">Clique no nome para abrir a calculadora completa</div></div><div class="mt-botoes">' + filtros() + '<button type="button" class="mt-b" data-a="exportar"' + (comMeta(l).length ? '' : ' disabled title="Ninguém com meta neste mês"') + '>Exportar</button></div></div><div class="mt-rola"><table class="mt-tab rank"><thead><tr><th>Comercial</th><th class="mt-esq">Atingimento</th><th>Resultado</th>' + (aberto ? '<th>Projeção</th>' : '') +
     LINHAS.map((k) => '<th>' + k.nome + '</th>').join('') + '<th>Situação</th></tr></thead><tbody>' + (l.map(({ p, c }) => {
       const tem = c && c.tem, r = (P.meses[mes] || {})[p.id];
       return '<tr' + (tem ? '' : ' class="sem-meta"') + '><td><button type="button" class="nome" data-a="ver" data-v="' + esc(p.id) + '">' + (tem ? ++pos + '. ' : '') + esc(p.nome) + '</button><small>' + ponto(p.grupo) + '</small></td>' +
@@ -268,6 +269,146 @@ function grafico() {
   });
   el.innerHTML = '<svg viewBox="0 0 ' + W + ' ' + H + '" role="group" aria-label="Média do resultado por mês">' + s + '</svg><div class="chaves">' + chaves.map((x) => '<span><i class="' + x.g + '"></i>' + x.t + '</span>').join('') + '</div>' +
     (aberto(ms.length - 1) ? '<p class="mt-sub" style="margin-top:6px">Ponto vazado: mês em andamento, com o realizado até agora.</p>' : '');
+}
+
+/* ---------- Exportar relatório ----------
+   O mês aberto, de quem está em "Mostrar": a média das calculadoras, a soma das vendas e dos outros indicadores (geral, internos e
+   externos) e o desempenho de cada um. Em PDF, para ler e mandar, ou em Excel, para filtrar e somar; os dois saem do mesmo R. */
+const QUEM = { todos: 'Todos: internos e externos', interno: 'Só internos', externo: 'Só externos' };
+function relatorio() {
+  const l = doGrupo(calculadoras(mes), filtro), com = comMeta(l), aberto = mes >= P.hoje.slice(0, 7), M = nomeMes(mes), c = com[0].c;
+  const grupos = [['todos', 'Geral', 'Média geral'], ['interno', 'Internos', 'Média dos internos'], ['externo', 'Externos', 'Média dos externos']].filter(([g]) => filtro === 'todos' || g === filtro)
+    .map(([g, nome, titulo]) => Object.assign({ g, nome, titulo }, RMMetas.grupo(doGrupo(l, g)))).filter((x) => x.n);
+  const dono = nomesSemDono(), soma = (k) => dono.reduce((s, x) => s + x[k], 0), semLancar = com.every((x) => x.c.vazio) ? [] : naoLancados(com), fora = grupos[0].ls.filter((k) => k.fora);
+  const perdidas = [['vendas', 'venda', 'vendas'], ['reunioes', 'reunião', 'reuniões'], ['ia', 'IA', 'IAs']].filter(([k]) => soma(k)).map(([k, um, varios]) => plural(soma(k), um, varios));
+  let pos = 0;
+  return { M, aberto, grupos, geral: grupos[0], quem: QUEM[filtro],
+    situacao: aberto ? 'Mês em andamento: ' + c.d.p + ' de ' + c.d.t + ' dias úteis, com dados até ' + dia(c.dados) : 'Mês fechado', fonte: RMMetas.fonte(P.ate[mes]),
+    gerado: new Date().toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' }) + ((RM.perfil.get() || {}).nome ? ' por ' + RM.perfil.get().nome : ''),
+    arquivo: 'relatorio-comercial-' + mes + '-' + ({ todos: 'todos', interno: 'internos', externo: 'externos' })[filtro],
+    faixas: aberto ? [['ok', 'No ritmo da meta'], ['md', 'Perto do ritmo'], ['no', 'Abaixo do ritmo'], ['nd', 'Aguardando dados']] : [['ok', 'Meta batida'], ['md', 'Quase lá'], ['no', 'Abaixo da meta']],
+    pessoas: l.map(({ p, c }) => { const tem = !!(c && c.tem); return { pos: tem ? ++pos : '', nome: p.nome, g: p.grupo, tem, total: tem ? c.total : null, proj: tem && c.proj ? c.proj.total : null, st: c ? c.st : 'nd', situacao: c ? RMMetas.rotulo(c) : 'nada lançado',
+      ls: LINHAS.map((k) => { const z = c && c.ls.find((w) => w.k === k.k); return z && (z.meta || z.real) ? z : null; }) }; }),
+    notas: ['% da meta é a soma do grupo: tudo o que foi feito dividido pela soma das metas. Média por pessoa é a média do % de cada comercial, como no painel. O resultado de cada um é o da calculadora, com os pesos dele.',
+      'Verde a partir de ' + n1(P.regras.verde) + '%, amarelo a partir de ' + n1(P.regras.amarelo) + '%.' + (aberto ? ' No mês em andamento, a cor e a situação seguem a projeção pelo ritmo dos dias úteis.' : '')].concat(
+      semLancar.length ? semLancar.map((k) => k.nome).join(' e ') + ': sem lançamento em ' + M + ', por isso ' + (semLancar.length > 1 || semLancar[0].k === 'renov' ? 'contam' : 'conta') + ' 0.' : [],
+      fora.length ? 'Fora da conta, por ser de quem não tem essa meta no mês: ' + fora.map((k) => n1(k.fora) + ' em ' + k.nome).join(', ') + '.' : [],
+      perdidas.length ? 'Fora da conta, por estar em nomes das planilhas que ainda não foram ligados a um usuário: ' + perdidas.join(', ') + ' (' + dono.map((x) => x.nome).join(', ') + ').' : []) };
+}
+async function relExcel(R) {
+  await comLeitor();
+  const X = XLSX.utils, wb = X.book_new(), pc = (v) => v == null ? null : { t: 'n', v: v / 100, z: '0.0%' }, se = (x) => R.aberto ? [x] : [];
+  const aba = (nome, linhas, largas, filtro_) => {
+    const ws = X.aoa_to_sheet(linhas);
+    ws['!cols'] = largas.map((wch) => ({ wch }));
+    if (filtro_) ws['!autofilter'] = { ref: ws['!ref'] };
+    X.book_append_sheet(wb, ws, nome);
+  };
+  aba('Resumo', [['Relatório comercial de ' + R.M], ['Quem', R.quem], ['Situação', R.situacao], ['Planilhas', R.fonte], ['Gerado em', R.gerado], [],
+    ['Média da calculadora', 'Resultado', ...se('Projeção'), 'Comerciais', 'Com meta', ...R.faixas.map((f) => f[1])],
+    ...R.grupos.map((g) => [g.nome, g.vazio ? null : pc(g.media), ...se(pc(g.proj)), g.time, g.n, ...R.faixas.map((f) => g.st[f[0]])]), [],
+    ['Como ler'], ...R.notas.map((n) => [n])], [24, 24, 12, 12, 16, 16, 16, 18]);
+  aba('Vendas e indicadores', [['Grupo', 'Indicador', 'Realizado', 'Meta', '% da meta', 'Faltam', 'Média por pessoa', 'Pessoas com a meta'],
+    ...R.grupos.flatMap((g) => g.ls.filter((k) => k.n).map((k) => [g.nome, k.nome, k.real, k.meta, pc(k.pct), k.falta, pc(k.media), k.n]))], [12, 16, 11, 9, 11, 9, 18, 20], true);
+  aba('Individual', [['Posição', 'Comercial', 'Grupo', 'Resultado', ...se('Projeção'), 'Situação', ...LINHAS.flatMap((k) => [k.nome, 'Meta de ' + k.nome, '% ' + k.nome])],
+    ...R.pessoas.map((p) => [p.pos || null, p.nome, GRUPO[p.g], pc(p.total), ...se(pc(p.proj)), p.situacao, ...p.ls.flatMap((z) => z ? [z.real, z.meta || null, z.meta ? pc(z.pct) : null] : [null, null, null])])],
+    [9, 26, 10, 11, ...se(11), 18, ...LINHAS.flatMap((k) => [k.nome.length + 3, k.nome.length + 10, k.nome.length + 5])], true);
+  XLSX.writeFile(wb, R.arquivo + '.xlsx');
+}
+async function relPdf(R) {
+  await comScript('https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js', () => window.jspdf, 'Não consegui carregar o gerador de PDF. Tente de novo ou baixe em Excel.');
+  const logo = await new Promise((ok) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => ok(null); i.src = '/logo-revenda-mais.png'; });
+  // Documento é sempre claro: as cores do comum.css e do metas.css no tema claro
+  const COR = { tinta: '#111827', fraca: '#6b7280', borda: '#e3e5ea', campo: '#f5f6f8', trilho: '#e7e7ea', todos: '#111827', interno: '#257de0', externo: '#e0621f' };
+  const BARRA = { ok: '#1f8f4e', md: '#dc9a00', no: '#c0182f', nd: '#8a8a92' }, TXT = { ok: '#15803d', md: '#b45309', no: '#b91c1c', nd: '#6b7280' };
+  const d = new window.jspdf.jsPDF({ unit: 'mm', format: 'a4' }), X0 = 14, W = 182, FIM = 280;
+  let y = 14;
+  const fonte = (s, b, cor) => { d.setFont('helvetica', b ? 'bold' : 'normal'); d.setFontSize(s); d.setTextColor(cor || COR.tinta); };
+  const t = (s, x, yy, o) => { const q = Object.assign({ s: 9 }, o); fonte(q.s, q.b, q.c); d.text(String(s), x, yy, { align: q.a || 'left' }); };
+  const cabe = (s, larg) => { if (d.getTextWidth(s) <= larg) return s; while (s && d.getTextWidth(s + '…') > larg) s = s.slice(0, -1); return s.trim() + '…'; };
+  const risco = (yy) => { d.setDrawColor(COR.borda); d.setLineWidth(0.2); d.line(X0, yy, X0 + W, yy); };
+  const ponto = (g, x, yy) => { d.setFillColor(COR[g]); d.circle(x + 1, yy - 1, 1, 'F'); };
+  const espaco = (h) => { if (y + h > FIM) { d.addPage(); y = 16; return true; } return false; };
+  const secao = (titulo, sub) => { t(titulo, X0, y, { s: 12, b: 1 }); t(sub, X0, y + 4.8, { s: 8, c: COR.fraca }); y += 10; };
+
+  if (logo) d.addImage(logo, 'PNG', X0 + W - 38, y - 4, 38, 38 * logo.naturalHeight / logo.naturalWidth, undefined, 'FAST');
+  t('Relatório comercial de ' + R.M, X0, y + 2, { s: 17, b: 1 });
+  t(R.quem + ' · ' + R.situacao, X0, y + 8.5, { c: COR.fraca });
+  t(R.fonte + ' · Gerado em ' + R.gerado, X0, y + 13, { s: 8, c: COR.fraca });
+  y += 20;
+
+  // Em cartões: a média da calculadora de cada grupo e quantos estão no ritmo
+  const cartoes = R.grupos.map((g) => [g.titulo, g.vazio ? '–' : pct(g.media, 1), [comMetaDe(g), R.aberto && g.proj != null ? 'projeção ' + pct(g.proj) : ''], g.g])
+    .concat([[R.faixas[0][1], R.geral.st.ok + ' de ' + R.geral.n, R.faixas.slice(1, 3).map(([k, n]) => R.geral.st[k] + ' ' + n.toLowerCase())]]);
+  const lc = (W - 4 * (cartoes.length - 1)) / cartoes.length;
+  cartoes.forEach(([nome, valor, sub, g], i) => {
+    const x = X0 + i * (lc + 4);
+    d.setDrawColor(COR.borda); d.setLineWidth(0.3); d.roundedRect(x, y, lc, 27, 3, 3, 'S');
+    if (g) ponto(g, x + 4, y + 7);
+    t(nome, x + (g ? 7.5 : 4), y + 7, { s: 8, c: COR.fraca });
+    t(valor, x + 4, y + 15.5, { s: 17 });
+    sub.filter(Boolean).forEach((s, j) => t(s, x + 4, y + 20 + j * 3.6, { s: 7.5, c: COR.fraca }));
+  });
+  y += 37;
+
+  secao('Vendas e indicadores', 'O que cada grupo fez, somado, e quanto falta para a meta. Lojas novas são as vendas do mês.');
+  const xs = [80, 106, 132, 156, W].map((x) => X0 + x);
+  ['Realizado', 'Meta', '% da meta', 'Faltam', 'Média por pessoa'].forEach((s, i) => t(s, xs[i], y, { s: 7.5, c: COR.fraca, a: 'right' }));
+  y += 2.5;
+  R.grupos.forEach((g) => {
+    const ls = g.ls.filter((k) => k.n);
+    espaco(8 + ls.length * 6.5);
+    d.setFillColor(COR.campo); d.roundedRect(X0, y, W, 7, 1.5, 1.5, 'F');
+    ponto(g.g, X0 + 3, y + 4.8); t(g.nome, X0 + 7, y + 4.8, { b: 1 });
+    t(g.vazio ? 'ainda sem resultado' : 'média da calculadora ' + pct(g.media, 1) + (R.aberto && g.proj != null ? ' · projeção ' + pct(g.proj) : ''), X0 + W - 3, y + 4.8, { s: 8, c: COR.fraca, a: 'right' });
+    y += 8;
+    ls.forEach((k, i) => {
+      if (i) risco(y);
+      t(k.nome, X0 + 3, y + 4.4);
+      [n1(k.real), n1(k.meta), pct(k.pct), k.falta ? n1(k.falta) : '–', pct(k.media)].forEach((s, j) => t(s, xs[j], y + 4.4, { a: 'right', b: j === 0 || j === 2 }));
+      y += 6.5;
+    });
+    y += 2;
+  });
+  y += 7;
+
+  // Desempenho individual: a mesma tabela da tela; o cabeçalho se repete em cada página
+  const cols = [['Comercial', 38], ['Atingimento', 21], ['Resultado', 16]].concat(R.aberto ? [['Projeção', 15]] : [], LINHAS.map((k) => [k.nome, 16]), [['Situação', R.aberto ? 28 : 43]]), fim = [];
+  cols.reduce((x, c, i) => fim[i] = x + c[1], X0);
+  const cab = () => { cols.forEach(([n], i) => t(n, i < 2 ? (i ? fim[0] : X0) : fim[i], y, { s: 7.5, c: COR.fraca, a: i < 2 ? 'left' : 'right' })); y += 2.5; };
+  espaco(50);
+  secao('Desempenho individual', 'Do maior resultado para o menor. Em cada indicador, realizado/meta e o % da meta.');
+  cab();
+  R.pessoas.forEach((p) => {
+    if (espaco(10)) cab();
+    risco(y);
+    const m = y + 4.4, b = y + 8;
+    let i = 2;
+    fonte(9, true); t(cabe((p.pos ? p.pos + '. ' : '') + p.nome, 36), X0, m, { b: p.tem, c: p.tem ? COR.tinta : COR.fraca });
+    ponto(p.g, X0, b); t(GRUPO[p.g], X0 + 3.2, b, { s: 7, c: COR.fraca });
+    if (p.tem) {   // a mesma escala da tela: até 150%, com a marca nos 100%
+      const x = fim[0], v = Math.min(p.total, 150) / 150 * 19;
+      d.setFillColor(COR.trilho); d.roundedRect(x, m - 1.6, 19, 1.6, 0.8, 0.8, 'F');
+      if (v > 0) { const r = Math.min(0.8, v / 2); d.setFillColor(BARRA[p.st]); d.roundedRect(x, m - 1.6, v, 1.6, r, r, 'F'); }
+      d.setFillColor(COR.tinta); d.rect(x + 19 / 1.5 - 0.15, m - 2.3, 0.3, 3, 'F');
+    }
+    t(p.tem ? pct(p.total) : '–', fim[i++], m, { a: 'right', b: 1 });
+    if (R.aberto) t(p.proj == null ? '–' : pct(p.proj), fim[i++], m, { a: 'right' });
+    p.ls.forEach((z) => { t(z ? n1(z.real) + (z.meta ? '/' + n1(z.meta) : '') : '–', fim[i], m, { a: 'right' }); if (z && z.meta) t(pct(z.pct), fim[i], b, { s: 7, c: COR.fraca, a: 'right' }); i++; });
+    t(p.situacao, fim[i], m, { s: 7.5, b: 1, c: TXT[p.st], a: 'right' });
+    y += 10;
+  });
+  risco(y); y += 7;
+
+  fonte(7.5); const notas = R.notas.map((n) => d.splitTextToSize(n, W));
+  espaco(notas.reduce((s, n) => s + n.length * 3.4 + 1.4, 5));
+  t('Como ler', X0, y, { s: 8, b: 1 }); y += 4;
+  notas.forEach((n) => { fonte(7.5, false, COR.fraca); d.text(n, X0, y); y += n.length * 3.4 + 1.4; });
+
+  const pags = d.getNumberOfPages();
+  for (let i = 1; i <= pags; i++) { d.setPage(i); t('Revenda Mais · Relatório comercial de ' + R.M + ' · ' + R.quem, X0, 290, { s: 7, c: COR.fraca }); t('Página ' + i + ' de ' + pags, X0 + W, 290, { s: 7, c: COR.fraca, a: 'right' }); }
+  d.setProperties({ title: 'Relatório comercial de ' + R.M + ' · ' + R.quem });
+  d.save(R.arquivo + '.pdf');
 }
 
 /* ---------- Calculadoras ---------- */
@@ -489,16 +630,17 @@ function conferir() {
       escolha('pn' + i, 'data-pre="' + esc(norm(x.nome)) + '" aria-label="' + esc('Para quem conta ' + x.nome) + '"', x.para) + '</td></tr>').join('') + '</tbody></table></div>' +
     '<div class="pe"><button type="button" class="mt-b on" data-a="gravarPlanilhas" id="btnGravar">Gravar no painel</button><button type="button" class="mt-b" data-a="cancelarPre">Cancelar</button>' + (sem ? '<span class="mt-sub">' + plural(sem, 'nome ainda sem dono: não vai contar', 'nomes ainda sem dono: não vão contar') + ' para ninguém até você escolher.</span>' : '') + '</div></section>';
 }
-/** O leitor de Excel (SheetJS) só é baixado quando alguém sobe uma planilha. */
-let leitor = null;
-function comLeitor() {
-  if (window.XLSX) return Promise.resolve();
-  return leitor = leitor || new Promise((ok, ruim) => {
+/** O leitor de Excel (SheetJS) e o gerador de PDF (jsPDF) só são baixados quando alguém sobe uma planilha ou exporta. */
+const scripts = {};
+function comScript(src, pronto, erro) {
+  if (pronto()) return Promise.resolve();
+  return scripts[src] = scripts[src] || new Promise((ok, ruim) => {
     const s = document.createElement('script');
-    s.src = '/xlsx.mini.min.js'; s.onload = ok; s.onerror = () => { leitor = null; ruim(new Error('Não consegui carregar o leitor de planilhas. Tente de novo.')); };
+    s.src = src; s.onload = ok; s.onerror = () => { delete scripts[src]; ruim(new Error(erro)); };
     document.head.appendChild(s);
   });
 }
+const comLeitor = () => comScript('/xlsx.mini.min.js', () => window.XLSX, 'Não consegui carregar o leitor de planilhas. Tente de novo.');
 /** Quem é o nome da planilha: o já guardado ou o palpite, sempre entre os usuários. Sem palpite, a gestão escolhe. */
 function sugerirDono(x, k) {
   const solto = P.soltos.find((p) => p.id === P.nomeSolto[k]), s = P.nomes[k] === undefined ? RMMetas.sugerir(x.nome, candidatos()) || (solto && RMMetas.sugerir(solto.nome, candidatos())) : null;
@@ -742,6 +884,15 @@ const ACOES = {
   copiar: async (b) => {
     const t = RMMetas.resumo(P.pessoas.find((p) => p.id === pid).nome, calc(mes, pid));
     try { await navigator.clipboard.writeText(t); b.textContent = 'Resumo copiado'; } catch (e) { RM.janela.pedir({ titulo: 'Copie o resumo', campos: [{ k: 't', rotulo: '', valor: t, tipo: 'textarea', linhas: 6, somenteLer: true }], ok: 'Pronto', so: true }); }
+  },
+  exportar: async (b) => {
+    const v = await RM.janela.pedir({ titulo: 'Exportar relatório', icone: 'baixar', ok: 'Baixar', texto: '<b>' + nomeMes(mes) + ' · ' + QUEM[filtro] + '.</b> Para mudar, use os filtros Mês e Mostrar.',
+      campos: [{ k: 'v', rotulo: 'Formato', tipo: 'escolha', valor: 'pdf', opcoes: [['pdf', 'PDF', 'Pronto para ler, imprimir ou mandar'], ['xlsx', 'Excel', 'Os mesmos números em três abas, para filtrar e somar']] }] });
+    if (!v) return;
+    b.disabled = true; b.textContent = 'Gerando…';
+    try { await (v.v === 'pdf' ? relPdf : relExcel)(relatorio()); recado('Relatório baixado'); }
+    catch (e) { recado(e.message, true); }
+    finally { b.disabled = false; b.textContent = 'Exportar'; }
   },
   cancelarPre: () => { pre = null; render(); },
   gravarPlanilhas: async (b) => {
