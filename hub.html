@@ -1050,7 +1050,7 @@ html, body { overflow-x: clip; }
     <button type="button" id="passo1" onclick="trocarAba('termo')"><b>1</b>Termo de Renovação</button>
     <button type="button" id="passo2" onclick="trocarAba('financeiro')"><b>2</b>Enviar ao Financeiro</button>
   </nav>
-  <div class="rm-cab-dir"><button type="button" class="rm-bt" data-do-grupo="renovacao" onclick="novaRenovacao(false)">&#8634; Nova renovação</button><span class="ctl-status" id="ctlStatus" data-do-grupo="controle"></span><label class="f-rot" data-do-grupo="controle"><span>Mês</span><input type="month" id="ctl_mes"/></label></div>
+  <div class="rm-cab-dir"><button type="button" class="rm-bt" data-do-grupo="renovacao" onclick="novaRenovacao(false)">&#8634; Nova renovação</button><span class="ctl-status" id="ctlStatus" data-do-grupo="controle"></span><label class="f-rot" data-do-grupo="controle"><span>Mês</span><select id="ctl_mes"></select></label></div>
 </div></header>
 <main>
   <div class="aviso-teams hidden" id="avisoTeams" role="status"></div>
@@ -6099,8 +6099,6 @@ async function ctlCarregar(automatico) {
     ctl.nome = r.nome || ctl.nome; ctl.dados = r.dados && r.dados.meses ? r.dados : Object.assign({ meses: {} }, r.dados); ctl.etag = r.etag;
     document.getElementById('ctlEntrar').classList.add('hidden');
     document.getElementById('ctlPainel').classList.remove('hidden');
-    const mes = document.getElementById('ctl_mes');
-    if (!mes.value) mes.value = ctlMesAtual();
     ctlStatus(r.etag ? 'Salvo' : '');
     ctlRender();
     ctlMetasRender();
@@ -6123,6 +6121,20 @@ function ctlMesAtual() {
   return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0');
 }
 
+// A lista de meses: os que têm loja, o que está aberto e os mais perto do atual (5 para trás e 3 para a frente).
+// Antes o mês podia ser digitado: o que foi salvo com um nome fora do padrão aparece como a pessoa escreveu
+function ctlMesLista() {
+  const el = document.getElementById('ctl_mes'), atual = ctlMesAtual(), aberto = el.value || atual;
+  const meses = (ctl && ctl.dados && ctl.dados.meses) || {};
+  const tem = function (m) { return ((meses[m] || {}).lojas || []).length > 0; };
+  const ms = new Set(Object.keys(meses).filter(tem).concat(aberto));
+  for (let i = -5; i <= 3; i++) ms.add(RMMetas.somaMes(atual, i));
+  el.innerHTML = [...ms].sort().reverse().map(function (m) {
+    const nome = /^\d{4}-(0[1-9]|1[0-2])$/.test(m) ? RMMetas.nomeMes(m) : m;
+    return '<option value="' + ctlAttr(m) + '"' + (m === aberto ? ' selected' : '') + '>' + esc(nome) + (m === atual ? ' (atual)' : tem(m) ? '' : ' (vazio)') + '</option>';
+  }).join('');
+}
+
 function ctlMes() {
   const k = document.getElementById('ctl_mes').value || ctlMesAtual();
   if (!ctl.dados.meses[k]) ctl.dados.meses[k] = { lojas: [], calc: {} };
@@ -6139,6 +6151,7 @@ function ctlOpcoes(lista, atual) {
 }
 
 function ctlRender() {
+  ctlMesLista();
   const m = ctlMes();
   const linhas = m.lojas.map(function (l, i) {
     const cor = l.cor ? ' data-cor="' + ctlAttr(l.cor) + '"' : '';
@@ -6286,6 +6299,7 @@ async function ctlSalvar(quieto) {
   }
 }
 
+ctlMesLista();
 document.getElementById('ctl_mes').addEventListener('change', function () { if (ctl && ctl.dados) ctlRender(); });
 document.getElementById('ctlLojas').addEventListener('input', function (e) {
   const linha = e.target.closest('.ctl-linha');
